@@ -1,0 +1,300 @@
+[
+  {
+    "id": "residence",
+    "icon": "🪪",
+    "audience": "international",
+    "title": {
+      "tr": "İkamet ve adres kaydı",
+      "en": "Residence & address",
+      "fa": "اقامت و ثبت آدرس",
+      "ar": "الإقامة وتسجيل العنوان"
+    },
+    "sources": [
+      {
+        "name": "Göç İdaresi",
+        "url": "https://www.goc.gov.tr"
+      },
+      {
+        "name": "e-İkamet",
+        "url": "https://e-ikamet.goc.gov.tr"
+      },
+      {
+        "name": "İstanbul Göç",
+        "url": "https://istanbul.goc.gov.tr"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "transport",
+    "icon": "🚇",
+    "audience": "all",
+    "title": {
+      "tr": "Ulaşım ve İstanbulkart",
+      "en": "Transport & Istanbulkart",
+      "fa": "حمل‌ونقل و استانبول‌کارت",
+      "ar": "المواصلات وبطاقة إسطنبول"
+    },
+    "sources": [
+      {
+        "name": "İstanbulkart",
+        "url": "https://www.istanbulkart.istanbul"
+      },
+      {
+        "name": "Metro İstanbul",
+        "url": "https://www.metro.istanbul"
+      },
+      {
+        "name": "İETT",
+        "url": "https://iett.istanbul"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "health",
+    "icon": "🛡️",
+    "audience": "all",
+    "title": {
+      "tr": "Sağlık ve sigorta",
+      "en": "Health & insurance",
+      "fa": "سلامت و بیمه",
+      "ar": "الصحة والتأمين"
+    },
+    "sources": [
+      {
+        "name": "SGK",
+        "url": "https://www.sgk.gov.tr"
+      },
+      {
+        "name": "MHRS",
+        "url": "https://www.mhrs.gov.tr"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "benefits",
+    "icon": "🎁",
+    "audience": "all",
+    "title": {
+      "tr": "Öğrenci fırsatları",
+      "en": "Student benefits",
+      "fa": "فرصت‌های دانشجویی",
+      "ar": "مزايا الطلاب"
+    },
+    "sources": [
+      {
+        "name": "GitHub Education",
+        "url": "https://education.github.com"
+      },
+      {
+        "name": "Unity Education",
+        "url": "https://unity.com/education"
+      },
+      {
+        "name": "Google Gemini",
+        "url": "https://gemini.google.com"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "museums",
+    "icon": "🏛️",
+    "audience": "all",
+    "title": {
+      "tr": "Müzeler ve keşif",
+      "en": "Museums & discovery",
+      "fa": "موزه‌ها و گردشگری",
+      "ar": "المتاحف والاستكشاف"
+    },
+    "sources": [
+      {
+        "name": "MüzeKart",
+        "url": "https://muze.gov.tr"
+      },
+      {
+        "name": "İBB",
+        "url": "https://www.ibb.istanbul"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "courses",
+    "icon": "📚",
+    "audience": "all",
+    "title": {
+      "tr": "Ücretsiz kurslar",
+      "en": "Free courses",
+      "fa": "دوره‌های رایگان",
+      "ar": "دورات مجانية"
+    },
+    "sources": [
+      {
+        "name": "İSMEK",
+        "url": "https://enstitu.ibb.istanbul"
+      },
+      {
+        "name": "Fatih Belediyesi",
+        "url": "https://www.fatih.bel.tr"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "events",
+    "icon": "📅",
+    "audience": "all",
+    "title": {
+      "tr": "Etkinlikler",
+      "en": "Events",
+      "fa": "رویدادها",
+      "ar": "الفعاليات"
+    },
+    "sources": [
+      {
+        "name": "İBB",
+        "url": "https://www.ibb.istanbul"
+      },
+      {
+        "name": "TEKNOFEST",
+        "url": "https://www.teknofest.org"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "universities",
+    "icon": "🎓",
+    "audience": "all",
+    "title": {
+      "tr": "Üniversiteler",
+      "en": "Universities",
+      "fa": "دانشگاه‌ها",
+      "ar": "الجامعات"
+    },
+    "sources": [
+      {
+        "name": "YÖK",
+        "url": "https://www.yok.gov.tr"
+      },
+      {
+        "name": "YÖK Atlas",
+        "url": "https://yokatlas.yok.gov.tr"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "career",
+    "icon": "💼",
+    "audience": "all",
+    "title": {
+      "tr": "Kariyer ve staj",
+      "en": "Career & internships",
+      "fa": "کار و کارآموزی",
+      "ar": "العمل والتدريب"
+    },
+    "sources": [
+      {
+        "name": "İŞKUR",
+        "url": "https://www.iskur.gov.tr"
+      },
+      {
+        "name": "Kariyer.net",
+        "url": "https://www.kariyer.net"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "rights",
+    "icon": "⚖️",
+    "audience": "all",
+    "title": {
+      "tr": "Tüketici ve öğrenci hakları",
+      "en": "Consumer & student rights",
+      "fa": "حقوق مصرف‌کننده و دانشجو",
+      "ar": "حقوق المستهلك والطالب"
+    },
+    "sources": [
+      {
+        "name": "Ticaret Bakanlığı",
+        "url": "https://ticaret.gov.tr"
+      },
+      {
+        "name": "e-Devlet",
+        "url": "https://www.turkiye.gov.tr"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "community",
+    "icon": "🤝",
+    "audience": "all",
+    "title": {
+      "tr": "Topluluk ve gönüllülük",
+      "en": "Community & volunteering",
+      "fa": "جامعه و فعالیت داوطلبانه",
+      "ar": "المجتمع والتطوع"
+    },
+    "sources": [
+      {
+        "name": "Couchsurfing",
+        "url": "https://www.couchsurfing.com"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "living",
+    "icon": "🏠",
+    "audience": "all",
+    "title": {
+      "tr": "Yaşam maliyeti ve belgeler",
+      "en": "Living costs & documents",
+      "fa": "هزینه زندگی و فرم‌ها",
+      "ar": "تكاليف المعيشة والوثائق"
+    },
+    "sources": [],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  },
+  {
+    "id": "scholarships",
+    "icon": "🏅",
+    "audience": "all",
+    "title": {
+      "tr": "Burslar ve yurtlar",
+      "en": "Scholarships & housing",
+      "fa": "بورسیه و خوابگاه",
+      "ar": "المنح والسكن"
+    },
+    "sources": [
+      {
+        "name": "GSB",
+        "url": "https://www.gsb.gov.tr"
+      },
+      {
+        "name": "KYK",
+        "url": "https://kygm.gsb.gov.tr"
+      }
+    ],
+    "review_status": "unverified_directory",
+    "last_verified_at": null
+  }
+]
