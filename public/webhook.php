@@ -57,7 +57,7 @@ function sendMenu(int $chat,string $locale,bool $private): void {
     $rows=[[['text'=>$labels['benefits'],'style'=>'success']]];
     foreach(array_chunk(['residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help'],2) as $pair){$rows[]=array_map(fn($id)=>['text'=>$labels[$id]],$pair);}
     if(filter_var($miniAppUrl,FILTER_VALIDATE_URL)&&str_starts_with($miniAppUrl,'https://'))$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$miniAppUrl]]];
-    telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>true,'one_time_keyboard'=>false]]);
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>false]]);
 }
 function sendLanguages(int $chat): void {
     telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dil / Language / زبان / اللغة','reply_markup'=>['inline_keyboard'=>[[['text'=>'Türkçe','callback_data'=>'lang:tr'],['text'=>'English','callback_data'=>'lang:en']],[['text'=>'فارسی','callback_data'=>'lang:fa'],['text'=>'العربية','callback_data'=>'lang:ar']]]]]);
