@@ -1,10 +1,23 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../src/catalog.php';
-if ($_SERVER['REQUEST_METHOD']!=='POST') { http_response_code(405); exit; }
-$secret=getenv('TELEGRAM_WEBHOOK_SECRET')?:'';
+ini_set('display_errors','0');
+if (($_SERVER['REQUEST_METHOD']??'')!=='POST') { http_response_code(405); exit; }
+$privateRoot=dirname(__DIR__,2).'/uniatlas_private';
+if (!is_dir($privateRoot)) $privateRoot=dirname(__DIR__);
 $token=getenv('TELEGRAM_BOT_TOKEN')?:'';
+$secret=getenv('TELEGRAM_WEBHOOK_SECRET')?:'';
+$miniAppUrl=getenv('MINI_APP_URL')?:'';
+try {
+    if (is_readable($privateRoot.'/telegram-config.php')) {
+        $cfg=require $privateRoot.'/telegram-config.php';
+        if (!is_array($cfg)) throw new RuntimeException('Invalid config');
+        $token=(string)($cfg['token']??'');
+        $miniAppUrl=(string)($cfg['mini_app_url']??'');
+        $secret=is_readable($privateRoot.'/telegram-webhook-secret.txt') ? trim((string)file_get_contents($privateRoot.'/telegram-webhook-secret.txt')) : '';
+    }
+} catch (Throwable $e) { http_response_code(503); exit; }
 if ($secret==='' || $token==='' || !hash_equals($secret,$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']??'')) { http_response_code(403); exit; }
+require $privateRoot.'/src/catalog.php';
 $raw=file_get_contents('php://input',false,null,0,1048576);
 $update=json_decode($raw,true);
 if(!is_array($update)){http_response_code(400);exit;}
@@ -18,7 +31,8 @@ function telegram(string $method,array $payload): void {
 function sendMenu(int $chat,string $locale,bool $private): void {
     $rows=[]; foreach(array_chunk(catalog($locale),2) as $chunk){$rows[]=array_map(fn($i)=>['text'=>$i['icon'].' '.$i['title'],'callback_data'=>'topic:'.$locale.':'.$i['id']],$chunk);}
     $rows[]=[['text'=>'🌐 Türkçe / English / فارسی / العربية','callback_data'=>'languages']];
-    $url=getenv('MINI_APP_URL')?:'';
+    global $miniAppUrl;
+    $url=$miniAppUrl;
     if($private && filter_var($url,FILTER_VALIDATE_URL) && str_starts_with($url,'https://'))$rows[]=[['text'=>'🌐 UniAtlas Web','web_app'=>['url'=>$url]]];
     $welcome=['tr'=>'UniAtlas — Bir konu seçin.','en'=>'UniAtlas — Choose a topic.','fa'=>'UniAtlas — موضوعی انتخاب کنید.','ar'=>'UniAtlas — اختر موضوعًا.'];
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['inline_keyboard'=>$rows]]);
