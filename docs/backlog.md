@@ -1,0 +1,11 @@
+# Product backlog
+- Residence permit and documents; post-graduation short-term residence eligibility; address registration and Göç mobile service locations; student insurance; work/internship rules; official sources and date stamps.
+- Student Istanbulkart, current fares/abonman, card misuse rules, metro/metrobus/rail maps; airport transport.
+- Student MüzeKart eligibility for foreign students, in-person application and participating museums; free sightseeing, libraries, municipal sports and canteens.
+- Student benefits: Gemini, Unity student resources, GitHub Education, Microsoft, JetBrains, Autodesk, Figma; eligibility and expiry.
+- Job apps, internships, universities and student clubs; KYK/GSB scholarships and services where eligible.
+- Istanbul&I, Couchsurfing, cultural exchange, ISMEK, Fatih and other municipal free classes; local province days, aviation festivals and public events.
+- Rental car conditions and price comparisons, rental contract templates, consumer complaint guidance and official complaint links.
+- User-submitted barber and living costs by district, service type and date; moderation and statistical summaries.
+- One useful tip/opportunity per day; weekly event digest; source monitor with editorial approval.
+- Free access to essentials, optional sponsorship clearly marked, no sale of personal data.
