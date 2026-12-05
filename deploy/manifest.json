@@ -1,7 +1,7 @@
 {
   "version": 1,
   "files": {
-    "public/webhook.php": "ea40b1ef1863dec28cc3cf8298f57fc52b90e467fb6bcb065b8b1d6f7ee550a7",
-    "public/version.json": "711d60a234f53df647be7473dbbda1d0f1fcf6be15ff73f0478da96ea2432185"
+    "public/webhook.php": "c6fc4d90723a6f6430428cfa45996a8c4d37cc6bb42a7f5356806ad2f29ec49b",
+    "public/version.json": "d6a46a7c500b504dc963151e76fd21f8389b7033e837ca8260a5e23d9a3174c8"
   }
 }
