@@ -1,8 +1,7 @@
 {
   "version": 1,
   "files": {
-    "tools/ua-telegram-setup.php": "9adb76bc3e4d7d7fa3f5b6fb21b1333e228ae72f671485c31f3f91693b393837",
-    "public/webhook.php": "0bdeb2b6b891a825a29b5669047342f30e648b06ed158ed25b69fe620dec454e",
-    "public/version.json": "1032a9a75579ec879275f0265977adcadf5157db5b2d5eadb44c7920df58e17d"
+    "public/webhook.php": "ea40b1ef1863dec28cc3cf8298f57fc52b90e467fb6bcb065b8b1d6f7ee550a7",
+    "public/version.json": "711d60a234f53df647be7473dbbda1d0f1fcf6be15ff73f0478da96ea2432185"
   }
 }
