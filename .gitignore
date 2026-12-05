@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+*.log
+/vendor/
+.idea/
+.DS_Store
+flutter-app/.dart_tool/
+flutter-app/build/
