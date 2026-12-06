@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli')exit(1);
+function expect($ok,string $name): void {if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
+$src=file_get_contents(__DIR__.'/../public/webhook.php');
+$start=strpos($src,'function uaFactDate(');$end=strpos($src,'function uaFactRead(');
+if($start===false||$end===false||$end<=$start)throw new RuntimeException('Fact functions missing');
+$tmp=tempnam(sys_get_temp_dir(),'ua-opp-');
+try{
+    file_put_contents($tmp,"<?php\n".substr($src,$start,$end-$start));require $tmp;
+    $items=json_decode(file_get_contents(__DIR__.'/../data/student-opportunities.json'),true,512,JSON_THROW_ON_ERROR);
+    $day='2026-12-06';
+    foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose($items,$locale,'all',$day,true)!==null,'valid '.$locale);
+    expect(uaFactChoose([$items[1]],'fa','all',$day,true)['id']==='github-education','approved provider URL');
+    expect(uaFactChoose([$items[1]],'fa','all',$day)===null,'fact allowlist unchanged');
+    expect(uaFactChoose($items,'fa','all','2026-12-21',true)===null,'review expiry');
+    $invalid=$items[1];$invalid['url']='https://github.com/unknown';
+    expect(uaFactChoose([$invalid],'fa','all',$day,true)===null,'unknown provider rejected');
+    $local=$items[0];$local['audience']='local';
+    expect(uaFactChoose([$local],'fa','international',$day,true)===null,'audience gate');
+}finally{unlink($tmp);}
