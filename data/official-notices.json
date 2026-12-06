@@ -1,0 +1,33 @@
+{
+  "checked": "2026-12-06",
+  "items": [
+    {
+      "id": "eyds-2026-12",
+      "source": "ÖSYM",
+      "url": "https://www.osym.gov.tr/e-yds-202612-ingilizce-basvurularin-alinmasi",
+      "published": "2026-12-02",
+      "until": "2026-12-10",
+      "audience": "all",
+      "translations": {
+        "tr": "İngilizce e-YDS başvuruları 10 Aralık'a kadar; kontenjanla sınırlı.",
+        "en": "English e-YDS applications run through 10 December, subject to capacity.",
+        "fa": "ثبت‌نام آزمون انگلیسی e‑YDS تا ۱۰ دسامبر؛ ظرفیت محدود است.",
+        "ar": "التقديم لاختبار e-YDS للإنجليزية حتى 10 ديسمبر، وفق المقاعد المتاحة."
+      }
+    },
+    {
+      "id": "prep-placement-2026",
+      "source": "ÖSYM",
+      "url": "https://www.osym.gov.tr/2026-zorunlu-yabanci-dil-hazirlik-siniflarinda-basarisiz-olan-ogrencilerin-turkce-ogretim-yapan-yuksekogretim-programlarina-yerlestirme-sonuclari-aciklandi",
+      "published": "2026-12-01",
+      "until": "2026-12-15",
+      "audience": "all",
+      "translations": {
+        "tr": "Zorunlu yabancı dil hazırlığında başarısız olan öğrencilerin Türkçe programlara yerleştirme sonuçları açıklandı.",
+        "en": "Placement results into Turkish-taught programs for students unsuccessful in compulsory foreign-language preparation are available.",
+        "fa": "نتایج جایابی در رشته‌های ترک‌زبان برای دانشجویان ناموفق دوره آمادگی اجباری زبان اعلام شد.",
+        "ar": "أُعلنت نتائج توزيع الطلاب غير الناجحين في السنة التحضيرية الإلزامية للغة الأجنبية على برامج تُدرّس بالتركية."
+      }
+    }
+  ]
+}
