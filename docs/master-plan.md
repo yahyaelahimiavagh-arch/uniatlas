@@ -77,3 +77,6 @@ At each milestone: update issue/checklist -> implement on feature branch -> lint
 - https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/
 - https://core.telegram.org/bots/api
 - https://core.telegram.org/bots/webapps
+
+### 2026-12-06 — Student toolkit
+M04 partial: local checklist, monthly TRY budget and annual estimate, personal dates (Istanbul calendar days), article/university bookmarks. Four languages. No official deadlines, background reminders, sync or account. Static syntax, routes, date and input tests passed; browser and host acceptance pending. M06/M07 approved daily content and notifications remain separate.
