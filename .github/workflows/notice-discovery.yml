@@ -1,0 +1,26 @@
+name: Official notice discovery
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uniatlas-notice-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover unreviewed candidate links
+        run: python3 tools/ua-notice-monitor.py --output notice-candidates.json
+      - name: Retain candidate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unreviewed-notice-candidates
+          path: notice-candidates.json
+          if-no-files-found: warn
+          retention-days: 7
