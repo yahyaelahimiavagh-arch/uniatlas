@@ -25,7 +25,8 @@
         "Atatürk Havalimanı"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1A"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1A",
+      "type": "metro"
     },
     {
       "id": "M1B",
@@ -46,7 +47,8 @@
         "Kirazlı-Bağcılar"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1B"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M1B",
+      "type": "metro"
     },
     {
       "id": "M2",
@@ -72,7 +74,8 @@
         "Sanayi Mahallesi",
         "Seyrantepe"
       ],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M2"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M2",
+      "type": "metro"
     },
     {
       "id": "M3",
@@ -100,7 +103,8 @@
         "Kayaşehir Merkez"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M3"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M3",
+      "type": "metro"
     },
     {
       "id": "M4",
@@ -131,7 +135,8 @@
         "Sabiha Gökçen Havalimanı"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M4"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M4",
+      "type": "metro"
     },
     {
       "id": "M5",
@@ -163,7 +168,8 @@
         "Sultanbeyli"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M5"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M5",
+      "type": "metro"
     },
     {
       "id": "M6",
@@ -175,7 +181,8 @@
         "Boğaziçi Ü.-Hisarüstü"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M6"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M6",
+      "type": "metro"
     },
     {
       "id": "M7",
@@ -200,7 +207,8 @@
         "Mahmutbey"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M7"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M7",
+      "type": "metro"
     },
     {
       "id": "M8",
@@ -221,7 +229,8 @@
         "Parseller"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M8"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M8",
+      "type": "metro"
     },
     {
       "id": "M9",
@@ -243,7 +252,8 @@
         "Olimpiyat"
       ],
       "branch": [],
-      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M9"
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=M9",
+      "type": "metro"
     },
     {
       "id": "M11",
@@ -266,12 +276,544 @@
         "Halkalı"
       ],
       "branch": [],
-      "source": "https://www.uab.gov.tr/haberler/tuerkiye-nin-en-yeni-metro-hatti-ilk-guenuende-10-bin-21-yolcu-tasidi/"
+      "source": "https://www.uab.gov.tr/haberler/tuerkiye-nin-en-yeni-metro-hatti-ilk-guenuende-10-bin-21-yolcu-tasidi/",
+      "type": "metro"
+    },
+    {
+      "id": "T1",
+      "type": "tram",
+      "color": "#125b97",
+      "stations": [
+        "Kabataş",
+        "Fındıklı-Mimar Sinan Ü.",
+        "Tophane",
+        "Karaköy",
+        "Eminönü",
+        "Sirkeci",
+        "Gülhane",
+        "Sultanahmet",
+        "Çemberlitaş",
+        "Beyazıt-Kapalıçarşı",
+        "Laleli-İstanbul Ü.",
+        "Aksaray",
+        "Yusufpaşa",
+        "Haseki",
+        "Fındıkzade",
+        "Çapa-Şehremini",
+        "Pazartekke",
+        "Topkapı",
+        "Cevizlibağ-AÖY",
+        "Merkezefendi",
+        "Seyitnizam-Akşemsettin",
+        "Mithatpaşa",
+        "Zeytinburnu",
+        "Mehmet Akif",
+        "Merter Tekstil Merkezi",
+        "Güngören",
+        "Akıncılar",
+        "Soğanlı",
+        "Yavuzselim",
+        "Güneştepe",
+        "Bağcılar"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T1"
+    },
+    {
+      "id": "T2",
+      "type": "tram",
+      "color": "#657f7d",
+      "stations": [
+        "Taksim",
+        "Hüseyin Ağa Camii",
+        "Galatasaray Lisesi",
+        "Odakule",
+        "Beyoğlu Tünel"
+      ],
+      "branch": [],
+      "source": "https://iett.istanbul/RouteDetail?hkod=T2&routename=taksim-tunel"
+    },
+    {
+      "id": "T3",
+      "type": "tram",
+      "color": "#99562d",
+      "stations": [
+        "Kadıköy İDO",
+        "İskele Camii",
+        "Çarşı",
+        "Altıyol",
+        "Bahariye",
+        "Kilise",
+        "Moda İlkokulu",
+        "Moda",
+        "Rızapaşa",
+        "Mühürdar",
+        "Damga Sokak"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T3",
+      "loop": true
+    },
+    {
+      "id": "T4",
+      "type": "tram",
+      "color": "#dd782a",
+      "stations": [
+        "Topkapı",
+        "Fetihkapı",
+        "Vatan",
+        "Edirnekapı",
+        "Şehitlik",
+        "Demirkapı",
+        "Topçular",
+        "Rami",
+        "Uluyol Bereç",
+        "Sağmalcılar",
+        "Bosna Çukurçeşme",
+        "Ali Fuat Başgil",
+        "Taşköprü",
+        "Karadeniz",
+        "Kiptaş-Venezia",
+        "Cumhuriyet Mahallesi",
+        "50.Yıl-Baştabya",
+        "Hacı Şükrü",
+        "Yenimahalle",
+        "Sultançiftliği",
+        "Cebeci",
+        "Mescid-i Selam"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T4"
+    },
+    {
+      "id": "T5",
+      "type": "tram",
+      "color": "#7764ad",
+      "stations": [
+        "Eminönü",
+        "Küçükpazar",
+        "Cibali",
+        "Fener",
+        "Balat",
+        "Ayvansaray",
+        "Feshane",
+        "Eyüpsultan Teleferik",
+        "Eyüpsultan Devlet Hastanesi",
+        "Silahtarağa Mahallesi",
+        "Üniversite",
+        "Alibeyköy Merkez",
+        "Alibeyköy Metro",
+        "Alibeyköy Cep Otogarı"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=T5"
+    },
+    {
+      "id": "T6",
+      "type": "tram",
+      "color": "#ce777b",
+      "stations": [
+        "Sirkeci",
+        "Cankurtaran",
+        "Kumkapı",
+        "Yenikapı",
+        "Cerrahpaşa",
+        "Kocamustafapaşa",
+        "Yedikule",
+        "Kazlıçeşme"
+      ],
+      "branch": [],
+      "source": "https://www.tcddtasimacilik.gov.tr/marmaray/tr/sirkeci-kazlicesme",
+      "additionalSource": "https://istanbulrail.app/hatlar/t6"
+    },
+    {
+      "id": "F1",
+      "type": "funicular",
+      "color": "#78734e",
+      "stations": [
+        "Taksim",
+        "Kabataş"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=F1"
+    },
+    {
+      "id": "F2",
+      "type": "funicular",
+      "color": "#82794c",
+      "stations": [
+        "Karaköy",
+        "Beyoğlu Tünel"
+      ],
+      "branch": [],
+      "source": "https://iett.istanbul/icerik/tunel"
+    },
+    {
+      "id": "F3",
+      "type": "funicular",
+      "color": "#888051",
+      "stations": [
+        "Seyrantepe",
+        "Vadistanbul"
+      ],
+      "branch": [],
+      "source": "https://istanbulrail.app/istasyonlar/seyrantepe"
+    },
+    {
+      "id": "F4",
+      "type": "funicular",
+      "color": "#9d8449",
+      "stations": [
+        "Boğaziçi Ü.-Hisarüstü",
+        "Aşiyan"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=F4"
+    },
+    {
+      "id": "TF1",
+      "type": "cable",
+      "color": "#3f9c91",
+      "stations": [
+        "Maçka",
+        "Taşkışla"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=TF1"
+    },
+    {
+      "id": "TF2",
+      "type": "cable",
+      "color": "#4a9e9c",
+      "stations": [
+        "Eyüp Sultan",
+        "Piyer Loti"
+      ],
+      "branch": [],
+      "source": "https://www.metro.istanbul/Hatlarimiz/HatDetay?hat=TF2"
+    },
+    {
+      "id": "B1",
+      "type": "rail",
+      "color": "#545c65",
+      "stations": [
+        "Halkalı",
+        "Mustafa Kemal",
+        "Küçükçekmece",
+        "Florya",
+        "Florya Akvaryum",
+        "Yeşilköy",
+        "Yeşilyurt",
+        "Ataköy",
+        "Bakırköy",
+        "Yenimahalle",
+        "Zeytinburnu",
+        "Kazlıçeşme",
+        "Yenikapı",
+        "Sirkeci",
+        "Üsküdar",
+        "Ayrılık Çeşmesi",
+        "Söğütlüçeşme",
+        "Feneryolu",
+        "Göztepe",
+        "Erenköy",
+        "Suadiye",
+        "Bostancı",
+        "Küçükyalı",
+        "İdealtepe",
+        "Süreyya Plajı",
+        "Maltepe",
+        "Cevizli",
+        "Atalar",
+        "Başak",
+        "Kartal",
+        "Yunus",
+        "Pendik",
+        "Kaynarca",
+        "Tersane",
+        "Güzelyalı",
+        "Aydıntepe",
+        "İçmeler",
+        "Tuzla",
+        "Çayırova",
+        "Fatih",
+        "Osmangazi",
+        "Darıca",
+        "Gebze"
+      ],
+      "branch": [],
+      "source": "https://www.tcddtasimacilik.gov.tr/marmaray/tr/neredennereye",
+      "additionalSource": "https://metroflow.ist/hat/marmaray/",
+      "name": "Marmaray"
+    },
+    {
+      "id": "B2",
+      "type": "rail",
+      "color": "#6b737e",
+      "stations": [
+        "Halkalı",
+        "Konutbirlik",
+        "Altınşehir",
+        "Ispartakule",
+        "Bahçeşehir"
+      ],
+      "branch": [],
+      "source": "https://www.tcddtasimacilik.gov.tr/",
+      "additionalSource": "https://otobusnerede.com/istanbul/hat/marmaray2",
+      "name": "Halkalı–Bahçeşehir"
+    },
+    {
+      "id": "MB",
+      "type": "brt",
+      "color": "#9c8c2c",
+      "stations": [
+        "Beylikdüzü Sondurak (TÜYAP)",
+        "Beykent",
+        "Cumhuriyet Mahallesi",
+        "Beylikdüzü Belediye",
+        "Beylikdüzü",
+        "Güzelyurt",
+        "Haramidere",
+        "Haramidere Sanayi",
+        "Saadetdere Mahallesi",
+        "Mustafa Kemalpaşa",
+        "Cihangir – Üniversite Mahallesi",
+        "Avcılar Merkez Üniversite Kampüsü",
+        "Şükrübey",
+        "Büyükşehir Belediye Sosyal Tesisleri",
+        "Küçükçekmece",
+        "Cennet Mahallesi",
+        "Florya",
+        "Beşyol",
+        "Sefaköy",
+        "Yenibosna",
+        "Şirinevler (Ataköy)",
+        "Bahçelievler",
+        "İncirli",
+        "Zeytinburnu",
+        "Merter",
+        "Cevizlibağ",
+        "Topkapı",
+        "Bayrampaşa - Maltepe",
+        "Edirnekapı",
+        "Ayvansaray - Eyüpsultan",
+        "Halıcıoğlu",
+        "Okmeydanı",
+        "Darülaceze – PERPA",
+        "Okmeydanı Hastane",
+        "Çağlayan (Adliye)",
+        "Mecidiyeköy",
+        "Zincirlikuyu",
+        "15 Temmuz Şehitler Köprüsü",
+        "Burhaniye",
+        "Altunizade",
+        "Acıbadem",
+        "Uzunçayır",
+        "Fikirtepe",
+        "Söğütlüçeşme"
+      ],
+      "branch": [],
+      "source": "https://iett.istanbul/icerik/metrobus-hatlari/1000",
+      "additionalSource": "https://metrodurak.com/metrobus-duraklari",
+      "name": "Metrobüs"
     }
   ],
   "m11Additional": "https://metroflow.ist/en/line/m11/",
   "officialMap": "https://www.metro.istanbul/resim/resimad/agharitasi2",
   "mapRevision": null,
   "mapPortal": "https://www.metro.istanbul/YolcuHizmetleri/AgHaritalari",
-  "mapFormat": "image"
+  "mapFormat": "image",
+  "schemaVersion": 2,
+  "note": "Station directory; not live operating status. Existing metro routes retained. B2 and F3 have supplementary sources; check operator before travel.",
+  "transfers": [
+    [
+      "M1A:Yenikapı",
+      "M1B:Yenikapı",
+      "M2:Yenikapı",
+      "B1:Yenikapı",
+      "T6:Yenikapı"
+    ],
+    [
+      "M1A:Yenibosna",
+      "M9:Yenibosna",
+      "MB:Yenibosna"
+    ],
+    [
+      "M1A:Ataköy-Şirinevler",
+      "MB:Şirinevler (Ataköy)"
+    ],
+    [
+      "M1A:Bahçelievler",
+      "MB:Bahçelievler"
+    ],
+    [
+      "M1A:Bakırköy-İncirli",
+      "M3:İncirli",
+      "MB:İncirli"
+    ],
+    [
+      "M1A:Merter",
+      "MB:Merter"
+    ],
+    [
+      "M1A:Zeytinburnu",
+      "T1:Zeytinburnu",
+      "MB:Zeytinburnu"
+    ],
+    [
+      "M1B:Kirazlı-Bağcılar",
+      "M3:Kirazlı-Bağcılar"
+    ],
+    [
+      "M1B:Bağcılar Meydan",
+      "T1:Bağcılar"
+    ],
+    [
+      "M2:Levent",
+      "M6:Levent"
+    ],
+    [
+      "M2:Gayrettepe",
+      "M11:Gayrettepe",
+      "MB:Zincirlikuyu"
+    ],
+    [
+      "M2:Şişli-Mecidiyeköy",
+      "M7:Mecidiyeköy",
+      "MB:Mecidiyeköy"
+    ],
+    [
+      "M2:Taksim",
+      "F1:Taksim",
+      "T2:Taksim"
+    ],
+    [
+      "M2:Şişhane",
+      "F2:Beyoğlu Tünel",
+      "T2:Beyoğlu Tünel"
+    ],
+    [
+      "M2:Vezneciler-İstanbul Ü.",
+      "T1:Laleli-İstanbul Ü."
+    ],
+    [
+      "M2:Seyrantepe",
+      "F3:Seyrantepe"
+    ],
+    [
+      "M7:Kağıthane",
+      "M11:Kağıthane"
+    ],
+    [
+      "M7:Çağlayan",
+      "MB:Çağlayan (Adliye)"
+    ],
+    [
+      "M7:Alibeyköy",
+      "T5:Alibeyköy Metro"
+    ],
+    [
+      "M7:Karadeniz Mahallesi",
+      "T4:Kiptaş-Venezia"
+    ],
+    [
+      "M3:Mahmutbey",
+      "M7:Mahmutbey"
+    ],
+    [
+      "M3:İkitelli Sanayi",
+      "M9:İkitelli Sanayi"
+    ],
+    [
+      "M4:Kozyatağı",
+      "M8:Kozyatağı"
+    ],
+    [
+      "M4:Ayrılık Çeşmesi",
+      "B1:Ayrılık Çeşmesi"
+    ],
+    [
+      "M4:Ünalan",
+      "MB:Uzunçayır"
+    ],
+    [
+      "M4:Kadıköy",
+      "T3:İskele Camii"
+    ],
+    [
+      "M5:Dudullu",
+      "M8:Dudullu"
+    ],
+    [
+      "M5:Üsküdar",
+      "B1:Üsküdar"
+    ],
+    [
+      "M5:Altunizade",
+      "MB:Altunizade"
+    ],
+    [
+      "M6:Boğaziçi Ü.-Hisarüstü",
+      "F4:Boğaziçi Ü.-Hisarüstü"
+    ],
+    [
+      "M8:Bostancı",
+      "B1:Bostancı"
+    ],
+    [
+      "M9:Ataköy",
+      "B1:Ataköy"
+    ],
+    [
+      "M11:Halkalı",
+      "B1:Halkalı",
+      "B2:Halkalı"
+    ],
+    [
+      "T1:Kabataş",
+      "F1:Kabataş"
+    ],
+    [
+      "T1:Karaköy",
+      "F2:Karaköy"
+    ],
+    [
+      "T1:Eminönü",
+      "T5:Eminönü"
+    ],
+    [
+      "T1:Sirkeci",
+      "B1:Sirkeci",
+      "T6:Sirkeci"
+    ],
+    [
+      "T6:Kazlıçeşme",
+      "B1:Kazlıçeşme"
+    ],
+    [
+      "T1:Topkapı",
+      "T4:Topkapı",
+      "MB:Topkapı"
+    ],
+    [
+      "T1:Cevizlibağ-AÖY",
+      "MB:Cevizlibağ"
+    ],
+    [
+      "T4:Edirnekapı",
+      "MB:Edirnekapı"
+    ],
+    [
+      "T5:Eyüpsultan Teleferik",
+      "TF2:Eyüp Sultan"
+    ],
+    [
+      "B1:Küçükçekmece",
+      "MB:Küçükçekmece"
+    ],
+    [
+      "B1:Söğütlüçeşme",
+      "MB:Söğütlüçeşme"
+    ]
+  ]
 }
