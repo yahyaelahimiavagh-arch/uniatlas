@@ -18,4 +18,7 @@ try{
     expect(uaFactChoose([$invalid],'fa','all',$day,true)===null,'unknown provider rejected');
     $local=$items[0];$local['audience']='local';
     expect(uaFactChoose([$local],'fa','international',$day,true)===null,'audience gate');
+    $facts=json_decode(file_get_contents(__DIR__.'/../data/student-facts.json'),true,512,JSON_THROW_ON_ERROR);
+    $count=0;foreach($facts as $fact){if(!isset($fact['details']))continue;$count++;foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose([$fact],$locale,'all',$day)!==null,'published guide '.$fact['id'].' '.$locale);$invalid=$fact;unset($invalid['details']['fa']);expect(uaFactChoose([$invalid],'fa','all',$day)===null,'missing guide translation rejected');}
+    expect($count>=6,'six directly approved guides in rotation');
 }finally{unlink($tmp);}
