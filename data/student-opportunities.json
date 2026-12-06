@@ -1,0 +1,47 @@
+[
+  {
+    "id": "ismek-courses",
+    "category": "courses",
+    "audience": "all",
+    "source": "Enstitü İstanbul İSMEK · İBB",
+    "url": "https://enstitu.ibb.istanbul/portal/haber_detay.aspx?RegID=20360",
+    "checked": "2026-12-06",
+    "until": "2026-12-20",
+    "translations": {
+      "tr": "İSMEK’in ücretsiz yüz yüze ve uzaktan eğitimlerini keşfet. Her kursun başvuru şartlarını ve açık kontenjanını kontrol et.",
+      "en": "Explore İSMEK’s free in-person and online courses. Check each course’s eligibility and available places before applying.",
+      "fa": "دوره‌های رایگان حضوری و آنلاین İSMEK را بررسی کن. پیش از ثبت‌نام، شرایط و ظرفیت هر دوره را ببین.",
+      "ar": "استكشف دورات İSMEK المجانية الحضورية وعن بُعد، وتحقق من شروط التسجيل والمقاعد المتاحة لكل دورة."
+    }
+  },
+  {
+    "id": "github-education",
+    "category": "benefits",
+    "audience": "all",
+    "source": "GitHub Education",
+    "url": "https://github.com/education/students",
+    "checked": "2026-12-06",
+    "until": "2026-12-20",
+    "translations": {
+      "tr": "GitHub Student Developer Pack için öğrenci olarak başvurabilirsin. 13 yaş ve üzeri olman, uygun bir programa kayıtlı olman ve öğrenci durumunu belgelemen gerekir.",
+      "en": "Apply for the GitHub Student Developer Pack if you are at least 13, enrolled in an eligible degree or diploma program and can prove your student status.",
+      "fa": "برای GitHub Student Developer Pack اقدام کن؛ باید حداقل ۱۳ سال داشته باشی، در دوره تحصیلی واجد شرایط ثبت‌نام کرده باشی و وضعیت دانشجویی خود را اثبات کنی.",
+      "ar": "يمكنك التقدم لحزمة GitHub للطلاب إذا كنت في سن 13 عامًا فأكثر، ومسجلاً في برنامج دراسي مؤهل، وقادراً على إثبات صفتك الطلابية."
+    }
+  },
+  {
+    "id": "btk-learning",
+    "category": "courses",
+    "audience": "all",
+    "source": "BTK Akademi",
+    "url": "https://www.btkakademi.gov.tr/portal/news/btk-akademi-den-10-farkli-ilde-15-yeni-egitim-4002",
+    "checked": "2026-12-06",
+    "until": "2026-12-20",
+    "translations": {
+      "tr": "BTK Akademi'nin ücretsiz teknoloji eğitimlerini incele; yüz yüze programlar için şehir, tarih ve e-Devlet kayıt koşullarını kontrol et.",
+      "en": "Explore BTK Akademi’s free technology training. For in-person programs, check city, dates and e-Devlet registration requirements.",
+      "fa": "آموزش‌های رایگان فناوری BTK Akademi را بررسی کن. برای دوره‌های حضوری، شهر، تاریخ و شرایط ثبت‌نام با e-Devlet را ببین.",
+      "ar": "استكشف تدريبات BTK Akademi التقنية المجانية، وتحقق من المدينة والمواعيد ومتطلبات التسجيل عبر e-Devlet للدورات الحضورية."
+    }
+  }
+]

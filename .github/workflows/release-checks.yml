@@ -17,6 +17,7 @@ jobs:
           find public src tools tests -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/smoke.php
           php tests/notice-priority.php
+          php tests/opportunities.php
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
       - name: Notice feed and JavaScript
@@ -24,6 +25,7 @@ jobs:
           node --version
           node --check public/assets/app.js
           node tools/ua-notice-sync.mjs --check
+          node tools/ua-opportunity-sync.mjs --check
       - name: Deployment manifest integrity
         run: |
           node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("deploy/manifest.json"));for(const [p,h] of Object.entries(m.files)){if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==h)throw Error(p)}console.log("Manifest verified")'
