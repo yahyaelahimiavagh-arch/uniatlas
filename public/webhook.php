@@ -171,28 +171,28 @@ function uaFactDay(): string {return (new DateTimeImmutable('now',new DateTimeZo
 function uaFactUrl(string $url): bool {
     return filter_var($url,FILTER_VALIDATE_URL)!==false&&preg_match('~^https://(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:/|$)~iD',$url)===1;
 }
-function uaFactChoose(array $facts,string $locale,string $audience,string $day): ?array {
+function uaFactChoose(array $facts,string $locale,string $audience,string $day,bool $opportunity=false): ?array {
     if(!uaFactDate($day)||!in_array($locale,['tr','en','fa','ar'],true)||!in_array($audience,['all','local','international'],true))return null;
     $valid=[];$seen=[];
     foreach($facts as $x){
         if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,60}$/D',$x['id'])||isset($seen[$x['id']]))continue;
         if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
         if(!is_string($x['checked']??null)||!is_string($x['until']??null)||!uaFactDate($x['checked'])||!uaFactDate($x['until'])||$x['checked']>$day||$x['until']<$day)continue;
-        if(!is_string($x['url']??null)||!uaFactUrl($x['url'])||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
+        if(!is_string($x['url']??null)||!(uaFactUrl($x['url'])||($opportunity&&$x['url']==='https://github.com/education/students'))||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
         if(strlen($x['translations'][$locale])>2400||strlen($x['source'])>240)continue;
         $seen[$x['id']]=true;$valid[]=$x;
     }
     if(!$valid)return null;
     $index=(int)floor(strtotime($day.'T00:00:00Z')/86400);return $valid[$index%count($valid)];
 }
-function uaFactRead(string $locale,string $audience,string $day): ?array {
+function uaFactRead(string $locale,string $audience,string $day,bool $opportunity=false): ?array {
     $file=__DIR__.'/assets/app.js';
     if(!is_readable($file)||filesize($file)>8000000)throw new RuntimeException('Fact source unavailable');
     $js=file_get_contents($file);
-    if(!is_string($js)||preg_match_all('/^const UA_SOURCE_FACTS=(.+);$/m',$js,$m)!==1)throw new RuntimeException('Fact data missing');
+    if(!is_string($js)||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$js,$m)!==1)throw new RuntimeException('Fact data missing');
     $facts=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
     if(!is_array($facts))throw new RuntimeException('Fact data invalid');
-    return uaFactChoose($facts,$locale,$audience,$day);
+    return uaFactChoose($facts,$locale,$audience,$day,$opportunity);
 }
 
 function uaGroupMiniApp(string $route='home'): ?string {
@@ -212,9 +212,10 @@ function uaFactButtons(array $x,string $locale): array {
     if(($url=uaGroupMiniApp('topics'))!==null)$rows[]=[['text'=>'📚 '.$t[2],'url'=>$url]];
     return $rows;
 }
-function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null): array {
+function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool $opportunity=false): array {
     $t=['tr'=>['Biliyor muydunuz?','Kaynak','Son kontrol'],'en'=>['Did you know?','Source','Last checked'],'fa'=>['آیا می‌دانستید؟','منبع','آخرین بررسی'],'ar'=>['هل تعلم؟','المصدر','آخر مراجعة']][$locale];
     $h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    if($opportunity)$t[0]=['tr'=>'Bugünün öğrenci fırsatı','en'=>'Today’s student opportunity','fa'=>'فرصت دانشجویی امروز','ar'=>'فرصة الطالب اليوم'][$locale];
     $caption='✦ <b>UNIATLAS</b>  |  <i>Student Guide</i>'."\n\n".'💡 <b>'.$h($t[0]).'</b>'."\n\n".'<b>'.$h($x['translations'][$locale]).'</b>'."\n\n".'📚 <b>'.$h($t[1]).':</b> '.$h($x['source'])."\n".'📅 <b>'.$h($t[2]).':</b> <code>'.$h($x['checked']).'</code>'."\n\n".'#UniAtlas';
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
@@ -224,8 +225,8 @@ function uaFactPhoto(array $x): ?string {
     $id=$photos[$x['category']??'']??null;
     return is_int($id)?'https://images.pexels.com/photos/'.$id.'/pexels-photo-'.$id.'.jpeg?auto=compress&cs=tinysrgb&w=900':null;
 }
-function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send): void {
-    $p=uaFactPayload($x,$locale,$chat,$thread);
+function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send,bool $opportunity=false): void {
+    $p=uaFactPayload($x,$locale,$chat,$thread,$opportunity);
     $photo=uaFactPhoto($x);
     if($photo!==null&&strlen(strip_tags($p['text']))<=1024){
         $media=$p;$media['photo']=$photo;$media['caption']=$media['text'];unset($media['text'],$media['link_preview_options']);
@@ -267,11 +268,11 @@ function uaFactThread(array $m): ?int {return ($m['is_topic_message']??false)&&i
 function uaFactDiagnostic(array $m,string $text): void {
     $p=['chat_id'=>$m['chat']['id'],'text'=>$text];$thread=uaFactThread($m);if($thread!==null)$p['message_thread_id']=$thread;telegram('sendMessage',$p);
 }
-function uaFactDeliver(array $c,string $day,callable $send): string {
+function uaFactDeliver(array $c,string $day,callable $send,bool $opportunity=false): string {
     global $privateRoot;
-    $fact=uaFactRead($c['locale'],$c['audience'],$day);if($fact===null)return 'no_valid_fact';
+    $fact=uaFactRead($c['locale'],$c['audience'],$day,$opportunity);if($fact===null)return 'no_valid_fact';
     // Persist an attempt before delivery to avoid duplicate posts even if the network result is uncertain.
-    $path=$privateRoot.'/telegram-facts-delivery.json';
+    $path=$privateRoot.($opportunity?'/telegram-opportunities-delivery.json':'/telegram-facts-delivery.json');
     $fh=fopen($path,'c+');if($fh===false)throw new RuntimeException('Fact state unavailable');
     try{
         if(!flock($fh,LOCK_EX))throw new RuntimeException('Fact lock unavailable');
@@ -284,17 +285,18 @@ function uaFactDeliver(array $c,string $day,callable $send): string {
         $json=json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
         rewind($fh);if(!ftruncate($fh,0)||fwrite($fh,$json)!==strlen($json)||!fflush($fh))throw new RuntimeException('Fact state write failed');
         if(function_exists('fsync')&&!fsync($fh))throw new RuntimeException('Fact state sync failed');
-        uaSendFact($fact,$c['locale'],$c['chat_id'],$c['thread_id'],$send);
+        uaSendFact($fact,$c['locale'],$c['chat_id'],$c['thread_id'],$send,$opportunity);
         return 'sent';
     }finally{flock($fh,LOCK_UN);fclose($fh);}
 }
 function uaFactCommand(array $m,string $text,string $locale,bool $private): bool {
-    if(!preg_match('/^\/(uafactpreview|uatestid|uafact|uaapp)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
+    if(!preg_match('/^\/(uafactpreview|uaopportunitypreview|uatestid|uafact|uaopportunity|uaapp)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
     $cmd=$match[1];$locale=$match[2]??$locale;
-    if($cmd==='uafactpreview'){
+    $opportunity=in_array($cmd,['uaopportunity','uaopportunitypreview'],true);
+    if($cmd==='uafactpreview'||$cmd==='uaopportunitypreview'){
         if(!$private)return true;
-        $x=uaFactRead($locale,'all',uaFactDay());
-        if($x)uaSendFact($x,$locale,(int)$m['chat']['id'],null,'telegram');else uaFactDiagnostic($m,'UniAtlas: no current verified fact.');
+        $x=uaFactRead($locale,'all',uaFactDay(),$opportunity);
+        if($x)uaSendFact($x,$locale,(int)$m['chat']['id'],null,'telegram',$opportunity);else uaFactDiagnostic($m,'UniAtlas: no current verified fact.');
         return true;
     }
     if($private||!uaFactAdmin($m))return true;
@@ -302,7 +304,7 @@ function uaFactCommand(array $m,string $text,string $locale,bool $private): bool
     $c=uaFactConfig();
     if(!$c||!$c['manual_enabled']||$c['chat_id']!==$m['chat']['id']||$c['thread_id']!==uaFactThread($m))return true;
     if($cmd==='uaapp'){uaGroupLaunch($m,$c['locale']);return true;}
-    $result=uaFactDeliver($c,uaFactDay(),'telegram');
+    $result=uaFactDeliver($c,uaFactDay(),'telegram',$opportunity);
     if($result!=='sent')uaFactDiagnostic($m,$result==='already_attempted'?'UniAtlas: today has already been attempted.':'UniAtlas: no current verified fact.');
     return true;
 }

@@ -178,3 +178,6 @@ Previous alpha.32 CI run 47679690419 succeeded. Added five official source index
 
 ### 2026-12-06 — Alpha.32 CI and repeat-command acceptance
 Final expanded PR #3 CI run 47679906435 passed PHP syntax/smoke/priority tests, monitor fixtures, JavaScript/feed checks and manifest integrity. Merged to main at d1f13a44d4da68beb21afecb379ccfce2fa40f47. Owner screenshot at 20:35 Istanbul shows /uafact and /uanotice repeat attempts blocked in the same test topic. Screenshot does not establish alpha.32 hosting or scheduled delivery. Live deploy, next-day Cron and real discovery artifact remain pending; no production-group retarget.
+
+### 2026-12-06 — Alpha.32 promoted; student opportunity candidate
+Alpha.32 merged to deploy via PR #4 (71ddea1ec47a815d746e5a3dc3671d443c716508); live Hostinger version could not be independently read. Student opportunity candidate adds three provider-linked records (İSMEK, GitHub Education, BTK Akademi), four locales, explicit review cutoff 2026-12-20 (not a registration deadline), shared Istanbul-day selection and manual test-topic /uaopportunity plus private /uaopportunitypreview. No automatic opportunity posting yet; existing test destination and schedules unchanged. Eligibility and availability must be checked at source. CI, deployment and live test pending. Events/deadlines and automatic opportunities remain open.
