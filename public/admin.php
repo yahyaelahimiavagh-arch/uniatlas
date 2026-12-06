@@ -26,6 +26,19 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
     if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Invalid request');}
     $action=$_POST['action']??'';
     if($action==='logout'){$_SESSION=[];session_destroy();setcookie(session_name(),'', ['expires'=>time()-3600,'path'=>'/admin.php','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);go();}
+    if(in_array($action,['publish_review','archive_article'],true)){
+        if(!isset($_SESSION['owner'])){http_response_code(403);exit('Sign in required');}
+        $_SESSION['seen']=$now;
+        $p=$_POST['password']??null;
+        if(!throttle($root)||!is_string($p)||strlen($p)>128||!password_verify($p,$auth['hash'])){$_SESSION['studio_notice']='Password confirmation failed or temporarily limited.';header('Location: admin.php#review',true,303);exit;}
+        try{
+            require $root.'/src/catalog.php';require $root.'/src/studio-review.php';
+            $id=$action==='publish_review'?studioPublish(uaDatabase(),$_POST):studioArchive(uaDatabase(),$_POST);
+            $_SESSION['studio_notice']=$action==='publish_review'?'Verified revision published in public API.':'Article archived. History retained.';
+        }catch(InvalidArgumentException $ex){$_SESSION['studio_notice']=$ex->getMessage();}
+        catch(Throwable $ex){$_SESSION['studio_notice']='Operation failed. No publication confirmed.';error_log('UniAtlas Studio review operation failed');}
+        header('Location: admin.php#review',true,303);exit;
+    }
     if(in_array($action,['save_draft','submit_review'],true)){
         if(!isset($_SESSION['owner'])){http_response_code(403);exit('Sign in required');}
         $_SESSION['seen']=$now;
@@ -53,4 +66,5 @@ textarea,select{display:block;width:100%;font:inherit;color:inherit;background:w
 <?php if(!$logged):?><section class="panel login"><h1>Welcome to Studio</h1><p>Private administrator access.</p><?php if($error):?><p class="error" role="alert"><?=e($error)?></p><?php endif;?><form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><label for="password">Access password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128"><button name="action" value="login">Sign in</button></form></section>
 <?php else:?><section class="hero"><small style="color:#b8e8de">M03 · ARTICLE STUDIO</small><h1>Knowledge base overview</h1><p>Live database · Draft editorial workspace</p></section><?php if($dbError):?><p class="panel error">Database unavailable. No fallback data is shown.</p><?php else:?><section class="grid"><?php foreach(['categories'=>'Categories','category_translations'=>'Translations','sources'=>'Sources','articles'=>'Articles','published'=>'Published status'] as $k=>$title):?><div class="stat"><small><?=e($title)?></small><strong><?=e($stats[$k])?></strong></div><?php endforeach;?></section><?php if(isset($_SESSION['studio_notice'])):?><p class="panel" role="status"><?=e($_SESSION['studio_notice'])?></p><?php unset($_SESSION['studio_notice']);endif;?>
 <?php try{require $root.'/src/studio-editor.php';studioRenderEditor($db,$categories);}catch(Throwable $ex){echo '<p class="panel error">Editor unavailable.</p>';}?>
-<h2>Enabled categories & sources</h2><?php foreach($categories as $c):?><details><summary><?=e($c['icon'].' '.$c['title']['en'])?> · <?=count($c['sources'])?> sources</summary><p><?=e($c['id'].' · '.$c['audience'].' · '.$c['review_status'])?></p><dl><?php foreach(LANGUAGES as $l):?><dt><?=e(strtoupper($l))?></dt><dd dir="auto"><?=e($c['title'][$l])?></dd><?php endforeach;?></dl><?php foreach($c['sources'] as $s):?><p><?=e($s['name'])?><br><span class="source"><?=e($s['url'])?></span></p><?php endforeach;?></details><?php endforeach;?><?php endif;?><footer>Draft and review workspace. Public approval and publishing are not enabled.</footer><?php endif;?></main></body></html>
+<?php try{require $root.'/src/studio-review.php';studioRenderReview($db);}catch(Throwable $ex){echo '<p class="panel error">Review workspace unavailable.</p>';}?>
+<h2>Enabled categories & sources</h2><?php foreach($categories as $c):?><details><summary><?=e($c['icon'].' '.$c['title']['en'])?> · <?=count($c['sources'])?> sources</summary><p><?=e($c['id'].' · '.$c['audience'].' · '.$c['review_status'])?></p><dl><?php foreach(LANGUAGES as $l):?><dt><?=e(strtoupper($l))?></dt><dd dir="auto"><?=e($c['title'][$l])?></dd><?php endforeach;?></dl><?php foreach($c['sources'] as $s):?><p><?=e($s['name'])?><br><span class="source"><?=e($s['url'])?></span></p><?php endforeach;?></details><?php endforeach;?><?php endif;?><footer>Manual verification and publication workspace. No automatic Telegram posts.</footer><?php endif;?></main></body></html>
