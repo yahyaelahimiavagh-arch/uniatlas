@@ -34,18 +34,18 @@ function mount(target,locale,data,bundle,onStation){
  const stage=E('div',undefined,'om-stage'),img=E('img',undefined,'om-image'),overlay=E('div',undefined,'om-overlay');
  img.alt=t[0];img.draggable=false;img.referrerPolicy='no-referrer';stage.append(img,overlay);view.append(stage);
  const chooser=E('div',undefined,'om-chooser');chooser.hidden=true;chooser.setAttribute('role','region');
- const download=link(t[6]+' ↗',data.officialMap),official=link(t[13]+' ↗',data.officialMap);
+ const download=link('↓ '+t[6],data.officialMap),official=link(t[13]+' ↗',data.officialMap);download.classList.add('ua-map-download');
  const fullButton=button(t[4],()=>toggleFull());
  tools.append(button('−',()=>zoomAt(zoom/1.5), 'tx-button om-zoom'),button('+',()=>zoomAt(zoom*1.5),'tx-button om-zoom'),button(t[3],()=>{zoomAt(1);view.scrollLeft=0;view.scrollTop=0}),fullButton,download,official);
  tools.children[0].setAttribute('aria-label',t[2]);tools.children[1].setAttribute('aria-label',t[1]);
  const missingHost=E('div',undefined,'om-chooser');missingHost.hidden=true;missingHost.setAttribute('role','region');missingHost.setAttribute('aria-label',missingLabels[locale]||missingLabels.en);
- status.setAttribute('role','status');box.append(title,tools,help,view,status,coverage,chooser,missingHost);target.append(box);
+ const meta=E('details',undefined,'ua-map-meta');meta.append(E('summary',t[12]),coverage,help,missingHost);status.setAttribute('role','status');box.append(title,view,tools,status,chooser,meta);target.append(box);
  function toggleFull(force){full=typeof force==='boolean'?force:!full;box.classList.toggle('om-full',full);fullButton.textContent=full?t[5]:t[4];requestAnimationFrame(()=>layout());if(full)view.focus({preventScroll:true})}
  box.addEventListener('keydown',e=>{if(e.key==='Escape'&&full){e.preventDefault();toggleFull(false)}});
  function filtered(){return points.filter(p=>filter?p.line===filter:!groupType||byId.get(p.line).type===groupType)}
  function currentTotal(){return data.lines.filter(l=>filter?l.id===filter:!groupType||l.type===groupType).reduce((n,l)=>n+new Set([...l.stations,...l.branch]).size,0)}
  function drawPins(){
-   const pp=filtered();const n=currentTotal();coverage.textContent=t[12]+': '+pp.length+' / '+n+(pp.length<n?' · '+t[14]:'');
+   const pp=filtered();const n=currentTotal();coverage.textContent=t[12]+': '+pp.length+' / '+n+(pp.length<n?' · '+t[14]:'');meta.firstChild.textContent=t[12]+' · '+pp.length+' / '+n;
    const covered=new Set(pp.map(p=>p.line+':'+p.station));
    const missing=valid?data.lines.filter(l=>filter?l.id===filter:!groupType||l.type===groupType).flatMap(l=>[...new Set([...l.stations,...l.branch])].filter(s=>!covered.has(l.id+':'+s)).map(station=>({line:l.id,station}))):[];
    missingHost.replaceChildren();missingHost.hidden=!missing.length;
