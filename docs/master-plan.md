@@ -1,5 +1,5 @@
 # UniAtlas — Master plan
-Version 1.5 · 2026-12-06 · GitHub-first editorial workflow, no admin UI requirement (not a release)
+Version 1.6 · 2026-12-06 · GitHub-first editorial workflow, no admin UI requirement (not a release)
 
 Latest release work: alpha.36 direct guide publication; alpha.35 is the preceding deployed release. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
  
@@ -15,7 +15,7 @@ Owner decision: no dedicated admin panel is required. GitHub is the durable sour
 - [ ] Add urgent/important/normal priority, approved urgent delivery independent of daily digest, student opportunities and verified event/deadline digest. Reuse existing CLI and data sources; no new topics without owner approval.
 
 ### B. Content and public web
-- [ ] Convert existing guides into source-checked, directly published test-bot content without individual owner approval. Six guides included in alpha.36 rotation; remaining guides require source checks. Public article API publication remains a separate task. Add only missing essentials toward 40–60 approved guides for broad launch.
+- [ ] Convert existing guides into source-checked, directly published test-bot content without individual owner approval. Six guides included in alpha.36 rotation; remaining guides require source checks. All 32 guides prepared for public API and bot access in alpha.37; verify CI and live availability. Add only missing essentials toward 40–60 approved guides for broad launch.
 - [ ] Reconcile 61 initial university records with YÖK and verify key official links and campuses; do not invent missing fields.
 - [ ] Verify official dates, eligibility and expiry; keep personal countdowns separate.
 - [ ] Run one consolidated PHP/API/DB, publication gate, backup/restore, mobile/desktop/RTL, map/forms/search/Mini App and scheduler acceptance check. Preserve exact release evidence; fix blocking defects only.
@@ -31,7 +31,7 @@ Owner decision: no dedicated admin panel is required. GitHub is the durable sour
 
 ### Operating rules
 - Work together in chat; record decisions, reviewed content, checklist status and source metadata in GitHub.
-- Keep draft/review/approval/publication states and audit trail in versioned files or existing database. Owner authorizes direct publication to the existing test Telegram destination after source and translation checks; no per-item owner approval or draft staging is required. Record source, check date, language, eligibility and expiry. Corrections follow publication. Do not label unchecked legal guidance or translations as verified. Public article API and main-group rollout retain their separate safeguards. Use validated, idempotent CLI/import procedures with rollback where necessary; do not bypass the existing publication gate. Any new write path must be authenticated or private CLI-only.
+- Keep draft/review/approval/publication states and audit trail in versioned files or existing database. Owner authorizes direct publication to the existing test Telegram destination after source and translation checks; no per-item owner approval or draft staging is required. Record source, check date, language, eligibility and expiry. Corrections follow publication. Do not label unchecked legal guidance or translations as verified. Owner authorizes public read access to the entire existing guide collection and content archives; group broadcast destination remains unchanged. Keep private configuration, authentication, expiry and correction controls. Use validated, idempotent CLI/import procedures with rollback where necessary; do not bypass the existing publication gate. Any new write path must be authenticated or private CLI-only.
 - Owner handles private settings, Cron and production rollout approval. Assistant handles research, repository changes, tests and release preparation where tools permit. Do not assume authenticated hosting access or background execution.
 - Keep existing Studio code and database intact until an equivalent secure workflow has been tested. No runtime or credential changes in this plan revision.
 - No new paid services, cosmetic refactors or duplicate management interface before launch.
@@ -193,3 +193,6 @@ CI run 47687072991 passed; PR #7 merged to main and PR #8 to deploy (ab466e83055
 
 ### 2026-12-06 — Alpha.35 content value candidate
 Expanded the shared daily fact dataset from 7 to 12 with official e-Devlet services: address certificate, higher education graduation document, criminal record, mobile lines, consumer arbitration application. Expanded opportunities from 3 to 5 with İPA library study-space information and National Internship Program official discovery route (not an active call). Four new four-language guide drafts in content-review/student-guides-extra-2026-12-06.json; total 32 draft guides across two bundles, not imported or published. Added facts data sync and CI validation, no scheduler or private setting changes. Source review for new short cards based on official public pages on 6 Dec, not authenticated individual service access. Existing article approval gates retained. Weekly calendar digest deferred to a separate release; full draft review and import pending. Alpha.35 CI and deployment pending.
+
+### Alpha.37 — Public guide library and archives (owner approval)
+All 32 existing guide texts available in four languages via repository-curated public feed, existing article API and paginated private bot menu, alongside DB-published guides. Public facts/opportunities archives expose individual current records; official notices and calendar accessible without admin commands. Sources rechecked in public pages, and sensitive guidance includes an individual eligibility caveat. Account-specific forms were not accessed. Source snapshots expire on 2027-01-05 pending review. No database migration, secret changes, group retarget, or new Cron. Live host verification remains separate.
