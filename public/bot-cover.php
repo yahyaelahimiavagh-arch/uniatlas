@@ -217,44 +217,124 @@ function uaCoverMotif($im,string $category,int $cx,int $cy,int $color): void {
 function uaCoverCapabilities(string $locale): array {
     return ['GD'=>function_exists('imagecreatetruecolor')&&function_exists('imagejpeg'), 'FreeType'=>function_exists('imagettftext')&&function_exists('imagettfbbox'), 'Font'=>uaCoverFont(in_array($locale,['fa','ar'],true))!==null, 'cURL upload'=>class_exists('CURLFile')];
 }
-function uaCoverRender(array $meta,?callable $fetch=null): ?string {
-    if(!function_exists('imagecreatetruecolor')||!function_exists('imagettftext')||!function_exists('imagettfbbox')||!class_exists('CURLFile'))return null;
-    $rtl=in_array($meta['locale'],['fa','ar'],true);$font=uaCoverFont($rtl);if($font===null)return null;
-    $w=1200;$h=675;$im=imagecreatetruecolor($w,$h);if(!$im)return null;$temp=null;
+// The original brand is rasterized from repository-owned SVG at build time.
+function uaCoverBrand() {
+    $file=__DIR__.'/assets/cover-packs/runtime-brand.json';
     try{
-        $navy=imagecolorallocate($im,9,20,45);imagefill($im,0,0,$navy);
-        $photo=($fetch??'uaCoverFetch')(uaCoverPhotoId($meta['category']));
-        $bg=is_string($photo)?@imagecreatefromstring($photo):false;
-        if($bg){
-            $sw=imagesx($bg);$sh=imagesy($bg);$ratio=max($w/$sw,$h/$sh);$cw=(int)round($w/$ratio);$ch=(int)round($h/$ratio);
-            imagecopyresampled($im,$bg,0,0,(int)(($sw-$cw)/2),(int)(($sh-$ch)/2),$w,$h,$cw,$ch);imagedestroy($bg);
-        }else{
-            for($x=0;$x<$w;$x+=8){$t=$x/$w;$col=imagecolorallocate($im,(int)(14+22*$t),(int)(28+44*$t),(int)(61+62*$t));imagefilledrectangle($im,$x,0,$x+7,$h,$col);}
-            for($i=0;$i<6;$i++)imageellipse($im,$rtl?265:935,335,340+$i*52,340+$i*52,imagecolorallocatealpha($im,121,193,255,101));
-            uaCoverMotif($im,$meta['category'],$rtl?265:935,335,imagecolorallocatealpha($im,204,232,255,25));
+        if(!is_file($file)||filesize($file)>100000)return false;
+        $raw=file_get_contents($file);if(!is_string($raw))return false;
+        $j=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
+        if(($j['version']??null)!==1||!is_string($j['png']??null)||!is_string($j['sha256']??null))return false;
+        $bytes=base64_decode($j['png'],true);
+        if(!is_string($bytes)||!hash_equals($j['sha256'],hash('sha256',$bytes)))return false;
+        $size=@getimagesizefromstring($bytes);if(!$size||$size[0]!==181||$size[1]!==63||$size[2]!==IMAGETYPE_PNG)return false;
+        return @imagecreatefromstring($bytes);
+    }catch(Throwable $e){return false;}
+}
+function uaCoverRound($im,int $x,int $y,int $w,int $h,int $r,int $c): void {
+    imagefilledrectangle($im,$x+$r,$y,$x+$w-$r,$y+$h,$c);
+    imagefilledrectangle($im,$x,$y+$r,$x+$w,$y+$h-$r,$c);
+    foreach([[$x+$r,$y+$r],[$x+$w-$r,$y+$r],[$x+$r,$y+$h-$r],[$x+$w-$r,$y+$h-$r]] as [$a,$b])imagefilledellipse($im,$a,$b,2*$r,2*$r,$c);
+}
+function uaCoverPalette(array $m): array {
+    $p=['fact'=>['F3F7FF','DFEAFB','224E93','4287EC'],'guide'=>['F3F7FF','E2E9FA','304D88','769BE9'],'opportunity'=>['F1FAF7','D9F0E7','185F4E','36AD86'],'notice'=>['F5F7FB','E3EAF5','1C3454','BE9449'],'important'=>['FFF8EF','FDE8CD','935322','E9A14D'],'urgent'=>['FFF2F2','FADDDD','9C2838','E16A74'],'calendar'=>['F7F4FF','E9E0FA','594397','9775DE'],'living'=>['EFFAF9','D4EFEC','17636A','269B99']];
+    $v=$m['variant'];if(in_array($v,['fact','guide'],true)&&in_array($m['category'],['living','health','transport','rights','residence'],true))$v='living';
+    return $p[$v]??$p['guide'];
+}
+function uaCoverArtwork($im,array $m,int $x,int $y,int $panel,int $ink,int $accent,int $white,int $soft): void {
+    // Coordinates stay in the 430 x 430 artwork area; all vectors are local.
+    $r=static function($a,$b,$w,$h,$c,$rad=14)use($im,$x,$y){uaCoverRound($im,$x+$a,$y+$b,$w,$h,$rad,$c);};
+    $line=static function($a,$b,$c,$d,$color,$th=7)use($im,$x,$y){imagesetthickness($im,$th);imageline($im,$x+$a,$y+$b,$x+$c,$y+$d,$color);imagesetthickness($im,1);};
+    $circle=static function($a,$b,$d,$c)use($im,$x,$y){imagefilledellipse($im,$x+$a,$y+$b,$d,$d,$c);};
+    $check=static function($a,$b)use($circle,$line,$accent,$white){$circle($a,$b,78,$accent);$line($a-17,$b,$a-4,$b+13,$white);$line($a-4,$b+13,$a+20,$b-16,$white);};
+    $motif=$m['motif']??'document';
+    if($motif==='sim'){
+        $r(60,33,180,350,$ink,28);$r(72,52,156,311,$white,20);$r(122,65,56,8,$ink,4);
+        foreach([105,172,239] as $a){$r(88,$a,124,48,$soft);$circle(109,$a+24,20,$accent);$r(127,$a+17,62,8,$accent,4);}
+        $r(244,130,119,164,imagecolorallocate($im,255,197,104),15);$r(267,158,73,89,imagecolorallocate($im,225,156,53),10);
+        foreach([284,306,328] as $a)$line($a,159,$a,247,$ink,2);
+        $check(327,319);
+    }elseif(in_array($motif,['medical','emergency','exam','calendar'],true)){
+        $r(65,65,294,289,$white,25);$r(65,65,294,82,$accent,22);$r(122,49,17,45,$ink,7);$r(286,49,17,45,$ink,7);
+        for($i=0;$i<3;$i++)for($j=0;$j<4;$j++)$r(95+$j*61,173+$i*49,32,32,$soft,7);
+        $circle(322,313,106,$accent);$line(293,313,351,313,$white,12);if(in_array($motif,['medical','emergency'],true))$line(322,284,322,342,$white,12);else $line(322,313,342,293,$white,9);
+    }elseif(in_array($motif,['code','design','learning'],true)){
+        $r(42,78,346,246,$ink,22);$r(59,95,312,210,$white,12);$r(25,325,380,30,$accent,12);
+        $line(152,156,112,196,$accent,10);$line(112,196,152,235,$accent,10);$line(279,156,319,196,$accent,10);$line(319,196,279,235,$accent,10);$line(235,143,194,249,$ink,10);
+    }elseif($motif==='transport'){
+        $r(79,58,272,288,$ink,38);$r(105,93,220,113,$white,18);$r(105,226,220,44,$accent,9);$circle(130,299,36,$white);$circle(300,299,36,$white);$line(148,345,94,390,$ink,11);$line(282,345,336,390,$ink,11);
+    }elseif(in_array($motif,['career','graduation','scholarship','student'],true)){
+        $r(57,92,316,244,$ink,25);$r(160,57,110,67,$accent,17);$r(57,160,316,38,$accent,10);$r(194,167,42,36,$white,8);$check(335,321);
+    }else{
+        $r(82,40,232,335,$white,24);$r(110,80,120,20,$accent,8);foreach([141,183,225,267] as $i)$r(110,$i,165,11,$soft,5);
+        $check(313,310);
+    }
+}
+// Balanced title wrapping for the bounded, local GD renderer. Prefer no orphan words.
+function uaCoverRuntimeTitle(string $title,string $font,bool $rtl,int $width): ?array {
+    $words=preg_split('/\s+/u',trim($title),-1,PREG_SPLIT_NO_EMPTY)?:[];
+    if(!$words||count($words)>90)return null;
+    for($size=54;$size>=23;$size-=2){
+        $memo=[];$n=count($words);
+        $solve=function(int $i,int $left)use(&$solve,&$memo,$n,$words,$size,$font,$rtl,$width){
+            if($i===$n)return [0,[]];if(!$left)return [INF,[]];
+            $key=$i.':'.$left;if(isset($memo[$key]))return $memo[$key];$best=[INF,[]];$part='';
+            for($j=$i;$j<$n;$j++){
+                $part.=$j===$i?$words[$j]:' '.$words[$j];$used=uaCoverMeasure($part,$size,$font,$rtl);if($used>$width)break;
+                [$cost,$rest]=$solve($j+1,$left-1);if(!is_finite($cost))continue;
+                $orphan=$j===$i&&$n>1&&$used<$width*.48?4:0;
+                $score=$cost+(1-$used/$width)**2+$orphan+.22;if($score<$best[0])$best=[$score,array_merge([$part],$rest)];
+            }return $memo[$key]=$best;
+        };
+        [$cost,$lines]=$solve(0,3);if(is_finite($cost)&&count($lines)*($size*1.65)<=280&&$cost<4)return [$size,$lines];
+    }
+    for($size=24;$size>=18;$size-=2){$lines=uaCoverLines($title,$size,$font,$rtl,$width);if(count($lines)<=4&&max(array_map(fn($l)=>uaCoverMeasure($l,$size,$font,$rtl),$lines)?:[0])<=$width)return [$size,$lines];}
+    return null;
+}
+function uaCoverRender(array $meta,?callable $fetch=null): ?string {
+    // Retained argument for backwards-compatible tests; the renderer never requests external images.
+    if(in_array(false,uaCoverCapabilities($meta['locale']),true))return null;
+    $rtl=in_array($meta['locale'],['fa','ar'],true);$font=uaCoverFont($rtl);if($font===null)return null;
+    $im=imagecreatetruecolor(1200,675);if(!$im)return null;$temp=null;$logo=false;
+    try{
+        $logo=uaCoverBrand();if(!$logo)return null;
+        $hex=static fn($s)=>imagecolorallocate($im,hexdec(substr($s,0,2)),hexdec(substr($s,2,2)),hexdec(substr($s,4,2)));
+        [$bg,$panel,$ink,$accent]=array_map($hex,uaCoverPalette($meta));$white=$hex('FFFFFF');$soft=$hex('C6D5E9');$titleColor=$hex('152D4B');
+        imagefill($im,0,0,$bg);imagealphablending($im,true);imagecopy($im,$logo,47,25,0,0,181,63);
+        $ix=$rtl?47:679;$ax=$rtl?1144:55;$width=580;$variant=$meta['variant'];
+        if(in_array($variant,['notice','important','urgent'],true)){uaCoverRound($im,$ix,123,474,460,28,$ink);uaCoverRound($im,$ix+18,141,438,424,24,$panel);imagefilledrectangle($im,47,92,1153,98,$accent);}
+        elseif($variant==='opportunity'){imagefilledellipse($im,$ix+237,350,474,474,$panel);}
+        else{uaCoverRound($im,$ix,110,474,485,32,$panel);}
+        uaCoverArtwork($im,$meta,$ix+22,132,$panel,$ink,$accent,$white,$soft);
+        if(!in_array($variant,['fact','guide'],true)){
+            $label=$meta['label'];$lw=uaCoverMeasure($label,19,$font,$rtl)+32;if($lw<=$width){$lx=$rtl?$ax-$lw:$ax;uaCoverRound($im,$lx,129,$lw,47,15,$panel);uaCoverText($im,$label,19,$rtl?$ax-16:$ax+16,160,$ink,$font,$rtl);}
         }
-        imagealphablending($im,true);
-        for($x=0;$x<$w;$x+=6){$t=($rtl?$x:($w-$x))/$w;$alpha=(int)(100-93*min(1,$t*1.4));$c=imagecolorallocatealpha($im,8,18,39,$alpha);imagefilledrectangle($im,$x,0,$x+5,$h,$c);}
-        $white=imagecolorallocate($im,255,255,255);$soft=imagecolorallocate($im,211,227,248);
-        $rgb=['fact'=>[80,220,235],'opportunity'=>[106,235,162],'notice'=>[255,210,100],'urgent'=>[255,120,120],'important'=>[255,210,100],'calendar'=>[178,174,255],'guide'=>[80,220,235]][$meta['variant']]??[80,220,235];
-        $accent=imagecolorallocate($im,...$rgb);
-        $anchor=$rtl?1128:72;$textWidth=730;
-        // Brand remains LTR in every locale.
-        imagettftext($im,22,0,72,62,$white,$font,'UNIATLAS');
-        imagefilledrectangle($im,72,76,124,81,$accent);
-        uaCoverText($im,$meta['label'],24,$anchor,148,$accent,$font,$rtl);
-        $size=56;$lines=[];
-        for(;$size>=28;$size-=3){$lines=uaCoverLines($meta['title'],$size,$font,$rtl,$textWidth);if(count($lines)<=4&&count($lines)*(int)round($size*1.8)<=330&&max(array_map(fn($l)=>uaCoverMeasure($l,$size,$font,$rtl),$lines)?:[0])<=$textWidth)break;}
-        if(count($lines)>4){$lines=array_slice($lines,0,4);$lines[3].='…';}
-        $size=max(28,$size);$lineHeight=(int)round($size*1.8);$y=235;
-        foreach($lines as $line){uaCoverText($im,$line,$size,$anchor,$y,$white,$font,$rtl);$y+=$lineHeight;}
-        if($meta['more']!=='')uaCoverText($im,$meta['more'],20,$anchor,min(550,$y+15),$soft,$font,$rtl);
-        imagefilledrectangle($im,72,598,1128,601,$accent);
-        imagettftext($im,16,0,72,638,$soft,$font,'ISTANBUL  /  STUDENT GUIDE');
+        $layout=uaCoverRuntimeTitle($meta['title'],$font,$rtl,$width);if($layout===null)return null;
+        [$size,$lines]=$layout;$lh=(int)round($size*1.55);$center=in_array($variant,['fact','guide'],true)?335:365;
+        $baseline=(int)round($center-(count($lines)-1)*$lh/2+$size*.42);
+        foreach($lines as $line){uaCoverText($im,$line,$size,$ax,$baseline,$titleColor,$font,$rtl);$baseline+=$lh;}
+        $source=$meta['source']??'';if($source!==''){
+            $ss=17;while($ss>12&&uaCoverMeasure($source,$ss,$font,$rtl)>$width)$ss--;
+            $sl=uaCoverLines($source,$ss,$font,$rtl,$width);
+            if(count($sl)<=2)foreach($sl as $i=>$line)uaCoverText($im,$line,$ss,$ax,552+$i*27,$ink,$font,$rtl);
+        }
+        imagefilledrectangle($im,50,637,1150,641,$accent);
         $temp=tempnam(sys_get_temp_dir(),'ua-cover-');if($temp===false)return null;
-        if(!imagejpeg($im,$temp,88)||filesize($temp)>5000000){@unlink($temp);return null;}
-        return $temp;
-    }catch(Throwable $e){if(is_string($temp))@unlink($temp);return null;}finally{imagedestroy($im);}
+        if(!imagejpeg($im,$temp,89)||filesize($temp)>5000000){@unlink($temp);return null;}return $temp;
+    }catch(Throwable $e){if(is_string($temp))@unlink($temp);return null;}finally{if($logo)imagedestroy($logo);imagedestroy($im);}
+}
+// Only collapse a curated duplicate when the exact previously reviewed text matches.
+function uaFactCaptionParts(array $x,string $locale): array {
+    $summary=trim($x['translations'][$locale]);$body=is_string($x['details'][$locale]??null)?trim($x['details'][$locale]):'';
+    $known=[
+        'fa'=>['از بخش Mobil Hat Sorgulama در e-Devlet می‌توانی سیم‌کارت‌های ثبت‌شده به نام خود را بررسی کنی.','با حساب خود وارد خدمت Mobil Hat Sorgulama در e-Devlet شو. خطوط ثبت‌شده به نامت را بررسی کن. اگر خط ناشناسی مشاهده کردی با پشتیبانی رسمی اپراتور تماس بگیر. رمز عبور یا کد پیامکی را با کسی به اشتراک نگذار.'],
+        'en'=>['Use the Mobile Line Inquiry service on e-Devlet to check lines registered in your name.', "Sign in to the Mobile Line Inquiry service on e-Devlet with your own account. Review the lines registered in your name. If you see an unfamiliar line, contact the provider's official customer service. Never share passwords or SMS verification codes."],
+        'tr'=>["Adına kayıtlı mobil hatları e-Devlet'teki Mobil Hat Sorgulama hizmetinden kontrol edebilirsin.","e-Devlet'teki Mobil Hat Sorgulama hizmetine kendi hesabınla giriş yap. Adına kayıtlı hatları incele. Tanımadığın bir hat görürsen operatörün resmi müşteri hizmetleriyle iletişim kur. Şifre veya SMS doğrulama kodunu kimseyle paylaşma."],
+        'ar'=>['يمكنك التحقق من خطوط الهاتف المسجلة باسمك عبر خدمة الاستعلام عن الخطوط المحمولة في e-Devlet.','سجل الدخول بحسابك إلى خدمة الاستعلام عن الخطوط المحمولة في e-Devlet. راجع الخطوط المسجلة باسمك، وإذا وجدت خطاً لا تعرفه فاتصل بخدمة العملاء الرسمية للمشغل. لا تشارك كلمة المرور أو رمز التحقق.']
+    ];
+    if(($x['id']??'')==='mobile-lines'&&($known[$locale]??null)===[$summary,$body])return [$body,''];
+    if($body!==''&&str_starts_with($body,$summary))$body=trim(substr($body,strlen($summary)));
+    return [$summary,$body];
 }
 function uaCoverCaptionFits(string $html): bool {
     $plain=html_entity_decode(strip_tags($html),ENT_QUOTES|ENT_HTML5,'UTF-8');

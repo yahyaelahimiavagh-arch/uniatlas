@@ -18,11 +18,11 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "c483800ebac93aa219e8f9263da1228dd1325e9b084003831aa834c55002104f",
-        "public/version.json": "aa8da53f1ba80f5385d7ea550434e7143477e64bf9aab59cb4ecd7081814fc14",
-        "public/webhook.php": "544a7443baa667b246a6e4d6cf9fb72683c4e1835c3134cfbe40b828ec231c83",
+        "public/version.json": "a7dec846f82e9761c96a73cbca19e3ec9bd4ccdf83a930c79dac0701931bda03",
+        "public/webhook.php": "67596a3e11cdf6efc4e1373e4a57e1f8e839b3c38c5c8044e80c36454e2daa07",
         "public/guide-feed.php": "bc97566697bc2ab1a3efc503f834456ee42d7725f78a18500df4cdaed15cf12a",
         "public/api/v1/articles.php": "9d9e1a0892c432d72d03e361db4c54c0706b6291f2f9294503b34354d578934a",
-        "public/bot-cover.php": "332ea16d812a7694238b833ea74b3152c4632233e51d0af6799d7a22e97ab7ca",
+        "public/bot-cover.php": "daf3f492b40d062f7673cafcbbec5cee739c5167b2933c0f30a997c2f50638b9",
         "public/assets/cover-packs/pack-000.json": "6756b625d69592e2b3f28c7008f7dbe3025832eee6266fcf26f3f9b932cae33b",
         "public/assets/cover-packs/pack-001.json": "55190df1f3e9d0b54b1e3ac6223a7684b26dbcb5aa3ad1d0469542889450155c",
         "public/assets/cover-packs/pack-002.json": "ec3ef8c9ffcb904121dba7cda7c0dd642cd8194a3a389863c2056c6a63d6b4f3",
@@ -35,6 +35,7 @@
         "public/assets/cover-packs/pack-009.json": "cb33b963cca77a0a16523d4ae6adbcdf3b1fdc21ad0c332758f0f20c45146d0a",
         "public/assets/cover-packs/pack-010.json": "6607de52b201df03a58e299e76f9ce6286900e3f2f426edd412a4ef3f7944745",
         "public/assets/cover-packs/index.json": "20e5a63e82d2d9cdda222166644add583975be48c53b87abb7495ac52badf556",
-        "public/assets/cover-packs/runtime-font.json": "510f383ab482426ac9228cb87e9b8697f575d2d9b05ece04e42c13c272e6a807"
+        "public/assets/cover-packs/runtime-font.json": "510f383ab482426ac9228cb87e9b8697f575d2d9b05ece04e42c13c272e6a807",
+        "public/assets/cover-packs/runtime-brand.json": "83d2786232cc91e25603ab41a171ea4a62d297653b0dc81c2cadf7673933bcc3"
     }
 }
