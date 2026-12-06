@@ -1,6 +1,6 @@
 # Product backlog
 
-**Execution order:** use [Master plan 1.3 — single launch checklist](master-plan.md#0-single-launch-checklist--scope-frozen). This file is a scope inventory, not a second active task list. Web + Telegram pilot first; Flutter, community data and expansion after release. Music and learning library may be deferred if they delay pilot. Do not reopen completed setup or add nonessential features before launch.
+**Execution order:** use [Master plan 1.4 — single launch checklist](master-plan.md#0-single-launch-checklist--scope-frozen). GitHub-first content review; no further Studio UI development or scheduler dashboard requirement. Existing secure publication gates and data are preserved. Web + Telegram pilot first; other expansion deferred.
 - Residence permit and documents; post-graduation short-term residence eligibility; address registration and Göç mobile service locations; student insurance; work/internship rules; official sources and date stamps.
 - Student Istanbulkart, current fares/abonman, card misuse rules, metro/metrobus/rail maps; airport transport.
 - Student MüzeKart eligibility for foreign students, in-person application and participating museums; free sightseeing, libraries, municipal sports and canteens.
