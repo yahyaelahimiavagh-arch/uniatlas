@@ -21,6 +21,7 @@ jobs:
           php tests/calendar.php
           php tests/public-guides.php
           php tests/archive-pagination.php
+          php tests/bot-cover.php
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
       - name: Notice feed and JavaScript

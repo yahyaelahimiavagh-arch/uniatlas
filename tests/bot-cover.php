@@ -1,0 +1,30 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../public/bot-cover.php';
+function expect($ok,string $name):void{if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
+$x=['id'=>'certificate','category'=>'universities','translations'=>['fa'=>'متن','tr'=>'Metin','en'=>'Text','ar'=>'نص']];
+foreach(['fa','tr','en','ar'] as $l)expect(uaCoverMeta([$x],$l,'fact')['title']!==$x['translations'][$l],'short specific title '.$l);
+expect(uaCoverMeta([$x+['priority'=>'urgent']], 'fa','notice')['variant']==='urgent','urgent badge');
+expect(uaCoverMeta([$x,$x],'en','notice')['more']===' + 1 more','multi-notice cover count');
+expect(uaCoverVisual('سلام',true)!=='سلام'&&str_contains(uaCoverVisual('شماره ۱۲۳',true),'۱۲۳'),'RTL joining and numeric order');
+expect(uaCoverCaptionFits('<b>'.str_repeat('آ',1024).'</b>'),'Persian character limit');
+expect(!uaCoverCaptionFits(str_repeat('😀',513)),'emoji UTF-16 limit');
+expect(!uaCoverCaptionFits(str_repeat('x',1025)),'long caption not truncated');
+$p=['chat_id'=>-1000000000000,'message_thread_id'=>2,'text'=>'<b>متن</b>','parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>[[['text'=>'Source','url'=>'https://example.gov.tr/']]]]];
+$sent=[];$send=static function($m,$p)use(&$sent){$sent[]=[$m,$p];};
+uaCoverSend($p,[$x],'fa','fact',$send,static fn()=>null);
+expect($sent===[['sendMessage',$p]],'render unavailable preserves all content');
+$sent=[];$long=$p;$long['text']=str_repeat('x',1025);uaCoverSend($long,[$x],'fa','fact',$send,static function(){throw new RuntimeException('long text must not render');});
+expect($sent===[['sendMessage',$long]],'long guide preserved');
+if(class_exists('CURLFile')){
+    $make=static function(){return tempnam(sys_get_temp_dir(),'ua-cover-test-');};
+    $path=$make();$sent=[];uaCoverSend($p,[$x],'fa','fact',$send,static fn()=>$path);
+    expect(count($sent)===1&&$sent[0][0]==='sendPhoto'&&$sent[0][1]['caption']===$p['text']&&$sent[0][1]['reply_markup']===$p['reply_markup']&&$sent[0][1]['message_thread_id']===2&&!file_exists($path),'photo, intact caption, topic, buttons and cleanup');
+    $path=$make();$sent=[];$reject=static function($m,$p)use(&$sent){$sent[]=$m;if($m==='sendPhoto')throw new RuntimeException('rejected',400);};
+    uaCoverSend($p,[$x],'fa','fact',$reject,static fn()=>$path);expect($sent===['sendPhoto','sendMessage']&&!file_exists($path),'definitive rejection fallback');
+    $path=$make();$sent=[];$timeout=static function($m,$p)use(&$sent){$sent[]=$m;throw new RuntimeException('timeout',0);};
+    try{uaCoverSend($p,[$x],'fa','fact',$timeout,static fn()=>$path);throw new LogicException('expected timeout');}catch(RuntimeException $e){expect($sent===['sendPhoto']&&!file_exists($path),'ambiguous delivery never retried');}
+}else echo "SKIP multipart fixture: PHP curl unavailable\n";
+if(function_exists('imagettftext')&&uaCoverFont(true)!==null&&class_exists('CURLFile')){
+    foreach(['fa','ar','tr','en'] as $l){$path=uaCoverRender(uaCoverMeta([$x],$l,'fact'),static fn()=>null);expect(is_string($path)&&is_file($path),'render real JPEG '.$l);$size=getimagesize($path);expect($size[0]===1200&&$size[1]===675&&$size[2]===IMAGETYPE_JPEG,'JPEG dimensions '.$l);unlink($path);}
+}else echo "SKIP real JPEG: requires GD/FreeType, DejaVu Sans and curl\n";
