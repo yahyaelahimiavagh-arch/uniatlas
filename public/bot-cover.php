@@ -35,7 +35,7 @@ function uaCoverTitles(array $x,string $locale): string {
 }
 function uaCoverMeta(array $items,string $locale,string $type): array {
     $labels=[
-      'fact'=>['Biliyor muydunuz?','Did you know?','آیا می‌دانستید؟','هل تعلم؟'],
+      'fact'=>['Pratik bilgi','Student essentials','نکته کاربردی','معلومات مفيدة'],
       'opportunity'=>['Öğrenci fırsatı','Student opportunity','فرصت دانشجویی','فرصة طلابية'],
       'notice'=>['Resmî duyuru','Official notice','اطلاعیه رسمی','إعلان رسمي'],
       'urgent'=>['ACİL DUYURU','URGENT NOTICE','اطلاعیه فوری','إعلان عاجل'],
@@ -43,12 +43,73 @@ function uaCoverMeta(array $items,string $locale,string $type): array {
       'calendar'=>['Öğrenci takvimi','Student calendar','تقویم دانشجویی','التقويم الطلابي'],
       'guide'=>['Öğrenci rehberi','Student guide','راهنمای دانشجویی','دليل الطالب']
     ];
+    $topics=[
+      'renew'=>['permit','تمدید کارت اقامت'],
+      'address'=>['address','ثبت تغییر نشانی'],
+      'deposit'=>['rent','ودیعه اجاره خانه'],
+      'certificate'=>['student','دریافت گواهی دانشجویی'],
+      'mhrs'=>['medical','نوبت‌گیری بیمارستان'],
+      'emergency'=>['emergency','شماره اضطراری ۱۱۲'],
+      'transcript'=>['grades','دریافت ریزنمرات'],
+      'address-certificate'=>['address','گواهی نشانی محل سکونت'],
+      'graduate-certificate'=>['graduation','گواهی فارغ‌التحصیلی'],
+      'criminal-record'=>['document','دریافت گواهی سوءپیشینه'],
+      'mobile-lines'=>['sim','چه سیم‌کارت‌هایی به نام شماست؟'],
+      'consumer-application'=>['consumer','ثبت شکایت مصرف‌کننده'],
+      'ismek-courses'=>['learning','آموزش رایگان در استانبول'],
+      'github-education'=>['code','GitHub برای دانشجویان'],
+      'btk-learning'=>['code','آموزش رایگان فناوری'],
+      'ipa-library'=>['library','فضای مطالعه رایگان فلوریا'],
+      'national-internship-portal'=>['career','فرصت‌های کارآموزی'],
+      'eyds-2026-12'=>['exam','ثبت‌نام آزمون زبان e-YDS'],
+      'prep-placement-2026'=>['results','نتایج جایابی دوره آمادگی'],
+      'eyds-registration-2026-12'=>['exam','مهلت ثبت‌نام آزمون زبان'],
+      'eyds-exam-2026-12'=>['exam','روز آزمون زبان e-YDS'],
+      'war-peace-harbiye-2026-12'=>['theatre','نمایش جنگ و صلح'],
+      'student-work-permit'=>['career','اجازه کار دانشجویان خارجی'],
+      'work-permit-residence-criteria-2026'=>['permit','شرایط اقامت برای اجازه کار'],
+      'employer-work-permit-application'=>['career','درخواست اجازه کار توسط کارفرما'],
+      'residence-renewal-window'=>['permit','زمان تمدید اقامت'],
+      'work-exemption-portal-2026'=>['permit','سامانه معافیت اجازه کار'],
+      'student-istanbulkart-online'=>['transport','استانبول‌کارت دانشجویی'],
+      'discounted-museum-card-international'=>['museum','موزه‌کارت دانشجویان خارجی'],
+      'mhrs-appointment'=>['medical','نوبت‌گیری با MHRS'],
+      'emergency-112'=>['emergency','شماره اضطراری ۱۱۲'],
+      'consumer-complaint-tubis'=>['consumer','ثبت شکایت مصرف‌کننده'],
+      'student-certificate-edevlet'=>['student','گواهی دانشجویی از e-Devlet'],
+      'ismek-free-courses-2026'=>['learning','دوره‌های رایگان ایسمک'],
+      'github-education-students'=>['code','GitHub برای دانشجویان'],
+      'jetbrains-education'=>['code','لایسنس دانشجویی JetBrains'],
+      'autodesk-education'=>['design','دسترسی آموزشی Autodesk'],
+      'post-graduation-residence'=>['permit','اقامت پس از فارغ‌التحصیلی'],
+      'address-change-deadline'=>['address','مهلت اعلام تغییر نشانی'],
+      'foreign-tax-number'=>['document','شماره مالیاتی اتباع خارجی'],
+      'foreign-student-gss'=>['insurance','بیمه دانشجویان خارجی'],
+      'sgk-health-entitlement'=>['insurance','بررسی پوشش درمانی SGK'],
+      'mandatory-internship-exemption'=>['career','معافیت اجازه کارآموزی اجباری'],
+      'rental-deposit-limit'=>['rent','حداکثر ودیعه اجاره'],
+      'microsoft-education-a1'=>['code','Office 365 A1 دانشجویی'],
+      'unity-student-plan'=>['design','طرح دانشجویی Unity'],
+      'figma-education'=>['design','Figma برای دانشجویان'],
+      'kent-lokantalari'=>['food','غذای اقتصادی در استانبول'],
+      'turkiye-scholarships-eligibility'=>['scholarship','شرایط بورسیه ترکیه'],
+      'transcript-edevlet'=>['grades','ریزنمرات از e-Devlet'],
+      'registered-address-document'=>['address','گواهی نشانی محل سکونت'],
+      'graduate-certificate-edevlet'=>['graduation','گواهی فارغ‌التحصیلی'],
+      'criminal-record-edevlet'=>['document','دریافت گواهی سوءپیشینه'],
+      'mobile-lines-edevlet'=>['sim','چه سیم‌کارت‌هایی به نام شماست؟']
+    ];
     $idx=array_search($locale,['tr','en','fa','ar'],true);if($idx===false)$idx=1;
-    $x=$items[0]??[];$variant=$type==='notice'&&in_array($x['priority']??'',['urgent','important'],true)?$x['priority']:$type;
-    $title=uaCoverTitles($x,$locale);
-    $more=count($items)>1?['tr'=>' + '.(count($items)-1).' diğer','en'=>' + '.(count($items)-1).' more','fa'=>' + '.(count($items)-1).' مورد دیگر','ar'=>' + '.(count($items)-1).' أخرى'][$locale]:'';
+    $x=$items[0]??[];$id=$x['id']??$x['slug']??'';
+    $variant=$type==='notice'&&in_array($x['priority']??'',['urgent','important'],true)?$x['priority']:$type;
     $category=$x['category']??$x['category_id']??($type==='calendar'&&($x['kind']??'')==='event'?'museums':'universities');
-    return ['title'=>$title,'label'=>($labels[$variant]??$labels['guide'])[$idx],'more'=>$more,'category'=>$category,'variant'=>$variant,'locale'=>$locale];
+    $topic=$topics[$id]??null;
+    $title=$locale==='fa'&&$topic?$topic[1]:uaCoverTitles($x,$locale);
+    if($id==='mobile-lines'||$id==='mobile-lines-edevlet')$title=['tr'=>'Adınıza kayıtlı hatlar','en'=>'Which SIM cards are in your name?','fa'=>'چه سیم‌کارت‌هایی به نام شماست؟','ar'=>'ما الشرائح المسجلة باسمك؟'][$locale];
+    $source=$x['source']??($x['sources'][0]['name']??'');
+    $source=preg_replace('/\s+/u',' ',trim((string)$source))??'';
+    if(preg_match('/^.{1,60}/us',$source,$m))$source=$m[0].($m[0]===$source?'':'…');
+    return ['title'=>$title,'label'=>($labels[$variant]??$labels['guide'])[$idx],'more'=>'','category'=>$category,'variant'=>$variant,'locale'=>$locale,'motif'=>$topic[0]??'document','source'=>$source,'id'=>$id];
 }
 function uaCoverPhotoId(string $category): int {
     return ['residence'=>33497885,'career'=>5439152,'transport'=>30765105,'museums'=>13098032,'health'=>5407238,'benefits'=>34804003,'courses'=>8197511,'universities'=>13167195,'rights'=>5668882,'living'=>27505120,'scholarships'=>27638188][$category]??13167195;
@@ -180,7 +241,7 @@ function uaCoverCaptionFits(string $html): bool {
 // Hash the exact current title, type and category. A changed title never reuses a stale image.
 // The prebuilt cover depicts the leading item; the full digest/count remains in its caption.
 function uaCoverKey(array $meta): string {
-    return hash('sha256',json_encode([$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    return hash('sha256',json_encode(['editorial-042',$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale'],$meta['motif'],$meta['source'],$meta['id']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
 }
 // Packed JPEGs are immutable repository assets. Load a bounded pack only for the requested title.
 function uaCoverBundled(array $meta): ?string {

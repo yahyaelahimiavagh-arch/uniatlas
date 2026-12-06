@@ -49,7 +49,12 @@ if(($argv[1]??'')==='--check'){
 if(($argv[1]??'')!=='--write')throw new RuntimeException('Use --write or --check');
 if(!is_dir($dir)&&!mkdir($dir,0755,true))throw new RuntimeException('Cannot create cover directory');
 if(!is_dir($packed)&&!mkdir($packed,0755,true))throw new RuntimeException('Cannot create pack directory');
-$photos=[];$fetch=static function(int $id)use(&$photos){if(!array_key_exists($id,$photos))$photos[$id]=uaCoverFetch($id);return $photos[$id];};
+$python=getenv('UA_COVER_PYTHON')?:'/usr/bin/python3';
+$proc=proc_open([$python,$root.'/tools/ua-editorial-covers.py',$dir],[0=>['pipe','r'],1=>STDOUT,2=>STDERR],$pipes,$root);
+if(!is_resource($proc))throw new RuntimeException('Cannot start editorial renderer');
+$input=json_encode($set,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+fwrite($pipes[0],$input);fclose($pipes[0]);
+if(proc_close($proc)!==0)throw new RuntimeException('Editorial rendering failed');
 foreach(array_keys($manifest['files']) as $rel){
     if(str_starts_with($rel,'public/assets/covers/')||str_starts_with($rel,'public/assets/cover-packs/'))unset($manifest['files'][$rel]);
 }
@@ -66,16 +71,12 @@ $flush=static function()use(&$pack,&$packBytes,&$n,&$manifest,$root){
 };
 foreach($set as $key=>$meta){
     $p=$dir.'/'.$key.'.jpg';
-    if(!is_file($p)){
-        $tmp=uaCoverRender($meta,$fetch);
-        if(!is_string($tmp)||!is_file($tmp)||!rename($tmp,$p))throw new RuntimeException('Cover generation failed: '.$key);
-        chmod($p,0644);
-    }
+    if(!is_file($p))throw new RuntimeException('Missing editorial JPEG: '.$key);
     $im=imagecreatefromjpeg($p);if(!$im)throw new RuntimeException('Invalid source JPEG');
     $jpeg=null;
     try{
         // Keep the exact 1200x675 layout and typography. Reduce only encoding quality.
-        foreach([82,78,74,70,66,62,58,54,50,46,42,38,34,30] as $q){
+        foreach([88,84,80,76,72,68,64,60,56,52,48,44,40,36,32,28] as $q){
             ob_start();imagejpeg($im,null,$q);$candidate=ob_get_clean();
             if(is_string($candidate)&&strlen($candidate)<=52000){$jpeg=$candidate;break;}
         }
