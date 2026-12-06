@@ -38,3 +38,9 @@ if(class_exists('CURLStringFile')){
     uaCoverSend($p,[$real],'fa','fact',$send);
     expect(count($sent)===1&&$sent[0][0]==='sendPhoto'&&$sent[0][1]['photo'] instanceof CURLStringFile&&$sent[0][1]['photo']->data===$jpeg&&$sent[0][1]['caption']===$p['text']&&$sent[0][1]['reply_markup']===$p['reply_markup'],'packed JPEG upload uses memory and preserves caption and buttons');
 }
+
+if(is_file(__DIR__.'/../public/assets/cover-packs/runtime-font.json')){
+    $font=uaCoverPackFont();expect(is_string($font)&&is_readable($font),'bundled font loads independently of system font paths');
+    expect(uaCoverFont(true)===$font&&uaCoverFont(false)===$font,'bundled runtime font preferred for all locales');
+    if(function_exists('imagettfbbox'))expect(imagettfbbox(24,0,$font,uaCoverVisual('سیم‌کارت',true))!==false,'bundled font accepted by FreeType for Persian');
+}

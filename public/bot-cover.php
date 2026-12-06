@@ -114,7 +114,28 @@ function uaCoverMeta(array $items,string $locale,string $type): array {
 function uaCoverPhotoId(string $category): int {
     return ['residence'=>33497885,'career'=>5439152,'transport'=>30765105,'museums'=>13098032,'health'=>5407238,'benefits'=>34804003,'courses'=>8197511,'universities'=>13167195,'rights'=>5668882,'living'=>27505120,'scholarships'=>27638188][$category]??13167195;
 }
+// Load the deployment-verified, licensed font package without requiring system fonts.
+function uaCoverPackFont(): ?string {
+    static $attempted=false,$path=null;
+    if($attempted)return $path;
+    $attempted=true;
+    $file=__DIR__.'/assets/cover-packs/runtime-font.json';
+    try {
+        if(!is_file($file)||filesize($file)>1100000)return null;
+        $raw=file_get_contents($file);if(!is_string($raw))return null;
+        $data=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
+        if(($data['version']??null)!==1||($data['name']??'')!=='DejaVu Sans Bold'||!is_string($data['ttf']??null)||!is_string($data['sha256']??null))return null;
+        $bytes=base64_decode($data['ttf'],true);
+        if(!is_string($bytes)||strlen($bytes)<100000||strlen($bytes)>800000||substr($bytes,0,4)!=="\x00\x01\x00\x00"||!hash_equals($data['sha256'],hash('sha256',$bytes)))return null;
+        $temp=tempnam(sys_get_temp_dir(),'ua-font-');if(!is_string($temp))return null;
+        if(file_put_contents($temp,$bytes)!==strlen($bytes)){@unlink($temp);return null;}
+        if(function_exists('imagettfbbox')&&@imagettfbbox(16,0,$temp,'UniAtlas')===false){@unlink($temp);return null;}
+        $path=$temp;register_shutdown_function(static function()use($temp){@unlink($temp);});
+        return $path;
+    }catch(Throwable $e){if(isset($temp)&&is_string($temp))@unlink($temp);return null;}
+}
 function uaCoverFont(bool $rtl): ?string {
+    if(($bundled=uaCoverPackFont())!==null)return $bundled;
     $candidates=$rtl?[
         '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
         '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf',
