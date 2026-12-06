@@ -28,3 +28,5 @@ Status: implemented = repository code, not independently accepted on host.
 - P4: university link, campus and photo audit alongside content work.
 - P5: approved Telegram queues and test-group automation, music links, legal Turkish learning library (/books, A1–C1). No production scheduled posts before explicit enablement.
 - P6+: pilot, moderated community reports, Flutter, launch and growth per master plan.
+
+- P2 alpha.25: dual home carousels and daily opportunity implemented using published article feed; explicit empty states. Pending live acceptance, editorial publication, standalone date-specific notice feed and admin priority controls (P3).
