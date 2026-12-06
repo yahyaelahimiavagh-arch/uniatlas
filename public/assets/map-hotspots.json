@@ -1,0 +1,1282 @@
+{
+  "version": 1,
+  "width": 1536,
+  "height": 973,
+  "sha256": "f24774c851a16377d2c9ee0dce3f877c526a3bf15a29cd69d4240ff9e9a75a37",
+  "source": "https://www.metro.istanbul/resim/resimad/agharitasi2",
+  "reference": "User-provided unmodified map image; coordinates are manually located, not independently audited. Unmapped stations remain available in the line directory.",
+  "points": [
+    {
+      "line": "M5",
+      "station": "Üsküdar",
+      "x": 792,
+      "y": 557
+    },
+    {
+      "line": "M5",
+      "station": "Fıstıkağacı",
+      "x": 804,
+      "y": 540
+    },
+    {
+      "line": "M5",
+      "station": "Bağlarbaşı",
+      "x": 818,
+      "y": 525
+    },
+    {
+      "line": "M5",
+      "station": "Altunizade",
+      "x": 835,
+      "y": 501
+    },
+    {
+      "line": "M5",
+      "station": "Kısıklı",
+      "x": 853,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Bulgurlu",
+      "x": 876,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Ümraniye",
+      "x": 900,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Çarşı",
+      "x": 925,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Yamanevler",
+      "x": 946,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Çakmak",
+      "x": 964,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Ihlamurkuyu",
+      "x": 986,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Altınşehir",
+      "x": 1008,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "İmam Hatip Lisesi",
+      "x": 1030,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Dudullu",
+      "x": 1052,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Necip Fazıl",
+      "x": 1071,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Çekmeköy",
+      "x": 1089,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Meclis",
+      "x": 1108,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Sarıgazi",
+      "x": 1130,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Sancaktepe Şehir Hastanesi",
+      "x": 1155,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Sancaktepe",
+      "x": 1178,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Samandıra Merkez",
+      "x": 1204,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Veysel Karani",
+      "x": 1230,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Hasanpaşa",
+      "x": 1257,
+      "y": 491
+    },
+    {
+      "line": "M5",
+      "station": "Sultanbeyli",
+      "x": 1280,
+      "y": 491
+    },
+    {
+      "line": "M4",
+      "station": "Kadıköy",
+      "x": 786,
+      "y": 642
+    },
+    {
+      "line": "M4",
+      "station": "Ayrılık Çeşmesi",
+      "x": 817,
+      "y": 612
+    },
+    {
+      "line": "M4",
+      "station": "Acıbadem",
+      "x": 841,
+      "y": 607
+    },
+    {
+      "line": "M4",
+      "station": "Ünalan",
+      "x": 867,
+      "y": 607
+    },
+    {
+      "line": "M4",
+      "station": "Göztepe",
+      "x": 890,
+      "y": 615
+    },
+    {
+      "line": "M4",
+      "station": "Yenisahra",
+      "x": 925,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Kozyatağı",
+      "x": 958,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Bostancı",
+      "x": 985,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Küçükyalı",
+      "x": 1012,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Maltepe",
+      "x": 1038,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Huzurevi",
+      "x": 1065,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Gülsuyu",
+      "x": 1091,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Esenkent",
+      "x": 1118,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Hastane-Adliye",
+      "x": 1144,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Soğanlık",
+      "x": 1171,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Kartal",
+      "x": 1197,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Yakacık-Adnan Kahveci",
+      "x": 1224,
+      "y": 632
+    },
+    {
+      "line": "M4",
+      "station": "Pendik",
+      "x": 1248,
+      "y": 634
+    },
+    {
+      "line": "M4",
+      "station": "Tavşantepe",
+      "x": 1263,
+      "y": 649
+    },
+    {
+      "line": "M4",
+      "station": "Fevzi Çakmak-Hastane",
+      "x": 1312,
+      "y": 640
+    },
+    {
+      "line": "M4",
+      "station": "Yayalar-Şeyhli",
+      "x": 1327,
+      "y": 625
+    },
+    {
+      "line": "M4",
+      "station": "Kurtköy",
+      "x": 1343,
+      "y": 609
+    },
+    {
+      "line": "M4",
+      "station": "Sabiha Gökçen Havalimanı",
+      "x": 1347,
+      "y": 585
+    },
+    {
+      "line": "M8",
+      "station": "Bostancı",
+      "x": 992,
+      "y": 699
+    },
+    {
+      "line": "M8",
+      "station": "Emin Ali Paşa",
+      "x": 965,
+      "y": 680
+    },
+    {
+      "line": "M8",
+      "station": "Ayşekadın",
+      "x": 958,
+      "y": 660
+    },
+    {
+      "line": "M8",
+      "station": "Kozyatağı",
+      "x": 958,
+      "y": 632
+    },
+    {
+      "line": "M8",
+      "station": "Küçükbakkalköy",
+      "x": 958,
+      "y": 610
+    },
+    {
+      "line": "M8",
+      "station": "İçerenköy",
+      "x": 961,
+      "y": 590
+    },
+    {
+      "line": "M8",
+      "station": "Kayışdağı",
+      "x": 979,
+      "y": 572
+    },
+    {
+      "line": "M8",
+      "station": "Mevlana",
+      "x": 998,
+      "y": 552
+    },
+    {
+      "line": "M8",
+      "station": "İMES",
+      "x": 1018,
+      "y": 533
+    },
+    {
+      "line": "M8",
+      "station": "MODOKO-KEYAP",
+      "x": 1037,
+      "y": 514
+    },
+    {
+      "line": "M8",
+      "station": "Dudullu",
+      "x": 1052,
+      "y": 498
+    },
+    {
+      "line": "M8",
+      "station": "Huzur",
+      "x": 1078,
+      "y": 473
+    },
+    {
+      "line": "M8",
+      "station": "Parseller",
+      "x": 1093,
+      "y": 457
+    },
+    {
+      "line": "B1",
+      "station": "Halkalı",
+      "x": 166,
+      "y": 598
+    },
+    {
+      "line": "B1",
+      "station": "Mustafa Kemal",
+      "x": 183,
+      "y": 628
+    },
+    {
+      "line": "B1",
+      "station": "Küçükçekmece",
+      "x": 205,
+      "y": 650
+    },
+    {
+      "line": "B1",
+      "station": "Florya",
+      "x": 245,
+      "y": 691
+    },
+    {
+      "line": "B1",
+      "station": "Florya Akvaryum",
+      "x": 275,
+      "y": 718
+    },
+    {
+      "line": "B1",
+      "station": "Yeşilköy",
+      "x": 311,
+      "y": 722
+    },
+    {
+      "line": "B1",
+      "station": "Yeşilyurt",
+      "x": 352,
+      "y": 722
+    },
+    {
+      "line": "B1",
+      "station": "Ataköy",
+      "x": 396,
+      "y": 711
+    },
+    {
+      "line": "B1",
+      "station": "Bakırköy",
+      "x": 433,
+      "y": 693
+    },
+    {
+      "line": "B1",
+      "station": "Yenimahalle",
+      "x": 461,
+      "y": 693
+    },
+    {
+      "line": "B1",
+      "station": "Zeytinburnu",
+      "x": 500,
+      "y": 693
+    },
+    {
+      "line": "B1",
+      "station": "Kazlıçeşme",
+      "x": 530,
+      "y": 693
+    },
+    {
+      "line": "B1",
+      "station": "Yenikapı",
+      "x": 620,
+      "y": 678
+    },
+    {
+      "line": "B1",
+      "station": "Sirkeci",
+      "x": 720,
+      "y": 600
+    },
+    {
+      "line": "B1",
+      "station": "Üsküdar",
+      "x": 792,
+      "y": 560
+    },
+    {
+      "line": "B1",
+      "station": "Ayrılık Çeşmesi",
+      "x": 817,
+      "y": 614
+    },
+    {
+      "line": "B1",
+      "station": "Söğütlüçeşme",
+      "x": 836,
+      "y": 652
+    },
+    {
+      "line": "B1",
+      "station": "Feneryolu",
+      "x": 867,
+      "y": 679
+    },
+    {
+      "line": "B1",
+      "station": "Göztepe",
+      "x": 903,
+      "y": 680
+    },
+    {
+      "line": "B1",
+      "station": "Erenköy",
+      "x": 929,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Suadiye",
+      "x": 958,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Bostancı",
+      "x": 992,
+      "y": 695
+    },
+    {
+      "line": "B1",
+      "station": "Küçükyalı",
+      "x": 1018,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "İdealtepe",
+      "x": 1044,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Süreyya Plajı",
+      "x": 1070,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Maltepe",
+      "x": 1097,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Cevizli",
+      "x": 1123,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Atalar",
+      "x": 1149,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Başak",
+      "x": 1175,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Kartal",
+      "x": 1200,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Yunus",
+      "x": 1227,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Pendik",
+      "x": 1263,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Kaynarca",
+      "x": 1287,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Tersane",
+      "x": 1314,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Güzelyalı",
+      "x": 1343,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "Aydıntepe",
+      "x": 1372,
+      "y": 694
+    },
+    {
+      "line": "B1",
+      "station": "İçmeler",
+      "x": 1392,
+      "y": 681
+    },
+    {
+      "line": "B1",
+      "station": "Tuzla",
+      "x": 1408,
+      "y": 665
+    },
+    {
+      "line": "B1",
+      "station": "Çayırova",
+      "x": 1424,
+      "y": 648
+    },
+    {
+      "line": "B1",
+      "station": "Fatih",
+      "x": 1440,
+      "y": 632
+    },
+    {
+      "line": "B1",
+      "station": "Osmangazi",
+      "x": 1457,
+      "y": 616
+    },
+    {
+      "line": "B1",
+      "station": "Darıca",
+      "x": 1473,
+      "y": 600
+    },
+    {
+      "line": "B1",
+      "station": "Gebze",
+      "x": 1490,
+      "y": 583
+    },
+    {
+      "line": "M11",
+      "station": "Gayrettepe",
+      "x": 692,
+      "y": 415
+    },
+    {
+      "line": "M11",
+      "station": "Kağıthane",
+      "x": 624,
+      "y": 415
+    },
+    {
+      "line": "M11",
+      "station": "Üniversite-Hasdal",
+      "x": 596,
+      "y": 333
+    },
+    {
+      "line": "M11",
+      "station": "Kemerburgaz",
+      "x": 595,
+      "y": 299
+    },
+    {
+      "line": "M11",
+      "station": "Göktürk",
+      "x": 562,
+      "y": 265
+    },
+    {
+      "line": "M11",
+      "station": "İhsaniye",
+      "x": 463,
+      "y": 165
+    },
+    {
+      "line": "M11",
+      "station": "İstanbul Havalimanı",
+      "x": 335,
+      "y": 87
+    },
+    {
+      "line": "M11",
+      "station": "Kargo Terminali",
+      "x": 305,
+      "y": 87
+    },
+    {
+      "line": "M11",
+      "station": "Taşoluk",
+      "x": 272,
+      "y": 134
+    },
+    {
+      "line": "M11",
+      "station": "Arnavutköy Hastane",
+      "x": 272,
+      "y": 161
+    },
+    {
+      "line": "M11",
+      "station": "İbn Haldun Üniversitesi",
+      "x": 257,
+      "y": 221
+    },
+    {
+      "line": "M11",
+      "station": "Kayaşehir",
+      "x": 214,
+      "y": 265
+    },
+    {
+      "line": "M11",
+      "station": "Olimpiyatköy",
+      "x": 228,
+      "y": 383
+    },
+    {
+      "line": "M11",
+      "station": "Halkalı Stadı",
+      "x": 204,
+      "y": 454
+    },
+    {
+      "line": "M11",
+      "station": "Halkalı",
+      "x": 166,
+      "y": 597
+    },
+    {
+      "line": "M9",
+      "station": "Ataköy",
+      "x": 396,
+      "y": 711
+    },
+    {
+      "line": "M9",
+      "station": "Yenibosna",
+      "x": 362,
+      "y": 668
+    },
+    {
+      "line": "M9",
+      "station": "Çobançeşme",
+      "x": 334,
+      "y": 646
+    },
+    {
+      "line": "M9",
+      "station": "29 Ekim Cumhuriyet",
+      "x": 303,
+      "y": 617
+    },
+    {
+      "line": "M9",
+      "station": "Doğu Sanayi",
+      "x": 277,
+      "y": 590
+    },
+    {
+      "line": "M9",
+      "station": "Mimar Sinan",
+      "x": 267,
+      "y": 552
+    },
+    {
+      "line": "M9",
+      "station": "15 Temmuz",
+      "x": 267,
+      "y": 522
+    },
+    {
+      "line": "M9",
+      "station": "Halkalı Caddesi",
+      "x": 267,
+      "y": 496
+    },
+    {
+      "line": "M9",
+      "station": "Atatürk Mahallesi",
+      "x": 267,
+      "y": 466
+    },
+    {
+      "line": "M9",
+      "station": "Bahariye",
+      "x": 279,
+      "y": 448
+    },
+    {
+      "line": "M9",
+      "station": "MASKO",
+      "x": 296,
+      "y": 430
+    },
+    {
+      "line": "M9",
+      "station": "İkitelli Sanayi",
+      "x": 301,
+      "y": 403
+    },
+    {
+      "line": "M9",
+      "station": "Ziya Gökalp Mahallesi",
+      "x": 267,
+      "y": 383
+    },
+    {
+      "line": "M9",
+      "station": "Olimpiyat",
+      "x": 228,
+      "y": 383
+    },
+    {
+      "line": "M2",
+      "station": "Hacıosman",
+      "x": 734,
+      "y": 236
+    },
+    {
+      "line": "M2",
+      "station": "Darüşşafaka",
+      "x": 716,
+      "y": 254
+    },
+    {
+      "line": "M2",
+      "station": "Atatürk Oto Sanayi",
+      "x": 705,
+      "y": 281
+    },
+    {
+      "line": "M2",
+      "station": "İTÜ-Ayazağa",
+      "x": 705,
+      "y": 306
+    },
+    {
+      "line": "M2",
+      "station": "Sanayi Mahallesi",
+      "x": 705,
+      "y": 333
+    },
+    {
+      "line": "M2",
+      "station": "4. Levent",
+      "x": 705,
+      "y": 360
+    },
+    {
+      "line": "M2",
+      "station": "Levent",
+      "x": 705,
+      "y": 388
+    },
+    {
+      "line": "M2",
+      "station": "Gayrettepe",
+      "x": 690,
+      "y": 415
+    },
+    {
+      "line": "M2",
+      "station": "Şişli-Mecidiyeköy",
+      "x": 675,
+      "y": 445
+    },
+    {
+      "line": "M2",
+      "station": "Taksim",
+      "x": 680,
+      "y": 508
+    },
+    {
+      "line": "M2",
+      "station": "Yenikapı",
+      "x": 625,
+      "y": 675
+    },
+    {
+      "line": "M2",
+      "station": "Seyrantepe",
+      "x": 674,
+      "y": 323
+    },
+    {
+      "line": "M1A",
+      "station": "Yenikapı",
+      "x": 616,
+      "y": 671
+    },
+    {
+      "line": "M1B",
+      "station": "Yenikapı",
+      "x": 616,
+      "y": 671
+    },
+    {
+      "line": "M1A",
+      "station": "Aksaray",
+      "x": 606,
+      "y": 636
+    },
+    {
+      "line": "M1B",
+      "station": "Aksaray",
+      "x": 606,
+      "y": 636
+    },
+    {
+      "line": "M1A",
+      "station": "Otogar",
+      "x": 500,
+      "y": 531
+    },
+    {
+      "line": "M1B",
+      "station": "Otogar",
+      "x": 500,
+      "y": 531
+    },
+    {
+      "line": "M1A",
+      "station": "Atatürk Havalimanı",
+      "x": 330,
+      "y": 700
+    },
+    {
+      "line": "M1A",
+      "station": "Yenibosna",
+      "x": 362,
+      "y": 672
+    },
+    {
+      "line": "M1A",
+      "station": "Ataköy-Şirinevler",
+      "x": 388,
+      "y": 665
+    },
+    {
+      "line": "M1A",
+      "station": "Zeytinburnu",
+      "x": 438,
+      "y": 618
+    },
+    {
+      "line": "M1B",
+      "station": "Bağcılar Meydan",
+      "x": 364,
+      "y": 517
+    },
+    {
+      "line": "M1B",
+      "station": "Kirazlı-Bağcılar",
+      "x": 330,
+      "y": 522
+    },
+    {
+      "line": "M3",
+      "station": "Bakırköy Sahil",
+      "x": 433,
+      "y": 713
+    },
+    {
+      "line": "M3",
+      "station": "Özgürlük Meydanı",
+      "x": 433,
+      "y": 686
+    },
+    {
+      "line": "M3",
+      "station": "Kirazlı-Bağcılar",
+      "x": 330,
+      "y": 526
+    },
+    {
+      "line": "M3",
+      "station": "Mahmutbey",
+      "x": 326,
+      "y": 462
+    },
+    {
+      "line": "M3",
+      "station": "İkitelli Sanayi",
+      "x": 301,
+      "y": 403
+    },
+    {
+      "line": "M3",
+      "station": "Kayaşehir Merkez",
+      "x": 220,
+      "y": 271
+    },
+    {
+      "line": "M7",
+      "station": "Mahmutbey",
+      "x": 326,
+      "y": 462
+    },
+    {
+      "line": "M7",
+      "station": "Kağıthane",
+      "x": 624,
+      "y": 423
+    },
+    {
+      "line": "M7",
+      "station": "Alibeyköy",
+      "x": 567,
+      "y": 423
+    },
+    {
+      "line": "M7",
+      "station": "Mecidiyeköy",
+      "x": 675,
+      "y": 445
+    },
+    {
+      "line": "M6",
+      "station": "Levent",
+      "x": 705,
+      "y": 388
+    },
+    {
+      "line": "M6",
+      "station": "Nispetiye",
+      "x": 719,
+      "y": 370
+    },
+    {
+      "line": "M6",
+      "station": "Etiler",
+      "x": 729,
+      "y": 360
+    },
+    {
+      "line": "M6",
+      "station": "Boğaziçi Ü.-Hisarüstü",
+      "x": 743,
+      "y": 354
+    },
+    {
+      "line": "F1",
+      "station": "Taksim",
+      "x": 686,
+      "y": 508
+    },
+    {
+      "line": "F1",
+      "station": "Kabataş",
+      "x": 713,
+      "y": 508
+    },
+    {
+      "line": "F2",
+      "station": "Karaköy",
+      "x": 713,
+      "y": 553
+    },
+    {
+      "line": "F2",
+      "station": "Beyoğlu Tünel",
+      "x": 679,
+      "y": 543
+    },
+    {
+      "line": "F3",
+      "station": "Seyrantepe",
+      "x": 674,
+      "y": 323
+    },
+    {
+      "line": "F3",
+      "station": "Vadistanbul",
+      "x": 657,
+      "y": 307
+    },
+    {
+      "line": "F4",
+      "station": "Boğaziçi Ü.-Hisarüstü",
+      "x": 743,
+      "y": 354
+    },
+    {
+      "line": "F4",
+      "station": "Aşiyan",
+      "x": 766,
+      "y": 354
+    },
+    {
+      "line": "T1",
+      "station": "Kabataş",
+      "x": 713,
+      "y": 508
+    },
+    {
+      "line": "T1",
+      "station": "Karaköy",
+      "x": 715,
+      "y": 553
+    },
+    {
+      "line": "T1",
+      "station": "Eminönü",
+      "x": 715,
+      "y": 586
+    },
+    {
+      "line": "T1",
+      "station": "Sirkeci",
+      "x": 721,
+      "y": 600
+    },
+    {
+      "line": "T1",
+      "station": "Aksaray",
+      "x": 606,
+      "y": 642
+    },
+    {
+      "line": "T1",
+      "station": "Topkapı",
+      "x": 517,
+      "y": 642
+    },
+    {
+      "line": "T1",
+      "station": "Cevizlibağ-AÖY",
+      "x": 503,
+      "y": 642
+    },
+    {
+      "line": "T1",
+      "station": "Zeytinburnu",
+      "x": 438,
+      "y": 618
+    },
+    {
+      "line": "T1",
+      "station": "Bağcılar",
+      "x": 364,
+      "y": 525
+    },
+    {
+      "line": "T2",
+      "station": "Taksim",
+      "x": 673,
+      "y": 508
+    },
+    {
+      "line": "T2",
+      "station": "Beyoğlu Tünel",
+      "x": 674,
+      "y": 543
+    },
+    {
+      "line": "T4",
+      "station": "Topkapı",
+      "x": 517,
+      "y": 642
+    },
+    {
+      "line": "T4",
+      "station": "Mescid-i Selam",
+      "x": 405,
+      "y": 268
+    },
+    {
+      "line": "T5",
+      "station": "Eminönü",
+      "x": 715,
+      "y": 586
+    },
+    {
+      "line": "T5",
+      "station": "Alibeyköy Metro",
+      "x": 567,
+      "y": 416
+    },
+    {
+      "line": "T5",
+      "station": "Alibeyköy Cep Otogarı",
+      "x": 550,
+      "y": 400
+    },
+    {
+      "line": "T6",
+      "station": "Sirkeci",
+      "x": 730,
+      "y": 606
+    },
+    {
+      "line": "T6",
+      "station": "Kazlıçeşme",
+      "x": 530,
+      "y": 698
+    },
+    {
+      "line": "T6",
+      "station": "Yenikapı",
+      "x": 631,
+      "y": 684
+    },
+    {
+      "line": "B2",
+      "station": "Halkalı",
+      "x": 160,
+      "y": 598
+    },
+    {
+      "line": "B2",
+      "station": "Bahçeşehir",
+      "x": 77,
+      "y": 359
+    },
+    {
+      "line": "MB",
+      "station": "Beylikdüzü Sondurak (TÜYAP)",
+      "x": 27,
+      "y": 540
+    },
+    {
+      "line": "MB",
+      "station": "Küçükçekmece",
+      "x": 207,
+      "y": 658
+    },
+    {
+      "line": "MB",
+      "station": "Yenibosna",
+      "x": 362,
+      "y": 658
+    },
+    {
+      "line": "MB",
+      "station": "Şirinevler (Ataköy)",
+      "x": 388,
+      "y": 658
+    },
+    {
+      "line": "MB",
+      "station": "Zeytinburnu",
+      "x": 438,
+      "y": 610
+    },
+    {
+      "line": "MB",
+      "station": "Cevizlibağ",
+      "x": 503,
+      "y": 635
+    },
+    {
+      "line": "MB",
+      "station": "Topkapı",
+      "x": 510,
+      "y": 627
+    },
+    {
+      "line": "MB",
+      "station": "Edirnekapı",
+      "x": 574,
+      "y": 562
+    },
+    {
+      "line": "MB",
+      "station": "Mecidiyeköy",
+      "x": 667,
+      "y": 438
+    },
+    {
+      "line": "MB",
+      "station": "Zincirlikuyu",
+      "x": 690,
+      "y": 425
+    },
+    {
+      "line": "MB",
+      "station": "Altunizade",
+      "x": 835,
+      "y": 501
+    },
+    {
+      "line": "MB",
+      "station": "Uzunçayır",
+      "x": 867,
+      "y": 613
+    },
+    {
+      "line": "MB",
+      "station": "Söğütlüçeşme",
+      "x": 831,
+      "y": 648
+    }
+  ]
+}
