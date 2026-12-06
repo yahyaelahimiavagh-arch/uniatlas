@@ -1,8 +1,10 @@
 {
   "version": 1,
   "files": {
+    "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
-    "public/admin.php": "19fcb79fcdd0eff368437e7a46fba1121348f2aa4e71532731d81c44014a5fd7",
-    "public/version.json": "cb45f8331a3a12a6a732f98e231943e81475b9ec027520a542bb892623dc8bb9"
+    "src/studio-content-import.php": "c7027c6bc63bd24b42311acd9e5b68092e3ebc857d7dee74ffff3673f31cd5fc",
+    "public/admin.php": "df0d42d7b786d91de538b25d1a8548549aa5907112403f6edb2433dc8f98063c",
+    "public/version.json": "be269aee5bab2b66f202370e2cdbed10313ee68a8e16fa96b34e0e84ae62381a"
   }
 }
