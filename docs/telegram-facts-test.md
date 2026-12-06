@@ -1,0 +1,26 @@
+# Telegram daily facts — test group only
+No production group posting. The web app is the single fact source (UA_SOURCE_FACTS JSON in public/assets/app.js). No user-specific article drafts are automatically sent. Four languages, official link, review date, expiry, Istanbul-day rotation and strict audience filtering.
+
+## Set up
+1. Deploy alpha.27. Create a private test group and add the existing bot. Enable Topics if desired and create a Did you know? topic. Give the bot only the admin access necessary to reliably check membership and send; no deletion, banning or promotion needed. Disable anonymous admin for the command sender.
+2. In private chat use /uafactpreview fa (tr/en/ar supported).
+3. In test group or intended topic send /uatestid. The bot verifies creator/admin via getChatMember, then returns chat ID and optional topic ID. This command does not enable posting.
+4. Create telegram-facts-config.php in the existing private root (uniatlas_private), never public_html or GitHub. Use real negative chat ID returned above, and exact positive topic ID or null for general. Example with intentionally invalid chat ID; replace before enabling:
+
+    <?php
+    return [
+        'test_only' => true,
+        'chat_id' => 0,
+        'thread_id' => null,
+        'locale' => 'fa',
+        'audience' => 'international',
+        'manual_enabled' => false,
+        'daily_enabled' => false,
+    ];
+
+5. Set manual_enabled true only after checking the exact test destination. Send /uafact as a non-anonymous group admin in that destination. There is one delivery attempt per Istanbul date per destination; manual and scheduled use the same lock and state. Preview does not consume the attempt.
+6. After acceptance set daily_enabled true and configure one daily Hostinger PHP CLI cron (e.g. 10:00 Europe/Istanbul, convert from server timezone if needed). Command: php /absolute/path/to/public_html/uniatlas/webhook.php --daily-fact . Substitute actual PHP binary and hosting path. Do not use a public HTTP cron URL. Verify cron logs. No cron is installed by repository deployment alone.
+7. Disable both flags to stop. Never retarget automatically to a main group; explicit owner approval, production config and acceptance gate required.
+
+## Failure behavior
+No valid verified fact: skip. No config or disabled: no group fact sent. Outside exact allowed group/topic: ignore. Lock and persist private delivery attempt before network request; failure may leave an attempt without a post, preventing uncertain duplicate delivery. Inspect chat and private state before any manual recovery; never blindly retry. No facts are sent by this code change. Actual PHP/runtime/Telegram/cron acceptance required.

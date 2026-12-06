@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 ini_set('display_errors','0');
-if (($_SERVER['REQUEST_METHOD']??'')!=='POST') { http_response_code(405); exit; }
+$cli=PHP_SAPI==='cli';
+if($cli&&($argv[1]??'')!=='--daily-fact'){fwrite(STDERR,"Use --daily-fact\n");exit(2);}
+if (!$cli&&($_SERVER['REQUEST_METHOD']??'')!=='POST') { http_response_code(405); exit; }
 $privateRoot=dirname(__DIR__,2).'/uniatlas_private';
 if (!is_dir($privateRoot)) $privateRoot=dirname(__DIR__);
 $token=getenv('TELEGRAM_BOT_TOKEN')?:'';
@@ -16,17 +18,17 @@ try {
         $secret=is_readable($privateRoot.'/telegram-webhook-secret.txt') ? trim((string)file_get_contents($privateRoot.'/telegram-webhook-secret.txt')) : '';
     }
 } catch (Throwable $e) { http_response_code(503); exit; }
-if ($secret==='' || $token==='' || !hash_equals($secret,$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']??'')) { http_response_code(403); exit; }
+if ($token==='' || (!$cli&&($secret===''||!hash_equals($secret,$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']??'')))) { if($cli){fwrite(STDERR,"Bot configuration unavailable\n");exit(2);}http_response_code(403);exit; }
 require $privateRoot.'/src/catalog.php';
-$raw=file_get_contents('php://input',false,null,0,1048576);
-$update=json_decode($raw,true);
-if(!is_array($update)){http_response_code(400);exit;}
-function telegram(string $method,array $payload): void {
+$update=[];if(!$cli){$raw=file_get_contents('php://input',false,null,0,1048576);$update=json_decode($raw,true);if(!is_array($update)){http_response_code(400);exit;}}
+function telegram(string $method,array $payload): mixed {
     global $token;
     $c=curl_init('https://api.telegram.org/bot'.$token.'/'.$method);
     curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE),CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>8]);
     $result=curl_exec($c);$code=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
-    if($result===false || $code!==200 || !(json_decode($result,true)['ok']??false)) throw new RuntimeException('Telegram request failed',(int)$code);
+    $decoded=is_string($result)?json_decode($result,true):null;
+    if($code!==200||!($decoded['ok']??false))throw new RuntimeException('Telegram request failed',(int)$code);
+    return $decoded['result']??null;
 }
 
 function botWords(string $locale): array {
@@ -160,12 +162,111 @@ function sendTopic(int $chat,string $locale,string $id,bool $private): void {
     }
 }
 
+/* Test-only daily facts. Read the exact published website data; no duplicate content. */
+function uaFactDate(string $s): bool {
+    if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$s))return false;
+    [$y,$m,$d]=array_map('intval',explode('-',$s));return checkdate($m,$d,$y);
+}
+function uaFactDay(): string {return (new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('Y-m-d');}
+function uaFactUrl(string $url): bool {
+    return filter_var($url,FILTER_VALIDATE_URL)!==false&&preg_match('~^https://(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:/|$)~iD',$url)===1;
+}
+function uaFactChoose(array $facts,string $locale,string $audience,string $day): ?array {
+    if(!uaFactDate($day)||!in_array($locale,['tr','en','fa','ar'],true)||!in_array($audience,['all','local','international'],true))return null;
+    $valid=[];$seen=[];
+    foreach($facts as $x){
+        if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,60}$/D',$x['id'])||isset($seen[$x['id']]))continue;
+        if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
+        if(!is_string($x['checked']??null)||!is_string($x['until']??null)||!uaFactDate($x['checked'])||!uaFactDate($x['until'])||$x['checked']>$day||$x['until']<$day)continue;
+        if(!is_string($x['url']??null)||!uaFactUrl($x['url'])||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
+        if(strlen($x['translations'][$locale])>2400||strlen($x['source'])>240)continue;
+        $seen[$x['id']]=true;$valid[]=$x;
+    }
+    if(!$valid)return null;
+    $index=(int)floor(strtotime($day.'T00:00:00Z')/86400);return $valid[$index%count($valid)];
+}
+function uaFactRead(string $locale,string $audience,string $day): ?array {
+    $file=__DIR__.'/assets/app.js';
+    if(!is_readable($file)||filesize($file)>8000000)throw new RuntimeException('Fact source unavailable');
+    $js=file_get_contents($file);
+    if(!is_string($js)||preg_match_all('/^const UA_SOURCE_FACTS=(.+);$/m',$js,$m)!==1)throw new RuntimeException('Fact data missing');
+    $facts=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
+    if(!is_array($facts))throw new RuntimeException('Fact data invalid');
+    return uaFactChoose($facts,$locale,$audience,$day);
+}
+function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null): array {
+    $labels=['tr'=>['💡 Biliyor muydunuz?','Kaynak','Son kontrol','Resmî kaynak','UniAtlas'], 'en'=>['💡 Did you know?','Source','Last checked','Official source','UniAtlas'], 'fa'=>['💡 آیا می‌دانستید؟','منبع','آخرین بررسی','مشاهده منبع رسمی','UniAtlas'], 'ar'=>['💡 هل تعلم؟','المصدر','آخر مراجعة','المصدر الرسمي','UniAtlas']];
+    $t=$labels[$locale];$h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $rows=[[['text'=>$t[3],'url'=>$x['url']]]];botNavRow($rows,$t[4],'home',false);
+    $p=['chat_id'=>$chat,'text'=>'<b>'.$h($t[0])."</b>\n\n".$h($x['translations'][$locale])."\n\n".$h($t[1].': '.$x['source'])."\n".$h($t[2].': '.$x['checked'])."\n\n#UniAtlas",'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
+    if($thread!==null)$p['message_thread_id']=$thread;return $p;
+}
+function uaFactConfig(): ?array {
+    global $privateRoot;
+    $file=$privateRoot.'/telegram-facts-config.php';if(!is_readable($file))return null;
+    $c=require $file;if(!is_array($c)||($c['test_only']??null)!==true||!is_int($c['chat_id']??null)||$c['chat_id']>=0||!in_array($c['locale']??null,['tr','en','fa','ar'],true)||!in_array($c['audience']??null,['all','local','international'],true))return null;
+    $thread=$c['thread_id']??null;if($thread!==null&&(!is_int($thread)||$thread<1))return null;
+    return ['chat_id'=>$c['chat_id'],'thread_id'=>$thread,'locale'=>$c['locale'],'audience'=>$c['audience'],'manual_enabled'=>($c['manual_enabled']??false)===true,'daily_enabled'=>($c['daily_enabled']??false)===true];
+}
+function uaFactAdmin(array $m): bool {
+    if(!in_array($m['chat']['type']??null,['group','supergroup'],true)||!is_int($m['chat']['id']??null)||!is_int($m['from']['id']??null)||isset($m['sender_chat'])||($m['from']['is_bot']??false))return false;
+    try{$r=telegram('getChatMember',['chat_id'=>$m['chat']['id'],'user_id'=>$m['from']['id']]);return is_array($r)&&in_array($r['status']??null,['creator','administrator'],true);}catch(Throwable $e){return false;}
+}
+function uaFactThread(array $m): ?int {return ($m['is_topic_message']??false)&&is_int($m['message_thread_id']??null)?$m['message_thread_id']:null;}
+function uaFactDiagnostic(array $m,string $text): void {
+    $p=['chat_id'=>$m['chat']['id'],'text'=>$text];$thread=uaFactThread($m);if($thread!==null)$p['message_thread_id']=$thread;telegram('sendMessage',$p);
+}
+function uaFactDeliver(array $c,string $day,callable $send): string {
+    global $privateRoot;
+    $fact=uaFactRead($c['locale'],$c['audience'],$day);if($fact===null)return 'no_valid_fact';
+    // Persist an attempt before delivery to avoid duplicate posts even if the network result is uncertain.
+    $path=$privateRoot.'/telegram-facts-delivery.json';
+    $fh=fopen($path,'c+');if($fh===false)throw new RuntimeException('Fact state unavailable');
+    try{
+        if(!flock($fh,LOCK_EX))throw new RuntimeException('Fact lock unavailable');
+        rewind($fh);$raw=stream_get_contents($fh,65537);if($raw===false||strlen($raw)>65536)throw new RuntimeException('Fact state invalid');
+        $state=$raw===''?[]:json_decode($raw,true,512,JSON_THROW_ON_ERROR);if(!is_array($state))throw new RuntimeException('Fact state invalid');
+        $key=(string)$c['chat_id'].':'.($c['thread_id']??'general');
+        foreach($state as $k=>$d){if(!is_array($d)||!is_string($d['day']??null)||!uaFactDate($d['day']))throw new RuntimeException('Fact state invalid');if($d['day']<$day)unset($state[$k]);}
+        if(isset($state[$key])&&$state[$key]['day']>=$day)return 'already_attempted';
+        $state[$key]=['day'=>$day,'fact'=>$fact['id']];
+        $json=json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+        rewind($fh);if(!ftruncate($fh,0)||fwrite($fh,$json)!==strlen($json)||!fflush($fh))throw new RuntimeException('Fact state write failed');
+        if(function_exists('fsync')&&!fsync($fh))throw new RuntimeException('Fact state sync failed');
+        $send('sendMessage',uaFactPayload($fact,$c['locale'],$c['chat_id'],$c['thread_id']));
+        return 'sent';
+    }finally{flock($fh,LOCK_UN);fclose($fh);}
+}
+function uaFactCommand(array $m,string $text,string $locale,bool $private): bool {
+    if(!preg_match('/^\/(uafactpreview|uatestid|uafact)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
+    $cmd=$match[1];$locale=$match[2]??$locale;
+    if($cmd==='uafactpreview'){
+        if(!$private)return true;
+        $x=uaFactRead($locale,'all',uaFactDay());
+        if($x)telegram('sendMessage',uaFactPayload($x,$locale,(int)$m['chat']['id']));else uaFactDiagnostic($m,'UniAtlas: no current verified fact.');
+        return true;
+    }
+    if($private||!uaFactAdmin($m))return true;
+    if($cmd==='uatestid'){uaFactDiagnostic($m,"UniAtlas test setup\nChat ID: ".$m['chat']['id']."\nTopic ID: ".(uaFactThread($m)??'none')."\nNo sending enabled by this command.");return true;}
+    $c=uaFactConfig();
+    if(!$c||!$c['manual_enabled']||$c['chat_id']!==$m['chat']['id']||$c['thread_id']!==uaFactThread($m))return true;
+    $result=uaFactDeliver($c,uaFactDay(),'telegram');
+    if($result!=='sent')uaFactDiagnostic($m,$result==='already_attempted'?'UniAtlas: today has already been attempted.':'UniAtlas: no current verified fact.');
+    return true;
+}
+if($cli){
+    try{$c=uaFactConfig();if(!$c||!$c['daily_enabled']){echo "disabled\n";exit(0);}
+        $result=uaFactDeliver($c,uaFactDay(),'telegram');echo $result."\n";exit(0);
+    }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");exit(1);}
+}
+
 try{
     if(isset($update['message'])){
         $m=$update['message'];$text=$m['text']??'';
         if(!is_string($text)||!isset($m['chat']['id']))exit;
         $private=($m['chat']['type']??'')==='private';$chat=(int)$m['chat']['id'];
         $preferred=lang(explode('-',$m['from']['language_code']??'tr')[0]);
+        if(uaFactCommand($m,$text,$preferred,$private))exit;
         if(preg_match('/^\/(start|menu)(?:@\w+)?(?:\s|$)/',$text)){sendMenu($chat,$preferred,$private);exit;}
         if(preg_match('/^\/(toolkit|forms|metro|universities|latest)(?:@\w+)?(?:\s|$)/',$text,$cmd)){
             if(!$private)exit;
