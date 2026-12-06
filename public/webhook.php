@@ -331,11 +331,18 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
         if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,100}$/D',$x['id'])||!uaNoticeDate($x['published']??null)||!uaNoticeDate($x['until']??null)||$x['published']>$d['checked']||$x['until']<$day||$x['until']<$x['published'])continue;
         if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
         if(!is_string($x['url']??null)||!filter_var($x['url'],FILTER_VALIDATE_URL)||!preg_match('~^https://(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:/|$)~iD',$x['url'])||!is_string($x['source']??null)||trim($x['source'])===''||strlen($x['source'])>240||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])===''||strlen($x['translations'][$locale])>1800)continue;
+        // Only explicit, same-day editorial approval may bypass the normal schedule.
+        $priority=$x['priority']??'normal';
+        if(!in_array($priority,['urgent','important','normal'],true))continue;
+        if($priority==='urgent'&&(($x['urgent_approved']??false)!==true||$d['checked']!==$day))continue;
+        $x['priority']=$priority;
         $urlKey=hash('sha256',strtolower(rtrim(explode('#',$x['url'],2)[0],'/')));
         $key=hash('sha256',$x['id']);if(isset($seen[$key])||isset($seen[$urlKey]))continue;$seen[$key]=true;$seen[$urlKey]=true;
         $x['checked']=$d['checked'];$x['key']=$key;$x['url_key']=$urlKey;$items[]=$x;
     }
-    usort($items,static fn($a,$b)=>strcmp($b['published'],$a['published'])?:strcmp($a['id'],$b['id']));return array_slice($items,0,8);
+    $rank=['urgent'=>0,'important'=>1,'normal'=>2];
+    usort($items,static fn($a,$b)=>($rank[$a['priority']]<=>$rank[$b['priority']])?:strcmp($b['published'],$a['published'])?:strcmp($a['id'],$b['id']));
+    return $items;
 }
 
 
@@ -343,15 +350,17 @@ function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): ar
     $t=['fa'=>['اطلاعیه‌های رسمی','تاریخ انتشار','آخرین بررسی منابع','منبع رسمی','ورود به UniAtlas'],'tr'=>['Resmî duyurular','Yayın tarihi','Son kaynak kontrolü','Resmî kaynak','UniAtlas’ı aç'],'en'=>['Official notices','Published','Sources checked','Official source','Open UniAtlas'],'ar'=>['الإعلانات الرسمية','تاريخ النشر','آخر فحص للمصادر','المصدر الرسمي','افتح UniAtlas']][$locale];
     $h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
     $text='✦ <b>UNIATLAS</b> | <i>Student Guide</i>'."\n\n".'📢 <b>'.$h($t[0]).'</b>';
-    $rows=[];foreach($items as $i=>$x){$text.="\n\n".'<b>'.($i+1).'. '.$h($x['translations'][$locale]).'</b>'."\n".'🏛 '.$h($x['source'])."\n".'📅 '.$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
+    $labels=['fa'=>['urgent'=>'فوری','important'=>'مهم'],'tr'=>['urgent'=>'Acil','important'=>'Önemli'],'en'=>['urgent'=>'Urgent','important'=>'Important'],'ar'=>['urgent'=>'عاجل','important'=>'مهم']][$locale];
+    $rows=[];foreach($items as $i=>$x){$priority=$x['priority']??'normal';$prefix=isset($labels[$priority])?($priority==='urgent'?'🔴 ':'🟡 ').$labels[$priority].' · ':'';$text.="\n\n".'<b>'.($i+1).'. '.$h($prefix.$x['translations'][$locale]).'</b>'."\n".'🏛 '.$h($x['source'])."\n".'📅 '.$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
     $text.="\n\n".$h($t[2]).': <code>'.$h($items[0]['checked'])."</code>\n#UniAtlas";
     if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[4],'url'=>$url,'style'=>'primary']];
     $p=['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
-function uaNoticeDeliver(array $c,string $day,callable $send): string {
+function uaNoticeDeliver(array $c,string $day,callable $send,bool $urgent=false): string {
     global $privateRoot;
-    $items=uaNoticeItems($c['locale'],$c['audience'],$day);if(!$items)return 'no_valid_notice';
+    $items=array_values(array_filter(uaNoticeItems($c['locale'],$c['audience'],$day),static fn($x)=>($x['priority']==='urgent')===$urgent));
+    if(!$items)return $urgent?'no_urgent_notice':'no_valid_notice';
     $path=$privateRoot.'/telegram-notices-delivery.json';$f=fopen($path,'c+');if(!$f)throw new RuntimeException('Notice state unavailable');
     try{
         if(!flock($f,LOCK_EX))throw new RuntimeException('Notice lock unavailable');
@@ -359,18 +368,18 @@ function uaNoticeDeliver(array $c,string $day,callable $send): string {
         $state=$raw===''?[]:json_decode($raw,true,512,JSON_THROW_ON_ERROR);if(!is_array($state))throw new RuntimeException('Notice state invalid');
         $key=(string)$c['chat_id'].':'.$c['thread_id'];$dest=$state[$key]??['day'=>'','attempts'=>[]];if(!is_array($dest)||!is_string($dest['day']??null)||!is_array($dest['attempts']??null))throw new RuntimeException('Notice destination state invalid');
         if($dest['day']!==''&&!uaNoticeDate($dest['day']))throw new RuntimeException('Notice day invalid');
-        if($dest['day']>=$day)return 'notice_already_attempted';
+        if(!$urgent&&$dest['day']>=$day)return 'notice_already_attempted';
         $cut=(new DateTimeImmutable($day,new DateTimeZone('UTC')))->modify('-90 days')->format('Y-m-d');
         foreach($dest['attempts'] as $k=>$d){if(!preg_match('/^[a-f0-9]{64}$/D',(string)$k)||!uaNoticeDate($d))throw new RuntimeException('Notice attempt invalid');if($d<$cut)unset($dest['attempts'][$k]);}
         $new=array_values(array_filter($items,static fn($x)=>!isset($dest['attempts'][$x['key']])&&!isset($dest['attempts'][$x['url_key']])));
-        if(!$new)return 'no_new_notice';
+        if(!$new)return $urgent?'no_new_urgent_notice':'no_new_notice';
         // Single bounded digest. Remaining notices stay eligible on later days.
-        $new=array_slice($new,0,2);$dest['day']=$day;foreach($new as $x){$dest['attempts'][$x['key']]=$day;$dest['attempts'][$x['url_key']]=$day;}
+        $new=array_slice($new,0,2);if(!$urgent)$dest['day']=$day;foreach($new as $x){$dest['attempts'][$x['key']]=$day;$dest['attempts'][$x['url_key']]=$day;}
         $state[$key]=$dest;$json=json_encode($state,JSON_THROW_ON_ERROR);
         if(strlen($json)>262144)throw new RuntimeException('Notice state too large');
         rewind($f);if(!ftruncate($f,0)||fwrite($f,$json)!==strlen($json)||!fflush($f))throw new RuntimeException('Notice state write failed');
         if(function_exists('fsync')&&!fsync($f))throw new RuntimeException('Notice state sync failed');
-        $send('sendMessage',uaNoticePayload($new,$c['locale'],$c['chat_id'],$c['thread_id']));return 'notice_sent';
+        $send('sendMessage',uaNoticePayload($new,$c['locale'],$c['chat_id'],$c['thread_id']));return $urgent?'urgent_notice_sent':'notice_sent';
     }finally{flock($f,LOCK_UN);fclose($f);}
 }
 function uaNoticeCommand(array $m,string $text,string $locale,bool $private): bool {
@@ -380,12 +389,16 @@ function uaNoticeCommand(array $m,string $text,string $locale,bool $private): bo
     if($private||!uaFactAdmin($m))return true;
     global $privateRoot;$c=uaNoticeSettings($privateRoot);
     if(!$c||!$c['manual_enabled']||$c['chat_id']!==$m['chat']['id']||$c['thread_id']===null||$c['thread_id']!==uaFactThread($m))return true;
-    $result=uaNoticeDeliver($c,uaFactDay(),'telegram');if($result!=='notice_sent')uaFactDiagnostic($m,'UniAtlas: '.$result);return true;
+    $day=uaFactDay();$urgent=uaNoticeDeliver($c,$day,'telegram',true);
+    $result=uaNoticeDeliver($c,$day,'telegram');
+    if($result!=='notice_sent'&&$urgent!=='urgent_notice_sent')uaFactDiagnostic($m,'UniAtlas: '.$result);return true;
 }
 function uaNoticeCron(): string {
     global $privateRoot;$c=uaNoticeSettings($privateRoot);if(!$c||!$c['daily_enabled']||$c['thread_id']===null)return 'notices_disabled';
-    $now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');if($now<$c['send_at'])return 'notices_not_due';
-    return uaNoticeDeliver($c,uaFactDay(),'telegram');
+    $clock=new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'));$day=$clock->format('Y-m-d');
+    $urgent=uaNoticeDeliver($c,$day,'telegram',true);
+    if($clock->format('H:i')<$c['send_at'])return $urgent.';notices_not_due';
+    return $urgent.';'.uaNoticeDeliver($c,$day,'telegram');
 }
 
 if($cli){
