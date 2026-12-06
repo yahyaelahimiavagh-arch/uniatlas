@@ -1,11 +1,8 @@
 {
   "version": 1,
   "files": {
-    "public/assets/visuals.css": "8c453948c7d4b92374976d3ae962ab1beb423306bf795503a69aaa08070c4a2d",
-    "public/assets/visuals.js": "ebf3de348d5834be538bdbc0af21b9c2002d9f883bc3eed9f6031a3c5bc99363",
-    "public/assets/app.js": "bf178a261a8832f36197997502941650f11992708e2d52ea18e1baa69d7ca4a2",
-    "public/index.html": "ef2b203bc37a363dc05b86ef4832032ffc2c6760a1c6a2cfa5b1983220d54e19",
-    "public/webhook.php": "913e4f322dd23e1a3838963985eea9681c2ae80cef6f278b92c328905dc4ea13",
-    "public/version.json": "efac98be16686fbdf958085ada67c02baff7704ccedb4e50758632bed3ab7bcc"
+    "migrations/001-foundation.sql": "caab3c08ba9f71fe852fc498862dcb199575dbc848436d7a9299690140f0cae3",
+    "tools/ua-migrate-001.php": "0e93460e99939d060cb96a279ef4b45527d918b522e0e1ef24e1411b49de8ba5",
+    "public/version.json": "acd45f2be52785f52e8b6612e353e3910c90fd1c71fd0755fa7754f476bf6ec6"
   }
 }
