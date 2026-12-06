@@ -1,0 +1,17 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../public/guide-feed.php';
+function check($ok,string $name):void{if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
+$day='2026-12-06';
+foreach(['tr','en','fa','ar'] as $locale){
+    $rows=uaPublicGuides($locale,'','','all',$day);
+    check(count($rows)===32,'all guides '.$locale);
+    foreach($rows as $x){
+        check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'callback bounds '.$x['slug']);
+        check(strlen($x['body'])<3200&&count($x['sources'])>0,'readable body and sources');
+        check(count(uaPublicGuides($locale,'',$x['slug'],'all',$day))===1,'individual guide');
+    }
+}
+check(!uaPublicGuides('fa','','','all','2027-01-06'),'expired guidance hidden');
+check(count(uaPublicGuides('fa','','','local',$day))<32,'audience filter');
+check(!uaPublicGuides('fa','','unknown','all',$day),'invalid audience');
