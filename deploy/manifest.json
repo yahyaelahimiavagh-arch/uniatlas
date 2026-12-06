@@ -5,9 +5,9 @@
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "c7027c6bc63bd24b42311acd9e5b68092e3ebc857d7dee74ffff3673f31cd5fc",
     "public/admin.php": "e5827a3e4f5f93810137f66ca135034bd3531092abae7156077eae1c5fd59fe4",
-    "public/version.json": "b9ea90cc8fdeac9021e6c3413e2778b00dc5234b7993c2157937bdd1678aa7e0",
-    "public/index.html": "70cc43a3676d853588181be95ddb81a4dc42752c37dc14b3eac5228723d5f043",
-    "public/assets/visuals.css": "b705ce04fdcd31b8d6b2916c0bfa871164a943fa9192cb4adcd63e5f4c835ed3",
+    "public/version.json": "0d7c2dfcb61a899d94d8625167fdf464ccf6bd881af95cf5053d3eaa95614842",
+    "public/index.html": "b7f8add2dd2f21ae3110ad19f66e658032ed881954558b11ffc5c8304a2033bc",
+    "public/assets/visuals.css": "a3970abf17edcec44920280fd66154131261d6ec915d502e7df33ac36bfd2a4a",
     "public/assets/visuals.js": "b6b62900b43a6c114bafa123c52773d62560dd330caa2ebc86b2e218e404a2be"
   }
 }
