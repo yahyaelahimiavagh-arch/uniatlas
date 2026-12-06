@@ -1,6 +1,7 @@
 {
   "version": 1,
   "files": {
+    "src/map-media.php": "f92cb4edb910106557e28f4dcd6d881b3a870065da4b98051cf19fc2f1611ec4",
     "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "c7027c6bc63bd24b42311acd9e5b68092e3ebc857d7dee74ffff3673f31cd5fc",
@@ -15,9 +16,8 @@
     "public/assets/pages.css": "b384ae1d49f1ca436ef55e539a8862466774c29c7388b8b7a33b8b1406e94ae9",
     "public/assets/app.js": "1a203d50cd3a4bb731cef6dab7d55a9b54c72da100f2ca3d86e63424e98c21db",
     "public/assets/map-hotspots.json": "b68fd3c14b06e545d04939ea18607f4399ac4535fc4768957be43f2d7bc5a829",
-    "public/map-reference.php": "307afc531a6cf9709b7e86ac966f893ce160dea2ae4ffd5fbe22ff617aa86590",
+    "public/map-reference.php": "4968965c3480b016effad230226aac18515111f060149e9263e6c6382600d70e",
     "public/assets/official-map.js": "8faa6ab8c11df7957c2159761f919af2666c2bc9455b168554d4722ac2b5b9bc",
-    "src/map-media.php": "f92cb4edb910106557e28f4dcd6d881b3a870065da4b98051cf19fc2f1611ec4",
     "public/version.json": "77f6476416cd4079c8d357e381449c174f5293d4e5e877e29b7f3e5bb74bd4e6"
   }
 }
