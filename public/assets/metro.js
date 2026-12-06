@@ -87,15 +87,15 @@ async function render(target,locale,active){
  const content=N('section',undefined,'tx-content');target.append(content);
  const dialog=N('dialog',undefined,'tx-sheet');dialog.setAttribute('aria-label',t[9]);target.append(dialog);
  const connections=(l,s)=>byStation.get(l.id+':'+s)||[];
- function focusStation(id,s){const l=byId.get(id);if(!l)return false;selected=id;type=l.type;q='';search.value='';draw();return map?.focus(id,s,true)||false}
- const transit=transitTools({d,bundle,locale,N,B,A,host:transitHost,open:(l,s)=>showStation(l,s,l.branch.includes(s)&&!l.stations.includes(s)),focus:focusStation,active,stationMapsUrl});
+ function focusStation(id,s){const l=byId.get(id);if(!l)return false;selected=id;type=l.type;q='';search.value='';draw();return map?.focus?.(id,s,true)||false}
+ let transit=null;try{transit=transitTools({d,bundle,locale,N,B,A,host:transitHost,open:(l,s)=>showStation(l,s,l.branch.includes(s)&&!l.stations.includes(s)),focus:focusStation,active,stationMapsUrl})}catch(error){console.error('UniAtlas transit tools:',error);transitHost.replaceChildren();}
  function closeSheet(){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')}
  function showStation(l,s,branch=false){
   tactile();dialog.replaceChildren();const head=color(N('div',undefined,'tx-sheet-head'),l);head.append(N('small',label(l)),N('h2',s),N('p',endpoints(l)));dialog.append(head);
   const seq=branch?l.branch:l.stations,i=seq.indexOf(s),prev=i>0?seq[i-1]:l.loop?seq.at(-1):null,next=i<seq.length-1?seq[i+1]:l.loop?seq[0]:null;const nav=N('div',undefined,'tx-adjacent');
   if(prev)nav.append(B(t[11]+' · '+prev,()=>showStation(l,prev,branch)));if(next)nav.append(B(t[12]+' · '+next,()=>showStation(l,next,branch)));if(!branch&&l.branch[0]===s)nav.append(B(t[28]+' · '+l.branch[1],()=>showStation(l,l.branch[1],true)));dialog.append(N('p',t[9]+' '+(i+1)+' / '+seq.length,'muted'),nav);
   const cs=connections(l,s);if(cs.length){dialog.append(N('h3',t[10]));const box=N('div',undefined,'tx-transfer');for(const k of cs){const idx=k.indexOf(':'),id=k.slice(0,idx),name=k.slice(idx+1),other=byId.get(id);if(other)box.append(color(B(label(other)+' · '+name,()=>{closeSheet();choose(id);showStation(other,name,other.branch.includes(name)&&!other.stations.includes(name))},'tx-transfer-button'),other))}dialog.append(box);}
-  transit.enrich(dialog,l,s,closeSheet);dialog.append(A(mapsLabels[locale]||mapsLabels.en,stationMapsUrl(l,s)),A(t[18],l.source));const extra=l.additionalSource||(l.id==='M11'?d.m11Additional:null);if(extra)dialog.append(A(t[25],extra));dialog.append(N('p',t[19],'muted'),B(t[17],closeSheet,'tx-close'));if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
+  try{transit?.enrich(dialog,l,s,closeSheet)}catch(error){console.error('UniAtlas station tools:',error)}dialog.append(A(mapsLabels[locale]||mapsLabels.en,stationMapsUrl(l,s)),A(t[18],l.source));const extra=l.additionalSource||(l.id==='M11'?d.m11Additional:null);if(extra)dialog.append(A(t[25],extra));dialog.append(N('p',t[19],'muted'),B(t[17],closeSheet,'tx-close'));if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
  }
  function current(){return selected?[byId.get(selected)]:d.lines.filter(l=>!type||l.type===type)}
  function choose(id){selected=id;type=byId.get(id)?.type||'';q='';search.value='';zoom=1;tactile();draw();content.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
@@ -114,8 +114,8 @@ async function render(target,locale,active){
   }
   const grid=N('div',undefined,'tx-line-grid');for(const l of current())grid.append(lineCard(l));content.append(grid);
  }
- search.addEventListener('input',()=>{q=search.value.trim();draw();if(q.length>=2){const hits=current().flatMap(l=>[...new Set([...l.stations,...l.branch])].filter(s=>norm(s)===norm(q)).map(s=>({l,s})));if(hits.length===1)map?.focus(hits[0].l.id,hits[0].s,false)}}});draw();
- }catch{if(active())target.append(N('p',t[21],'muted'))}
+ search.addEventListener('input',()=>{q=search.value.trim();draw();if(q.length>=2){const hits=current().flatMap(l=>[...new Set([...l.stations,...l.branch])].filter(s=>norm(s)===norm(q)).map(s=>({l,s})));if(hits.length===1)map?.focus?.(hits[0].l.id,hits[0].s,false)}});draw();
+ }catch(error){console.error('UniAtlas metro:',error);if(active())target.append(N('p',t[21],'muted'))}
 }
 window.UAMetro={render};
 })();
