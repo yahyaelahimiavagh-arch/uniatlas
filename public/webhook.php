@@ -334,7 +334,7 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
         // Only explicit, same-day editorial approval may bypass the normal schedule.
         $priority=$x['priority']??'normal';
         if(!in_array($priority,['urgent','important','normal'],true))continue;
-        if($priority==='urgent'&&(($x['urgent_approved']??false)!==true||$d['checked']!==$day))continue;
+        if($priority==='urgent'&&(($x['urgent_approved']??false)!==true||($x['urgent_approved_on']??null)!==$day||$d['checked']!==$day))continue;
         $x['priority']=$priority;
         $urlKey=hash('sha256',strtolower(rtrim(explode('#',$x['url'],2)[0],'/')));
         $key=hash('sha256',$x['id']);if(isset($seen[$key])||isset($seen[$urlKey]))continue;$seen[$key]=true;$seen[$urlKey]=true;
