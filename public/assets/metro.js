@@ -21,11 +21,11 @@ const transfers={
 let cached=null;
 async function getData(){if(cached)return cached;const r=await fetch('assets/metro-data.json?v=050');if(!r.ok)throw Error();return cached=await r.json()}
 function diagram(lines,selectStation,selectLine,exportMode=false){
- const width=1160,rowHeight=130,height=lines.length*rowHeight+38;
+ const width=1450,rowHeight=145,height=lines.length*rowHeight+38;
  const map=svg('svg',{xmlns:ns,viewBox:'0 0 '+width+' '+height,width,height,role:'img','aria-label':'Istanbul metro line schematic'});
  map.append(svg('rect',{width,height,fill:'#f8fafc'}));
  lines.forEach((line,i)=>{
-   const y=32+i*rowHeight,x1=100,x2=width-25,step=(x2-x1)/Math.max(1,line.stations.length-1);
+   const y=32+i*rowHeight,x1=100,x2=width-155,step=(x2-x1)/Math.max(1,line.stations.length-1);
    const g=svg('g',{'font-family':'Arial, sans-serif'});map.append(g);
    const badge=svg('g',{role:'button',tabindex:exportMode?-1:0,'aria-label':line.id,class:'metro-svg-click'});
    badge.append(svg('rect',{x:10,y:y-16,width:70,height:32,rx:9,fill:line.color}),svg('text',{x:45,y:y+5,'text-anchor':'middle',fill:'#fff','font-size':14,'font-weight':700},line.id));g.append(badge);
@@ -56,7 +56,7 @@ async function render(target,locale,active){
  const info=node('section',undefined,'station-info');info.setAttribute('aria-live','polite');
  const viewport=node('div',undefined,'metro-viewport');viewport.tabIndex=0;viewport.setAttribute('aria-label',t[2]);
  const tools=node('div',undefined,'metro-tools');let zoom=1;
- const changeZoom=delta=>{zoom=Math.max(.65,Math.min(1.8,zoom+delta));const s=viewport.querySelector('svg');if(s)s.style.width=Math.round(1160*zoom)+'px'};
+ const changeZoom=delta=>{zoom=Math.max(.65,Math.min(1.8,zoom+delta));const s=viewport.querySelector('svg');if(s)s.style.width=Math.round(1450*zoom)+'px'};
  tools.append(button('−',()=>changeZoom(-.2),'plain-action'),button('+',()=>changeZoom(.2),'plain-action'),button(t[5],()=>download(current()),'plain-action'));
  const list=node('div',undefined,'station-list');target.append(tools,viewport,info,list);
  const pdf=node('details',undefined,'settings-panel');pdf.append(node('summary',t[16]));pdf.addEventListener('toggle',()=>{if(pdf.open&&!pdf.querySelector('object')){const obj=node('object');obj.type='application/pdf';obj.data=data.officialMap;obj.className='pdf-preview';obj.append(link(t[3],data.officialMap));pdf.append(obj)}});target.append(link(t[3],data.officialMap),link(t[4],data.mapPortal),pdf);
@@ -64,7 +64,7 @@ async function render(target,locale,active){
  function showStation(line,name,branch=false){
    station={line,name};info.replaceChildren(node('small',line.id,'line-chip'),node('h2',name),node('p',line.stations[0]+' — '+line.stations.at(-1),'muted'));
    const seq=branch?line.branch:line.stations,idx=seq.indexOf(name);
-   if(idx>=0){info.append(node('p',t[17]+' '+(idx+1)+' / '+seq.length));if(idx>0)info.append(button(t[7]+': '+seq[idx-1],()=>showStation(line,seq[idx-1],branch),'plain-action'));if(idx<seq.length-1)info.append(button(t[8]+': '+seq[idx+1],()=>showStation(line,seq[idx+1],branch),'plain-action'))}
+   if(idx>=0){info.append(node('p',t[17]+' '+(idx+1)+' / '+seq.length));if(idx>0)info.append(button(t[7]+': '+seq[idx-1],()=>showStation(line,seq[idx-1],branch),'plain-action'));if(idx<seq.length-1)info.append(button(t[8]+': '+seq[idx+1],()=>showStation(line,seq[idx+1],branch),'plain-action'));if(!branch&&line.branch[0]===name)info.append(button(t[12]+': '+line.branch[1],()=>showStation(line,line.branch[1],true),'plain-action'));if(branch&&name===line.branch[0])info.append(button(t[11],()=>showStation(line,name,false),'plain-action'))}
    const connections=transfers[line.id+'|'+name];if(connections){info.append(node('p',t[9]+': '+connections.join(' · ')));for(const c of connections.filter(id=>data.lines.some(l=>l.id===id)))info.append(button(c,()=>choose(c),'line-filter'))}
    info.append(link(t[10],line.source));if(line.id==='M11')info.append(link(t[19],data.m11Additional));
    info.classList.remove('station-open');void info.offsetWidth;info.classList.add('station-open');
@@ -73,7 +73,7 @@ async function render(target,locale,active){
  function choose(id){selected=id;station=null;draw()}
  function draw(){
    controls.replaceChildren(...[['',t[0]],...data.lines.map(l=>[l.id,l.id])].map(([id,label])=>{const b=button(label,()=>choose(id),'line-filter');b.setAttribute('aria-pressed',String(selected===id));if(id)b.style.setProperty('--line-color',data.lines.find(l=>l.id===id).color);return b}));
-   const map=diagram(current(),showStation,choose);map.style.width=Math.round(1160*zoom)+'px';viewport.replaceChildren(map);
+   const map=diagram(current(),showStation,choose);map.style.width=Math.round(1450*zoom)+'px';viewport.replaceChildren(map);
    if(!station)info.replaceChildren(node('p',t[13],'muted'));
    list.replaceChildren(node('h2',t[6]));
    for(const line of current()){
