@@ -1,0 +1,2 @@
+# UniAtlas identity
+Original user-provided vector artwork retained. Header and settings logos are embedded in the deployed index for reliability; the SVG icon is also embedded as the favicon. The compact header uses a short, one-time entrance animation and respects reduced-motion settings. Standalone motion file preserves the original entrance choreography, compressed to 4.8 seconds, then holds the finished logo. Dark artwork is available for future dark UI; the present light theme is unchanged.
