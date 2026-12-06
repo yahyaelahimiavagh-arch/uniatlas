@@ -166,7 +166,7 @@ function uaPublicOpen(int $chat,string $locale,string $kind,string $key): void {
     $rows=[];foreach($x['sources'] as $s)$rows[]=[['text'=>'✓ '.uaPublicShort($s['name']),'url'=>$s['url'],'style'=>'success']];
     botNavRow($rows,botWords($locale)[9],'article/'.$key,true);
     $checked=['tr'=>'Son kontrol','en'=>'Last checked','fa'=>'آخرین بررسی','ar'=>'آخر مراجعة'][$locale];
-    $text='✦ <b>UNIATLAS</b>'."\n\n".'<b>'.$h($x['title'])."</b>\n\n".$h($x['body'])."\n\n".$h($checked).': '.$h($x['verified_at']);
+    $text='<b>'.$h($x['title'])."</b>\n\n".$h($x['body'])."\n\n".$h($checked).': '.$h($x['verified_at']);
     uaCoverSend(['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]],[$x],$locale,'guide','telegram');
 }
 
@@ -289,11 +289,10 @@ function uaFactButtons(array $x,string $locale): array {
     return $rows;
 }
 function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool $opportunity=false): array {
-    $t=['tr'=>['Biliyor muydunuz?','Kaynak','Son kontrol'],'en'=>['Did you know?','Source','Last checked'],'fa'=>['آیا می‌دانستید؟','منبع','آخرین بررسی'],'ar'=>['هل تعلم؟','المصدر','آخر مراجعة']][$locale];
+    $t=['tr'=>['Kaynak','Son kontrol'],'en'=>['Source','Last checked'],'fa'=>['منبع','آخرین بررسی'],'ar'=>['المصدر','آخر مراجعة']][$locale];
     $h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    if($opportunity)$t[0]=['tr'=>'Bugünün öğrenci fırsatı','en'=>'Today’s student opportunity','fa'=>'فرصت دانشجویی امروز','ar'=>'فرصة الطالب اليوم'][$locale];
     $detail=isset($x['details'][$locale])&&is_string($x['details'][$locale])?"\n\n".$h($x['details'][$locale]):'';
-    $caption='✦ <b>UNIATLAS</b>  |  <i>Student Guide</i>'."\n\n".'💡 <b>'.$h($t[0]).'</b>'."\n\n".'<b>'.$h($x['translations'][$locale]).'</b>'.$detail."\n\n".'📚 <b>'.$h($t[1]).':</b> '.$h($x['source'])."\n".'📅 <b>'.$h($t[2]).':</b> <code>'.$h($x['checked']).'</code>'."\n\n".'#UniAtlas';
+    $caption=$h($x['translations'][$locale]).$detail."\n\n".'<b>'.$h($t[0]).':</b> '.$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['checked']).'</code>'."\n\n#UniAtlas";
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
@@ -417,9 +416,9 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
 function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): array {
     $t=['fa'=>['اطلاعیه‌های رسمی','تاریخ انتشار','آخرین بررسی منابع','منبع رسمی','ورود به UniAtlas'],'tr'=>['Resmî duyurular','Yayın tarihi','Son kaynak kontrolü','Resmî kaynak','UniAtlas’ı aç'],'en'=>['Official notices','Published','Sources checked','Official source','Open UniAtlas'],'ar'=>['الإعلانات الرسمية','تاريخ النشر','آخر فحص للمصادر','المصدر الرسمي','افتح UniAtlas']][$locale];
     $h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $text='✦ <b>UNIATLAS</b> | <i>Student Guide</i>'."\n\n".'📢 <b>'.$h($t[0]).'</b>';
+    $text='<b>'.$h($t[0]).'</b>';
     $labels=['fa'=>['urgent'=>'فوری','important'=>'مهم'],'tr'=>['urgent'=>'Acil','important'=>'Önemli'],'en'=>['urgent'=>'Urgent','important'=>'Important'],'ar'=>['urgent'=>'عاجل','important'=>'مهم']][$locale];
-    $rows=[];foreach($items as $i=>$x){$priority=$x['priority']??'normal';$prefix=isset($labels[$priority])?($priority==='urgent'?'🔴 ':'🟡 ').$labels[$priority].' · ':'';$text.="\n\n".'<b>'.($i+1).'. '.$h($prefix.$x['translations'][$locale]).'</b>'."\n".'🏛 '.$h($x['source'])."\n".'📅 '.$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
+    $rows=[];foreach($items as $i=>$x){$priority=$x['priority']??'normal';$prefix=isset($labels[$priority])?($priority==='urgent'?'🔴 ':'🟡 ').$labels[$priority].' · ':'';$text.="\n\n".'<b>'.($i+1).'. '.$h($prefix.$x['translations'][$locale]).'</b>'."\n".$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
     $text.="\n\n".$h($t[2]).': <code>'.$h($items[0]['checked'])."</code>\n#UniAtlas";
     if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[4],'url'=>$url,'style'=>'primary']];
     $p=['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
@@ -490,7 +489,7 @@ function uaCalendarItems(string $locale,string $audience,string $day): array {
 function uaCalendarPayload(array $items,string $locale,string $day,int $chat,?int $thread): array {
     $t=['fa'=>['تقویم و مهلت‌های رسمی','امروز','روز مانده','در حال برگزاری','منبع رسمی','تاریخ آخرین بررسی','تاریخ تأییدشده‌ای موجود نیست'],'tr'=>['Takvim ve son tarihler','Bugün','gün kaldı','Devam ediyor','Resmî kaynak','Son kontrol','Doğrulanmış tarih yok'],'en'=>['Calendar & deadlines','Today','days left','Ongoing','Official source','Last checked','No verified dates'],'ar'=>['التقويم والمواعيد','اليوم','أيام متبقية','مستمر','المصدر الرسمي','آخر مراجعة','لا توجد مواعيد موثقة']][$locale];
     $h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $text="✦ <b>UNIATLAS</b> | <i>Student Guide</i>\n\n📅 <b>".$h($t[0]).'</b>';$rows=[];
+    $text="<b>".$h($t[0]).'</b>';$rows=[];
     if(!$items)$text.="\n\n".$h($t[6]);
     foreach(array_slice($items,0,3) as $i=>$x){$date=$x['kind']==='deadline'?$x['end']:$x['start'];$days=(int)((strtotime($date.'T00:00:00Z')-strtotime($day.'T00:00:00Z'))/86400);
         $count=$days<0?$t[3]:($days===0?$t[1]:$days.' '.$t[2]);$range=$x['kind']==='deadline'?$x['end']:($x['start']===$x['end']?$x['start']:$x['start'].' – '.$x['end']);
@@ -536,10 +535,10 @@ try{
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.42: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.43: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.42 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(function_exists('imagettftext')&&uaCoverFont(in_array($l,['fa','ar'],true))!==null?'available':'unavailable')]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.43 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(function_exists('imagettftext')&&uaCoverFont(in_array($l,['fa','ar'],true))!==null?'available':'unavailable')]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
