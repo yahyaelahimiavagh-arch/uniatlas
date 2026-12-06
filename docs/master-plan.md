@@ -169,3 +169,6 @@ Owner screenshot confirms manual /uanotice in the existing facts topic, colored 
 
 ### 2026-12-06 — Owner decision: no admin panel (v1.4)
 Dedicated Studio development removed from launch scope. GitHub-first content review and secure publication replace the proposed UI work. Existing Studio and data retained as optional legacy functionality; PR #2 deferred. No runtime changes.
+
+### 2026-12-06 — Alpha.32 release candidate (PR #3; not deployed)
+Priority notice lanes, per-item same-day urgent approval, shared dedupe, one GitHub notice JSON source and deterministic feed generator, matching web/bot freshness checks, regression tests and read-only CI checks added. Existing feed dates and two notices preserved; no new source review or live post claimed. Manifest hashes updated for changed runtime files; CI results and live deployment still pending. A. automated source discovery/review and authenticated deployment remain separate; generator validates metadata and syncs files, but does not itself fetch or approve news. Existing test group and cron unchanged. No Studio changes.
