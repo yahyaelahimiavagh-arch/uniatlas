@@ -4,10 +4,12 @@
     "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "c7027c6bc63bd24b42311acd9e5b68092e3ebc857d7dee74ffff3673f31cd5fc",
-    "public/admin.php": "e5827a3e4f5f93810137f66ca135034bd3531092abae7156077eae1c5fd59fe4",
-    "public/version.json": "0d7c2dfcb61a899d94d8625167fdf464ccf6bd881af95cf5053d3eaa95614842",
-    "public/index.html": "b7f8add2dd2f21ae3110ad19f66e658032ed881954558b11ffc5c8304a2033bc",
-    "public/assets/visuals.css": "a3970abf17edcec44920280fd66154131261d6ec915d502e7df33ac36bfd2a4a",
-    "public/assets/visuals.js": "b6b62900b43a6c114bafa123c52773d62560dd330caa2ebc86b2e218e404a2be"
+    "public/admin.php": "b35815f3ab182085e4b6d340c3874c4ec10d2eb6c68af456fd9b32e83353fd37",
+    "public/index.html": "a3233d71c89d8582e75d202021271b3b89a60a153426eeba19f9211f6df779a6",
+    "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
+    "public/assets/visuals.js": "54b28450dc528bed180c1366ffbda6e5edffc92bd4650f3f8444b79535cb50c9",
+    "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
+    "public/assets/glass-ui.js": "edc3d00cbcf96231b371bbfc52e97fce46a1b60753d1331b8261c5b52c5d0d04",
+    "public/version.json": "238a9c119becd6455eb00423a4c1c3f228083006ce1fc09c00f3ca7e00f61b46"
   }
 }
