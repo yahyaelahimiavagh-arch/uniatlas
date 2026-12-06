@@ -180,6 +180,7 @@ function uaFactChoose(array $facts,string $locale,string $audience,string $day,b
         if(!is_string($x['checked']??null)||!is_string($x['until']??null)||!uaFactDate($x['checked'])||!uaFactDate($x['until'])||$x['checked']>$day||$x['until']<$day)continue;
         if(!is_string($x['url']??null)||!(uaFactUrl($x['url'])||($opportunity&&$x['url']==='https://github.com/education/students'))||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
         if(strlen($x['translations'][$locale])>2400||strlen($x['source'])>240)continue;
+        if(isset($x['details'])){if(!is_array($x['details'])||!is_string($x['details'][$locale]??null)||trim($x['details'][$locale])===''||strlen($x['details'][$locale])>1800)continue;}
         $seen[$x['id']]=true;$valid[]=$x;
     }
     if(!$valid)return null;
@@ -216,7 +217,8 @@ function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool 
     $t=['tr'=>['Biliyor muydunuz?','Kaynak','Son kontrol'],'en'=>['Did you know?','Source','Last checked'],'fa'=>['آیا می‌دانستید؟','منبع','آخرین بررسی'],'ar'=>['هل تعلم؟','المصدر','آخر مراجعة']][$locale];
     $h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
     if($opportunity)$t[0]=['tr'=>'Bugünün öğrenci fırsatı','en'=>'Today’s student opportunity','fa'=>'فرصت دانشجویی امروز','ar'=>'فرصة الطالب اليوم'][$locale];
-    $caption='✦ <b>UNIATLAS</b>  |  <i>Student Guide</i>'."\n\n".'💡 <b>'.$h($t[0]).'</b>'."\n\n".'<b>'.$h($x['translations'][$locale]).'</b>'."\n\n".'📚 <b>'.$h($t[1]).':</b> '.$h($x['source'])."\n".'📅 <b>'.$h($t[2]).':</b> <code>'.$h($x['checked']).'</code>'."\n\n".'#UniAtlas';
+    $detail=isset($x['details'][$locale])&&is_string($x['details'][$locale])?"\n\n".$h($x['details'][$locale]):'';
+    $caption='✦ <b>UNIATLAS</b>  |  <i>Student Guide</i>'."\n\n".'💡 <b>'.$h($t[0]).'</b>'."\n\n".'<b>'.$h($x['translations'][$locale]).'</b>'.$detail."\n\n".'📚 <b>'.$h($t[1]).':</b> '.$h($x['source'])."\n".'📅 <b>'.$h($t[2]).':</b> <code>'.$h($x['checked']).'</code>'."\n\n".'#UniAtlas';
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
