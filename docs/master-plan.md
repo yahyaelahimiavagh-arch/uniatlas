@@ -1,7 +1,7 @@
 # UniAtlas — Master plan
-Version 1.4 · 2026-12-06 · GitHub-first editorial workflow, no admin UI requirement (not a release)
+Version 1.5 · 2026-12-06 · GitHub-first editorial workflow, no admin UI requirement (not a release)
 
-Current main code baseline: v0.6.0-alpha.31, commit `b55c849855b0e75eb0754fc52fe5e82d1227e614`. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
+Latest release work: alpha.36 direct guide publication; alpha.35 is the preceding deployed release. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
  
 ## 0. Single launch checklist — scope frozen
 
@@ -15,7 +15,7 @@ Owner decision: no dedicated admin panel is required. GitHub is the durable sour
 - [ ] Add urgent/important/normal priority, approved urgent delivery independent of daily digest, student opportunities and verified event/deadline digest. Reuse existing CLI and data sources; no new topics without owner approval.
 
 ### B. Content and public web
-- [ ] Review existing 28 drafts and four-language variants; publish using a validated, authenticated CLI/import workflow or existing secure workflow as needed. Add only missing essentials toward 40–60 approved guides for broad launch.
+- [ ] Convert existing guides into source-checked, directly published test-bot content without individual owner approval. Six guides included in alpha.36 rotation; remaining guides require source checks. Public article API publication remains a separate task. Add only missing essentials toward 40–60 approved guides for broad launch.
 - [ ] Reconcile 61 initial university records with YÖK and verify key official links and campuses; do not invent missing fields.
 - [ ] Verify official dates, eligibility and expiry; keep personal countdowns separate.
 - [ ] Run one consolidated PHP/API/DB, publication gate, backup/restore, mobile/desktop/RTL, map/forms/search/Mini App and scheduler acceptance check. Preserve exact release evidence; fix blocking defects only.
@@ -31,7 +31,7 @@ Owner decision: no dedicated admin panel is required. GitHub is the durable sour
 
 ### Operating rules
 - Work together in chat; record decisions, reviewed content, checklist status and source metadata in GitHub.
-- Keep draft/review/approval/publication states and audit trail in versioned files or existing database. Chat approval must be recorded durably before publication; no automatic approval of legal guidance or translations. Use validated, idempotent CLI/import procedures with rollback where necessary; do not bypass the existing publication gate. Any new write path must be authenticated or private CLI-only.
+- Keep draft/review/approval/publication states and audit trail in versioned files or existing database. Owner authorizes direct publication to the existing test Telegram destination after source and translation checks; no per-item owner approval or draft staging is required. Record source, check date, language, eligibility and expiry. Corrections follow publication. Do not label unchecked legal guidance or translations as verified. Public article API and main-group rollout retain their separate safeguards. Use validated, idempotent CLI/import procedures with rollback where necessary; do not bypass the existing publication gate. Any new write path must be authenticated or private CLI-only.
 - Owner handles private settings, Cron and production rollout approval. Assistant handles research, repository changes, tests and release preparation where tools permit. Do not assume authenticated hosting access or background execution.
 - Keep existing Studio code and database intact until an equivalent secure workflow has been tested. No runtime or credential changes in this plan revision.
 - No new paid services, cosmetic refactors or duplicate management interface before launch.
