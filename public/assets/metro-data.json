@@ -270,7 +270,8 @@
     }
   ],
   "m11Additional": "https://metroflow.ist/en/line/m11/",
-  "officialMap": "https://www.metro.istanbul/Content/assets/uploaded/%C4%B0stanbul%20Metro%20Hatlar%C4%B1%20Haritas%C4%B1.pdf",
-  "mapRevision": "2026-05",
-  "mapPortal": "https://www.metro.istanbul/YolcuHizmetleri/AgHaritalari"
+  "officialMap": "https://www.metro.istanbul/resim/resimad/agharitasi2",
+  "mapRevision": null,
+  "mapPortal": "https://www.metro.istanbul/YolcuHizmetleri/AgHaritalari",
+  "mapFormat": "image"
 }
