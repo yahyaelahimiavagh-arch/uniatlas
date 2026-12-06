@@ -1,19 +1,19 @@
 name: Build branded editorial covers
 on:
   push:
-    branches: [feature/editorial-refinement-043]
+    branches: [feature/editorial-refinement-044]
     paths: [.github/workflows/build-portable-covers.yml]
 permissions:
   contents: write
 jobs:
   build:
-    if: github.ref == 'refs/heads/feature/editorial-refinement-043' && github.repository == 'yahyaelahimiavagh-arch/uniatlas'
+    if: github.ref == 'refs/heads/feature/editorial-refinement-044' && github.repository == 'yahyaelahimiavagh-arch/uniatlas'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/editorial-refinement-043
+          ref: feature/editorial-refinement-044
       - name: Install multilingual build renderer
         run: |
           sudo apt-get update -qq
@@ -23,8 +23,12 @@ jobs:
           if test -s /tmp/Vazirmatn-Bold.ttf; then echo 'UA_RTL_FONT=/tmp/Vazirmatn-Bold.ttf' >> "$GITHUB_ENV"; fi
       - name: Render and verify cover assets
         run: |
+          /usr/bin/python3 -m py_compile tools/ua-editorial-covers.py
+          php -l public/bot-cover.php
+          php -l public/webhook.php
           php tools/ua-build-covers.php --write
           php tools/ua-build-covers.php --check
+          php tests/bot-cover.php
       - name: Commit generated files to development branch only
         run: |
           git config user.name "github-actions[bot]"
@@ -32,4 +36,4 @@ jobs:
           git add -A -- public/assets/cover-packs public/assets/covers deploy/manifest.json
           git diff --cached --quiet && exit 0
           git commit -m "Build branded editorial cover packs"
-          git push origin HEAD:refs/heads/feature/editorial-refinement-043
+          git push origin HEAD:refs/heads/feature/editorial-refinement-044

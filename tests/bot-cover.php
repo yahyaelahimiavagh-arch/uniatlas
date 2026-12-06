@@ -7,7 +7,8 @@ foreach(['fa','tr','en','ar'] as $l)expect(uaCoverMeta([$x],$l,'fact')['title']!
 expect(uaCoverMeta([$x+['priority'=>'urgent']], 'fa','notice')['variant']==='urgent','urgent badge');
 expect(uaCoverMeta([$x,$x],'en','notice')['more']==='','no duplicate count on artwork');
 expect(uaCoverMeta([['id'=>'mobile-lines','category'=>'rights','translations'=>['fa'=>'خطوط']]],'fa','fact')['motif']==='sim','SIM illustration overrides generic rights category');
-expect(uaCoverMeta([['id'=>'mobile-lines','translations'=>['fa'=>'خطوط']]],'fa','fact')['title']==='چه سیم‌کارت‌هایی به نام شماست؟','meaningful Persian headline');
+expect(uaCoverMeta([['id'=>'mobile-lines','translations'=>['fa'=>'خطوط']]],'fa','fact')['title']==='سیم‌کارت‌های ثبت‌شده به نام شما','meaningful Persian headline');
+expect(array_keys(uaCoverCapabilities('fa'))===['GD','FreeType','Font','cURL upload'],'renderer diagnostics expose capability names only');
 expect(uaCoverVisual('سلام',true)!=='سلام'&&str_contains(uaCoverVisual('شماره ۱۲۳',true),'۱۲۳'),'RTL joining and numeric order');
 expect(uaCoverCaptionFits('<b>'.str_repeat('آ',1024).'</b>'),'Persian character limit');
 expect(!uaCoverCaptionFits(str_repeat('😀',513)),'emoji UTF-16 limit');
