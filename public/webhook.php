@@ -180,7 +180,7 @@ function uaFactChoose(array $facts,string $locale,string $audience,string $day,b
         if(!is_string($x['checked']??null)||!is_string($x['until']??null)||!uaFactDate($x['checked'])||!uaFactDate($x['until'])||$x['checked']>$day||$x['until']<$day)continue;
         if(!is_string($x['url']??null)||!(uaFactUrl($x['url'])||($opportunity&&$x['url']==='https://github.com/education/students'))||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
         if(strlen($x['translations'][$locale])>2400||strlen($x['source'])>240)continue;
-        if(isset($x['details'])){if(!is_array($x['details'])||!is_string($x['details'][$locale]??null)||trim($x['details'][$locale])===''||strlen($x['details'][$locale])>1800)continue;}
+        if(isset($x['details'])){if(!is_array($x['details'])||!is_string($x['details'][$locale]??null)||trim($x['details'][$locale])===''||strlen($x['details'][$locale])>1800||strlen($x['details'][$locale])+strlen($x['translations'][$locale])>3200)continue;}
         $seen[$x['id']]=true;$valid[]=$x;
     }
     if(!$valid)return null;
