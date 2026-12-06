@@ -1,10 +1,10 @@
 'use strict';
 (()=>{
 const words={
-tr:['Tüm hatlar','İstasyon ara…','Şematik hat haritası · ölçekli coğrafi harita değildir.','Resmî PDF (Mayıs 2026)','Güncel resmî haritalar','Şemayı indir (SVG)','İstasyonlar','Önceki','Sonraki','Bağlantılar','Hat bilgisi','Ana güzergâh','Seyrantepe kolu','İstasyon seçin','Harita yüklenemedi','Bu şema canlı sefer bilgisi içermez.','Resmî PDF önizleme','İstasyon','Kaynaklar','M11 ek kaynak'],
-en:['All lines','Search stations…','Schematic line map · not a geographic map to scale.','Official PDF (May 2026)','Current official maps','Download schematic (SVG)','Stations','Previous','Next','Connections','Line information','Main route','Seyrantepe branch','Select a station','Map unavailable','This diagram does not contain live service information.','Official PDF preview','Station','Sources','M11 additional source'],
-fa:['همه خطوط','جستجوی ایستگاه…','نقشه شماتیک خطوط؛ جغرافیایی و مقیاس‌دار نیست.','PDF رسمی (مه ۲۰۲۶)','نقشه‌های رسمی به‌روز','دانلود نقشه شماتیک (SVG)','ایستگاه‌ها','ایستگاه قبلی','ایستگاه بعدی','اتصالات','اطلاعات خط','مسیر اصلی','شاخه Seyrantepe','یک ایستگاه انتخاب کنید','نقشه بارگذاری نشد','این نقشه اطلاعات لحظه‌ای حرکت قطار ندارد.','پیش‌نمایش PDF رسمی','ایستگاه','منابع','منبع تکمیلی M11'],
-ar:['كل الخطوط','ابحث عن محطة…','مخطط خطوط غير جغرافي وغير مقياسي.','PDF الرسمي (مايو 2026)','الخرائط الرسمية الحديثة','تنزيل المخطط (SVG)','المحطات','السابق','التالي','الروابط','معلومات الخط','المسار الرئيسي','فرع Seyrantepe','اختر محطة','تعذر تحميل الخريطة','لا يتضمن المخطط معلومات مباشرة عن الخدمة.','معاينة PDF الرسمي','المحطة','المصادر','مصدر إضافي M11']};
+tr:['Tüm hatlar','İstasyon ara…','Şematik hat haritası · ölçekli coğrafi harita değildir.','Resmî haritayı aç / indir','Güncel resmî haritalar','Şemayı indir (SVG)','İstasyonlar','Önceki','Sonraki','Bağlantılar','Hat bilgisi','Ana güzergâh','Seyrantepe kolu','İstasyon seçin','Harita yüklenemedi','Bu şema canlı sefer bilgisi içermez.','Resmî ağ haritası','İstasyon','Kaynaklar','M11 ek kaynak'],
+en:['All lines','Search stations…','Schematic line map · not a geographic map to scale.','Open / save official map','Current official maps','Download schematic (SVG)','Stations','Previous','Next','Connections','Line information','Main route','Seyrantepe branch','Select a station','Map unavailable','This diagram does not contain live service information.','Official network map','Station','Sources','M11 additional source'],
+fa:['همه خطوط','جستجوی ایستگاه…','نقشه شماتیک خطوط؛ جغرافیایی و مقیاس‌دار نیست.','باز کردن / ذخیره نقشه رسمی','نقشه‌های رسمی به‌روز','دانلود نقشه شماتیک (SVG)','ایستگاه‌ها','ایستگاه قبلی','ایستگاه بعدی','اتصالات','اطلاعات خط','مسیر اصلی','شاخه Seyrantepe','یک ایستگاه انتخاب کنید','نقشه بارگذاری نشد','این نقشه اطلاعات لحظه‌ای حرکت قطار ندارد.','نقشه رسمی شبکه','ایستگاه','منابع','منبع تکمیلی M11'],
+ar:['كل الخطوط','ابحث عن محطة…','مخطط خطوط غير جغرافي وغير مقياسي.','فتح / حفظ الخريطة الرسمية','الخرائط الرسمية الحديثة','تنزيل المخطط (SVG)','المحطات','السابق','التالي','الروابط','معلومات الخط','المسار الرئيسي','فرع Seyrantepe','اختر محطة','تعذر تحميل الخريطة','لا يتضمن المخطط معلومات مباشرة عن الخدمة.','خريطة الشبكة الرسمية','المحطة','المصادر','مصدر إضافي M11']};
 const ns='http://www.w3.org/2000/svg';
 const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const svg=(tag,attrs={},txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!==undefined)n.textContent=txt;return n};
@@ -19,7 +19,7 @@ const transfers={
 'M3|Mahmutbey':['M7'],'M7|Mahmutbey':['M3'],'M5|Dudullu':['M8'],'M8|Dudullu':['M5'],'M4|Ayrılık Çeşmesi':['Marmaray'],'M5|Üsküdar':['Marmaray'],'M11|Halkalı':['Marmaray']
 };
 let cached=null;
-async function getData(){if(cached)return cached;const r=await fetch('assets/metro-data.json?v=050');if(!r.ok)throw Error();return cached=await r.json()}
+async function getData(){if(cached)return cached;const r=await fetch('assets/metro-data.json?v=051');if(!r.ok)throw Error();return cached=await r.json()}
 function diagram(lines,selectStation,selectLine,exportMode=false){
  const width=1450,rowHeight=145,height=lines.length*rowHeight+38;
  const map=svg('svg',{xmlns:ns,viewBox:'0 0 '+width+' '+height,width,height,role:'img','aria-label':'Istanbul metro line schematic'});
@@ -59,7 +59,11 @@ async function render(target,locale,active){
  const changeZoom=delta=>{zoom=Math.max(.65,Math.min(1.8,zoom+delta));const s=viewport.querySelector('svg');if(s)s.style.width=Math.round(1450*zoom)+'px'};
  tools.append(button('−',()=>changeZoom(-.2),'plain-action'),button('+',()=>changeZoom(.2),'plain-action'),button(t[5],()=>download(current()),'plain-action'));
  const list=node('div',undefined,'station-list');target.append(tools,viewport,info,list);
- const pdf=node('details',undefined,'settings-panel');pdf.append(node('summary',t[16]));pdf.addEventListener('toggle',()=>{if(pdf.open&&!pdf.querySelector('object')){const obj=node('object');obj.type='application/pdf';obj.data=data.officialMap;obj.className='pdf-preview';obj.append(link(t[3],data.officialMap));pdf.append(obj)}});target.append(link(t[3],data.officialMap),link(t[4],data.mapPortal),pdf);
+ const official=node('section',undefined,'official-map-panel');official.append(node('h2',t[16]));
+ const image=node('img',undefined,'official-network-map');image.src=data.officialMap;image.alt=t[16];image.referrerPolicy='no-referrer';image.loading='lazy';
+ image.addEventListener('error',()=>{image.hidden=true;official.append(node('p',t[14],'muted'));},{once:true});
+ const anchor=node('a');anchor.href=data.officialMap;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.append(image);official.append(anchor,link(t[3],data.officialMap),link(t[4],data.mapPortal));
+ target.insertBefore(official,target.querySelector('.metro-filters')?.previousElementSibling||controls);
  function current(){return selected?data.lines.filter(l=>l.id===selected):data.lines}
  function showStation(line,name,branch=false){
    station={line,name};info.replaceChildren(node('small',line.id,'line-chip'),node('h2',name),node('p',line.stations[0]+' — '+line.stations.at(-1),'muted'));
