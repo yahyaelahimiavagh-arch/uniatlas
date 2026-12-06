@@ -26,7 +26,7 @@ function telegram(string $method,array $payload): void {
     $c=curl_init('https://api.telegram.org/bot'.$token.'/'.$method);
     curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE),CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>8]);
     $result=curl_exec($c);$code=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
-    if($result===false || $code!==200 || !(json_decode($result,true)['ok']??false)) throw new RuntimeException('Telegram request failed');
+    if($result===false || $code!==200 || !(json_decode($result,true)['ok']??false)) throw new RuntimeException('Telegram request failed',(int)$code);
 }
 function menuLabels(string $locale): array {
     $ids=['benefits','residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help','web'];
@@ -45,6 +45,12 @@ function menuRoute(string $text,string $preferred): ?array {
     }
     return null;
 }
+function configureAppMenu(int $chat,string $locale): void {
+    global $miniAppUrl;
+    if(!filter_var($miniAppUrl,FILTER_VALIDATE_URL)||!str_starts_with($miniAppUrl,'https://'))return;
+    $titles=['tr'=>'UniAtlas','en'=>'UniAtlas','fa'=>'UniAtlas','ar'=>'UniAtlas'];
+    try {telegram('setChatMenuButton',['chat_id'=>$chat,'menu_button'=>['type'=>'web_app','text'=>$titles[$locale],'web_app'=>['url'=>$miniAppUrl]]]);}catch(Throwable $e){error_log('UniAtlas menu button unavailable');}
+}
 function sendMenu(int $chat,string $locale,bool $private): void {
     global $miniAppUrl;
     $labels=menuLabels($locale);
@@ -58,15 +64,29 @@ function sendMenu(int $chat,string $locale,bool $private): void {
     foreach(array_chunk(['residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help'],2) as $pair){$rows[]=array_map(fn($id)=>['text'=>$labels[$id]],$pair);}
     if(filter_var($miniAppUrl,FILTER_VALIDATE_URL)&&str_starts_with($miniAppUrl,'https://'))$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$miniAppUrl]]];
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>false]]);
+    configureAppMenu($chat,$locale);
 }
 function sendLanguages(int $chat): void {
     telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dil / Language / زبان / اللغة','reply_markup'=>['inline_keyboard'=>[[['text'=>'Türkçe','callback_data'=>'lang:tr'],['text'=>'English','callback_data'=>'lang:en']],[['text'=>'فارسی','callback_data'=>'lang:fa'],['text'=>'العربية','callback_data'=>'lang:ar']]]]]);
+}
+function richTopic(array $item,string $locale,string $note): array {
+    $h=static fn(string $v):string=>htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $labels=['tr'=>['Kaynak rehberi','Bağlantılar','Bu bilgi hakkında','Bu dizin henüz doğrulanmış bir öğrenci rehberi değildir.'], 'en'=>['Source directory','Links','About this information','This directory is not yet a verified student guide.'], 'fa'=>['راهنمای منابع','پیوندها','درباره این اطلاعات','این فهرست هنوز یک راهنمای تأییدشده دانشجویی نیست.'], 'ar'=>['دليل المصادر','الروابط','حول هذه المعلومات','هذا الدليل ليس مرجعًا طلابيًا موثقًا بعد.']];
+    $t=$labels[$locale];
+    $html='<h1>'.$h($item['icon'].' '.$item['title']).'</h1><p>'.$h($note).'</p><hr/><h2>'.$h($t[1]).'</h2>';
+    if($item['sources']){
+        $html.='<ul>';foreach($item['sources'] as $src){if(!filter_var($src['url'],FILTER_VALIDATE_URL)||!str_starts_with($src['url'],'https://'))continue;$html.='<li><a href="'.$h($src['url']).'">'.$h($src['name']).'</a></li>';}$html.='</ul>';
+    }else{$html.='<p>—</p>';}
+    $html.='<details><summary>'.$h($t[2]).'</summary><p>'.$h($t[3]).'</p></details><footer>UniAtlas · '.$h($t[0]).'</footer>';
+    return ['html'=>$html,'is_rtl'=>in_array($locale,['fa','ar'],true)];
 }
 function sendTopic(int $chat,string $locale,string $id): void {
     $notes=['tr'=>'Kaynaklar henüz doğrulanmadı.','en'=>'Source links are not yet verified.','fa'=>'به‌روز بودن منابع هنوز تأیید نشده است.','ar'=>'لم يتم التحقق من المصادر بعد.'];
     foreach(catalog($locale) as $item){if($item['id']!==$id)continue;
         $rows=[];foreach($item['sources'] as $s)$rows[]=[['text'=>$s['name'],'url'=>$s['url']]];
         $rows[]=[['text'=>['tr'=>'↩ Menü','en'=>'↩ Menu','fa'=>'↩ منوی اصلی','ar'=>'↩ القائمة'][$locale],'callback_data'=>'lang:'.$locale]];
+        try {telegram('sendRichMessage',['chat_id'=>$chat,'rich_message'=>richTopic($item,$locale,$notes[$locale]),'reply_markup'=>['inline_keyboard'=>$rows]]);return;}
+        catch(RuntimeException $e){if(!in_array($e->getCode(),[400,404],true))throw $e;}
         telegram('sendMessage',['chat_id'=>$chat,'text'=>$item['icon'].' '.$item['title']."\n\n".$notes[$locale],'reply_markup'=>['inline_keyboard'=>$rows]]);return;
     }
 }
