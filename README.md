@@ -1,6 +1,6 @@
 # UniAtlas — Istanbul student guide
 
-Working name, v0.6.0-alpha.25 development prototype (repository baseline; live deployment not independently verified). Free public information for Turkish and international students. Telegram chat, Telegram Mini App and future Flutter clients share a platform-neutral JSON API. No login required for reading; no paid dependencies.
+Working name, v0.6.0-alpha.31 development prototype (repository baseline; live deployment not independently verified). Free public information for Turkish and international students. Telegram chat, Telegram Mini App and future Flutter clients share a platform-neutral JSON API. No login required for reading; no paid dependencies.
 
 ## Local run
 Requires PHP 8.1+ with curl for Telegram integration.
@@ -19,16 +19,14 @@ Use HTTPS, PHP 8.1+, and set the web document root to `public/`. Do not expose `
 - University directory: 61 records, 204 links, 18 campus records; partial photo and field coverage.
 - Local student toolkit: newcomer checklist, TRY budget, personal countdowns and article/university bookmarks.
 - PDO catalog and publication-gated article API; Studio editor, review and import bundle (28 drafts, 112 language variants, not automatically published).
-- Telegram menus and query-based deep links, secret-verified webhook, published guides. No automatic posting yet.
+- Telegram menus and query-based deep links, secret-verified webhook, published guides. Test-only fact/notice scheduling and manual delivery implemented; scheduled live acceptance pending.
 - Repository implementation does not establish production acceptance; source verification, live tests and publication remain separate.
 
 ## Next milestones
-1. Verify live release, PHP/API/Studio, backup and fresh Telegram links.
-2. Review/publish the existing bundle and research additional articles toward 40–60 approved guides.
-3. Add daily discovery, official events/deadlines and university notices; improve directory coverage.
-4. Add approved Telegram schedules, music links and licensed learning library; test group first.
-5. Pilot, community data and Flutter after acceptance.
+1. Finish test-only Telegram automation and reliable verified feed refresh.
+2. Review and publish core content through a secure GitHub-first workflow; verify university and official date coverage.
+3. Run consolidated release acceptance, pilot, then web/Telegram launch.
 
-See [Master plan 1.2](docs/master-plan.md) for milestone status, priorities and acceptance gates.
+Dedicated Studio UI is not required; existing implementation remains optional until equivalent secure publication workflow is validated. See [Master plan 1.4](docs/master-plan.md) for the authoritative checklist.
 
 See `docs/architecture.md` and `docs/backlog.md`. No brand/domain clearance has been performed.
