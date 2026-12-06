@@ -16,7 +16,7 @@ try{
     $item=static fn($id,$extra=[])=>array_replace(['id'=>$id,'published'=>'2026-12-05','until'=>'2026-12-10','audience'=>'all','source'=>'Fixture','url'=>'https://example.gov.tr/'.$id,'translations'=>['fa'=>'Fixture '.$id]],$extra);
     $feed=static function($items,$checked='2026-12-06')use($privateRoot){file_put_contents($privateRoot.'/assets/app.js','const UA_OFFICIAL_NOTICES='.json_encode(['checked'=>$checked,'items'=>$items],JSON_THROW_ON_ERROR).";\n");};
     $normal=$item('normal');$important=$item('important',['priority'=>'important']);
-    $urgent=$item('urgent',['priority'=>'urgent','urgent_approved'=>true]);
+    $urgent=$item('urgent',['priority'=>'urgent','urgent_approved'=>true,'urgent_approved_on'=>'2026-12-06']);
     $feed([$normal,$important,$item('unapproved',['priority'=>'urgent']),$urgent,$item('bad',['url'=>'https://example.com/bad']),$item('expired',['until'=>'2026-12-05'])]);
     expect(array_column(uaNoticeItems('fa','all',$day),'id')===['urgent','important','normal'],'priority order and approval/source/expiry gate');
     expect(array_column(uaNoticeItems('fa','all','2026-12-07'),'id')===['important','normal'],'urgent same-day approval');
@@ -28,9 +28,9 @@ try{
     expect(uaNoticeDeliver($c,$day,$send,true)==='urgent_notice_sent','urgent after daily lock');
     expect(uaNoticeDeliver($c,$day,$send,true)==='no_new_urgent_notice','urgent dedupe');
     expect(count($sent)===2&&$sent[1]['message_thread_id']===2&&str_contains($sent[1]['text'],'🔴'),'correct topic and urgent label');
-    $feed([$urgent,$item('same-url',['priority'=>'urgent','urgent_approved'=>true,'url'=>$normal['url']])]);
+    $feed([$urgent,$item('same-url',['priority'=>'urgent','urgent_approved'=>true,'urgent_approved_on'=>'2026-12-06','url'=>$normal['url']])]);
     expect(uaNoticeDeliver($c,$day,$send,true)==='no_new_urgent_notice','shared URL dedupe across priority');
-    $feed([$item('failure',['priority'=>'urgent','urgent_approved'=>true])]);
+    $feed([$item('failure',['priority'=>'urgent','urgent_approved'=>true,'urgent_approved_on'=>'2026-12-06'])]);
     try{uaNoticeDeliver($c,$day,static function(){throw new RuntimeException('simulated network failure');},true);throw new LogicException('Expected failure');}catch(RuntimeException $e){expect($e->getMessage()==='simulated network failure','network failure propagated');}
     expect(uaNoticeDeliver($c,$day,$send,true)==='no_new_urgent_notice','uncertain delivery not retried');
 }finally{
