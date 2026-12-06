@@ -403,6 +403,47 @@ function uaNoticeCron(): string {
     return $urgent.';'.uaNoticeDeliver($c,$day,'telegram');
 }
 
+function uaCalendarItems(string $locale,string $audience,string $day): array {
+    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
+    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_STUDENT_CALENDAR=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Calendar unavailable');
+    $data=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);if(!is_array($data)||!uaFactDate($day))return [];
+    $items=[];$seen=[];
+    foreach($data as $x){
+        if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,100}$/D',$x['id'])||isset($seen[$x['id']])||!in_array($x['kind']??null,['deadline','exam','event'],true))continue;
+        foreach(['start','end','checked','review_until'] as $k)if(!is_string($x[$k]??null)||!uaFactDate($x[$k]))continue 2;
+        if($x['start']>$x['end']||$x['checked']>$day||$x['review_until']<$day||$x['end']<$day||!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
+        if(!is_string($x['url']??null)||!uaFactUrl($x['url'])||!is_string($x['source']??null)||trim($x['source'])===''||strlen($x['source'])>240||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])===''||strlen($x['translations'][$locale])>800)continue;
+        $seen[$x['id']]=true;$items[]=$x;
+    }
+    usort($items,static fn($a,$b)=>strcmp($a['kind']==='deadline'?$a['end']:$a['start'],$b['kind']==='deadline'?$b['end']:$b['start'])?:strcmp($a['id'],$b['id']));
+    return $items;
+}
+function uaCalendarPayload(array $items,string $locale,string $day,int $chat,?int $thread): array {
+    $t=['fa'=>['تقویم و مهلت‌های رسمی','امروز','روز مانده','در حال برگزاری','منبع رسمی','تاریخ آخرین بررسی','تاریخ تأییدشده‌ای موجود نیست'],'tr'=>['Takvim ve son tarihler','Bugün','gün kaldı','Devam ediyor','Resmî kaynak','Son kontrol','Doğrulanmış tarih yok'],'en'=>['Calendar & deadlines','Today','days left','Ongoing','Official source','Last checked','No verified dates'],'ar'=>['التقويم والمواعيد','اليوم','أيام متبقية','مستمر','المصدر الرسمي','آخر مراجعة','لا توجد مواعيد موثقة']][$locale];
+    $h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $text="✦ <b>UNIATLAS</b> | <i>Student Guide</i>\n\n📅 <b>".$h($t[0]).'</b>';$rows=[];
+    if(!$items)$text.="\n\n".$h($t[6]);
+    foreach(array_slice($items,0,3) as $i=>$x){$date=$x['kind']==='deadline'?$x['end']:$x['start'];$days=(int)((strtotime($date.'T00:00:00Z')-strtotime($day.'T00:00:00Z'))/86400);
+        $count=$days<0?$t[3]:($days===0?$t[1]:$days.' '.$t[2]);$range=$x['kind']==='deadline'?$x['end']:($x['start']===$x['end']?$x['start']:$x['start'].' – '.$x['end']);
+        $text.="\n\n<b>".$h($x['translations'][$locale])."</b>\n".$h($range).' · '.$h($count)."\n".$h($x['source']).' · '.$h($t[5]).': '.$h($x['checked']);
+        $rows[]=[['text'=>'✓ '.$t[4].' '.($i+1),'url'=>$x['url'],'style'=>'success']];
+    }
+    $p=['chat_id'=>$chat,'text'=>$text."\n\n#UniAtlas",'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
+    if($thread!==null)$p['message_thread_id']=$thread;return $p;
+}
+function uaCalendarCommand(array $m,string $text,string $locale,bool $private): bool {
+    if(!preg_match('/^\/(uacalendar)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
+    $locale=$match[2]??$locale;$chat=(int)$m['chat']['id'];$thread=null;$aud='all';
+    if(!$private){if(!uaFactAdmin($m))return true;$c=uaFactConfig();if(!$c||!$c['manual_enabled']||$c['chat_id']!==$chat||$c['thread_id']!==uaFactThread($m))return true;$locale=$match[2]??$c['locale'];$thread=$c['thread_id'];$aud=$c['audience'];}
+    $day=uaFactDay();telegram('sendMessage',uaCalendarPayload(uaCalendarItems($locale,$aud,$day),$locale,$day,$chat,$thread));return true;
+}
+function uaOpportunityCron(): string {
+    $c=uaFactConfig();if(!$c||!$c['daily_enabled'])return 'opportunities_disabled';
+    $now=new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'));
+    $at=max('10:30',$c['send_at']);if($now->format('H:i')<$at)return 'opportunities_not_due';
+    return 'opportunity_'.uaFactDeliver($c,$now->format('Y-m-d'),'telegram',true);
+}
+
 if($cli){
     $failed=false;
     try{$c=uaFactConfig();$result='disabled';
@@ -410,6 +451,7 @@ if($cli){
         echo $result."\n";
     }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");$failed=true;}
     try{echo uaNoticeCron()."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas notice delivery failed; inspect settings and state.\n");$failed=true;}
+    try{echo uaOpportunityCron()."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas opportunity delivery failed; inspect state.\n");$failed=true;}
     exit($failed?1:0);
 }
 
@@ -419,6 +461,7 @@ try{
         if(!is_string($text)||!isset($m['chat']['id']))exit;
         $private=($m['chat']['type']??'')==='private';$chat=(int)$m['chat']['id'];
         $preferred=lang(explode('-',$m['from']['language_code']??'tr')[0]);
+        if(uaCalendarCommand($m,$text,$preferred,$private))exit;
         if(uaNoticeCommand($m,$text,$preferred,$private))exit;
         if(uaFactCommand($m,$text,$preferred,$private))exit;
         if(preg_match('/^\/(start|menu)(?:@\w+)?(?:\s|$)/',$text)){sendMenu($chat,$preferred,$private);exit;}
