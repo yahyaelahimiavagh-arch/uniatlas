@@ -194,12 +194,52 @@ function uaFactRead(string $locale,string $audience,string $day): ?array {
     if(!is_array($facts))throw new RuntimeException('Fact data invalid');
     return uaFactChoose($facts,$locale,$audience,$day);
 }
+
+function uaGroupMiniApp(string $route='home'): ?string {
+    $fallback=botAppLink($route);if($fallback===null)return null;
+    if(!in_array($route,['home','topics','universities','forms','metro'],true))return $fallback;
+    static $me=null,$checked=false;
+    if(!$checked){$checked=true;try{$me=telegram('getMe',[]);}catch(Throwable $e){$me=null;}}
+    if(is_array($me)&&($me['has_main_web_app']??false)===true&&is_string($me['username']??null)&&preg_match('/^[A-Za-z0-9_]{5,32}$/D',$me['username'])){
+        return 'https://t.me/'.$me['username'].'?startapp='.rawurlencode('ua_'.$route);
+    }
+    return $fallback;
+}
+function uaFactButtons(array $x,string $locale): array {
+    $t=['tr'=>['Resmî kaynak','UniAtlas’ı aç','Daha fazla rehber'],'en'=>['Official source','Open UniAtlas','More guides'],'fa'=>['مشاهده منبع رسمی','ورود به UniAtlas','راهنماهای بیشتر'],'ar'=>['المصدر الرسمي','افتح UniAtlas','المزيد من الأدلة']][$locale];
+    $rows=[[['text'=>'✓ '.$t[0],'url'=>$x['url'],'style'=>'success']]];
+    if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[1],'url'=>$url,'style'=>'primary']];
+    if(($url=uaGroupMiniApp('topics'))!==null)$rows[]=[['text'=>'📚 '.$t[2],'url'=>$url]];
+    return $rows;
+}
 function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null): array {
-    $labels=['tr'=>['💡 Biliyor muydunuz?','Kaynak','Son kontrol','Resmî kaynak','UniAtlas'], 'en'=>['💡 Did you know?','Source','Last checked','Official source','UniAtlas'], 'fa'=>['💡 آیا می‌دانستید؟','منبع','آخرین بررسی','مشاهده منبع رسمی','UniAtlas'], 'ar'=>['💡 هل تعلم؟','المصدر','آخر مراجعة','المصدر الرسمي','UniAtlas']];
-    $t=$labels[$locale];$h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $rows=[[['text'=>$t[3],'url'=>$x['url']]]];botNavRow($rows,$t[4],'home',false);
-    $p=['chat_id'=>$chat,'text'=>'<b>'.$h($t[0])."</b>\n\n".$h($x['translations'][$locale])."\n\n".$h($t[1].': '.$x['source'])."\n".$h($t[2].': '.$x['checked'])."\n\n#UniAtlas",'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
+    $t=['tr'=>['Biliyor muydunuz?','Kaynak','Son kontrol'],'en'=>['Did you know?','Source','Last checked'],'fa'=>['آیا می‌دانستید؟','منبع','آخرین بررسی'],'ar'=>['هل تعلم؟','المصدر','آخر مراجعة']][$locale];
+    $h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $caption='✦ <b>UNIATLAS</b>  |  <i>Student Guide</i>'."\n\n".'💡 <b>'.$h($t[0]).'</b>'."\n\n".'<b>'.$h($x['translations'][$locale]).'</b>'."\n\n".'📚 <b>'.$h($t[1]).':</b> '.$h($x['source'])."\n".'📅 <b>'.$h($t[2]).':</b> <code>'.$h($x['checked']).'</code>'."\n\n".'#UniAtlas';
+    $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
+}
+function uaFactPhoto(array $x): ?string {
+    $photos=['residence'=>33497885,'career'=>5439152,'transport'=>30765105,'museums'=>13098032,'health'=>5407238,'benefits'=>34804003,'courses'=>8197511,'universities'=>13167195,'rights'=>5668882,'living'=>27505120,'scholarships'=>27638188];
+    $id=$photos[$x['category']??'']??null;
+    return is_int($id)?'https://images.pexels.com/photos/'.$id.'/pexels-photo-'.$id.'.jpeg?auto=compress&cs=tinysrgb&w=900':null;
+}
+function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send): void {
+    $p=uaFactPayload($x,$locale,$chat,$thread);
+    $photo=uaFactPhoto($x);
+    if($photo!==null&&strlen(strip_tags($p['text']))<=1024){
+        $media=$p;$media['photo']=$photo;$media['caption']=$media['text'];unset($media['text'],$media['link_preview_options']);
+        try{$send('sendPhoto',$media);return;}catch(RuntimeException $e){if($e->getCode()!==400)throw $e;}
+    }
+    $send('sendMessage',$p);
+}
+function uaGroupLaunch(array $m,string $locale): void {
+    $t=['tr'=>['İstanbul öğrenci rehberin','Üniversiteler','Metro','Formlar'],'en'=>['Your Istanbul student guide','Universities','Metro','Forms'],'fa'=>['راهنمای دانشجویی استانبول','دانشگاه‌ها','مترو','فرم‌ها'],'ar'=>['دليلك الطلابي في إسطنبول','الجامعات','المترو','النماذج']][$locale];
+    $rows=[];foreach(['home','universities','metro','forms'] as $i=>$route){$url=uaGroupMiniApp($route);if($url!==null)$rows[]=[['text'=>$i===0?'✨ UniAtlas':$t[$i],'url'=>$url,'style'=>$i===0?'primary':'success']];}
+    if(!$rows){uaFactDiagnostic($m,'UniAtlas: app URL not configured.');return;}
+    $p=['chat_id'=>$m['chat']['id'],'text'=>'<b>✦ UniAtlas</b>'."\n\n".$t[0],'parse_mode'=>'HTML','reply_markup'=>['inline_keyboard'=>$rows]];
+    $thread=uaFactThread($m);if($thread!==null)$p['message_thread_id']=$thread;
+    telegram('sendMessage',$p);
 }
 function uaFactConfig(): ?array {
     global $privateRoot;
@@ -233,23 +273,24 @@ function uaFactDeliver(array $c,string $day,callable $send): string {
         $json=json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
         rewind($fh);if(!ftruncate($fh,0)||fwrite($fh,$json)!==strlen($json)||!fflush($fh))throw new RuntimeException('Fact state write failed');
         if(function_exists('fsync')&&!fsync($fh))throw new RuntimeException('Fact state sync failed');
-        $send('sendMessage',uaFactPayload($fact,$c['locale'],$c['chat_id'],$c['thread_id']));
+        uaSendFact($fact,$c['locale'],$c['chat_id'],$c['thread_id'],$send);
         return 'sent';
     }finally{flock($fh,LOCK_UN);fclose($fh);}
 }
 function uaFactCommand(array $m,string $text,string $locale,bool $private): bool {
-    if(!preg_match('/^\/(uafactpreview|uatestid|uafact)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
+    if(!preg_match('/^\/(uafactpreview|uatestid|uafact|uaapp)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
     $cmd=$match[1];$locale=$match[2]??$locale;
     if($cmd==='uafactpreview'){
         if(!$private)return true;
         $x=uaFactRead($locale,'all',uaFactDay());
-        if($x)telegram('sendMessage',uaFactPayload($x,$locale,(int)$m['chat']['id']));else uaFactDiagnostic($m,'UniAtlas: no current verified fact.');
+        if($x)uaSendFact($x,$locale,(int)$m['chat']['id'],null,'telegram');else uaFactDiagnostic($m,'UniAtlas: no current verified fact.');
         return true;
     }
     if($private||!uaFactAdmin($m))return true;
     if($cmd==='uatestid'){uaFactDiagnostic($m,"UniAtlas test setup\nChat ID: ".$m['chat']['id']."\nTopic ID: ".(uaFactThread($m)??'none')."\nNo sending enabled by this command.");return true;}
     $c=uaFactConfig();
     if(!$c||!$c['manual_enabled']||$c['chat_id']!==$m['chat']['id']||$c['thread_id']!==uaFactThread($m))return true;
+    if($cmd==='uaapp'){uaGroupLaunch($m,$c['locale']);return true;}
     $result=uaFactDeliver($c,uaFactDay(),'telegram');
     if($result!=='sent')uaFactDiagnostic($m,$result==='already_attempted'?'UniAtlas: today has already been attempted.':'UniAtlas: no current verified fact.');
     return true;
