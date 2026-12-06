@@ -41,7 +41,9 @@ if(class_exists('CURLStringFile')){
 
 if(is_file(__DIR__.'/../public/assets/cover-packs/runtime-font.json')){
     $font=uaCoverPackFont();expect(is_string($font)&&is_readable($font),'bundled font loads independently of system font paths');
-    expect(uaCoverFont(true)===$font&&uaCoverFont(false)===$font,'bundled runtime font preferred for all locales');
+    expect(uaCoverFont(false)===$font,'Latin runtime font retained');
+    expect(uaCoverFont(true)===uaCoverPackFont('modern')&&uaCoverFont(true)!==$font,'Persian defaults to Vazirmatn instead of DejaVu');
+    expect(uaCoverFont(true,'classic')===uaCoverPackFont('classic')&&uaCoverFont(true,'classic')!==uaCoverFont(true),'classical Amiri profile is separate');
     if(function_exists('imagettfbbox'))expect(imagettfbbox(24,0,$font,uaCoverVisual('سیم‌کارت',true))!==false,'bundled font accepted by FreeType for Persian');
 }
 
@@ -60,3 +62,12 @@ if(function_exists('imagettftext')&&class_exists('CURLFile')&&uaCoverFont(true)!
         $s=getimagesize($path);expect($s[0]===1200&&$s[1]===675&&$s[2]===IMAGETYPE_JPEG,'editorial JPEG dimensions');unlink($path);
     }
 }
+
+if(function_exists('imagettftext')&&class_exists('CURLFile')){
+    foreach(['modern','classic'] as $style){
+        $meta=uaCoverMeta([$sim],'fa','fact');$meta['font_style']=$style;
+        $path=uaCoverRender($meta);expect(is_string($path)&&is_file($path),'Persian typography '.$style);
+        unlink($path);
+    }
+}
+expect(uaCoverVisual('BTK · e-Devlet',true)==='BTK · e-Devlet','Latin-only provider keeps reading order');

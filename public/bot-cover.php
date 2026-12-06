@@ -115,46 +115,38 @@ function uaCoverPhotoId(string $category): int {
     return ['residence'=>33497885,'career'=>5439152,'transport'=>30765105,'museums'=>13098032,'health'=>5407238,'benefits'=>34804003,'courses'=>8197511,'universities'=>13167195,'rights'=>5668882,'living'=>27505120,'scholarships'=>27638188][$category]??13167195;
 }
 // Load the deployment-verified, licensed font package without requiring system fonts.
-function uaCoverPackFont(): ?string {
-    static $attempted=false,$path=null;
-    if($attempted)return $path;
-    $attempted=true;
-    $file=__DIR__.'/assets/cover-packs/runtime-font.json';
+function uaCoverPackFont(string $profile='latin'): ?string {
+    static $paths=[];
+    $profiles=['latin'=>['runtime-font.json','DejaVu Sans Bold'],'modern'=>['runtime-font-vazirmatn.json','Vazirmatn Bold'],'classic'=>['runtime-font-amiri.json','Amiri Bold']];
+    if(!isset($profiles[$profile]))return null;
+    if(array_key_exists($profile,$paths))return $paths[$profile];
+    $paths[$profile]=null;
+    [$filename,$name]=$profiles[$profile];$file=__DIR__.'/assets/cover-packs/'.$filename;
     try {
         if(!is_file($file)||filesize($file)>1100000)return null;
         $raw=file_get_contents($file);if(!is_string($raw))return null;
         $data=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
-        if(($data['version']??null)!==1||($data['name']??'')!=='DejaVu Sans Bold'||!is_string($data['ttf']??null)||!is_string($data['sha256']??null))return null;
+        if(($data['version']??null)!==1||($data['name']??'')!==$name||!is_string($data['ttf']??null)||!is_string($data['sha256']??null))return null;
         $bytes=base64_decode($data['ttf'],true);
-        if(!is_string($bytes)||strlen($bytes)<100000||strlen($bytes)>800000||substr($bytes,0,4)!=="\x00\x01\x00\x00"||!hash_equals($data['sha256'],hash('sha256',$bytes)))return null;
+        if(!is_string($bytes)||strlen($bytes)<50000||strlen($bytes)>800000||substr($bytes,0,4)!=="\x00\x01\x00\x00"||!hash_equals($data['sha256'],hash('sha256',$bytes)))return null;
         $temp=tempnam(sys_get_temp_dir(),'ua-font-');if(!is_string($temp))return null;
         if(file_put_contents($temp,$bytes)!==strlen($bytes)){@unlink($temp);return null;}
         if(function_exists('imagettfbbox')&&@imagettfbbox(16,0,$temp,'UniAtlas')===false){@unlink($temp);return null;}
-        $path=$temp;register_shutdown_function(static function()use($temp){@unlink($temp);});
-        return $path;
+        $paths[$profile]=$temp;register_shutdown_function(static function()use($temp){@unlink($temp);});
+        return $temp;
     }catch(Throwable $e){if(isset($temp)&&is_string($temp))@unlink($temp);return null;}
 }
-function uaCoverFont(bool $rtl): ?string {
-    if(($bundled=uaCoverPackFont())!==null)return $bundled;
-    $candidates=$rtl?[
-        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf'
-    ]:[
-        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf',
-        '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf'
-    ];
-    foreach($candidates as $f)if(is_readable($f))return $f;
+function uaCoverFont(bool $rtl,string $style='modern'): ?string {
+    if($rtl)return uaCoverPackFont($style==='classic'?'classic':'modern');
+    if(($bundled=uaCoverPackFont('latin'))!==null)return $bundled;
+    foreach(['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf','/usr/share/fonts/TTF/DejaVuSans-Bold.ttf'] as $f)if(is_readable($f))return $f;
     return null;
 }
 // GD/FreeType does not perform Arabic joining. Join contextual presentation forms and
 // reverse the directional runs, preserving Latin words and numbers. Used only for
 // short titles; the caption always retains the unmodified Unicode source.
 function uaCoverVisual(string $s,bool $rtl): string {
-    if(!$rtl)return $s;
+    if(!$rtl||!preg_match('/\p{Arabic}/u',$s))return $s;
     $forms=[
       'آ'=>['ﺁ','ﺂ'],'أ'=>['ﺃ','ﺄ'],'ؤ'=>['ﺅ','ﺆ'],'إ'=>['ﺇ','ﺈ'],'ئ'=>['ﺉ','ﺊ','ﺋ','ﺌ'],
       'ا'=>['ﺍ','ﺎ'],'ب'=>['ﺏ','ﺐ','ﺑ','ﺒ'],'ة'=>['ﺓ','ﺔ'],'ت'=>['ﺕ','ﺖ','ﺗ','ﺘ'],'ث'=>['ﺙ','ﺚ','ﺛ','ﺜ'],
@@ -274,7 +266,7 @@ function uaCoverArtwork($im,array $m,int $x,int $y,int $panel,int $ink,int $acce
 function uaCoverRuntimeTitle(string $title,string $font,bool $rtl,int $width): ?array {
     $words=preg_split('/\s+/u',trim($title),-1,PREG_SPLIT_NO_EMPTY)?:[];
     if(!$words||count($words)>90)return null;
-    for($size=54;$size>=23;$size-=2){
+    foreach([[2,42],[3,24]] as [$limit,$minimum])for($size=54;$size>=$minimum;$size-=2){
         $memo=[];$n=count($words);
         $solve=function(int $i,int $left)use(&$solve,&$memo,$n,$words,$size,$font,$rtl,$width){
             if($i===$n)return [0,[]];if(!$left)return [INF,[]];
@@ -286,7 +278,7 @@ function uaCoverRuntimeTitle(string $title,string $font,bool $rtl,int $width): ?
                 $score=$cost+(1-$used/$width)**2+$orphan+.22;if($score<$best[0])$best=[$score,array_merge([$part],$rest)];
             }return $memo[$key]=$best;
         };
-        [$cost,$lines]=$solve(0,3);if(is_finite($cost)&&count($lines)*($size*1.65)<=280&&$cost<4)return [$size,$lines];
+        [$cost,$lines]=$solve(0,$limit);if(is_finite($cost)&&count($lines)*($size*1.65)<=280&&$cost<4)return [$size,$lines];
     }
     for($size=24;$size>=18;$size-=2){$lines=uaCoverLines($title,$size,$font,$rtl,$width);if(count($lines)<=4&&max(array_map(fn($l)=>uaCoverMeasure($l,$size,$font,$rtl),$lines)?:[0])<=$width)return [$size,$lines];}
     return null;
@@ -294,29 +286,29 @@ function uaCoverRuntimeTitle(string $title,string $font,bool $rtl,int $width): ?
 function uaCoverRender(array $meta,?callable $fetch=null): ?string {
     // Retained argument for backwards-compatible tests; the renderer never requests external images.
     if(in_array(false,uaCoverCapabilities($meta['locale']),true))return null;
-    $rtl=in_array($meta['locale'],['fa','ar'],true);$font=uaCoverFont($rtl);if($font===null)return null;
+    $rtl=in_array($meta['locale'],['fa','ar'],true);$style=$rtl&&($meta['font_style']??'modern')==='classic'?'classic':'modern';$font=uaCoverFont($rtl,$style);$smallFont=uaCoverFont($rtl);if($font===null||$smallFont===null)return null;
     $im=imagecreatetruecolor(1200,675);if(!$im)return null;$temp=null;$logo=false;
     try{
         $logo=uaCoverBrand();if(!$logo)return null;
         $hex=static fn($s)=>imagecolorallocate($im,hexdec(substr($s,0,2)),hexdec(substr($s,2,2)),hexdec(substr($s,4,2)));
         [$bg,$panel,$ink,$accent]=array_map($hex,uaCoverPalette($meta));$white=$hex('FFFFFF');$soft=$hex('C6D5E9');$titleColor=$hex('152D4B');
         imagefill($im,0,0,$bg);imagealphablending($im,true);imagecopy($im,$logo,47,25,0,0,181,63);
-        $ix=$rtl?47:679;$ax=$rtl?1144:55;$width=580;$variant=$meta['variant'];
+        $ix=$rtl?47:679;$ax=$rtl?1144:55;$width=610;$variant=$meta['variant'];
         if(in_array($variant,['notice','important','urgent'],true)){uaCoverRound($im,$ix,123,474,460,28,$ink);uaCoverRound($im,$ix+18,141,438,424,24,$panel);imagefilledrectangle($im,47,92,1153,98,$accent);}
         elseif($variant==='opportunity'){imagefilledellipse($im,$ix+237,350,474,474,$panel);}
         else{uaCoverRound($im,$ix,110,474,485,32,$panel);}
         uaCoverArtwork($im,$meta,$ix+22,132,$panel,$ink,$accent,$white,$soft);
         if(!in_array($variant,['fact','guide'],true)){
-            $label=$meta['label'];$lw=uaCoverMeasure($label,19,$font,$rtl)+32;if($lw<=$width){$lx=$rtl?$ax-$lw:$ax;uaCoverRound($im,$lx,129,$lw,47,15,$panel);uaCoverText($im,$label,19,$rtl?$ax-16:$ax+16,160,$ink,$font,$rtl);}
+            $label=$meta['label'];$lw=uaCoverMeasure($label,19,$smallFont,$rtl)+32;if($lw<=$width){$lx=$rtl?$ax-$lw:$ax;uaCoverRound($im,$lx,129,$lw,47,15,$panel);uaCoverText($im,$label,19,$rtl?$ax-16:$ax+16,160,$ink,$smallFont,$rtl);}
         }
         $layout=uaCoverRuntimeTitle($meta['title'],$font,$rtl,$width);if($layout===null)return null;
-        [$size,$lines]=$layout;$lh=(int)round($size*1.55);$center=in_array($variant,['fact','guide'],true)?335:365;
+        [$size,$lines]=$layout;$lh=(int)round($size*($style==='classic'?1.78:1.48));$center=in_array($variant,['fact','guide'],true)?335:365;
         $baseline=(int)round($center-(count($lines)-1)*$lh/2+$size*.42);
         foreach($lines as $line){uaCoverText($im,$line,$size,$ax,$baseline,$titleColor,$font,$rtl);$baseline+=$lh;}
         $source=$meta['source']??'';if($source!==''){
-            $ss=17;while($ss>12&&uaCoverMeasure($source,$ss,$font,$rtl)>$width)$ss--;
-            $sl=uaCoverLines($source,$ss,$font,$rtl,$width);
-            if(count($sl)<=2)foreach($sl as $i=>$line)uaCoverText($im,$line,$ss,$ax,552+$i*27,$ink,$font,$rtl);
+            $ss=17;while($ss>12&&uaCoverMeasure($source,$ss,$smallFont,$rtl)>$width)$ss--;
+            $sl=uaCoverLines($source,$ss,$smallFont,$rtl,$width);
+            if(count($sl)<=2)foreach($sl as $i=>$line)uaCoverText($im,$line,$ss,$ax,552+$i*27,$ink,$smallFont,$rtl);
         }
         imagefilledrectangle($im,50,637,1150,641,$accent);
         $temp=tempnam(sys_get_temp_dir(),'ua-cover-');if($temp===false)return null;
