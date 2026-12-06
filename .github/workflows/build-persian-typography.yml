@@ -1,0 +1,46 @@
+name: Build Persian typography and visual previews
+on:
+  push:
+    branches: [fix/persian-typography-047]
+    paths: [.github/workflows/build-persian-typography.yml]
+permissions:
+  contents: write
+jobs:
+  typography:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/fix/persian-typography-047'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/persian-typography-047
+      - name: Obtain licensed Persian and classical fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-hosny-amiri python3-fonttools
+          curl -fL --retry 2 --max-time 30 https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Bold.ttf -o /tmp/Vazirmatn-Bold.ttf
+          curl -fL --retry 2 --max-time 30 https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/OFL.txt -o /tmp/Vazirmatn-OFL.txt
+          AMIRI="$(find /usr/share/fonts -iname 'Amiri-Bold.ttf' -print -quit)"
+          test -n "$AMIRI"
+          /usr/bin/python3 tools/ua-package-persian-fonts.py /tmp/Vazirmatn-Bold.ttf /tmp/Vazirmatn-OFL.txt "$AMIRI" /usr/share/doc/fonts-hosny-amiri/copyright
+      - name: Verify rendering and make comparison images
+        run: |
+          php -l public/bot-cover.php
+          php -l public/webhook.php
+          php -r 'if(!function_exists("imagettftext") || !class_exists("CURLFile")) exit(1);'
+          php tests/bot-cover.php
+          php tools/ua-build-covers.php --check
+          php tools/ua-preview-typography.php /tmp/uniatlas-font-preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Persian-font-preview
+          path: /tmp/uniatlas-font-preview/*.jpg
+          if-no-files-found: error
+      - name: Commit generated font packages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/cover-packs/runtime-font-vazirmatn.json public/assets/cover-packs/runtime-font-amiri.json deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Package verified Persian font profiles"
+          git push origin HEAD:refs/heads/fix/persian-typography-047
