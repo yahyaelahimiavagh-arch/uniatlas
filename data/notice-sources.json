@@ -1,0 +1,69 @@
+[
+  {
+    "id": "osym",
+    "name": "ÖSYM",
+    "url": "https://www.osym.gov.tr/Duyurular/Index",
+    "terms": [
+      "YDS",
+      "ALES",
+      "YKS",
+      "TR-YÖS",
+      "DGS",
+      "TUS",
+      "hazırlık",
+      "öğrenci",
+      "yerleştirme"
+    ]
+  },
+  {
+    "id": "goc-istanbul",
+    "name": "İstanbul İl Göç İdaresi",
+    "url": "https://istanbul.goc.gov.tr/duyurular",
+    "terms": [
+      "ikamet",
+      "öğrenci",
+      "randevu",
+      "yabancı",
+      "adres"
+    ]
+  },
+  {
+    "id": "uigm",
+    "name": "Uluslararası İşgücü Genel Müdürlüğü",
+    "url": "https://www.csgb.gov.tr/uigm/duyurular",
+    "terms": [
+      "çalışma izni",
+      "muafiyet",
+      "öğrenci",
+      "staj",
+      "yabancı"
+    ]
+  },
+  {
+    "id": "ibb",
+    "name": "İBB",
+    "url": "https://ibb.istanbul/gundem/duyurular/",
+    "terms": [
+      "öğrenci",
+      "üniversite",
+      "burs",
+      "kurs",
+      "eğitim",
+      "ulaşım",
+      "etkinlik",
+      "yurt"
+    ]
+  },
+  {
+    "id": "metro",
+    "name": "Metro İstanbul",
+    "url": "https://www.metro.istanbul/Home/Duyurular",
+    "terms": [
+      "metro",
+      "tramvay",
+      "sefer",
+      "hat",
+      "tarife"
+    ]
+  }
+]
