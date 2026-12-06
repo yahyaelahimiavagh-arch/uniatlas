@@ -1,0 +1,91 @@
+'use strict';
+(()=>{
+const labels={
+tr:['Resmî etkileşimli harita','Yakınlaştır','Uzaklaştır','Sığdır','Tam ekran','Kapat','İndir','Dokunarak veya sürükleyerek haritayı gez; iki parmakla yakınlaştır.','İstasyon noktalarını kullanmak için yakınlaştır.','Referans dosyası henüz yüklenmedi; resmî harita salt görüntüleme modunda.','Harita yüklenemedi. Resmî kaynağı açın.','İstasyon seçin','Eşleştirilen istasyon kayıtları','Harita kaynağı','Henüz eşleştirilmemiş istasyonlar hat rehberinden açılabilir.','Seçilen hat üzerinde eşleştirilmiş nokta yok.'],
+en:['Official interactive map','Zoom in','Zoom out','Fit','Full screen','Close','Download','Drag to pan; pinch with two fingers to zoom.','Zoom in to activate station hotspots.','Reference not installed; the official image is in view-only mode.','Map unavailable. Open the official source.','Choose a station','Mapped station records','Map source','Unmapped stations remain available in the line guide.','No mapped hotspots on the selected line.'],
+fa:['نقشه تعاملی رسمی','بزرگ‌نمایی','کوچک‌نمایی','اندازه اولیه','تمام‌صفحه','بستن','دانلود','نقشه را بکشید و با دو انگشت بزرگ‌نمایی کنید.','برای فعال شدن نقاط ایستگاه‌ها بزرگ‌نمایی کنید.','فایل مرجع نصب نشده؛ نقشه رسمی فعلاً فقط قابل مشاهده است.','نقشه بارگذاری نشد؛ منبع رسمی را باز کنید.','ایستگاه را انتخاب کنید','رکوردهای دارای نقطه روی نقشه','منبع نقشه','ایستگاه‌های بدون نقطه از فهرست خطوط قابل انتخاب‌اند.','برای خط انتخاب‌شده هنوز نقطه‌ای ثبت نشده است.'],
+ar:['الخريطة الرسمية التفاعلية','تكبير','تصغير','ملاءمة','ملء الشاشة','إغلاق','تنزيل','اسحب الخريطة أو كبّر بإصبعين.','كبّر الخريطة لتفعيل نقاط المحطات.','لم تثبت الصورة المرجعية؛ الخريطة الرسمية للعرض فقط.','تعذر تحميل الخريطة. افتح المصدر الرسمي.','اختر محطة','سجلات المحطات المحددة','مصدر الخريطة','المحطات غير المحددة متاحة في دليل الخطوط.','لا توجد نقاط محددة على الخط المختار.']};
+const E=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const button=(txt,fn,cls='tx-button')=>{const b=E('button',txt,cls);b.type='button';b.addEventListener('click',fn);return b};
+const link=(txt,url)=>{const a=E('a',txt,'tx-button');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+function cluster(points){
+ const groups=[];
+ for(const p of points){
+   const near=groups.find(g=>Math.hypot(g.x-p.x,g.y-p.y)<=12);
+   if(near)near.points.push(p);else groups.push({x:p.x,y:p.y,points:[p]});
+ }
+ return groups;
+}
+function mount(target,locale,data,bundle,onStation){
+ const t=labels[locale]||labels.en;
+ const byId=new Map(data.lines.map(l=>[l.id,l]));
+ const valid=Array.isArray(bundle?.points)&&bundle.width===1536&&bundle.height===973&&bundle.source===data.officialMap&&bundle.sha256==='f24774c851a16377d2c9ee0dce3f877c526a3bf15a29cd69d4240ff9e9a75a37';
+ const points=valid?bundle.points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<1536&&p.y>=0&&p.y<973&&byId.has(p.line)&&[...byId.get(p.line).stations,...byId.get(p.line).branch].includes(p.station)):[];
+ const total=data.lines.reduce((n,l)=>n+new Set([...l.stations,...l.branch]).size,0);
+ let zoom=1,installed=false,loaded=false,filter='',groupType='',full=false,dragged=false,suppressUntil=0,prevDistance=0,prevMid=null;
+ const box=E('section',undefined,'official-map-viewer'),title=E('h2',t[0]),tools=E('div',undefined,'om-tools'),status=E('p',undefined,'om-status'),help=E('p',t[7],'muted'),coverage=E('p',undefined,'muted');
+ const view=E('div',undefined,'om-viewport');view.tabIndex=0;view.setAttribute('aria-label',t[0]);
+ const stage=E('div',undefined,'om-stage'),img=E('img',undefined,'om-image'),overlay=E('div',undefined,'om-overlay');
+ img.alt=t[0];img.draggable=false;img.referrerPolicy='no-referrer';stage.append(img,overlay);view.append(stage);
+ const chooser=E('div',undefined,'om-chooser');chooser.hidden=true;chooser.setAttribute('role','region');
+ const download=link(t[6]+' ↗',data.officialMap),official=link(t[13]+' ↗',data.officialMap);
+ const fullButton=button(t[4],()=>toggleFull());
+ tools.append(button('−',()=>zoomAt(zoom/1.5), 'tx-button om-zoom'),button('+',()=>zoomAt(zoom*1.5),'tx-button om-zoom'),button(t[3],()=>{zoomAt(1);view.scrollLeft=0;view.scrollTop=0}),fullButton,download,official);
+ tools.children[0].setAttribute('aria-label',t[2]);tools.children[1].setAttribute('aria-label',t[1]);
+ status.setAttribute('role','status');box.append(title,tools,help,view,status,coverage,chooser);target.append(box);
+ function toggleFull(force){full=typeof force==='boolean'?force:!full;box.classList.toggle('om-full',full);fullButton.textContent=full?t[5]:t[4];requestAnimationFrame(()=>layout());if(full)view.focus({preventScroll:true})}
+ box.addEventListener('keydown',e=>{if(e.key==='Escape'&&full){e.preventDefault();toggleFull(false)}});
+ function filtered(){return points.filter(p=>filter?p.line===filter:!groupType||byId.get(p.line).type===groupType)}
+ function currentTotal(){return data.lines.filter(l=>filter?l.id===filter:!groupType||l.type===groupType).reduce((n,l)=>n+new Set([...l.stations,...l.branch]).size,0)}
+ function drawPins(){
+   const pp=filtered();coverage.textContent=t[12]+': '+pp.length+' / '+currentTotal()+' · '+t[14];
+   overlay.replaceChildren();chooser.hidden=true;
+   if(!loaded)return;
+   if(!installed){status.textContent=t[9];return;}
+   if(!pp.length){status.textContent=t[15];return;}
+   if(stage.clientWidth<1450){status.textContent=t[8];return;}
+   status.textContent='';
+   for(const g of cluster(pp)){
+     const pin=button('',()=>{if(Date.now()<suppressUntil)return;openGroup(g)},'om-pin');
+     pin.style.left=(g.x/1536*100)+'%';pin.style.top=(g.y/973*100)+'%';
+     pin.style.setProperty('--pin',byId.get(g.points[0].line).color);
+     const name=g.points.map(p=>p.line+' · '+p.station).join(' / ');pin.setAttribute('aria-label',name);pin.title=name;
+     if(g.points.length>1){pin.classList.add('om-multiple');pin.textContent=String(g.points.length);}
+     overlay.append(pin);
+   }
+ }
+ function openPoint(p){chooser.hidden=true;if(full)toggleFull(false);const l=byId.get(p.line);onStation(l,p.station,l.branch.includes(p.station)&&!l.stations.includes(p.station))}
+ function openGroup(g){if(g.points.length===1){openPoint(g.points[0]);return;}chooser.replaceChildren(E('h3',t[11]));for(const p of g.points)chooser.append(button(p.line+' · '+p.station,()=>openPoint(p)));chooser.append(button(t[5],()=>{chooser.hidden=true}));chooser.hidden=false;chooser.scrollIntoView({block:'nearest'})}
+ function layout(){const width=Math.max(1,view.clientWidth)*zoom;stage.style.width=width+'px';drawPins()}
+ function zoomAt(next,x,y){if(!loaded)return;next=Math.max(1,Math.min(8,next));const r=view.getBoundingClientRect(),px=x===undefined?view.clientWidth/2:x-r.left,py=y===undefined?view.clientHeight/2:y-r.top;
+   const oldWidth=stage.clientWidth||view.clientWidth;const fx=(view.scrollLeft+px)/Math.max(1,oldWidth),fy=(view.scrollTop+py)/Math.max(1,oldWidth);
+   zoom=next;const width=Math.max(1,view.clientWidth)*zoom;stage.style.width=width+'px';view.scrollLeft=fx*width-px;view.scrollTop=fy*width-py;drawPins();
+ }
+ const pointers=new Map();
+ function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+ function mid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+ view.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});
+   if(pointers.size===1)dragged=false;
+   if(pointers.size===2){const [a,b]=pointers.values();prevDistance=distance(a,b);prevMid=mid(a,b);dragged=true;for(const id of pointers.keys())try{view.setPointerCapture(id)}catch{}}
+ });
+ view.addEventListener('pointermove',e=>{
+   const p=pointers.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+   if(pointers.size>=2){const [a,b]=pointers.values(),dist=distance(a,b),m=mid(a,b);if(prevDistance>0&&dist>0){zoomAt(zoom*dist/prevDistance,m.x,m.y);if(prevMid){view.scrollLeft+=prevMid.x-m.x;view.scrollTop+=prevMid.y-m.y}}prevDistance=dist;prevMid=m;dragged=true;e.preventDefault();}
+   else if(dragged||Math.hypot(p.x-p.startX,p.y-p.startY)>5){dragged=true;try{view.setPointerCapture(e.pointerId)}catch{}view.scrollLeft-=dx;view.scrollTop-=dy;e.preventDefault();}
+ },{passive:false});
+ function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(dragged)suppressUntil=Date.now()+400;prevDistance=0;prevMid=null;if(!pointers.size)dragged=false;}
+ view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);view.addEventListener('lostpointercapture',end);
+ view.addEventListener('click',e=>{if(Date.now()<suppressUntil){e.preventDefault();e.stopPropagation()}},true);
+ view.addEventListener('wheel',e=>{if(!loaded||(!e.ctrlKey&&!e.metaKey))return;e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.007),e.clientX,e.clientY)},{passive:false});
+ view.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(zoom*1.5)}else if(e.key==='-'){e.preventDefault();zoomAt(zoom/1.5)}});
+ let fallback=false;
+ img.addEventListener('load',()=>{loaded=true;installed=!fallback&&valid&&img.naturalWidth===1536&&img.naturalHeight===973;stage.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;if(installed){download.href='map-reference.php?download=1';download.removeAttribute('target');download.setAttribute('download','Istanbul-official-map.webp')}layout();});
+ img.addEventListener('error',()=>{if(!fallback){fallback=true;installed=false;img.src=data.officialMap}else{loaded=false;installed=false;overlay.replaceChildren();status.textContent=t[10];}});
+ img.src='map-reference.php?v=061';
+ if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!box.isConnected){ro.disconnect();return;}layout()});ro.observe(view);}
+ return {filter(id,type){filter=id||'';groupType=type||'';drawPins()},element:box};
+}
+window.UAOfficialMap={mount,cluster};
+})();
