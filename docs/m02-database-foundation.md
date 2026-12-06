@@ -1,0 +1,7 @@
+# M02 / step 1 — database foundation
+
+Release 0.2.0-alpha.1 stages an eight-table schema and a CLI-only migration. No application read path is changed. Existing bot, Mini App and catalog API still use JSON. The migration uses existing private db-config.php, checks the target database suffix and local connection, creates only ua_ tables, serializes migration execution with a database lock, and seeds 13 categories, 52 titles and 26 unverified source records. No articles are published. No personal data is collected. Never reset or drop the existing database.
+
+After deployment, execute tools/ua-migrate-001.php via CLI or a temporary PHP cron. Inspect private ua-migration-result.json. Expected status ok or already_applied, categories 13, category_translations 52, sources 26, articles 0 for the initial database. Remove the temporary cron after success. DDL is not transactional; a failed migration may leave empty tables; seed writes are transactional. Rerunning is intended to be safe. No automatic migration is executed by the deployment script.
+
+Verification: PHP syntax and missing-config failure checked locally; the actual MySQL/MariaDB engine and permissions must be tested on Hostinger. Then implement DB-backed catalog with explicit readiness check, published-article API with revision/source/expiry filters, and regression tests. Keep JSON fallback during transition. Admin/editorial workflow follows M03.
