@@ -182,27 +182,48 @@ function uaCoverCaptionFits(string $html): bool {
 function uaCoverKey(array $meta): string {
     return hash('sha256',json_encode([$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
 }
+// Packed JPEGs are immutable repository assets. Load a bounded pack only for the requested title.
 function uaCoverBundled(array $meta): ?string {
-    $p=__DIR__.'/assets/covers/'.uaCoverKey($meta).'.jpg';
-    return is_readable($p)&&is_file($p)&&filesize($p)>0&&filesize($p)<=5000000?$p:null;
+    $dir=__DIR__.'/assets/cover-packs';
+    try{
+        $raw=@file_get_contents($dir.'/index.json',false,null,0,131073);
+        if(!is_string($raw)||strlen($raw)>131072)return null;
+        $index=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+        $key=uaCoverKey($meta);$entry=$index['items'][$key]??null;
+        if(($index['version']??null)!==1||!is_array($entry)||!preg_match('/^pack-[0-9]{3}\.json$/D',$entry['pack']??'')||!preg_match('/^[a-f0-9]{64}$/D',$entry['sha256']??''))return null;
+        $raw=@file_get_contents($dir.'/'.$entry['pack'],false,null,0,1600001);
+        if(!is_string($raw)||strlen($raw)>1600000)return null;
+        $pack=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+        $encoded=$pack[$key]??null;
+        if(!is_string($encoded)||strlen($encoded)>200000)return null;
+        $jpeg=base64_decode($encoded,true);
+        if(!is_string($jpeg)||strlen($jpeg)<1000||!hash_equals($entry['sha256'],hash('sha256',$jpeg)))return null;
+        $size=@getimagesizefromstring($jpeg);
+        if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG)return null;
+        return $jpeg;
+    }catch(Throwable $e){return null;}
 }
 function uaCoverSend(array $p,array $items,string $locale,string $type,callable $send,?callable $render=null): void {
     if(!$items||!uaCoverCaptionFits($p['text'])){$send('sendMessage',$p);return;}
     $meta=uaCoverMeta($items,$locale,$type);
-    // Explicit test renderer bypasses bundled assets; production always prefers ready-made JPEG.
-    $bundled=$render===null?uaCoverBundled($meta):null;
-    $path=$bundled;
-    if($path===null)$path=($render??'uaCoverRender')($meta);
-    if(!is_string($path)||!is_file($path)||!class_exists('CURLFile')){
-        if($bundled===null&&is_string($path)&&is_file($path))@unlink($path);
-        error_log('UniAtlas cover unavailable; text fallback');
-        $send('sendMessage',$p);return;
-    }
+    $bytes=$render===null?uaCoverBundled($meta):null;$path=null;$upload=null;
     try{
-        $media=$p;$media['photo']=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');$media['caption']=$media['text'];unset($media['text'],$media['link_preview_options']);
+        if($bytes!==null&&class_exists('CURLStringFile')){
+            $upload=new CURLStringFile($bytes,'uniatlas-cover.jpg','image/jpeg');
+        }elseif($bytes!==null&&class_exists('CURLFile')){
+            $path=tempnam(sys_get_temp_dir(),'ua-cover-');
+            if(is_string($path)&&file_put_contents($path,$bytes)===strlen($bytes))$upload=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');
+        }elseif($bytes===null){
+            $path=($render??'uaCoverRender')($meta);
+            if(is_string($path)&&is_file($path)&&class_exists('CURLFile'))$upload=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');
+        }
+        if($upload===null){
+            error_log('UniAtlas cover unavailable; text fallback');
+            $send('sendMessage',$p);return;
+        }
+        $media=$p;$media['photo']=$upload;$media['caption']=$media['text'];unset($media['text'],$media['link_preview_options']);
         try{$send('sendPhoto',$media);return;}catch(RuntimeException $e){if($e->getCode()!==400)throw $e;}
         error_log('UniAtlas cover upload rejected; text fallback');
-        // Definitive Telegram 400 rejection only; never resend after ambiguous network failure.
         $send('sendMessage',$p);
-    }finally{if($bundled===null)@unlink($path);}
+    }finally{if(is_string($path)&&is_file($path))@unlink($path);}
 }

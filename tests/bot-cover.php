@@ -28,3 +28,10 @@ if(class_exists('CURLFile')){
 if(function_exists('imagettftext')&&uaCoverFont(true)!==null&&class_exists('CURLFile')){
     foreach(['fa','ar','tr','en'] as $l){$path=uaCoverRender(uaCoverMeta([$x],$l,'fact'),static fn()=>null);expect(is_string($path)&&is_file($path),'render real JPEG '.$l);$size=getimagesize($path);expect($size[0]===1200&&$size[1]===675&&$size[2]===IMAGETYPE_JPEG,'JPEG dimensions '.$l);unlink($path);}
 }else echo "SKIP real JPEG: requires GD/FreeType, DejaVu Sans and curl\n";
+
+if(class_exists('CURLStringFile')){
+    $sent=[];$meta=uaCoverMeta([$x],'fa','fact');$jpeg=uaCoverBundled($meta);
+    expect(is_string($jpeg)&&strlen($jpeg)>1000,'packed Persian JPEG is available without GD or host fonts');
+    uaCoverSend($p,[$x],'fa','fact',$send);
+    expect(count($sent)===1&&$sent[0][0]==='sendPhoto'&&$sent[0][1]['photo'] instanceof CURLStringFile&&$sent[0][1]['photo']->data===$jpeg&&$sent[0][1]['caption']===$p['text']&&$sent[0][1]['reply_markup']===$p['reply_markup'],'packed JPEG upload uses memory and preserves caption and buttons');
+}
