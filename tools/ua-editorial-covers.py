@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Original semantic editorial illustrations; no stock-photo guesses or external image service."""
-import json, sys, os
+import json, sys, os, io
+import cairosvg
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, features
 
@@ -152,19 +153,46 @@ def illustration(motif,palette):
     else:doc();check(346,338,48)
     return im
 
+# Original vector identity, not a replacement symbol. Render only the repository-owned SVG.
+LOGO=Image.open(io.BytesIO(cairosvg.svg2png(url=str(ROOT/"branding/uniatlas-header.svg"),output_width=181,output_height=63))).convert("RGBA")
+
 def layout(key,meta,outdir):
     palette=PALETTES.get(meta["variant"],PALETTES["guide"]);bg,panel,ink,accent=palette
     rtl=meta["locale"] in ("fa","ar")
+    motif=meta["motif"]
+    # Three art directions, deterministic by topic, independent of language.
+    # Related topics keep the same visual identity in all four languages.
+    style=("studio" if motif in ("sim","code","design","transport","medical","emergency","exam","career")
+           else "editorial" if motif in ("library","museum","theatre","food","learning","graduation","scholarship")
+           else "paper")
     image=Image.new("RGB",(1200,675),bg);d=ImageDraw.Draw(image)
-    # Large independent illustration panel: object is never hidden behind text.
-    ix=50 if rtl else 680
-    art=illustration(meta["motif"],palette)
-    mask=Image.new("L",art.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,469,494),36,fill=255)
-    image.paste(art,(ix,108),mask)
-    d.rounded_rectangle((50,43,83,76),10,fill=accent)
-    d.line((59,60,67,67,76,53),fill="#FFFFFF",width=4,joint="curve")
-    d.text((96,60),"UniAtlas",font=font(FONT_LATIN,29),fill="#172E4B",anchor="lm")
-    tx=1144 if rtl else 55;tw=595 if rtl else 580
+    art=illustration(motif,palette)
+    if style=="studio":
+        # Crisp, full-height color block, softly rounded exterior and inset object.
+        ix=35 if rtl else 660
+        d.rounded_rectangle((ix,104,ix+505,605),34,fill=panel)
+        art=art.resize((440,463),Image.Resampling.LANCZOS)
+        mask=Image.new("L",art.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,439,462),30,fill=255)
+        image.paste(art,(ix+32,123),mask)
+        tx=1144 if rtl else 55;tw=565
+    elif style=="editorial":
+        # Open white space with a tall illustrated circle rather than the usual card.
+        ix=33 if rtl else 653
+        art=art.resize((505,505),Image.Resampling.LANCZOS)
+        mask=Image.new("L",art.size);ImageDraw.Draw(mask).ellipse((0,0,504,504),fill=255)
+        image.paste(art,(ix,102),mask)
+        d.arc((ix-6,96,ix+511,613),200,315,fill=accent,width=5)
+        tx=1144 if rtl else 55;tw=565
+    else:
+        # Editorial document-style composition: layered panels and subtle offset shadow.
+        ix=67 if rtl else 690
+        d.rounded_rectangle((ix-18,135,ix+433,590),32,fill=panel)
+        d.rounded_rectangle((ix+16,110,ix+463,565),32,fill="#FFFFFF")
+        art=art.resize((409,431),Image.Resampling.LANCZOS)
+        mask=Image.new("L",art.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,408,430),26,fill=255)
+        image.paste(art,(ix+20,121),mask)
+        tx=1144 if rtl else 55;tw=565
+    image.paste(LOGO,(47,25),LOGO)
     direction="rtl" if rtl else "ltr";anchor="ra" if rtl else "la";fpath=FONT_RTL if rtl else FONT_LATIN
     def lines_for(text,f,width):
         result=[];line=""
@@ -174,27 +202,30 @@ def layout(key,meta,outdir):
             else:line=candidate
         if line:result.append(line)
         return result
-    # The fact question label is intentionally absent; subject is the focal point.
+    # Compact badge, only for content where its status matters.
     if meta["variant"] not in ("fact","guide"):
-        lf=font(fpath,24)
-        d.text((tx,143),meta["label"],font=lf,fill=ink,anchor=anchor,direction=direction)
+        lf=font(fpath,25);label=meta["label"]
+        lw=int(d.textlength(label,font=lf,direction=direction))+34
+        left=tx-lw if rtl else tx
+        d.rounded_rectangle((left,131,left+lw,180),18,fill=panel)
+        d.text((left+lw/2,155),label,font=lf,fill=ink,anchor="mm",direction=direction)
     title=meta["title"]
-    for size in range(76,31,-2):
+    for size in range(80,31,-2):
         tf=font(fpath,size);lines=lines_for(title,tf,tw)
-        lh=int(size*1.28)
-        if len(lines)<=4 and len(lines)*lh<=340 and all(d.textlength(t,font=tf,direction=direction)<=tw for t in lines):break
+        lh=int(size*1.29)
+        if len(lines)<=4 and len(lines)*lh<=310 and all(d.textlength(t,font=tf,direction=direction)<=tw for t in lines):break
     else:raise RuntimeError("Title cannot fit: "+key)
-    top=320-(len(lines)*lh)//2
+    top=328-(len(lines)*lh)//2
     for i,line in enumerate(lines):
         d.text((tx,top+i*lh),line,font=tf,fill="#152D4B",anchor=anchor,direction=direction)
-    # Small source/context line, not a repeated headline.
+    # Human-readable context from actual official provider; caption retains the full source.
     source=meta.get("source","")
-    sf=font(fpath,24)
-    sy=max(500,top+len(lines)*lh+24)
+    sf=font(fpath,25)
+    sy=max(512,top+len(lines)*lh+24)
     for i,line in enumerate(lines_for(source,sf,tw)[:2]):
         d.text((tx,sy+i*34),line,font=sf,fill=ink,anchor=anchor,direction=direction)
-    d.line((50,630,1150,630),fill=accent,width=3)
-    d.text((50,651),"ISTANBUL  /  STUDENT GUIDE",font=font(FONT_REG,15),fill="#536984",anchor="lm")
+    # Brand mark is sufficient; keep footer quiet and remove repeated Student Guide tagline.
+    d.rounded_rectangle((50,637,1150,641),2,fill=accent)
     outdir.mkdir(parents=True,exist_ok=True)
     image.save(outdir/(key+".jpg"),"JPEG",quality=89,optimize=True,subsampling=0)
 
