@@ -1,8 +1,9 @@
 {
   "version": 1,
   "files": {
-    "migrations/001-foundation.sql": "caab3c08ba9f71fe852fc498862dcb199575dbc848436d7a9299690140f0cae3",
-    "tools/ua-migrate-001.php": "0e93460e99939d060cb96a279ef4b45527d918b522e0e1ef24e1411b49de8ba5",
-    "public/version.json": "acd45f2be52785f52e8b6612e353e3910c90fd1c71fd0755fa7754f476bf6ec6"
+    "src/catalog.php": "1ba113c4ab7073694435ee5893b8b09a83b36f1e59fc39136ac7f867407f1551",
+    "public/api/v1/catalog.php": "adc7337c09404ea32b324c1852572ccbec1b3e18a7c4a1e2725805ca6372c548",
+    "public/api/v1/articles.php": "e20c95dc610e4d6903a8f8acfc9659950a9c2939c2fbd4c24548795fb864fe7a",
+    "public/version.json": "00a4dfd9689997f38e8f4c94cd4c959c0bb23dc4457437df858f2a339f0da4f3"
   }
 }
