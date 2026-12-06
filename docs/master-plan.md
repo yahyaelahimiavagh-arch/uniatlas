@@ -80,3 +80,6 @@ At each milestone: update issue/checklist -> implement on feature branch -> lint
 
 ### 2026-12-06 — Student toolkit
 M04 partial: local checklist, monthly TRY budget and annual estimate, personal dates (Istanbul calendar days), article/university bookmarks. Four languages. No official deadlines, background reminders, sync or account. Static syntax, routes, date and input tests passed; browser and host acceptance pending. M06/M07 approved daily content and notifications remain separate.
+
+### 2026-12-06 — Telegram navigation sync
+M05 partial: four-language toolkit, forms, metro, university directory and latest published guides in existing webhook. Private chat uses Mini App deep links; group inline menus use HTTPS URL buttons. Personal toolkit storage stays in the browser. Published articles use the same SQL publication/verification/expiry gate as the public API; no drafts or scheduled posts. No token, webhook secret or bot configuration changed. PHP runtime, live Telegram and hosting deployment remain pending.
