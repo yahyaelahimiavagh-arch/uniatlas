@@ -1,0 +1,41 @@
+<?php
+declare(strict_types=1);
+ini_set('display_errors','0');
+header('Cache-Control: no-store');header('X-Content-Type-Options: nosniff');header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+header('X-Frame-Options: DENY');
+if(($_SERVER['HTTPS']??'')!=='on'&&($_SERVER['HTTPS']??'')!=='1'&&(int)($_SERVER['SERVER_PORT']??0)!==443){http_response_code(403);exit('HTTPS required');}
+$root=dirname(__DIR__,2).'/uniatlas_private';if(!is_dir($root))$root=dirname(__DIR__);
+$authPath=$root.'/studio-auth.json';
+function e(mixed $value): string{return htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+function go(): never{header('Location: admin.php',true,303);exit;}
+function throttle(string $root): bool {
+    $f=fopen($root.'/studio-rate.json','c+');if(!$f)return false;
+    try{if(!flock($f,LOCK_EX))return false;$raw=stream_get_contents($f);$state=json_decode($raw?:'{}',true);$now=time();$start=(int)($state['start']??0);$count=(int)($state['count']??0);if($start>$now||$now-$start>=60){$start=$now;$count=0;}if($count>=8)return false;$s=json_encode(['start'=>$start,'count'=>$count+1]);rewind($f);if(!ftruncate($f,0)||fwrite($f,$s)!==strlen($s)||!fflush($f))return false;return true;}finally{flock($f,LOCK_UN);fclose($f);}
+}
+$auth=is_readable($authPath)?json_decode((string)file_get_contents($authPath),true):null;
+if(!is_array($auth)||!is_string($auth['hash']??null)){http_response_code(503);exit('Studio is not initialized.');}
+$sessionDir=$root.'/studio-sessions';if(!is_dir($sessionDir)&&!@mkdir($sessionDir,0700)&&!is_dir($sessionDir)){http_response_code(503);exit;}
+ini_set('session.use_strict_mode','1');ini_set('session.use_only_cookies','1');session_save_path($sessionDir);session_name('UniAtlasStudio');
+session_set_cookie_params(['lifetime'=>0,'path'=>'/admin.php','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);
+if(!session_start()){http_response_code(503);exit;}
+$now=time();$fingerprint=hash('sha256',$auth['hash']);
+if(isset($_SESSION['owner'])&&(!hash_equals($fingerprint,(string)$_SESSION['owner'])||$now-(int)($_SESSION['seen']??0)>1800||$now-(int)($_SESSION['since']??0)>28800)){$_SESSION=[];session_regenerate_id(true);}
+$_SESSION['csrf']??=bin2hex(random_bytes(32));$error='';
+if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
+    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Invalid request');}
+    $action=$_POST['action']??'';
+    if($action==='logout'){$_SESSION=[];session_destroy();setcookie(session_name(),'', ['expires'=>time()-3600,'path'=>'/admin.php','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);go();}
+    if($action!=='login'){http_response_code(400);exit;}
+    $p=$_POST['password']??null;
+    if(!throttle($root)){$error='Too many attempts. Try again later.';http_response_code(429);}
+    elseif(is_string($p)&&strlen($p)<=128&&password_verify($p,$auth['hash'])){session_regenerate_id(true);$_SESSION=['owner'=>$fingerprint,'seen'=>$now,'since'=>$now,'csrf'=>bin2hex(random_bytes(32))];@unlink($root.'/studio-first-login.txt');go();}
+    else{$error='Invalid password.';http_response_code(401);}
+}elseif(($_SERVER['REQUEST_METHOD']??'')!=='GET'){http_response_code(405);exit;}
+$logged=isset($_SESSION['owner']);$stats=[];$categories=[];$dbError=false;
+if($logged){$_SESSION['seen']=$now;try{require $root.'/src/catalog.php';$db=uaDatabase();foreach(['categories','category_translations','sources','articles'] as $t)$stats[$t]=(int)$db->query('SELECT COUNT(*) FROM ua_'.$t)->fetchColumn();$stats['published']=(int)$db->query("SELECT COUNT(*) FROM ua_articles WHERE status='published'")->fetchColumn();$categories=uaDatabaseCatalog($db);}catch(Throwable $ex){$dbError=true;$stats=[];$categories=[];}}
+?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UniAtlas Studio</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#153b40;font:15px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.mark{background:#17635f;color:white;border-radius:14px;padding:13px;font-weight:800;font-size:23px}small{display:block;color:#526e70}h1{font-size:30px;line-height:1.2}h2{font-size:20px}.hero{border-radius:22px;background:linear-gradient(130deg,#103f4a,#24847b);color:white;padding:24px}.hero p{color:#d3eeeb}.panel,.stat,details{background:white;border:1px solid #dce7e4;border-radius:16px;padding:20px;margin:12px 0}.login{max-width:440px;margin:45px auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.stat strong{display:block;font-size:32px;margin-top:8px}button,input{font:inherit;border-radius:10px;padding:12px;border:1px solid #bfd3cf}input{display:block;width:100%;margin:10px 0 16px}button{background:#17635f;color:white;border:0;cursor:pointer}button:focus-visible,summary:focus-visible{outline:3px solid #d29b36;outline-offset:3px}.error{color:#a12222}summary{cursor:pointer;font-weight:700}.source{overflow-wrap:anywhere;color:#526e70;font-size:13px}dl{display:grid;grid-template-columns:50px 1fr;gap:8px}dd{margin:0}footer{margin-top:24px;color:#526e70}a{color:inherit}@media(max-width:480px){main{padding:15px}.hero{padding:18px}h1{font-size:25px}.stat{padding:14px}}
+</style></head><body><main><header><div class="brand"><span class="mark">U✦</span><div><b>UniAtlas Studio</b><small>Content management · Istanbul</small></div></div><?php if($logged):?><form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><button name="action" value="logout">Sign out</button></form><?php endif;?></header>
+<?php if(!$logged):?><section class="panel login"><h1>Welcome to Studio</h1><p>Private administrator access.</p><?php if($error):?><p class="error" role="alert"><?=e($error)?></p><?php endif;?><form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><label for="password">Access password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128"><button name="action" value="login">Sign in</button></form></section>
+<?php else:?><section class="hero"><small style="color:#b8e8de">M03 · STUDIO PREVIEW</small><h1>Knowledge base overview</h1><p>Live database · Read-only editorial workspace</p></section><?php if($dbError):?><p class="panel error">Database unavailable. No fallback data is shown.</p><?php else:?><section class="grid"><?php foreach(['categories'=>'Categories','category_translations'=>'Translations','sources'=>'Sources','articles'=>'Articles','published'=>'Published status'] as $k=>$title):?><div class="stat"><small><?=e($title)?></small><strong><?=e($stats[$k])?></strong></div><?php endforeach;?></section><h2>Enabled categories & sources</h2><?php foreach($categories as $c):?><details><summary><?=e($c['icon'].' '.$c['title']['en'])?> · <?=count($c['sources'])?> sources</summary><p><?=e($c['id'].' · '.$c['audience'].' · '.$c['review_status'])?></p><dl><?php foreach(LANGUAGES as $l):?><dt><?=e(strtoupper($l))?></dt><dd dir="auto"><?=e($c['title'][$l])?></dd><?php endforeach;?></dl><?php foreach($c['sources'] as $s):?><p><?=e($s['name'])?><br><span class="source"><?=e($s['url'])?></span></p><?php endforeach;?></details><?php endforeach;?><?php endif;?><footer>Read-only preview. Article editing and approval are not enabled.</footer><?php endif;?></main></body></html>
