@@ -241,13 +241,24 @@ function uaGroupLaunch(array $m,string $locale): void {
     $thread=uaFactThread($m);if($thread!==null)$p['message_thread_id']=$thread;
     telegram('sendMessage',$p);
 }
-function uaFactConfig(): ?array {
-    global $privateRoot;
-    $file=$privateRoot.'/telegram-facts-config.php';if(!is_readable($file))return null;
-    $c=require $file;if(!is_array($c)||($c['test_only']??null)!==true||!is_int($c['chat_id']??null)||$c['chat_id']>=0||!in_array($c['locale']??null,['tr','en','fa','ar'],true)||!in_array($c['audience']??null,['all','local','international'],true))return null;
-    $thread=$c['thread_id']??null;if($thread!==null&&(!is_int($thread)||$thread<1))return null;
-    return ['chat_id'=>$c['chat_id'],'thread_id'=>$thread,'locale'=>$c['locale'],'audience'=>$c['audience'],'manual_enabled'=>($c['manual_enabled']??false)===true,'daily_enabled'=>($c['daily_enabled']??false)===true];
+
+function uaManagedFactConfig(string $root): ?array {
+    $path=$root.'/telegram-facts-config.php';if(!is_readable($path))return null;
+    $base=require $path;
+    if(!is_array($base)||($base['test_only']??null)!==true||!is_int($base['chat_id']??null)||$base['chat_id']>=0||!in_array($base['locale']??null,['tr','en','fa','ar'],true)||!in_array($base['audience']??null,['all','local','international'],true))return null;
+    $thread=$base['thread_id']??null;if($thread!==null&&(!is_int($thread)||$thread<1))return null;
+    $c=['chat_id'=>$base['chat_id'],'thread_id'=>$thread,'locale'=>$base['locale'],'audience'=>$base['audience'],'manual_enabled'=>($base['manual_enabled']??false)===true,'daily_enabled'=>($base['daily_enabled']??false)===true,'send_at'=>'10:00','managed'=>false];
+    $file=$root.'/telegram-facts-settings.json';
+    if(file_exists($file)){
+        $raw=file_get_contents($file,false,null,0,8193);if(!is_string($raw)||strlen($raw)>8192)throw new RuntimeException('Invalid bot settings');
+        $s=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+        if(!is_array($s)||($s['test_only']??null)!==true||($s['chat_id']??null)!==$c['chat_id']||!array_key_exists('thread_id',$s)||$s['thread_id']!==$thread||!in_array($s['locale']??null,['tr','en','fa','ar'],true)||!in_array($s['audience']??null,['all','local','international'],true)||!is_bool($s['manual_enabled']??null)||!is_bool($s['daily_enabled']??null)||!is_string($s['send_at']??null)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$s['send_at']))throw new RuntimeException('Invalid bot settings');
+        foreach(['locale','audience','manual_enabled','daily_enabled','send_at'] as $k)$c[$k]=$s[$k];$c['managed']=true;
+    }
+    return $c;
 }
+
+function uaFactConfig(): ?array {global $privateRoot;return uaManagedFactConfig($privateRoot);}
 function uaFactAdmin(array $m): bool {
     if(!in_array($m['chat']['type']??null,['group','supergroup'],true)||!is_int($m['chat']['id']??null)||!is_int($m['from']['id']??null)||isset($m['sender_chat'])||($m['from']['is_bot']??false))return false;
     try{$r=telegram('getChatMember',['chat_id'=>$m['chat']['id'],'user_id'=>$m['from']['id']]);return is_array($r)&&in_array($r['status']??null,['creator','administrator'],true);}catch(Throwable $e){return false;}
@@ -297,6 +308,7 @@ function uaFactCommand(array $m,string $text,string $locale,bool $private): bool
 }
 if($cli){
     try{$c=uaFactConfig();if(!$c||!$c['daily_enabled']){echo "disabled\n";exit(0);}
+        if($c['managed']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');if($now<$c['send_at']){echo "not_due\n";exit(0);}}
         $result=uaFactDeliver($c,uaFactDay(),'telegram');echo $result."\n";exit(0);
     }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");exit(1);}
 }
