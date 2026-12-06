@@ -44,3 +44,19 @@ if(is_file(__DIR__.'/../public/assets/cover-packs/runtime-font.json')){
     expect(uaCoverFont(true)===$font&&uaCoverFont(false)===$font,'bundled runtime font preferred for all locales');
     if(function_exists('imagettfbbox'))expect(imagettfbbox(24,0,$font,uaCoverVisual('سیم‌کارت',true))!==false,'bundled font accepted by FreeType for Persian');
 }
+
+$records=json_decode(file_get_contents(__DIR__.'/../data/student-facts.json'),true,512,JSON_THROW_ON_ERROR);
+$sim=array_values(array_filter($records,fn($a)=>$a['id']==='mobile-lines'))[0];
+foreach(['fa','ar','tr','en'] as $l){
+    expect(uaFactCaptionParts($sim,$l)===[$sim['details'][$l],''],'reviewed semantic duplicate removed '.$l);
+    $changed=$sim;$changed['translations'][$l].=' Additional condition.';expect(uaFactCaptionParts($changed,$l)[0]===$changed['translations'][$l],'changed content remains intact '.$l);
+}
+if(function_exists('imagettftext')&&class_exists('CURLFile')&&uaCoverFont(true)!==null){
+    $brand=uaCoverBrand();expect($brand!==false,'original runtime brand available');imagedestroy($brand);
+    foreach(['fa','ar','tr','en'] as $l)foreach(['fact','notice','opportunity'] as $type){
+        $meta=uaCoverMeta([$sim],$l,$type);
+        $path=uaCoverRender($meta,static function(){throw new LogicException('Network not permitted');});
+        expect(is_string($path)&&is_file($path),'network-independent editorial JPEG '.$l.' '.$type);
+        $s=getimagesize($path);expect($s[0]===1200&&$s[1]===675&&$s[2]===IMAGETYPE_JPEG,'editorial JPEG dimensions');unlink($path);
+    }
+}
