@@ -79,10 +79,10 @@ function studioRenderBot(string $root): void {
 function uaNoticeSettings(string $root): ?array {
     $fact=uaManagedFactConfig($root);if(!$fact)return null;
     $file=$root.'/telegram-notices-settings.json';
-    if(!file_exists($file))return ['chat_id'=>$fact['chat_id'],'thread_id'=>null,'locale'=>$fact['locale'],'audience'=>$fact['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];
+    if(!file_exists($file))return ['chat_id'=>$fact['chat_id'],'thread_id'=>$fact['thread_id'],'locale'=>$fact['locale'],'audience'=>$fact['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];
     $raw=file_get_contents($file,false,null,0,8193);if(!is_string($raw)||strlen($raw)>8192)throw new RuntimeException('Invalid notice settings');
     $s=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
-    if(!is_array($s)||($s['test_only']??null)!==true||($s['chat_id']??null)!==$fact['chat_id']||!is_int($s['thread_id']??null)||$s['thread_id']<1||$s['thread_id']===$fact['thread_id']||!in_array($s['locale']??null,['tr','en','fa','ar'],true)||!in_array($s['audience']??null,['all','local','international'],true)||!is_string($s['send_at']??null)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$s['send_at'])||!is_bool($s['manual_enabled']??null)||!is_bool($s['daily_enabled']??null))throw new RuntimeException('Invalid notice settings');
+    if(!is_array($s)||($s['test_only']??null)!==true||($s['chat_id']??null)!==$fact['chat_id']||!is_int($s['thread_id']??null)||$s['thread_id']<1||!in_array($s['locale']??null,['tr','en','fa','ar'],true)||!in_array($s['audience']??null,['all','local','international'],true)||!is_string($s['send_at']??null)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$s['send_at'])||!is_bool($s['manual_enabled']??null)||!is_bool($s['daily_enabled']??null))throw new RuntimeException('Invalid notice settings');
     return $s;
 }
 function uaNoticeDate($s): bool {
@@ -112,19 +112,19 @@ function studioSaveNotices(string $root,array $post): void {
     $f=uaManagedFactConfig($root);if(!$f)throw new InvalidArgumentException('Test group not configured.');
     $thread=filter_var($post['notice_thread']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>2147483647]]);
     $locale=$post['notice_locale']??null;$aud=$post['notice_audience']??null;$at=$post['notice_time']??null;
-    if($thread===false||$thread===$f['thread_id']||!in_array($locale,['fa','tr','en','ar'],true)||!in_array($aud,['all','local','international'],true)||!is_string($at)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$at)||($post['notice_confirm']??null)!=='yes')throw new InvalidArgumentException('Enter a separate test topic ID and confirm the destination.');
+    if($thread===false||!in_array($locale,['fa','tr','en','ar'],true)||!in_array($aud,['all','local','international'],true)||!is_string($at)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$at)||($post['notice_confirm']??null)!=='yes')throw new InvalidArgumentException('Enter a valid test topic ID and confirm the destination.');
     $s=['test_only'=>true,'chat_id'=>$f['chat_id'],'thread_id'=>$thread,'locale'=>$locale,'audience'=>$aud,'send_at'=>$at,'manual_enabled'=>($post['notice_manual']??null)==='yes','daily_enabled'=>($post['notice_daily']??null)==='yes'];
     $json=json_encode($s,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n";$tmp=tempnam($root,'ua-notice-');if($tmp===false)throw new RuntimeException('Settings storage unavailable');
     try{if(!chmod($tmp,0600)||file_put_contents($tmp,$json,LOCK_EX)!==strlen($json)||!rename($tmp,$root.'/telegram-notices-settings.json'))throw new RuntimeException('Notice settings save failed');}finally{if(is_file($tmp))@unlink($tmp);}
 }
 function studioRenderNotices(string $root): void {
-    ?><section class="panel" id="telegram-notices"><h2>📢 Official notices · Test lab</h2><p>Uses the same official notice feed as the red home slider. No new cron required. Only the existing test group is allowed. No post is sent when settings are saved.</p>
+    ?><section class="panel" id="telegram-notices"><h2>📢 Official notices · Test lab</h2><p>Uses the same official notice feed as the red home slider. The facts topic can also receive notices. No new cron required. Only the existing test group is allowed. No post is sent when settings are saved.</p>
     <?php if(isset($_SESSION['notice_feedback'])):?><p role="status"><?=e($_SESSION['notice_feedback'])?></p><?php unset($_SESSION['notice_feedback']);endif;
-    try{$c=uaNoticeSettings($root);}catch(Throwable $ex){echo '<p class="error">Invalid notice settings. Save corrected settings to recover.</p>';$c=null;try{$f=uaManagedFactConfig($root);if($f)$c=['chat_id'=>$f['chat_id'],'thread_id'=>null,'locale'=>$f['locale'],'audience'=>$f['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];}catch(Throwable $ignored){}}
+    try{$c=uaNoticeSettings($root);}catch(Throwable $ex){echo '<p class="error">Invalid notice settings. Save corrected settings to recover.</p>';$c=null;try{$f=uaManagedFactConfig($root);if($f)$c=['chat_id'=>$f['chat_id'],'thread_id'=>$f['thread_id'],'locale'=>$f['locale'],'audience'=>$f['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];}catch(Throwable $ignored){}}
     if(!$c){echo '<p>Configure the fact test group first.</p></section>';return;}
     ?><p>Test chat: <b><?=e($c['chat_id'])?></b> · Topic: <b><?=e($c['thread_id']??'Not configured')?></b></p>
     <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>">
-    <label>Notice topic ID (use /uatestid in the new test topic)<input name="notice_thread" type="number" min="1" max="2147483647" required value="<?=e($c['thread_id']??'')?>"></label>
+    <label>Notice topic ID (same as facts is allowed; use /uatestid to verify)<input name="notice_thread" type="number" min="1" max="2147483647" required value="<?=e($c['thread_id']??'')?>"></label>
     <div class="grid"><label>Language<select name="notice_locale"><?php foreach(['fa'=>'فارسی','tr'=>'Türkçe','en'=>'English','ar'=>'العربية'] as $k=>$v):?><option value="<?=e($k)?>" <?=$k===$c['locale']?'selected':''?>><?=e($v)?></option><?php endforeach;?></select></label>
     <label>Audience<select name="notice_audience"><?php foreach(['international'=>'International students','local'=>'Turkish students','all'=>'All students'] as $k=>$v):?><option value="<?=e($k)?>" <?=$k===$c['audience']?'selected':''?>><?=e($v)?></option><?php endforeach;?></select></label>
     <label>Time (Istanbul)<input type="time" name="notice_time" required value="<?=e($c['send_at'])?>"></label></div>

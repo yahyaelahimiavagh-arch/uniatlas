@@ -310,10 +310,10 @@ function uaFactCommand(array $m,string $text,string $locale,bool $private): bool
 function uaNoticeSettings(string $root): ?array {
     $fact=uaManagedFactConfig($root);if(!$fact)return null;
     $file=$root.'/telegram-notices-settings.json';
-    if(!file_exists($file))return ['chat_id'=>$fact['chat_id'],'thread_id'=>null,'locale'=>$fact['locale'],'audience'=>$fact['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];
+    if(!file_exists($file))return ['chat_id'=>$fact['chat_id'],'thread_id'=>$fact['thread_id'],'locale'=>$fact['locale'],'audience'=>$fact['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];
     $raw=file_get_contents($file,false,null,0,8193);if(!is_string($raw)||strlen($raw)>8192)throw new RuntimeException('Invalid notice settings');
     $s=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
-    if(!is_array($s)||($s['test_only']??null)!==true||($s['chat_id']??null)!==$fact['chat_id']||!is_int($s['thread_id']??null)||$s['thread_id']<1||$s['thread_id']===$fact['thread_id']||!in_array($s['locale']??null,['tr','en','fa','ar'],true)||!in_array($s['audience']??null,['all','local','international'],true)||!is_string($s['send_at']??null)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$s['send_at'])||!is_bool($s['manual_enabled']??null)||!is_bool($s['daily_enabled']??null))throw new RuntimeException('Invalid notice settings');
+    if(!is_array($s)||($s['test_only']??null)!==true||($s['chat_id']??null)!==$fact['chat_id']||!is_int($s['thread_id']??null)||$s['thread_id']<1||!in_array($s['locale']??null,['tr','en','fa','ar'],true)||!in_array($s['audience']??null,['all','local','international'],true)||!is_string($s['send_at']??null)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$s['send_at'])||!is_bool($s['manual_enabled']??null)||!is_bool($s['daily_enabled']??null))throw new RuntimeException('Invalid notice settings');
     return $s;
 }
 function uaNoticeDate($s): bool {
