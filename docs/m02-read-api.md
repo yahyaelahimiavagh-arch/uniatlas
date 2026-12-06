@@ -1,0 +1,7 @@
+# M02 / step 2 — read API
+
+Version 0.2.0-alpha.2. Hostinger migration screenshot confirmed status ok, 13 categories, 52 category translations, 26 sources, and 0 articles. Catalog uses the private database configuration and the migration marker; it reads enabled categories, localized titles and HTTPS sources. Telegram uses the same catalog function. Existing JSON directory is a read-only fallback with unverified links; this fallback must be revisited before editorial takedowns or real articles are added. No article fallback.
+
+GET /api/v1/catalog.php?lang=fa returns the existing v1 response plus data_source (mysql or json_fallback). GET /api/v1/articles.php?lang=fa&category=residence returns published, verified, non-expired articles with approved requested-language translations and at least one verified HTTPS source; slug selects a single article and includes plain text body. No writes, auth or editor UI yet. Page size 50. Articles API returns 503 on database failure, not unverified content.
+
+Local tests: 3 PHP lint, 27 previous smoke assertions, 7 HTTP checks including JSON fallback, search, input validation and article database-unavailable behavior. No MySQL driver in local test runtime; production SQL execution and positive article fixtures remain untested. Next: check live catalog data_source=mysql, empty article listing and Telegram; then implement editorial controls, article presentation, language persistence with appropriate privacy safeguards. Remove temporary migration Cron after success; preserve auto-deploy.
