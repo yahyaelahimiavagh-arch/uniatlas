@@ -1,8 +1,8 @@
 {
   "version": 1,
   "files": {
-    "tools/ua-studio-init.php": "0b74d1beaf4ec041744df3171bbd9411ad91bfc1e7fa588ee44a74cb1b11e527",
-    "public/admin.php": "dd5865eb806e3f730ccdd72e3226c178fd8ee149407c161423dd3f0a5bc2520e",
-    "public/version.json": "8cce4a2292cbb31a9b7abe5f0444822504ec2c44e72e507245f9d04d5d6665b9"
+    "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
+    "public/admin.php": "69a1f46f6b1f365ae2360b4281456ca600e1e2b9bac3a9ecefc24b75ebaa425b",
+    "public/version.json": "c33c17fa5e9fc5e29bc7f993e25616c0ac2df0e8a4ef4349c3eaa2aafef2caf2"
   }
 }
