@@ -1,0 +1,185 @@
+{
+  "status": "review",
+  "articles": [
+    {
+      "slug": "registered-address-document",
+      "category_id": "residence",
+      "audience": "all",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": null,
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Yerleşim yeri belgesi",
+          "summary": "Kayıtlı adres belgenin resmi sorgulama yolu.",
+          "body": "e-Devlet'te Yerleşim Yeri (İkametgâh) ve Diğer Adres Belgesi Sorgulama hizmetini aç. Kendi hesabınla kimliğini doğrula. Kayıtlı adresin ile ilgili belgeyi kontrol et; teslim edeceğin kurumun istediği belge türünü ve güncellik şartını ayrıca sor. Bu hizmet adres tescili veya değişikliği başvurusu değildir.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "Registered address certificate",
+          "summary": "Find the official service for your registered address document.",
+          "body": "Open the Address Certificate Inquiry service on e-Devlet and authenticate with your own account. Check the document concerning your registered address; ask the receiving institution what document type and freshness it requires. This inquiry is not an address registration or change application.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "گواهی آدرس محل سکونت",
+          "summary": "مسیر رسمی دریافت گواهی آدرس ثبت‌شده.",
+          "body": "در e-Devlet خدمت Yerleşim Yeri (İkametgâh) ve Diğer Adres Belgesi Sorgulama را باز کن و با حساب خود احراز هویت کن. سند مربوط به آدرس ثبت‌شده را بررسی کن. نوع مدرک و مدت اعتبار موردنیاز را از نهاد دریافت‌کننده بپرس. این خدمت برای ثبت یا تغییر آدرس نیست.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "وثيقة العنوان المسجل",
+          "summary": "المسار الرسمي للاستعلام عن وثيقة العنوان.",
+          "body": "افتح خدمة الاستعلام عن وثيقة محل الإقامة والعنوان في e-Devlet، وسجل الدخول بحسابك. تحقق من الوثيقة الخاصة بعنوانك المسجل، واسأل الجهة المستلمة عن نوع الوثيقة وحداثتها المطلوبة. هذه الخدمة ليست طلب تسجيل العنوان أو تغييره.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "Nüfus ve Vatandaşlık İşleri · e-Devlet",
+          "url": "https://www.turkiye.gov.tr/nvi-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "graduate-certificate-edevlet",
+      "category_id": "universities",
+      "audience": "all",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": null,
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Mezuniyet belgesi sorgulama",
+          "summary": "Üniversite mezuniyet bilgilerini resmi sistemde kontrol et.",
+          "body": "YÖK'ün Yükseköğretim Mezun Belgesi Sorgulama hizmetine e-Devlet hesabınla giriş yap. Kayıtlarını kontrol et. Belge eksik veya hatalıysa üniversitenin öğrenci işleriyle iletişime geç. Başvurduğun kurumun diploma veya başka bir belge isteyip istemediğini ayrıca doğrula.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "University graduation certificate",
+          "summary": "Check your higher-education graduation information in the official system.",
+          "body": "Sign in to YÖK's Higher Education Graduation Certificate Inquiry service on e-Devlet. Check your records. If information is missing or incorrect, contact your university's student affairs office. Confirm whether the receiving institution requires a diploma or another document.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "گواهی فارغ‌التحصیلی دانشگاه",
+          "summary": "اطلاعات فارغ‌التحصیلی را در سامانه رسمی بررسی کن.",
+          "body": "با حساب e-Devlet وارد خدمت Yükseköğretim Mezun Belgesi Sorgulama متعلق به YÖK شو. اطلاعاتت را بررسی کن. در صورت نقص یا اشتباه، با امور دانشجویی دانشگاه تماس بگیر. جداگانه بررسی کن که نهاد دریافت‌کننده اصل مدرک یا سند دیگری می‌خواهد یا نه.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "وثيقة التخرج الجامعي",
+          "summary": "تحقق من بيانات تخرجك في النظام الرسمي.",
+          "body": "سجل الدخول إلى خدمة الاستعلام عن وثيقة التخرج الجامعي التابعة لـ YÖK في e-Devlet. تحقق من بياناتك، وتواصل مع شؤون الطلاب في جامعتك عند وجود نقص أو خطأ. تأكد من الوثائق الأخرى التي قد تطلبها الجهة المستلمة.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "YÖK · e-Devlet",
+          "url": "https://www.turkiye.gov.tr/yuksekogretim-mezun-belgesi-sorgulama",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "criminal-record-edevlet",
+      "category_id": "rights",
+      "audience": "all",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": null,
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Adli sicil kaydı",
+          "summary": "İş veya staj için resmi adli sicil hizmeti.",
+          "body": "İşveren veya staj kurumu adli sicil kaydı isterse e-Devlet'teki Adli Sicil Kaydı Sorgulama hizmetini aç. Kendi hesabınla giriş yap. Belgenin hangi amaçla ve hangi dilde istendiğini kurumdan öğren. Belgeyi yalnızca gerekli resmi veya yetkili kanala gönder.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "Criminal record certificate",
+          "summary": "Official criminal-record service for employment or internships.",
+          "body": "If an employer or internship institution requests a criminal record, open the Criminal Record Inquiry service on e-Devlet and sign in with your own account. Ask the institution about the required purpose and language. Share the document only with the necessary authorized recipient.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "گواهی سوءپیشینه",
+          "summary": "خدمت رسمی دریافت گواهی برای کار یا کارآموزی.",
+          "body": "اگر کارفرما یا محل کارآموزی گواهی سوءپیشینه خواست، خدمت Adli Sicil Kaydı Sorgulama را در e-Devlet باز کن و با حساب خود وارد شو. هدف و زبان موردنیاز سند را از نهاد درخواست‌کننده بپرس. سند را فقط از مسیر ضروری و مجاز ارسال کن.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "وثيقة السجل العدلي",
+          "summary": "الخدمة الرسمية للسجل العدلي للعمل أو التدريب.",
+          "body": "إذا طلبت جهة العمل أو التدريب سجلاً عدلياً، افتح خدمة الاستعلام عن السجل العدلي في e-Devlet وسجل الدخول بحسابك. اسأل الجهة عن الغرض واللغة المطلوبة، وأرسل الوثيقة فقط إلى الجهة المخولة عند الحاجة.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "Adalet Bakanlığı · e-Devlet",
+          "url": "https://www.turkiye.gov.tr/adli-sicil-kaydi",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "mobile-lines-edevlet",
+      "category_id": "rights",
+      "audience": "all",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": null,
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Adına kayıtlı mobil hatlar",
+          "summary": "BTK üzerinden mobil hatlarını kontrol et.",
+          "body": "e-Devlet'teki Mobil Hat Sorgulama hizmetine kendi hesabınla giriş yap. Adına kayıtlı hatları incele. Tanımadığın bir hat görürsen operatörün resmi müşteri hizmetleriyle iletişim kur. Şifre veya SMS doğrulama kodunu kimseyle paylaşma.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "Mobile lines registered in your name",
+          "summary": "Check your mobile subscriptions through BTK.",
+          "body": "Sign in to the Mobile Line Inquiry service on e-Devlet with your own account. Review the lines registered in your name. If you see an unfamiliar line, contact the provider's official customer service. Never share passwords or SMS verification codes.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "سیم‌کارت‌های ثبت‌شده به نام شما",
+          "summary": "بررسی سیم‌کارت‌ها از طریق BTK.",
+          "body": "با حساب خود وارد خدمت Mobil Hat Sorgulama در e-Devlet شو. خطوط ثبت‌شده به نامت را بررسی کن. اگر خط ناشناسی مشاهده کردی با پشتیبانی رسمی اپراتور تماس بگیر. رمز عبور یا کد پیامکی را با کسی به اشتراک نگذار.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "خطوط الهاتف المسجلة باسمك",
+          "summary": "تحقق من اشتراكات الهاتف عبر BTK.",
+          "body": "سجل الدخول بحسابك إلى خدمة الاستعلام عن الخطوط المحمولة في e-Devlet. راجع الخطوط المسجلة باسمك، وإذا وجدت خطاً لا تعرفه فاتصل بخدمة العملاء الرسمية للمشغل. لا تشارك كلمة المرور أو رمز التحقق.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "BTK · e-Devlet",
+          "url": "https://www.turkiye.gov.tr/mobil-hat-sorgulama",
+          "verified_at": null
+        }
+      ]
+    }
+  ]
+}

@@ -43,5 +43,35 @@
       "fa": "آموزش‌های رایگان فناوری BTK Akademi را بررسی کن. برای دوره‌های حضوری، شهر، تاریخ و شرایط ثبت‌نام با e-Devlet را ببین.",
       "ar": "استكشف تدريبات BTK Akademi التقنية المجانية، وتحقق من المدينة والمواعيد ومتطلبات التسجيل عبر e-Devlet للدورات الحضورية."
     }
+  },
+  {
+    "id": "ipa-library",
+    "category": "courses",
+    "audience": "all",
+    "source": "İBB · İstanbul Senin",
+    "url": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulda-disaridan-calisabileceginiz-yerler",
+    "checked": "2026-12-06",
+    "until": "2026-12-20",
+    "translations": {
+      "tr": "Florya'daki İPA İstanbul Kitaplığı ücretsiz çalışma alanı sunuyor. Gitmeden önce güncel rezervasyon ve erişim şartlarını kontrol et.",
+      "en": "İPA Istanbul Library in Florya offers free study space. Check current reservation and access rules before visiting.",
+      "fa": "کتابخانه İPA در فلوریا فضای مطالعه رایگان ارائه می‌دهد؛ پیش از مراجعه شرایط رزرو و ورود را بررسی کن.",
+      "ar": "توفر مكتبة İPA في فلوريا مساحة مجانية للدراسة؛ تحقق من شروط الحجز والدخول قبل الزيارة."
+    }
+  },
+  {
+    "id": "national-internship-portal",
+    "category": "career",
+    "audience": "all",
+    "source": "Dışişleri Bakanlığı · AB Başkanlığı",
+    "url": "https://ab.gov.tr/_49773.html",
+    "checked": "2026-12-06",
+    "until": "2026-12-20",
+    "translations": {
+      "tr": "Ulusal Staj Programı ilanlarını resmi kanaldan takip et. Yeni başvuruların açık olduğu anlamına gelmez; vatandaşlık, öğrenci statüsü ve ilan koşullarını kontrol et.",
+      "en": "Follow National Internship Program announcements through the official channel. This is not an open-call announcement; check nationality, student status and listing requirements.",
+      "fa": "اطلاعیه‌های برنامه ملی کارآموزی را از مسیر رسمی دنبال کن. این مطلب به معنی باز بودن ثبت‌نام نیست؛ شرایط تابعیت، دانشجویی و هر فراخوان را بررسی کن.",
+      "ar": "تابع إعلانات البرنامج الوطني للتدريب عبر القناة الرسمية. هذا ليس إعلاناً عن فتح التسجيل؛ تحقق من شروط الجنسية والصفة الطلابية والإعلان."
+    }
   }
 ]

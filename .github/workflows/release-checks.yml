@@ -28,6 +28,7 @@ jobs:
           node tools/ua-notice-sync.mjs --check
           node tools/ua-opportunity-sync.mjs --check
           node tools/ua-calendar-sync.mjs --check
+          node tools/ua-facts-sync.mjs --check
       - name: Deployment manifest integrity
         run: |
           node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("deploy/manifest.json"));for(const [p,h] of Object.entries(m.files)){if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==h)throw Error(p)}console.log("Manifest verified")'
