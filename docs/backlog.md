@@ -1,4 +1,6 @@
 # Product backlog
+
+**Execution order:** use [Master plan 1.3 — single launch checklist](master-plan.md#0-single-launch-checklist--scope-frozen). This file is a scope inventory, not a second active task list. Web + Telegram pilot first; Flutter, community data and expansion after release. Music and learning library may be deferred if they delay pilot. Do not reopen completed setup or add nonessential features before launch.
 - Residence permit and documents; post-graduation short-term residence eligibility; address registration and Göç mobile service locations; student insurance; work/internship rules; official sources and date stamps.
 - Student Istanbulkart, current fares/abonman, card misuse rules, metro/metrobus/rail maps; airport transport.
 - Student MüzeKart eligibility for foreign students, in-person application and participating museums; free sightseeing, libraries, municipal sports and canteens.
@@ -17,7 +19,7 @@
 - Telegram learning library: Turkish learning books A1–C1 including İstanbul/Yeni İstanbul, audio and exercises; use official links or files with explicit redistribution permission, metadata and level filters; open alternatives.
 - Shared data/API and editorial gates for deadlines, university notices, playlists and learning materials; owner-configured topics, test group and Istanbul timezone.
 
-## 2026-12-06 progress reconciliation (Master plan 1.2)
+## Historical progress reconciliation (Master plan 1.2; superseded)
 Status: implemented = repository code, not independently accepted on host.
 - Implemented: multilingual app shell/search/onboarding, official metro map, editable forms, home carousel, initial university directory and direct routes, local checklist/budget/personal dates/bookmarks; four-language bot navigation and query-based Mini App deep links.
 - In review: 28 four-language drafts; no live published count confirmed. Directory has 61 records, 204 links, 18 campuses, 15 photos and 1 logo; incomplete source/link/image coverage.
