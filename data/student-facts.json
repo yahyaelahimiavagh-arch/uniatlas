@@ -57,7 +57,14 @@
       "en": "You can access your student certificate through e-Devlet.",
       "fa": "می‌توانی گواهی دانشجویی‌ات را از طریق e-Devlet دریافت کنی.",
       "ar": "يمكنك الاستعلام عن شهادة الطالب عبر e-Devlet."
-    }
+    },
+    "details": {
+      "tr": "YÖK Öğrenci Belgesi Sorgulama hizmetini e-Devlet üzerinden kullanın. Kayıt görünmüyorsa öğrenci işleriyle görüşün.",
+      "en": "Use YÖK's student certificate service through e-Devlet. If your record is missing, contact student affairs.",
+      "fa": "از خدمت گواهی دانشجویی YÖK در e-Devlet استفاده کنید. اگر سابقه نمایش داده نشد با امور دانشجویی تماس بگیرید.",
+      "ar": "استخدم خدمة شهادة الطالب التابعة لـYÖK عبر e-Devlet. إذا لم يظهر سجلك فتواصل مع شؤون الطلاب."
+    },
+    "guide_slug": "student-certificate-edevlet"
   },
   {
     "id": "mhrs",
@@ -102,7 +109,14 @@
       "en": "You can check your transcript through e-Devlet.",
       "fa": "می‌توانی سوابق ریزنمرات دانشگاهی‌ات را در e-Devlet بررسی کنی.",
       "ar": "يمكنك التحقق من كشف درجاتك الجامعي عبر e-Devlet."
-    }
+    },
+    "details": {
+      "tr": "YÖK'ün e-Devlet Transkript Belgesi Sorgulama hizmetinden transkript kaydınızı kontrol edin.\n\nGiriş yaptıktan sonra kaydınızı görüntüleyin. Eksik veya hatalı bilgi için üniversitenizin öğrenci işleriyle iletişim kurun. Belgenin başvurduğunuz kurumca kabul edildiğini kontrol edin.",
+      "en": "Check your transcript record using YÖK's official transcript inquiry on e-Devlet.\n\nSign in to view your record. Contact your university's student affairs office for missing or incorrect data. Check whether the receiving institution accepts the document.",
+      "fa": "از خدمت رسمی Transkript Belgesi Sorgulama متعلق به YÖK در e-Devlet سوابق ریز نمرات خود را بررسی کنید.\n\nپس از ورود سوابق را مشاهده کنید. برای اطلاعات ناقص یا اشتباه با امور دانشجویی دانشگاه تماس بگیرید و پذیرش مدرک را نزد مرجع مقصد بررسی کنید.",
+      "ar": "تحقق من سجل كشف الدرجات عبر خدمة YÖK الرسمية في e-Devlet.\n\nسجّل الدخول لعرض السجل. تواصل مع شؤون الطلاب في الجامعة عند وجود بيانات ناقصة أو خاطئة وتحقق من قبول الوثيقة لدى الجهة المستلمة."
+    },
+    "guide_slug": "transcript-edevlet"
   },
   {
     "id": "address-certificate",
@@ -117,7 +131,14 @@
       "en": "You can check your registered address certificate on e-Devlet. This service does not change your address.",
       "fa": "می‌توانی گواهی آدرس ثبت‌شده را از e-Devlet دریافت کنی؛ این خدمت برای تغییر آدرس نیست.",
       "ar": "يمكنك الاستعلام عن وثيقة عنوانك المسجل عبر e-Devlet؛ هذه الخدمة ليست لتغيير العنوان."
-    }
+    },
+    "details": {
+      "tr": "e-Devlet'te Yerleşim Yeri (İkametgâh) ve Diğer Adres Belgesi Sorgulama hizmetini aç. Kendi hesabınla kimliğini doğrula. Kayıtlı adresin ile ilgili belgeyi kontrol et; teslim edeceğin kurumun istediği belge türünü ve güncellik şartını ayrıca sor. Bu hizmet adres tescili veya değişikliği başvurusu değildir.",
+      "en": "Open the Address Certificate Inquiry service on e-Devlet and authenticate with your own account. Check the document concerning your registered address; ask the receiving institution what document type and freshness it requires. This inquiry is not an address registration or change application.",
+      "fa": "در e-Devlet خدمت Yerleşim Yeri (İkametgâh) ve Diğer Adres Belgesi Sorgulama را باز کن و با حساب خود احراز هویت کن. سند مربوط به آدرس ثبت‌شده را بررسی کن. نوع مدرک و مدت اعتبار موردنیاز را از نهاد دریافت‌کننده بپرس. این خدمت برای ثبت یا تغییر آدرس نیست.",
+      "ar": "افتح خدمة الاستعلام عن وثيقة محل الإقامة والعنوان في e-Devlet، وسجل الدخول بحسابك. تحقق من الوثيقة الخاصة بعنوانك المسجل، واسأل الجهة المستلمة عن نوع الوثيقة وحداثتها المطلوبة. هذه الخدمة ليست طلب تسجيل العنوان أو تغييره."
+    },
+    "guide_slug": "registered-address-document"
   },
   {
     "id": "graduate-certificate",
@@ -132,7 +153,14 @@
       "en": "You can check your higher-education graduation certificate via YÖK's e-Devlet service.",
       "fa": "می‌توانی گواهی فارغ‌التحصیلی دانشگاهی را از خدمت YÖK در e-Devlet بررسی کنی.",
       "ar": "يمكنك الاستعلام عن وثيقة تخرجك الجامعية عبر خدمة YÖK في e-Devlet."
-    }
+    },
+    "details": {
+      "tr": "YÖK'ün Yükseköğretim Mezun Belgesi Sorgulama hizmetine e-Devlet hesabınla giriş yap. Kayıtlarını kontrol et. Belge eksik veya hatalıysa üniversitenin öğrenci işleriyle iletişime geç. Başvurduğun kurumun diploma veya başka bir belge isteyip istemediğini ayrıca doğrula.",
+      "en": "Sign in to YÖK's Higher Education Graduation Certificate Inquiry service on e-Devlet. Check your records. If information is missing or incorrect, contact your university's student affairs office. Confirm whether the receiving institution requires a diploma or another document.",
+      "fa": "با حساب e-Devlet وارد خدمت Yükseköğretim Mezun Belgesi Sorgulama متعلق به YÖK شو. اطلاعاتت را بررسی کن. در صورت نقص یا اشتباه، با امور دانشجویی دانشگاه تماس بگیر. جداگانه بررسی کن که نهاد دریافت‌کننده اصل مدرک یا سند دیگری می‌خواهد یا نه.",
+      "ar": "سجل الدخول إلى خدمة الاستعلام عن وثيقة التخرج الجامعي التابعة لـ YÖK في e-Devlet. تحقق من بياناتك، وتواصل مع شؤون الطلاب في جامعتك عند وجود نقص أو خطأ. تأكد من الوثائق الأخرى التي قد تطلبها الجهة المستلمة."
+    },
+    "guide_slug": "graduate-certificate-edevlet"
   },
   {
     "id": "criminal-record",
@@ -147,7 +175,14 @@
       "en": "If an internship or job application requires a criminal record document, you can access the official e-Devlet service.",
       "fa": "اگر برای کارآموزی یا استخدام گواهی سوءپیشینه لازم داری، می‌توانی از خدمت رسمی e-Devlet استفاده کنی.",
       "ar": "إذا طُلب منك سجل عدلي للتدريب أو العمل، يمكنك استخدام الخدمة الرسمية عبر e-Devlet."
-    }
+    },
+    "details": {
+      "tr": "İşveren veya staj kurumu adli sicil kaydı isterse e-Devlet'teki Adli Sicil Kaydı Sorgulama hizmetini aç. Kendi hesabınla giriş yap. Belgenin hangi amaçla ve hangi dilde istendiğini kurumdan öğren. Belgeyi yalnızca gerekli resmi veya yetkili kanala gönder.",
+      "en": "If an employer or internship institution requests a criminal record, open the Criminal Record Inquiry service on e-Devlet and sign in with your own account. Ask the institution about the required purpose and language. Share the document only with the necessary authorized recipient.",
+      "fa": "اگر کارفرما یا محل کارآموزی گواهی سوءپیشینه خواست، خدمت Adli Sicil Kaydı Sorgulama را در e-Devlet باز کن و با حساب خود وارد شو. هدف و زبان موردنیاز سند را از نهاد درخواست‌کننده بپرس. سند را فقط از مسیر ضروری و مجاز ارسال کن.",
+      "ar": "إذا طلبت جهة العمل أو التدريب سجلاً عدلياً، افتح خدمة الاستعلام عن السجل العدلي في e-Devlet وسجل الدخول بحسابك. اسأل الجهة عن الغرض واللغة المطلوبة، وأرسل الوثيقة فقط إلى الجهة المخولة عند الحاجة."
+    },
+    "guide_slug": "criminal-record-edevlet"
   },
   {
     "id": "mobile-lines",
@@ -162,7 +197,14 @@
       "en": "Use the Mobile Line Inquiry service on e-Devlet to check lines registered in your name.",
       "fa": "از بخش Mobil Hat Sorgulama در e-Devlet می‌توانی سیم‌کارت‌های ثبت‌شده به نام خود را بررسی کنی.",
       "ar": "يمكنك التحقق من خطوط الهاتف المسجلة باسمك عبر خدمة الاستعلام عن الخطوط المحمولة في e-Devlet."
-    }
+    },
+    "details": {
+      "tr": "e-Devlet'teki Mobil Hat Sorgulama hizmetine kendi hesabınla giriş yap. Adına kayıtlı hatları incele. Tanımadığın bir hat görürsen operatörün resmi müşteri hizmetleriyle iletişim kur. Şifre veya SMS doğrulama kodunu kimseyle paylaşma.",
+      "en": "Sign in to the Mobile Line Inquiry service on e-Devlet with your own account. Review the lines registered in your name. If you see an unfamiliar line, contact the provider's official customer service. Never share passwords or SMS verification codes.",
+      "fa": "با حساب خود وارد خدمت Mobil Hat Sorgulama در e-Devlet شو. خطوط ثبت‌شده به نامت را بررسی کن. اگر خط ناشناسی مشاهده کردی با پشتیبانی رسمی اپراتور تماس بگیر. رمز عبور یا کد پیامکی را با کسی به اشتراک نگذار.",
+      "ar": "سجل الدخول بحسابك إلى خدمة الاستعلام عن الخطوط المحمولة في e-Devlet. راجع الخطوط المسجلة باسمك، وإذا وجدت خطاً لا تعرفه فاتصل بخدمة العملاء الرسمية للمشغل. لا تشارك كلمة المرور أو رمز التحقق."
+    },
+    "guide_slug": "mobile-lines-edevlet"
   },
   {
     "id": "consumer-application",
