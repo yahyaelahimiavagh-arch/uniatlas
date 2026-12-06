@@ -1,8 +1,46 @@
 # UniAtlas — Master plan
-Version 1.2 · 2026-12-06 · Progress audit and next execution plan (not a release)
+Version 1.3 · 2026-12-06 · Scope freeze and launch checklist (not a release)
 
-Audited code baseline: v0.6.0-alpha.24, commit `0735c70b890250ee6255840731a5adb511d6c584`. Main and deploy were identical at audit. Repository evidence and user-reported operation are distinct from independent production acceptance.
+Current main code baseline: v0.6.0-alpha.31, commit `b55c849855b0e75eb0754fc52fe5e82d1227e614`. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
  
+## 0. Single launch checklist — scope frozen
+
+This is the authoritative execution order; historical priorities below are superseded. Complete a batch before adding new features. No new hosting, subscriptions, unrelated refactors, or repeated setup. Developer owns code, Studio and release preparation; owner handles existing Cron/private host configuration and final rollout. No production group switch without owner approval.
+
+### A. Close existing Telegram work (M05/M07)
+- [x] Four-language private bot navigation and Mini App routing implemented; owner-reported link correction accepted.
+- [x] Test-group manual facts, photo/buttons and pinned Mini App launcher accepted by owner screenshots.
+- [x] Manual official notice digest delivered in same existing test topic; no extra topic required.
+- [x] Studio fact/notice configuration and separate dedupe locks implemented; existing CLI scheduler supports both jobs.
+- [ ] Confirm automatic facts and notices on next eligible Istanbul day, correct topic and no duplicate after repeat run; inspect actual Telegram messages. Owner handles Cron.
+- [ ] Make daily official-source refresh reliable end-to-end (external monitoring is not itself a production feed update). Preserve source URL, publication date, expiry and approval; never resend stale items.
+- [ ] Finish PR #2: PHP tests, deployment manifest hashes, merge and verified deploy; show scheduler heartbeat and job results in Studio.
+
+### B. Finish Studio and bot content workflows (M03/M07)
+- [ ] One unified editorial queue: draft, preview, edit, approve/reject, schedule, send history; reuse existing authentication and source gates.
+- [ ] Add urgent/important/normal notice priority, approved urgent dispatch outside the daily digest lock, per-item dedupe, expiry and safe error handling. No unreviewed alerts.
+- [ ] Complete daily student opportunity and weekend event/deadline digest on web and Telegram, using the same approved records.
+- [ ] Finish student learning library (/books, A1–C1, authorized links only) and optional daily music link in an owner-configured social topic. These two features may move after pilot if they delay core readiness; do not create new topics automatically.
+
+### C. Prepare public web content (M02/M04/M06)
+- [ ] Import/review/publish the existing 28 drafts; verify sources and four translations. Add only missing essentials to reach 40–60 approved guides for broad launch; no fake claims or deadlines.
+- [ ] Verify university directory against YÖK, prioritize official sites, campuses, student offices and academic calendars; retain missing fields as missing. Initial 61 records are not a completeness guarantee.
+- [ ] Verify official event dates, registration deadlines, eligibility and expiry. Do not confuse personal countdowns with official deadlines.
+- [ ] Run a single consolidated release check: PHP/API/DB, Studio security/publication gates, backup/restore, four-language mobile/desktop RTL, map, forms, search, Mini App links and scheduler. Log exact release, results and blockers; fix only release-blocking defects first.
+
+### D. Pilot and public launch (M08/M11)
+- [ ] Add simple feedback/correction reporting and privacy-safe aggregate metrics.
+- [ ] Owner approves main-group destination and performs permission/acceptance test before enabling production posts; keep separate test configuration.
+- [ ] Run the existing-group two-week pilot; resolve critical accuracy/security defects and record results.
+- [ ] Publish Istanbul web + Telegram release after core content, source coverage, SEO basics, backup and acceptance gates pass. No Flutter dependency.
+
+### E. Explicitly deferred until after web/Telegram launch (M09/M10/M12)
+- [ ] Community cost reports and moderation, account sync and personal subscriptions/reminders.
+- [ ] Flutter Android, then iOS if justified; offline features and push notifications.
+- [ ] Additional languages/cities, partnerships and sustainable revenue; no essential-information paywall.
+
+Do not confuse a checked implementation item with live acceptance of an entire milestone. The launch-critical path is A → B core → C → D. A and C content review can proceed in parallel. Advanced analytics, custom illustrations, cosmetic polishing, full community platform and native apps must not delay the pilot. Music and learning library are retained but may be deferred. No numerical completion percentage until acceptance evidence is recorded.
+
 ## 1. Mission and scope
 Free, trustworthy multilingual student-life guide for every student in Istanbul, Turkish and international, including Erasmus and prospective students. The existing 500-person Telegram group is the pilot audience, not the market limit. No account required for reading. No sale of personal data or paywall for essential public guidance. Istanbul first; city-aware schema for future growth. Working brand UniAtlas; clearance and license undecided.
 
@@ -55,23 +93,23 @@ Status legend: DONE = verified in target environment; PARTIAL = code exists but 
 | M04 | Design system and web | Original SVG icons, design tokens, accessible mobile-first layouts, locale picker, audience preference, separate home/topics/services, source dates, search, bookmarks/checklist local, expense calculator and discovery cards | All four locales including RTL tested on Android/iOS and desktop; fast load; no login wall | PARTIAL — app shell, four locales, map, forms, carousel, search, directory, local toolkit implemented; device QA and daily discovery pending |
 | M05 | Telegram | BotFather setup, secret-verified webhook, normal text menus, Mini App entry, language selection, group posting controls, dedupe | Private chat and group smoke tests; invalid webhook rejected; correct links/locale; test group only first | PARTIAL — webhook, menus, four locales and Mini App links implemented; user approved latest correction; live deep-link regression and test-group acceptance pending |
 | M06 | Content launch | 40-60 reviewed articles across core modules, official fare/map sources, initial university directory and benefit eligibility, events/courses | Every article has source, verified date, audience, expiry when applicable; four-language launch subset approved; no fabricated prices | PARTIAL — 28 review drafts / 112 translations, 61 directory records; approved article target and source/coverage audit pending |
-| M07 | Automation | Cron jobs, daily tip/opportunity/music queues, weekend events, deadline and university notice alerts, authorized learning library, source-change detection, expiry, manual approval and logs | Dry-run, test-group posting, retries and lock/dedupe tested; stale content never auto-published | TODO |
+| M07 | Automation | Cron jobs, daily tip/opportunity/music queues, weekend events, deadline and university notice alerts, authorized learning library, source-change detection, expiry, manual approval and logs | Dry-run, test-group posting, retries and lock/dedupe tested; stale content never auto-published | PARTIAL — fact/notice jobs, Studio settings, manual test delivery and separate attempt locks exist; scheduled acceptance, feed refresh, approval queue and other content types pending |
 | M08 | Pilot and feedback | Existing Telegram group rollout, anonymous aggregate analytics, feedback button, correction workflow | Two-week pilot, collect real search/usage feedback, resolve critical errors and source corrections before broad release | TODO |
 | M09 | Community data | Moderated price/experience reports, district comparisons, median/sample sizes, report abuse | Spam controls, date and sample disclosure, deletion workflow; no private data exposed | TODO |
 | M10 | Flutter | Native Android first, four locales, shared API, offline caching, favorites, university profile, reminders, FCM later | API contract tests, airplane-mode behavior, date labels, device QA; store compliance and privacy review | TODO |
 | M11 | Istanbul public release | Complete university directory, SEO public web, partnerships and student clubs, performance and security checks | No critical bugs, current source coverage, backups and monitoring, launch checklist signed off | TODO |
 | M12 | Sustainable growth | Evaluate verified sponsorship/affiliate, volunteer editors, additional languages/cities | No student paywall, transparent ads, legal/tax eligibility and opt-in; only after actual usage validates need | TODO |
 
-Development order: M00 -> M01 -> M02 -> M03 -> M04 -> M05 -> M06 -> M07 -> M08 -> M09 -> M10 -> M11 -> M12. Content research and design sketches may run alongside engineering but not bypass gates. No promised calendar dates; review scope and completion at each milestone. Initial pilot targets (hypotheses): 40-60 reviewed articles, 50 actual users, at least 10 useful feedback submissions, zero unresolved high-severity accuracy/security issues.
+Execution order is now the launch checklist in section 0. M09/M10/M12 follow M11, not prerequisites for web/Telegram release. Content research and design sketches may run alongside engineering but not bypass gates. No promised calendar dates; review scope and completion at each milestone. Initial pilot targets (hypotheses): 40-60 reviewed articles, 50 actual users, at least 10 useful feedback submissions, zero unresolved high-severity accuracy/security issues.
 
-## 5a. Implementation inventory — 2026-12-06 audit
+## 5a. Historical implementation inventory — alpha.24 audit
 - Web/Mini App: four languages and first-visit language/audience selection, separate home/topics/services, global search, original official metro map with hotspots, forms center (13 editable templates, 9 original official service links), unified autoplay carousel, home university strip, direct university routes and four local tools (checklist, monthly TRY budget, personal deadlines, saved items). Browser storage is not Telegram identity, sync, or offline article cache.
 - University encyclopedia: 61 institution records (13 public, 44 foundation, 3 independent vocational, 1 military), 204 specific links, 18 campus records; 15 institutional photographs, one logo, 3 matched campus photographs. 72 links source-listed rather than independently tested; 46 institutions without photos. Active institution/campus completeness, OBS, offices and notices are not certified.
 - Articles: 28 review drafts / 112 language variants in the curated bundle; authenticated Studio import creates review records, skips existing slugs, and does not publish. No live import or approved article count independently verified. Goal remains 40–60 reviewed and published articles, not drafts.
 - Telegram: toolkit/forms/metro/universities/latest navigation and publication-gated article links; query-based ua_route launch fix at alpha.24. Owner expressed approval of correction; no independent live deep-link test. Existing chat buttons may retain old links.
 - No paid dependencies introduced. No account sync, official event/deadline feed, daily scheduled posts, music queue, learning library, community submissions or Flutter app implemented/accepted by this audit.
 
-## 5b. Prioritized next execution batches
+## 5b. Historical execution batches (v1.2; superseded by section 0)
 | Priority | Work | Exit criteria |
 |---|---|---|
 | P0 — Release acceptance | Verify live version and fresh /start and /toolkit buttons on Android; test all deep links, four locales, web/RTL, images, PHP lint, API, Studio login/import, backup/rollback and cron capability | Record exact version, pass/fail, owner evidence and unresolved issues; do not mark entire milestones DONE merely because code exists |
@@ -90,7 +128,7 @@ Existing Hostinger Premium Web Hosting and elahimiavagh.com are historically con
 Cache catalog responses, compress assets, paginate, use indexes and connection reuse within a request; limit background batches, avoid frequent whole-site crawling, and monitor shared CPU, RAM, I/O and PHP workers. Upgrade only if measured sustained limits remain after optimization. Keep SQL exports and standard PHP API portable.
 
 ## 7. Working method
-At each milestone: update issue/checklist -> implement on feature branch -> lint/test -> review -> merge -> stage -> acceptance check -> update status. Production deployment separate, approved and reversible. Track changelog, open defects, resource usage, and decisions. No credentials in chat, logs, repo or URLs. No real student data in dev. At milestone close record commit SHA, test results, deployment state and remaining blockers. Current next action: complete outstanding M01–M05 live acceptance and M06 editorial publication; continue M06 content and M04 discovery development in parallel without bypassing gates. Keep M07 automation disabled until approved content, verified cron and test-group permissions are ready.
+At each milestone: update issue/checklist -> implement on feature branch -> lint/test -> review -> merge -> stage -> acceptance check -> update status. Production deployment separate, approved and reversible. Track changelog, open defects, resource usage, and decisions. No credentials in chat, logs, repo or URLs. No real student data in dev. At milestone close record commit SHA, test results, deployment state and remaining blockers. Current next action: finish checklist A, then B core and C, then D. The owner handles private host/Cron configuration. No real-group enablement before explicit approval and acceptance.
 
 ## Official technical references
 - https://www.hostinger.com/support/6976044-parameters-and-limits-of-hosting-plans-in-hostinger/
@@ -130,3 +168,6 @@ Owner reports existing daily fact cron and controls work; screenshot confirmed d
 
 ### 2026-12-06 — Shared test topic (alpha.31)
 Owner requests facts and official notices in the same existing test topic. Removed distinct-topic restriction in Studio save and bot settings validation. Default notice topic inherits verified fact topic; manual and daily notice switches remain off until explicitly configured. Existing group guard, administrator check, passwords, CSRF, separate delivery state and schedules remain unchanged. No extra topic or cron needed. Static checks passed; live acceptance pending.
+
+### 2026-12-06 — Manual notice acceptance and scope freeze (master plan 1.3)
+Owner screenshot confirms manual /uanotice in the existing facts topic, colored buttons and a later notice_already_attempted diagnostic. This is evidence of manual delivery, not automatic scheduled execution. PR #2 adds private scheduler heartbeat and Studio status; draft only, PHP acceptance and manifest refresh pending. Section 0 consolidates launch work and defers nonessential expansion. No runtime, destination or private setting changes in this documentation update.
