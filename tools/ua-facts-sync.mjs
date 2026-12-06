@@ -25,6 +25,7 @@ for(const x of bundle){
   if(!date(x.checked)||!date(x.until)||x.checked>today||x.until<x.checked)fail('Invalid dates or duplicate link: '+x.id);
   if(!['all','local','international'].includes(x.audience)||!['residence','career','transport','museums','health','benefits','courses','universities','rights','living','scholarships'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=2400))fail('Missing translation: '+x.id);
+  if(x.details!==undefined&&(!x.guide_slug||!locales.every(l=>typeof x.details?.[l]==='string'&&x.details[l].trim()&&Buffer.byteLength(x.details[l])<=1800)))fail('Invalid guide details: '+x.id);
   ids.add(x.id);
 }
 const old=readFileSync(target,'utf8'),pattern=/^const UA_SOURCE_FACTS=(.+);$/gm;
