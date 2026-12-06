@@ -4,7 +4,7 @@
   "height": 3366,
   "sha256": "387362043c58f2b5614e6d5df9e1e05825fd4068d4572159632a793b7f0a31cb",
   "source": "https://www.metro.istanbul/resim/resimad/agharitasi2",
-  "reference": "Original JPEG supplied as RAR. Map imprint v.3 rev.20.1 (Temmuz 2026). Coordinates manually transcribed from gridded original; independent visual audit pending.",
+  "reference": "Original JPEG supplied as RAR. Map imprint v.3 rev.20.1 (Temmuz 2026). Coordinates manually transcribed from gridded original; independent visual audit pending. T3 supplemental points refer to the printed station-name legend, not geographic positions. T2 and B2 omitted symbols are listed separately; no estimated image coordinates.",
   "points": [
     {
       "line": "M5",
@@ -2147,6 +2147,76 @@
       "station": "Söğütlüçeşme",
       "x": 2893,
       "y": 2243
+    },
+    {
+      "line": "T3",
+      "station": "Çarşı",
+      "x": 2784,
+      "y": 2361,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Altıyol",
+      "x": 2784,
+      "y": 2380,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Bahariye",
+      "x": 2784,
+      "y": 2399,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Kilise",
+      "x": 2784,
+      "y": 2417,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Moda İlkokulu",
+      "x": 2784,
+      "y": 2436,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Moda",
+      "x": 2784,
+      "y": 2455,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Rızapaşa",
+      "x": 2784,
+      "y": 2474,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Mühürdar",
+      "x": 2784,
+      "y": 2492,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Damga Sokak",
+      "x": 2784,
+      "y": 2511,
+      "labelOnly": true
+    },
+    {
+      "line": "T3",
+      "station": "Kadıköy İDO",
+      "x": 2784,
+      "y": 2530,
+      "labelOnly": true
     }
   ]
 }

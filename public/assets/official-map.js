@@ -5,6 +5,12 @@ tr:['Resmî etkileşimli harita','Yakınlaştır','Uzaklaştır','Sığdır','Ta
 en:['Official interactive map','Zoom in','Zoom out','Fit','Full screen','Close','Download','Drag to pan; pinch with two fingers to zoom.','Zoom in to activate station hotspots.','Image coordinates not verified; view-only mode.','Map unavailable. Open the official source.','Choose a station','Mapped station records','Map source','Unmapped stations remain available in the line guide.','No mapped hotspots on the selected line.'],
 fa:['نقشه تعاملی رسمی','بزرگ‌نمایی','کوچک‌نمایی','اندازه اولیه','تمام‌صفحه','بستن','دانلود','نقشه را بکشید و با دو انگشت بزرگ‌نمایی کنید.','برای فعال شدن نقاط ایستگاه‌ها بزرگ‌نمایی کنید.','مختصات این تصویر هنوز تأیید نشده‌اند؛ نقشه فعلاً فقط قابل مشاهده است.','نقشه بارگذاری نشد؛ منبع رسمی را باز کنید.','ایستگاه را انتخاب کنید','رکوردهای دارای نقطه روی نقشه','منبع نقشه','ایستگاه‌های بدون نقطه از فهرست خطوط قابل انتخاب‌اند.','برای خط انتخاب‌شده هنوز نقطه‌ای ثبت نشده است.'],
 ar:['الخريطة الرسمية التفاعلية','تكبير','تصغير','ملاءمة','ملء الشاشة','إغلاق','تنزيل','اسحب الخريطة أو كبّر بإصبعين.','كبّر الخريطة لتفعيل نقاط المحطات.','لم تتحقق إحداثيات هذه الصورة؛ الخريطة للعرض فقط.','تعذر تحميل الخريطة. افتح المصدر الرسمي.','اختر محطة','سجلات المحطات المحددة','مصدر الخريطة','المحطات غير المحددة متاحة في دليل الخطوط.','لا توجد نقاط محددة على الخط المختار.']};
+const missingLabels={
+ tr:'Resmî görselde ayrı işareti bulunmayan istasyonlar',
+ en:'Stations without an individual marker on the official image',
+ fa:'ایستگاه‌های بدون علامت مستقل در تصویر رسمی',
+ ar:'محطات بلا علامة مستقلة على الصورة الرسمية'
+};
 const E=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const button=(txt,fn,cls='tx-button')=>{const b=E('button',txt,cls);b.type='button';b.addEventListener('click',fn);return b};
 const link=(txt,url)=>{const a=E('a',txt,'tx-button');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
@@ -32,13 +38,18 @@ function mount(target,locale,data,bundle,onStation){
  const fullButton=button(t[4],()=>toggleFull());
  tools.append(button('−',()=>zoomAt(zoom/1.5), 'tx-button om-zoom'),button('+',()=>zoomAt(zoom*1.5),'tx-button om-zoom'),button(t[3],()=>{zoomAt(1);view.scrollLeft=0;view.scrollTop=0}),fullButton,download,official);
  tools.children[0].setAttribute('aria-label',t[2]);tools.children[1].setAttribute('aria-label',t[1]);
- status.setAttribute('role','status');box.append(title,tools,help,view,status,coverage,chooser);target.append(box);
+ const missingHost=E('div',undefined,'om-chooser');missingHost.hidden=true;missingHost.setAttribute('role','region');missingHost.setAttribute('aria-label',missingLabels[locale]||missingLabels.en);
+ status.setAttribute('role','status');box.append(title,tools,help,view,status,coverage,chooser,missingHost);target.append(box);
  function toggleFull(force){full=typeof force==='boolean'?force:!full;box.classList.toggle('om-full',full);fullButton.textContent=full?t[5]:t[4];requestAnimationFrame(()=>layout());if(full)view.focus({preventScroll:true})}
  box.addEventListener('keydown',e=>{if(e.key==='Escape'&&full){e.preventDefault();toggleFull(false)}});
  function filtered(){return points.filter(p=>filter?p.line===filter:!groupType||byId.get(p.line).type===groupType)}
  function currentTotal(){return data.lines.filter(l=>filter?l.id===filter:!groupType||l.type===groupType).reduce((n,l)=>n+new Set([...l.stations,...l.branch]).size,0)}
  function drawPins(){
-   const pp=filtered();coverage.textContent=t[12]+': '+pp.length+' / '+currentTotal()+' · '+t[14];
+   const pp=filtered();const n=currentTotal();coverage.textContent=t[12]+': '+pp.length+' / '+n+(pp.length<n?' · '+t[14]:'');
+   const covered=new Set(pp.map(p=>p.line+':'+p.station));
+   const missing=valid?data.lines.filter(l=>filter?l.id===filter:!groupType||l.type===groupType).flatMap(l=>[...new Set([...l.stations,...l.branch])].filter(s=>!covered.has(l.id+':'+s)).map(station=>({line:l.id,station}))):[];
+   missingHost.replaceChildren();missingHost.hidden=!missing.length;
+   if(missing.length){missingHost.append(E('h3',missingLabels[locale]||missingLabels.en));for(const p of missing)missingHost.append(button(p.line+' · '+p.station,()=>openPoint(p)));}
    const key=[filter,groupType,loaded,installed,Math.round(stage.clientWidth/150),pp.length].join('|');if(key===lastPinKey)return;lastPinKey=key;
    overlay.replaceChildren();chooser.hidden=true;
    if(!loaded)return;

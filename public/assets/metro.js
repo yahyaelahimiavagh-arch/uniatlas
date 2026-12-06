@@ -6,6 +6,12 @@ en:['All lines','Metro','Tram','Funicular','Cable car','Suburban rail','Metrobus
 fa:['همه خطوط','مترو','تراموا','فونیکولر','تله‌کابین','قطار حومه','متروبوس','جستجوی خط یا ایستگاه…','راهنمای خط','ایستگاه','اتصالات (ممکن است نیاز به پیاده‌روی باشد)','قبلی','بعدی','نقشه رسمی شبکه','باز کردن / ذخیره نقشه','نقشه‌های رسمی','دانلود شماتیک','بستن','منبع خط','اطلاعات لحظه‌ای نیست؛ نقشه اصلی و راهنمای ایستگاه‌ها.','خط یا ایستگاه را انتخاب کنید','نقشه بارگذاری نشد','نتیجه‌ای یافت نشد','نمایش همه','نمای کلی شبکه','منبع تکمیلی','مسیر حلقه‌ای','مسیر اصلی','شاخه Seyrantepe','خط'],
 ar:['كل الخطوط','مترو','ترام','قطار جبلي','تلفريك','قطار الضواحي','متروبوس','ابحث عن خط أو محطة…','دليل الخط','محطة','الربط (قد يتطلب المشي)','السابق','التالي','خريطة الشبكة الرسمية','فتح / حفظ الخريطة','الخرائط الرسمية','تنزيل المخطط','إغلاق','مصدر الخط','ليست معلومات مباشرة. الخريطة الأصلية ودليل المحطات.','اختر خطاً أو محطة','تعذر تحميل الخريطة','لا توجد نتائج','عرض الكل','نظرة عامة على الشبكة','مصدر إضافي','مسار دائري','المسار الرئيسي','فرع Seyrantepe','خطوط']};
 const types=['','metro','tram','funicular','cable','rail','brt'];
+const mapsLabels={tr:'Google Maps’te ara',en:'Find on Google Maps',fa:'یافتن در گوگل مپ',ar:'ابحث في خرائط Google'};
+function stationMapsUrl(l,s){
+ const modes={metro:'metro istasyonu',tram:'tramvay durağı',funicular:'füniküler istasyonu',cable:'teleferik istasyonu',rail:'tren istasyonu',brt:'metrobüs durağı'};
+ const context=l.id==='B1'?'Marmaray':l.id==='B2'?'Halkalı Bahçeşehir banliyö':l.id==='MB'?'Metrobüs':l.id==='T2'?'T2 İstiklal Beyoğlu':l.id==='T3'?'T3 Kadıköy Moda':l.id;
+ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s+' '+context+' '+(modes[l.type]||'istasyon')+' İstanbul Türkiye');
+}
 const N=(tag,value,cls)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n};
 const S=(tag,attrs={},value)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value!==undefined)n.textContent=value;return n};
 const B=(label,fn,cls='tx-button')=>{const b=N('button',label,cls);b.type='button';b.addEventListener('click',fn);return b};
@@ -21,7 +27,7 @@ let cache;
 async function data(){if(cache)return cache;const r=await fetch('assets/metro-data.json?v=061');if(!r.ok)throw Error();return cache=await r.json()}
 async function render(target,locale,active){
  const t=text[locale]||text.en;
- try{const [d,bundle]=await Promise.all([data(),fetch('assets/map-hotspots.json?v=063').then(r=>r.ok?r.json():null).catch(()=>null)]);if(!active())return;
+ try{const [d,bundle]=await Promise.all([data(),fetch('assets/map-hotspots.json?v=064').then(r=>r.ok?r.json():null).catch(()=>null)]);if(!active())return;
  const byId=new Map(d.lines.map(l=>[l.id,l]));const byStation=new Map();for(const g of d.transfers)for(const k of g)byStation.set(k,g.filter(x=>x!==k));
  let type='',selected='',q='',zoom=1;
  const top=N('section',undefined,'tx-top'),stats=N('div',undefined,'tx-stats');stats.append(N('b',d.lines.length+' '+t[29]),N('span',d.lines.reduce((n,l)=>n+count(l),0)+' '+t[9]));top.append(stats,N('p',t[19],'muted'));target.append(top);
@@ -37,7 +43,7 @@ async function render(target,locale,active){
   const seq=branch?l.branch:l.stations,i=seq.indexOf(s),prev=i>0?seq[i-1]:l.loop?seq.at(-1):null,next=i<seq.length-1?seq[i+1]:l.loop?seq[0]:null;const nav=N('div',undefined,'tx-adjacent');
   if(prev)nav.append(B(t[11]+' · '+prev,()=>showStation(l,prev,branch)));if(next)nav.append(B(t[12]+' · '+next,()=>showStation(l,next,branch)));if(!branch&&l.branch[0]===s)nav.append(B(t[28]+' · '+l.branch[1],()=>showStation(l,l.branch[1],true)));dialog.append(N('p',t[9]+' '+(i+1)+' / '+seq.length,'muted'),nav);
   const cs=connections(l,s);if(cs.length){dialog.append(N('h3',t[10]));const box=N('div',undefined,'tx-transfer');for(const k of cs){const idx=k.indexOf(':'),id=k.slice(0,idx),name=k.slice(idx+1),other=byId.get(id);if(other)box.append(color(B(label(other)+' · '+name,()=>{closeSheet();choose(id);showStation(other,name,other.branch.includes(name)&&!other.stations.includes(name))},'tx-transfer-button'),other))}dialog.append(box);}
-  dialog.append(A(t[18],l.source));const extra=l.additionalSource||(l.id==='M11'?d.m11Additional:null);if(extra)dialog.append(A(t[25],extra));dialog.append(N('p',t[19],'muted'),B(t[17],closeSheet,'tx-close'));if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
+  dialog.append(A(mapsLabels[locale]||mapsLabels.en,stationMapsUrl(l,s)),A(t[18],l.source));const extra=l.additionalSource||(l.id==='M11'?d.m11Additional:null);if(extra)dialog.append(A(t[25],extra));dialog.append(N('p',t[19],'muted'),B(t[17],closeSheet,'tx-close'));if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
  }
  function current(){return selected?[byId.get(selected)]:d.lines.filter(l=>!type||l.type===type)}
  function choose(id){selected=id;type=byId.get(id)?.type||'';q='';search.value='';zoom=1;tactile();draw();content.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
