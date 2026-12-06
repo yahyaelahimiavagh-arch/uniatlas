@@ -388,13 +388,25 @@ function uaNoticeCron(): string {
     return uaNoticeDeliver($c,uaFactDay(),'telegram');
 }
 
+/* Private heartbeat records observed cron outcomes, not just configured settings.
+   Failure to record diagnostics never triggers another Telegram send. */
+function uaCronRecord(string $root,string $fact,string $notice): void {
+    $tmp=tempnam($root,'ua-cron-');
+    if($tmp===false)throw new RuntimeException('Cron status storage unavailable');
+    try{
+        $raw=json_encode(['checked_at'=>(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format(DATE_ATOM),'fact'=>$fact,'notice'=>$notice],JSON_THROW_ON_ERROR)."\n";
+        if(!chmod($tmp,0600)||file_put_contents($tmp,$raw,LOCK_EX)!==strlen($raw)||!rename($tmp,$root.'/telegram-cron-status.json'))throw new RuntimeException('Cron status save failed');
+    }finally{if(is_file($tmp))@unlink($tmp);}
+}
+
 if($cli){
-    $failed=false;
+    $failed=false;$factStatus='error';$noticeStatus='error';
     try{$c=uaFactConfig();$result='disabled';
         if($c&&$c['daily_enabled']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');$result=$c['managed']&&$now<$c['send_at']?'not_due':uaFactDeliver($c,uaFactDay(),'telegram');}
-        echo $result."\n";
+        $factStatus=$result;echo $result."\n";
     }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");$failed=true;}
-    try{echo uaNoticeCron()."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas notice delivery failed; inspect settings and state.\n");$failed=true;}
+    try{$noticeStatus=uaNoticeCron();echo $noticeStatus."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas notice delivery failed; inspect settings and state.\n");$failed=true;}
+    try{uaCronRecord($privateRoot,$factStatus,$noticeStatus);}catch(Throwable $e){fwrite(STDERR,"UniAtlas cron status unavailable.\n");$failed=true;}
     exit($failed?1:0);
 }
 
