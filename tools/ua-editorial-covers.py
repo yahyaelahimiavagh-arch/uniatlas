@@ -14,11 +14,12 @@ FONT_REG="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 PALETTES={
     "fact":("#F3F7FF","#DFEAFB","#224E93","#4287EC"),
     "opportunity":("#F1FAF7","#D9F0E7","#185F4E","#36AD86"),
-    "notice":("#FFF8EF","#FDE8CD","#935322","#E9A14D"),
+    "notice":("#F5F7FB","#E3EAF5","#1C3454","#BE9449"),
     "urgent":("#FFF2F2","#FADDDD","#9C2838","#E16A74"),
     "important":("#FFF8EF","#FDE8CD","#935322","#E9A14D"),
     "calendar":("#F7F4FF","#E9E0FA","#594397","#9775DE"),
     "guide":("#F3F7FF","#E2E9FA","#304D88","#769BE9"),
+    "living":("#EFFAF9","#D4EFEC","#17636A","#269B99"),
 }
 def font(path,size):
     return ImageFont.truetype(path,size,layout_engine=ImageFont.Layout.RAQM)
@@ -157,7 +158,10 @@ def illustration(motif,palette):
 LOGO=Image.open(io.BytesIO(cairosvg.svg2png(url=str(ROOT/"branding/uniatlas-header.svg"),output_width=181,output_height=63))).convert("RGBA")
 
 def layout(key,meta,outdir):
-    palette=PALETTES.get(meta["variant"],PALETTES["guide"]);bg,panel,ink,accent=palette
+    palette_key=meta["variant"]
+    if palette_key in ("fact","guide") and meta.get("category") in ("living","health","transport","rights","residence"):
+        palette_key="living"
+    palette=PALETTES.get(palette_key,PALETTES["guide"]);bg,panel,ink,accent=palette
     rtl=meta["locale"] in ("fa","ar")
     motif=meta["motif"]
     # Three art directions, deterministic by topic, independent of language.
@@ -165,16 +169,28 @@ def layout(key,meta,outdir):
     style=("studio" if motif in ("sim","code","design","transport","medical","emergency","exam","career")
            else "editorial" if motif in ("library","museum","theatre","food","learning","graduation","scholarship")
            else "paper")
+    if meta["variant"] in ("notice","important","urgent"): style="bulletin"
+    elif meta["variant"]=="opportunity": style="editorial"
+    elif palette_key=="living" and motif!="sim": style="paper"
     image=Image.new("RGB",(1200,675),bg);d=ImageDraw.Draw(image)
     art=illustration(motif,palette)
-    if style=="studio":
+    if style=="bulletin":
+        # Formal masthead and compact illustrated panel, distinct from everyday guides.
+        ix=42 if rtl else 715
+        d.rounded_rectangle((ix,122,ix+442,586),28,fill=ink)
+        art=art.resize((402,424),Image.Resampling.LANCZOS)
+        mask=Image.new("L",art.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,401,423),22,fill=255)
+        image.paste(art,(ix+20,142),mask)
+        tx=1144 if rtl else 55;tw=610
+        d.rectangle((47,92,1153,98),fill=accent)
+    elif style=="studio":
         # Crisp, full-height color block, softly rounded exterior and inset object.
         ix=35 if rtl else 660
         d.rounded_rectangle((ix,104,ix+505,605),34,fill=panel)
         art=art.resize((440,463),Image.Resampling.LANCZOS)
         mask=Image.new("L",art.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,439,462),30,fill=255)
         image.paste(art,(ix+32,123),mask)
-        tx=1144 if rtl else 55;tw=565
+        tx=1144 if rtl else 55;tw=585
     elif style=="editorial":
         # Open white space with a tall illustrated circle rather than the usual card.
         ix=33 if rtl else 653
@@ -210,12 +226,46 @@ def layout(key,meta,outdir):
         d.rounded_rectangle((left,131,left+lw,180),18,fill=panel)
         d.text((left+lw/2,155),label,font=lf,fill=ink,anchor="mm",direction=direction)
     title=meta["title"]
-    for size in range(80,31,-2):
-        tf=font(fpath,size);lines=lines_for(title,tf,tw)
+    # Explore word boundaries instead of greedy wrapping. Prefer balanced lines
+    # and strongly penalize orphaned short words (including RTL question words).
+    def balanced(text,f,width,limit):
+        words=text.split()
+        if not words:return []
+        from functools import lru_cache
+        @lru_cache(None)
+        def best(start,remaining):
+            if start==len(words):return (0,[])
+            if remaining==0:return (float("inf"),[])
+            winner=(float("inf"),[])
+            for end in range(start+1,len(words)+1):
+                part=" ".join(words[start:end])
+                used=d.textlength(part,font=f,direction=direction)
+                if used>width:break
+                cost,rest=best(end,remaining-1)
+                if cost==float("inf"):continue
+                ragged=((width-used)/width)**2
+                orphan=3 if end-start==1 and len(words)>1 and used<width*.48 else 0
+                score=cost+ragged+orphan+.12
+                if score<winner[0]:winner=(score,[part]+rest)
+            return winner
+        return best(0,limit)[1]
+    chosen=None
+    for size in range(76,31,-2):
+        tf=font(fpath,size);lines=balanced(title,tf,tw,3)
         lh=int(size*1.29)
-        if len(lines)<=4 and len(lines)*lh<=310 and all(d.textlength(t,font=tf,direction=direction)<=tw for t in lines):break
-    else:raise RuntimeError("Title cannot fit: "+key)
-    top=328-(len(lines)*lh)//2
+        if not lines or len(lines)*lh>300:continue
+        if any(len(line.split())==1 and d.textlength(line,font=tf,direction=direction)<tw*.48 for line in lines) and len(title.split())>1:
+            if chosen is None:chosen=(size,tf,lines,lh)
+            continue
+        chosen=(size,tf,lines,lh);break
+    if chosen is None:
+        for size in range(48,23,-2):
+            tf=font(fpath,size);lines=balanced(title,tf,tw,4);lh=int(size*1.29)
+            if lines and len(lines)*lh<=300:
+                chosen=(size,tf,lines,lh);break
+    if chosen is None:raise RuntimeError("Title cannot fit: "+key)
+    size,tf,lines,lh=chosen
+    top=(360 if meta["variant"] not in ("fact","guide") else 328)-(len(lines)*lh)//2
     for i,line in enumerate(lines):
         d.text((tx,top+i*lh),line,font=tf,fill="#152D4B",anchor=anchor,direction=direction)
     # Human-readable context from actual official provider; caption retains the full source.

@@ -54,7 +54,7 @@ function uaCoverMeta(array $items,string $locale,string $type): array {
       'address-certificate'=>['address','گواهی نشانی محل سکونت'],
       'graduate-certificate'=>['graduation','گواهی فارغ‌التحصیلی'],
       'criminal-record'=>['document','دریافت گواهی سوءپیشینه'],
-      'mobile-lines'=>['sim','چه سیم‌کارت‌هایی به نام شماست؟'],
+      'mobile-lines'=>['sim','سیم‌کارت‌های ثبت‌شده به نام شما'],
       'consumer-application'=>['consumer','ثبت شکایت مصرف‌کننده'],
       'ismek-courses'=>['learning','آموزش رایگان در استانبول'],
       'github-education'=>['code','GitHub برای دانشجویان'],
@@ -97,7 +97,7 @@ function uaCoverMeta(array $items,string $locale,string $type): array {
       'registered-address-document'=>['address','گواهی نشانی محل سکونت'],
       'graduate-certificate-edevlet'=>['graduation','گواهی فارغ‌التحصیلی'],
       'criminal-record-edevlet'=>['document','دریافت گواهی سوءپیشینه'],
-      'mobile-lines-edevlet'=>['sim','چه سیم‌کارت‌هایی به نام شماست؟']
+      'mobile-lines-edevlet'=>['sim','سیم‌کارت‌های ثبت‌شده به نام شما']
     ];
     $idx=array_search($locale,['tr','en','fa','ar'],true);if($idx===false)$idx=1;
     $x=$items[0]??[];$id=$x['id']??$x['slug']??'';
@@ -105,7 +105,7 @@ function uaCoverMeta(array $items,string $locale,string $type): array {
     $category=$x['category']??$x['category_id']??($type==='calendar'&&($x['kind']??'')==='event'?'museums':'universities');
     $topic=$topics[$id]??null;
     $title=$locale==='fa'&&$topic?$topic[1]:uaCoverTitles($x,$locale);
-    if($id==='mobile-lines'||$id==='mobile-lines-edevlet')$title=['tr'=>'Adınıza kayıtlı hatlar','en'=>'Which SIM cards are in your name?','fa'=>'چه سیم‌کارت‌هایی به نام شماست؟','ar'=>'ما الشرائح المسجلة باسمك؟'][$locale];
+    if($id==='mobile-lines'||$id==='mobile-lines-edevlet')$title=['tr'=>'Adınıza kayıtlı hatlar','en'=>'Which SIM cards are in your name?','fa'=>'سیم‌کارت‌های ثبت‌شده به نام شما','ar'=>'ما الشرائح المسجلة باسمك؟'][$locale];
     $source=$x['source']??($x['sources'][0]['name']??'');
     $source=preg_replace('/\s+/u',' ',trim((string)$source))??'';
     if(preg_match('/^.{1,60}/us',$source,$m))$source=$m[0].($m[0]===$source?'':'…');
@@ -193,6 +193,9 @@ function uaCoverMotif($im,string $category,int $cx,int $cy,int $color): void {
     else{imageellipse($im,$cx,$cy,250,250,$color);imageellipse($im,$cx,$cy,110,250,$color);imageline($im,$cx-125,$cy,$cx+125,$cy,$color);}
     imagesetthickness($im,1);
 }
+function uaCoverCapabilities(string $locale): array {
+    return ['GD'=>function_exists('imagecreatetruecolor')&&function_exists('imagejpeg'), 'FreeType'=>function_exists('imagettftext')&&function_exists('imagettfbbox'), 'Font'=>uaCoverFont(in_array($locale,['fa','ar'],true))!==null, 'cURL upload'=>class_exists('CURLFile')];
+}
 function uaCoverRender(array $meta,?callable $fetch=null): ?string {
     if(!function_exists('imagecreatetruecolor')||!function_exists('imagettftext')||!function_exists('imagettfbbox')||!class_exists('CURLFile'))return null;
     $rtl=in_array($meta['locale'],['fa','ar'],true);$font=uaCoverFont($rtl);if($font===null)return null;
@@ -241,7 +244,7 @@ function uaCoverCaptionFits(string $html): bool {
 // Hash the exact current title, type and category. A changed title never reuses a stale image.
 // The prebuilt cover depicts the leading item; the full digest/count remains in its caption.
 function uaCoverKey(array $meta): string {
-    return hash('sha256',json_encode(['editorial-043',$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale'],$meta['motif'],$meta['source'],$meta['id']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    return hash('sha256',json_encode(['editorial-044',$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale'],$meta['motif'],$meta['source'],$meta['id']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
 }
 // Packed JPEGs are immutable repository assets. Load a bounded pack only for the requested title.
 function uaCoverBundled(array $meta): ?string {

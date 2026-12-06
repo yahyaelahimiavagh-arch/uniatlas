@@ -291,8 +291,11 @@ function uaFactButtons(array $x,string $locale): array {
 function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool $opportunity=false): array {
     $t=['tr'=>['Kaynak','Son kontrol'],'en'=>['Source','Last checked'],'fa'=>['منبع','آخرین بررسی'],'ar'=>['المصدر','آخر مراجعة']][$locale];
     $h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
-    $detail=isset($x['details'][$locale])&&is_string($x['details'][$locale])?"\n\n".$h($x['details'][$locale]):'';
-    $caption=$h($x['translations'][$locale]).$detail."\n\n".'<b>'.$h($t[0]).':</b> '.$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['checked']).'</code>'."\n\n#UniAtlas";
+    $summary=trim($x['translations'][$locale]);$body=is_string($x['details'][$locale]??null)?trim($x['details'][$locale]):'';
+    // Remove only exact repeated content; retain eligibility, conditions and warnings.
+    if($body!==''&&str_starts_with($body,$summary))$body=trim(substr($body,strlen($summary)));
+    $detail=$body!==''?"\n\n".$h($body):'';
+    $caption=$h($summary).$detail."\n\n".'<b>'.$h($t[0]).':</b> '.$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['checked']).'</code>'."\n\n#UniAtlas";
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
@@ -535,10 +538,10 @@ try{
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.43: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.44: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.43 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(function_exists('imagettftext')&&uaCoverFont(in_array($l,['fa','ar'],true))!==null?'available':'unavailable')]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.44 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
