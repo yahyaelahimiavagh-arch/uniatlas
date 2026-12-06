@@ -21,11 +21,15 @@ try {
 if ($token==='' || (!$cli&&($secret===''||!hash_equals($secret,$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']??'')))) { if($cli){fwrite(STDERR,"Bot configuration unavailable\n");exit(2);}http_response_code(403);exit; }
 require $privateRoot.'/src/catalog.php';
 require __DIR__.'/guide-feed.php';
+require __DIR__.'/bot-cover.php';
 $update=[];if(!$cli){$raw=file_get_contents('php://input',false,null,0,1048576);$update=json_decode($raw,true);if(!is_array($update)){http_response_code(400);exit;}}
 function telegram(string $method,array $payload): mixed {
     global $token;
     $c=curl_init('https://api.telegram.org/bot'.$token.'/'.$method);
-    curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>json_encode($payload,JSON_UNESCAPED_UNICODE),CURLOPT_HTTPHEADER=>['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>8]);
+    $multipart=isset($payload['photo'])&&$payload['photo'] instanceof CURLFile;
+    if($multipart){$body=[];foreach($payload as $k=>$v)$body[$k]=is_array($v)||is_bool($v)?json_encode($v,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR):$v;}
+    else $body=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>$multipart?[]:['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>12]);
     $result=curl_exec($c);$code=curl_getinfo($c,CURLINFO_HTTP_CODE);curl_close($c);
     $decoded=is_string($result)?json_decode($result,true):null;
     if($code!==200||!($decoded['ok']??false))throw new RuntimeException('Telegram request failed',(int)$code);
@@ -132,10 +136,10 @@ function uaPublicArchiveReply(array $payload,?int $messageId,callable $send): vo
 function uaPublicArchive(int $chat,string $locale,string $kind,int $page=0,?int $messageId=null): void {
     $labels=uaPublicMenuLabels($locale);if(!isset($labels[$kind]))return;
     $day=uaFactDay();
-    if($kind==='dailycalendar'){telegram('sendMessage',uaCalendarPayload(uaCalendarItems($locale,'all',$day),$locale,$day,$chat,null));return;}
+    if($kind==='dailycalendar'){uaSendCalendar(uaCalendarItems($locale,'all',$day),$locale,$day,$chat,null,'telegram');return;}
     if($kind==='dailynotices'){
         $items=uaNoticeItems($locale,'all',$day);
-        if($items){telegram('sendMessage',uaNoticePayload(array_slice($items,0,2),$locale,$chat,null));return;}
+        if($items){uaSendNotice(array_slice($items,0,2),$locale,$chat,null,'telegram');return;}
     }else{
         $items=$kind==='allguides'?uaPublicGuides($locale):uaPublicArchiveFacts($locale,$kind==='dailyoffers');
         $page=max(0,min($page,max(0,(int)ceil(count($items)/8)-1)));$rows=[];
@@ -163,7 +167,7 @@ function uaPublicOpen(int $chat,string $locale,string $kind,string $key): void {
     botNavRow($rows,botWords($locale)[9],'article/'.$key,true);
     $checked=['tr'=>'Son kontrol','en'=>'Last checked','fa'=>'آخرین بررسی','ar'=>'آخر مراجعة'][$locale];
     $text='✦ <b>UNIATLAS</b>'."\n\n".'<b>'.$h($x['title'])."</b>\n\n".$h($x['body'])."\n\n".$h($checked).': '.$h($x['verified_at']);
-    telegram('sendMessage',['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]]);
+    uaCoverSend(['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]],[$x],$locale,'guide','telegram');
 }
 
 function menuLabels(string $locale): array {
@@ -293,19 +297,8 @@ function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool 
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
-function uaFactPhoto(array $x): ?string {
-    $photos=['residence'=>33497885,'career'=>5439152,'transport'=>30765105,'museums'=>13098032,'health'=>5407238,'benefits'=>34804003,'courses'=>8197511,'universities'=>13167195,'rights'=>5668882,'living'=>27505120,'scholarships'=>27638188];
-    $id=$photos[$x['category']??'']??null;
-    return is_int($id)?'https://images.pexels.com/photos/'.$id.'/pexels-photo-'.$id.'.jpeg?auto=compress&cs=tinysrgb&w=900':null;
-}
 function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send,bool $opportunity=false): void {
-    $p=uaFactPayload($x,$locale,$chat,$thread,$opportunity);
-    $photo=uaFactPhoto($x);
-    if($photo!==null&&strlen(strip_tags($p['text']))<=1024){
-        $media=$p;$media['photo']=$photo;$media['caption']=$media['text'];unset($media['text'],$media['link_preview_options']);
-        try{$send('sendPhoto',$media);return;}catch(RuntimeException $e){if($e->getCode()!==400)throw $e;}
-    }
-    $send('sendMessage',$p);
+    uaCoverSend(uaFactPayload($x,$locale,$chat,$thread,$opportunity),[$x],$locale,$opportunity?'opportunity':'fact',$send);
 }
 function uaGroupLaunch(array $m,string $locale): void {
     $t=['tr'=>['İstanbul öğrenci rehberin','Üniversiteler','Metro','Formlar'],'en'=>['Your Istanbul student guide','Universities','Metro','Forms'],'fa'=>['راهنمای دانشجویی استانبول','دانشگاه‌ها','مترو','فرم‌ها'],'ar'=>['دليلك الطلابي في إسطنبول','الجامعات','المترو','النماذج']][$locale];
@@ -432,6 +425,9 @@ function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): ar
     $p=['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
+function uaSendNotice(array $items,string $locale,int $chat,?int $thread,callable $send): void {
+    uaCoverSend(uaNoticePayload($items,$locale,$chat,$thread),$items,$locale,'notice',$send);
+}
 function uaNoticeDeliver(array $c,string $day,callable $send,bool $urgent=false): string {
     global $privateRoot;
     $items=array_values(array_filter(uaNoticeItems($c['locale'],$c['audience'],$day),static fn($x)=>($x['priority']==='urgent')===$urgent));
@@ -454,13 +450,13 @@ function uaNoticeDeliver(array $c,string $day,callable $send,bool $urgent=false)
         if(strlen($json)>262144)throw new RuntimeException('Notice state too large');
         rewind($f);if(!ftruncate($f,0)||fwrite($f,$json)!==strlen($json)||!fflush($f))throw new RuntimeException('Notice state write failed');
         if(function_exists('fsync')&&!fsync($f))throw new RuntimeException('Notice state sync failed');
-        $send('sendMessage',uaNoticePayload($new,$c['locale'],$c['chat_id'],$c['thread_id']));return $urgent?'urgent_notice_sent':'notice_sent';
+        uaSendNotice($new,$c['locale'],$c['chat_id'],$c['thread_id'],$send);return $urgent?'urgent_notice_sent':'notice_sent';
     }finally{flock($f,LOCK_UN);fclose($f);}
 }
 function uaNoticeCommand(array $m,string $text,string $locale,bool $private): bool {
     if(!preg_match('/^\/(uanoticepreview|uanotice)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
     $cmd=$match[1];$locale=$match[2]??$locale;
-    if($cmd==='uanoticepreview'){if(!$private)return true;$items=uaNoticeItems($locale,'all',uaFactDay());if($items)telegram('sendMessage',uaNoticePayload(array_slice($items,0,2),$locale,(int)$m['chat']['id'],null));else uaFactDiagnostic($m,'UniAtlas: no fresh official notice.');return true;}
+    if($cmd==='uanoticepreview'){if(!$private)return true;$items=uaNoticeItems($locale,'all',uaFactDay());if($items)uaSendNotice(array_slice($items,0,2),$locale,(int)$m['chat']['id'],null,'telegram');else uaFactDiagnostic($m,'UniAtlas: no fresh official notice.');return true;}
     if($private||!uaFactAdmin($m))return true;
     global $privateRoot;$c=uaNoticeSettings($privateRoot);
     if(!$c||!$c['manual_enabled']||$c['chat_id']!==$m['chat']['id']||$c['thread_id']===null||$c['thread_id']!==uaFactThread($m))return true;
@@ -504,11 +500,14 @@ function uaCalendarPayload(array $items,string $locale,string $day,int $chat,?in
     $p=['chat_id'=>$chat,'text'=>$text."\n\n#UniAtlas",'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
+function uaSendCalendar(array $items,string $locale,string $day,int $chat,?int $thread,callable $send): void {
+    $items=array_slice($items,0,3);uaCoverSend(uaCalendarPayload($items,$locale,$day,$chat,$thread),$items,$locale,'calendar',$send);
+}
 function uaCalendarCommand(array $m,string $text,string $locale,bool $private): bool {
     if(!preg_match('/^\/(uacalendar)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
     $locale=$match[2]??$locale;$chat=(int)$m['chat']['id'];$thread=null;$aud='all';
     if(!$private){if(!uaFactAdmin($m))return true;$c=uaFactConfig();if(!$c||!$c['manual_enabled']||$c['chat_id']!==$chat||$c['thread_id']!==uaFactThread($m))return true;$locale=$match[2]??$c['locale'];$thread=$c['thread_id'];$aud=$c['audience'];}
-    $day=uaFactDay();telegram('sendMessage',uaCalendarPayload(uaCalendarItems($locale,$aud,$day),$locale,$day,$chat,$thread));return true;
+    $day=uaFactDay();uaSendCalendar(uaCalendarItems($locale,$aud,$day),$locale,$day,$chat,$thread,'telegram');return true;
 }
 function uaOpportunityCron(): string {
     $c=uaFactConfig();if(!$c||!$c['daily_enabled'])return 'opportunities_disabled';

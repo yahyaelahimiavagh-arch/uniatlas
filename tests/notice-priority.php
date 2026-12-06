@@ -4,6 +4,8 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
 function expect($ok,string $name): void {if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
 function uaGroupMiniApp(string $route): ?string {return null;}
+// Keep the priority/lock test offline; the cover sender is tested separately.
+function uaCoverSend(array $p,array $items,string $locale,string $type,callable $send): void {if($type!=='notice'||!$items)throw new RuntimeException('wrong cover route');$send('sendMessage',$p);}
 $privateRoot=sys_get_temp_dir().'/ua-notice-test-'.bin2hex(random_bytes(8));
 mkdir($privateRoot,0700);mkdir($privateRoot.'/assets',0700);
 try{
