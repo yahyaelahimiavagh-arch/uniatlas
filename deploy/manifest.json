@@ -1,8 +1,8 @@
 {
   "version": 1,
   "files": {
-    "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
-    "public/admin.php": "69a1f46f6b1f365ae2360b4281456ca600e1e2b9bac3a9ecefc24b75ebaa425b",
-    "public/version.json": "c33c17fa5e9fc5e29bc7f993e25616c0ac2df0e8a4ef4349c3eaa2aafef2caf2"
+    "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
+    "public/admin.php": "19fcb79fcdd0eff368437e7a46fba1121348f2aa4e71532731d81c44014a5fd7",
+    "public/version.json": "cb45f8331a3a12a6a732f98e231943e81475b9ec027520a542bb892623dc8bb9"
   }
 }
