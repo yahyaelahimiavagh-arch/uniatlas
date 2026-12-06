@@ -18,9 +18,10 @@
     "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
     "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
     "public/assets/official-map.js": "c483800ebac93aa219e8f9263da1228dd1325e9b084003831aa834c55002104f",
-    "public/version.json": "b3b9e995e140f2dd48604277ce22f1c6bdca85d4ae277e63e59bdb99d9277251",
-    "public/webhook.php": "27a96f48fe50051ef1c0338d0267117a5251ad492670ba65dbbeab0b5db8fbc2",
+    "public/version.json": "8e6ec34e53281e793f8fb8e89a95768b7d74442306d4b13abd4eb166ade2b628",
+    "public/webhook.php": "f8c7546af1d023851d06f4588d7d259f4bc358ab9c07e290ed5560e90083daf5",
     "public/guide-feed.php": "bc97566697bc2ab1a3efc503f834456ee42d7725f78a18500df4cdaed15cf12a",
-    "public/api/v1/articles.php": "9d9e1a0892c432d72d03e361db4c54c0706b6291f2f9294503b34354d578934a"
+    "public/api/v1/articles.php": "9d9e1a0892c432d72d03e361db4c54c0706b6291f2f9294503b34354d578934a",
+    "public/bot-cover.php": "ec3ef1d84919d46678ee625c15c041631058df2bc7a9fc37b9118fa6e3eba6bd"
   }
 }
