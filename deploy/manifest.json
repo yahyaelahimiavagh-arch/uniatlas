@@ -4,8 +4,8 @@
     "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "c7027c6bc63bd24b42311acd9e5b68092e3ebc857d7dee74ffff3673f31cd5fc",
-    "public/admin.php": "514b5784a69712de28715476c0f930e5020189faa064577989eeb85f7ca9da4a",
-    "public/index.html": "a65b78014d7b0cf0a504407bf22fb013060034d4428a24db3f8501d15e423307",
+    "public/admin.php": "baddcc044f2c8bc1e1093f01da7611bb1562210ebbbc9a810b71035c1f5f38a7",
+    "public/index.html": "0cf0c5ab83eba73e7277828ba0d0c16ca5bf356639cf9ee6b8c67e233c2df0f4",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "11d1607f6664d298d0b4118cd6d4a3dc77590a05bad46f9e73fd46228bd6d356",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -15,8 +15,9 @@
     "public/assets/pages.css": "b384ae1d49f1ca436ef55e539a8862466774c29c7388b8b7a33b8b1406e94ae9",
     "public/assets/app.js": "1a203d50cd3a4bb731cef6dab7d55a9b54c72da100f2ca3d86e63424e98c21db",
     "public/assets/map-hotspots.json": "b68fd3c14b06e545d04939ea18607f4399ac4535fc4768957be43f2d7bc5a829",
-    "public/map-reference.php": "1db5058208e11e567de1085efbda6450a52efd76e8fbfa958323f354590c0c84",
-    "public/assets/official-map.js": "44a9925e8c876d91aebc10db202a87dca1a1bb64822c1d248109bc4b1fac4cc8",
-    "public/version.json": "1acc3eb0a9b85161db28d5bb6d26ff2ad776317c1baab7aa7f2b6bbe3491b3bb"
+    "public/map-reference.php": "307afc531a6cf9709b7e86ac966f893ce160dea2ae4ffd5fbe22ff617aa86590",
+    "public/assets/official-map.js": "8faa6ab8c11df7957c2159761f919af2666c2bc9455b168554d4722ac2b5b9bc",
+    "src/map-media.php": "f92cb4edb910106557e28f4dcd6d881b3a870065da4b98051cf19fc2f1611ec4",
+    "public/version.json": "77f6476416cd4079c8d357e381449c174f5293d4e5e877e29b7f3e5bb74bd4e6"
   }
 }
