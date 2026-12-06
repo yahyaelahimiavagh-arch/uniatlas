@@ -814,6 +814,42 @@
     [
       "B1:Söğütlüçeşme",
       "MB:Söğütlüçeşme"
+    ],
+    [
+      "M11:Kayaşehir",
+      "M3:Kayaşehir Merkez"
+    ],
+    [
+      "M11:Olimpiyatköy",
+      "M9:Olimpiyat"
+    ],
+    [
+      "M1A:Aksaray",
+      "M1B:Aksaray"
+    ],
+    [
+      "M1A:Emniyet-Fatih",
+      "M1B:Emniyet-Fatih"
+    ],
+    [
+      "M1A:Topkapı-Ulubatlı",
+      "M1B:Topkapı-Ulubatlı"
+    ],
+    [
+      "M1A:Bayrampaşa-Maltepe",
+      "M1B:Bayrampaşa-Maltepe"
+    ],
+    [
+      "M1A:Sağmalcılar",
+      "M1B:Sağmalcılar"
+    ],
+    [
+      "M1A:Kocatepe",
+      "M1B:Kocatepe"
+    ],
+    [
+      "M1A:Otogar",
+      "M1B:Otogar"
     ]
   ]
 }
