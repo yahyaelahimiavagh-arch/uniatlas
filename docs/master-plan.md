@@ -175,3 +175,6 @@ Priority notice lanes, per-item same-day urgent approval, shared dedupe, one Git
 
 ### 2026-12-06 — Official source discovery (PR #3)
 Previous alpha.32 CI run 47679690419 succeeded. Added five official source indexes (ÖSYM, İstanbul İl Göç, UİGM, İBB, Metro İstanbul), bounded Python link monitor with tests, and read-only scheduled candidate artifact workflow. Default-branch merge and actual scan still required; YÖK endpoint verification pending. Current two ÖSYM source details rechecked on 2026-12-06; approved snapshot unchanged. Candidate discovery is not content approval or live publication. No automatic group posts, new Hostinger cron or Studio changes. Updated CI result for the expanded branch pending.
+
+### 2026-12-06 — Alpha.32 CI and repeat-command acceptance
+Final expanded PR #3 CI run 47679906435 passed PHP syntax/smoke/priority tests, monitor fixtures, JavaScript/feed checks and manifest integrity. Merged to main at d1f13a44d4da68beb21afecb379ccfce2fa40f47. Owner screenshot at 20:35 Istanbul shows /uafact and /uanotice repeat attempts blocked in the same test topic. Screenshot does not establish alpha.32 hosting or scheduled delivery. Live deploy, next-day Cron and real discovery artifact remain pending; no production-group retarget.
