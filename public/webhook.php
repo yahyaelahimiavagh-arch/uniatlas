@@ -117,7 +117,19 @@ function uaPublicShort(string $s,int $n=48): string {
     $s=preg_replace('/\s+/u',' ',trim($s))??$s;
     if(preg_match('/^.{1,'.$n.'}/us',$s,$m))return $m[0].($m[0]===$s?'':'…');return $s;
 }
-function uaPublicArchive(int $chat,string $locale,string $kind,int $page=0): void {
+// Initial archive opens a message; page callbacks edit that exact bot message.
+function uaPublicArchiveReply(array $payload,?int $messageId,callable $send): void {
+    if($messageId===null){$send('sendMessage',$payload);return;}
+    if($messageId<1)return;
+    $payload['message_id']=$messageId;
+    try{$send('editMessageText',$payload);}catch(RuntimeException $e){
+        // A repeated callback can legitimately result in "message is not modified".
+        // Do not fall back to a new message, even if the original is no longer editable.
+        if($e->getCode()!==400)throw $e;
+        error_log('UniAtlas archive edit rejected');
+    }
+}
+function uaPublicArchive(int $chat,string $locale,string $kind,int $page=0,?int $messageId=null): void {
     $labels=uaPublicMenuLabels($locale);if(!isset($labels[$kind]))return;
     $day=uaFactDay();
     if($kind==='dailycalendar'){telegram('sendMessage',uaCalendarPayload(uaCalendarItems($locale,'all',$day),$locale,$day,$chat,null));return;}
@@ -136,7 +148,7 @@ function uaPublicArchive(int $chat,string $locale,string $kind,int $page=0): voi
         if(($page+1)*8<count($items))$nav[]=['text'=>'›','callback_data'=>'list:'.$kind.':'.$locale.':'.($page+1)];if($nav)$rows[]=$nav;
         botNavRow($rows,botWords($locale)[9],$kind==='allguides'?'topics':'home',true);
         $empty=['fa'=>'فعلاً محتوای معتبر موجود نیست.','tr'=>'Şu anda geçerli içerik yok.','en'=>'No current content.','ar'=>'لا يوجد محتوى صالح حالياً.'][$locale];
-        telegram('sendMessage',['chat_id'=>$chat,'text'=>$labels[$kind]."\n\n".($items?(($page+1).' / '.max(1,(int)ceil(count($items)/8)).' · '.count($items)):$empty),'reply_markup'=>['inline_keyboard'=>$rows]]);return;
+        uaPublicArchiveReply(['chat_id'=>$chat,'text'=>$labels[$kind]."\n\n".($items?(($page+1).' / '.max(1,(int)ceil(count($items)/8)).' · '.count($items)):$empty),'reply_markup'=>['inline_keyboard'=>$rows]],$messageId,'telegram');return;
     }
     $empty=['fa'=>'اطلاعیه تازه تأییدشده‌ای موجود نیست.','tr'=>'Yeni doğrulanmış duyuru yok.','en'=>'No fresh verified notices.','ar'=>'لا توجد إعلانات جديدة موثقة.'][$locale];
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$labels[$kind]."\n\n".$empty]);
@@ -552,7 +564,10 @@ try{
         if(!is_array($chat)||!is_string($d)||!isset($c['id'],$chat['id']))exit;
         telegram('answerCallbackQuery',['callback_query_id'=>$c['id']]);
         $id=(int)$chat['id'];$private=($chat['type']??'')==='private';
-        if($private&&preg_match('/^list:(dailyfacts|dailyoffers|allguides):(tr|en|fa|ar):([0-9]{1,3})$/D',$d,$match))uaPublicArchive($id,$match[2],$match[1],(int)$match[3]);
+        if($private&&preg_match('/^list:(dailyfacts|dailyoffers|allguides):(tr|en|fa|ar):([0-9]{1,3})$/D',$d,$match)){
+            $messageId=$c['message']['message_id']??null;
+            if(is_int($messageId)&&$messageId>0)uaPublicArchive($id,$match[2],$match[1],(int)$match[3],$messageId);
+        }
         elseif($private&&preg_match('/^pub:([gof]):(tr|en|fa|ar):([a-z0-9-]{1,49})$/D',$d,$match))uaPublicOpen($id,$match[2],$match[1],$match[3]);
         elseif($d==='languages')sendLanguages($id);
         elseif(preg_match('/^lang:(tr|en|fa|ar)$/',$d,$match))sendMenu($id,$match[1],$private);
