@@ -4,9 +4,9 @@
     "src/map-media.php": "a635e5ce95e20d469281f24a65042d1e9f65bfd180765f52aeec1181b8ff1893",
     "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
-    "src/studio-content-import.php": "3fabd60ab53984cfff230d97157af050e256b9a7f952f1da550791a41cca8344",
-    "public/admin.php": "7650e28f6e6f25b7bb7f0be105955b5235da03d9a68c489bc2d8d91b5f138395",
-    "public/index.html": "2e9912f4f536a2ef6fe489805a9ad5fa70e661faedbd64f549ffbdfefc47d40a",
+    "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
+    "public/admin.php": "906303896d9021ea9e876a81a194ebfbdb46352b4d62e79ae0e5b0bcfc676589",
+    "public/index.html": "b22cf635cb37bfbb814f6a107fc142ebf9a2ac6efe500851ebca4261cbfcacf9",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "11d1607f6664d298d0b4118cd6d4a3dc77590a05bad46f9e73fd46228bd6d356",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,6 +18,6 @@
     "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
     "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
     "public/assets/official-map.js": "c483800ebac93aa219e8f9263da1228dd1325e9b084003831aa834c55002104f",
-    "public/version.json": "7d0f7fcfef709641969b80379c4a4e7a847b1391bff396e63ea3e96a16645203"
+    "public/version.json": "b988227467f9137cf275c97ded7a1e7b5444f9b1ed00b647be45860f3ff1875d"
   }
 }
