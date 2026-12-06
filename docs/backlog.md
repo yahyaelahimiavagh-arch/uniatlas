@@ -9,3 +9,10 @@
 - User-submitted barber and living costs by district, service type and date; moderation and statistical summaries.
 - One useful tip/opportunity per day; weekly event digest; source monitor with editorial approval.
 - Free access to essentials, optional sponsorship clearly marked, no sale of personal data.
+
+## Approved additions (2026-12-06)
+- Home: daily student opportunity, sourced did-you-know legal facts, weekend Istanbul events, countdowns, newcomer checklist, editable student expense calculator, saved articles, important university announcements.
+- University encyclopedia: institution/campus directory, official links, program-level academic calendars, OBS/OIS, offices, clubs, forms, libraries, maps, source-audited field completion, notices and subscriptions.
+- Telegram: scheduled approved music link in free-chat/social forum topic, one per day with dedupe, rights-aware curation and admin controls; no unsolicited production posting.
+- Telegram learning library: Turkish learning books A1–C1 including İstanbul/Yeni İstanbul, audio and exercises; use official links or files with explicit redistribution permission, metadata and level filters; open alternatives.
+- Shared data/API and editorial gates for deadlines, university notices, playlists and learning materials; owner-configured topics, test group and Istanbul timezone.
