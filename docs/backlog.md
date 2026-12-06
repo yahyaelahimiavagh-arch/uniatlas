@@ -16,3 +16,15 @@
 - Telegram: scheduled approved music link in free-chat/social forum topic, one per day with dedupe, rights-aware curation and admin controls; no unsolicited production posting.
 - Telegram learning library: Turkish learning books A1–C1 including İstanbul/Yeni İstanbul, audio and exercises; use official links or files with explicit redistribution permission, metadata and level filters; open alternatives.
 - Shared data/API and editorial gates for deadlines, university notices, playlists and learning materials; owner-configured topics, test group and Istanbul timezone.
+
+## 2026-12-06 progress reconciliation (Master plan 1.2)
+Status: implemented = repository code, not independently accepted on host.
+- Implemented: multilingual app shell/search/onboarding, official metro map, editable forms, home carousel, initial university directory and direct routes, local checklist/budget/personal dates/bookmarks; four-language bot navigation and query-based Mini App deep links.
+- In review: 28 four-language drafts; no live published count confirmed. Directory has 61 records, 204 links, 18 campuses, 15 photos and 1 logo; incomplete source/link/image coverage.
+- Next P0: live QA, exact-release PHP/API/Studio, backup/restore, cron capability; owner approved recent link correction but fresh bot buttons need acceptance.
+- P1: Studio import/review/publication, +22 researched drafts (50 total draft target), verify published API/bot visibility.
+- P2: daily opportunity and sourced legal fact on home from approved content.
+- P3: official events, weekend calendar, deadline countdowns and university notices.
+- P4: university link, campus and photo audit alongside content work.
+- P5: approved Telegram queues and test-group automation, music links, legal Turkish learning library (/books, A1–C1). No production scheduled posts before explicit enablement.
+- P6+: pilot, moderated community reports, Flutter, launch and growth per master plan.
