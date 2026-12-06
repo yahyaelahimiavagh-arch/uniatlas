@@ -1,9 +1,8 @@
 {
   "version": 1,
   "files": {
-    "src/catalog.php": "1ba113c4ab7073694435ee5893b8b09a83b36f1e59fc39136ac7f867407f1551",
-    "public/api/v1/catalog.php": "adc7337c09404ea32b324c1852572ccbec1b3e18a7c4a1e2725805ca6372c548",
-    "public/api/v1/articles.php": "e20c95dc610e4d6903a8f8acfc9659950a9c2939c2fbd4c24548795fb864fe7a",
-    "public/version.json": "00a4dfd9689997f38e8f4c94cd4c959c0bb23dc4457437df858f2a339f0da4f3"
+    "tools/ua-studio-init.php": "0b74d1beaf4ec041744df3171bbd9411ad91bfc1e7fa588ee44a74cb1b11e527",
+    "public/admin.php": "dd5865eb806e3f730ccdd72e3226c178fd8ee149407c161423dd3f0a5bc2520e",
+    "public/version.json": "8cce4a2292cbb31a9b7abe5f0444822504ec2c44e72e507245f9d04d5d6665b9"
   }
 }
