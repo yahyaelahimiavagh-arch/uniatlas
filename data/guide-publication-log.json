@@ -1,0 +1,59 @@
+{
+  "owner_approval": "2026-12-06: direct publication of checked student content to existing test bot; corrections after publication",
+  "records": [
+    {
+      "slug": "student-certificate-edevlet",
+      "fact_id": "certificate",
+      "source": "https://www.turkiye.gov.tr/yok-ogrenci-belgesi-sorgulama",
+      "checked": "2026-12-06",
+      "channel": "telegram_daily_fact",
+      "state": "approved_for_bot",
+      "review_scope": "public service landing page and instructional summary; authenticated form not inspected"
+    },
+    {
+      "slug": "transcript-edevlet",
+      "fact_id": "transcript",
+      "source": "https://www.turkiye.gov.tr/yuksekogretim-kurulu-transkript-belgesi-sorgulama",
+      "checked": "2026-12-06",
+      "channel": "telegram_daily_fact",
+      "state": "approved_for_bot",
+      "review_scope": "public service landing page and instructional summary; authenticated form not inspected"
+    },
+    {
+      "slug": "registered-address-document",
+      "fact_id": "address-certificate",
+      "source": "https://www.turkiye.gov.tr/nvi-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama",
+      "checked": "2026-12-06",
+      "channel": "telegram_daily_fact",
+      "state": "approved_for_bot",
+      "review_scope": "public service landing page and instructional summary; authenticated form not inspected"
+    },
+    {
+      "slug": "graduate-certificate-edevlet",
+      "fact_id": "graduate-certificate",
+      "source": "https://www.turkiye.gov.tr/yuksekogretim-mezun-belgesi-sorgulama",
+      "checked": "2026-12-06",
+      "channel": "telegram_daily_fact",
+      "state": "approved_for_bot",
+      "review_scope": "public service landing page and instructional summary; authenticated form not inspected"
+    },
+    {
+      "slug": "criminal-record-edevlet",
+      "fact_id": "criminal-record",
+      "source": "https://www.turkiye.gov.tr/adli-sicil-kaydi",
+      "checked": "2026-12-06",
+      "channel": "telegram_daily_fact",
+      "state": "approved_for_bot",
+      "review_scope": "public service landing page and instructional summary; authenticated form not inspected"
+    },
+    {
+      "slug": "mobile-lines-edevlet",
+      "fact_id": "mobile-lines",
+      "source": "https://www.turkiye.gov.tr/mobil-hat-sorgulama",
+      "checked": "2026-12-06",
+      "channel": "telegram_daily_fact",
+      "state": "approved_for_bot",
+      "review_scope": "public service landing page and instructional summary; authenticated form not inspected"
+    }
+  ]
+}
