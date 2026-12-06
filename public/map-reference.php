@@ -11,7 +11,7 @@ try{
     [$info,$bytes]=uaMapRead($root);
 }catch(Throwable $e){http_response_code(404);exit;}
 // Only this request variant can activate coordinates. Never serve a different image here.
-if(($_GET['pinned']??'')==='1'&&!$info['pinned']){http_response_code(409);exit;}
+if((($_GET['pinned']??'')==='1'||($_GET['v']??'')==='061')&&!$info['pinned']){http_response_code(409);exit;}
 header('Content-Type: '.$info['mime']);
 header('Content-Length: '.strlen($bytes));
 header('Content-Disposition: '.(($_GET['download']??'')==='1'?'attachment':'inline').'; filename="Istanbul-official-map.'.$info['ext'].'"');
