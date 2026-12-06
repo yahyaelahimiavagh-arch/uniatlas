@@ -1,7 +1,11 @@
 {
   "version": 1,
   "files": {
-    "public/webhook.php": "c6fc4d90723a6f6430428cfa45996a8c4d37cc6bb42a7f5356806ad2f29ec49b",
-    "public/version.json": "d6a46a7c500b504dc963151e76fd21f8389b7033e837ca8260a5e23d9a3174c8"
+    "public/assets/visuals.css": "8c453948c7d4b92374976d3ae962ab1beb423306bf795503a69aaa08070c4a2d",
+    "public/assets/visuals.js": "ebf3de348d5834be538bdbc0af21b9c2002d9f883bc3eed9f6031a3c5bc99363",
+    "public/assets/app.js": "bf178a261a8832f36197997502941650f11992708e2d52ea18e1baa69d7ca4a2",
+    "public/index.html": "ef2b203bc37a363dc05b86ef4832032ffc2c6760a1c6a2cfa5b1983220d54e19",
+    "public/webhook.php": "913e4f322dd23e1a3838963985eea9681c2ae80cef6f278b92c328905dc4ea13",
+    "public/version.json": "efac98be16686fbdf958085ada67c02baff7704ccedb4e50758632bed3ab7bcc"
   }
 }
