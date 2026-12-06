@@ -241,7 +241,7 @@ function uaCoverCaptionFits(string $html): bool {
 // Hash the exact current title, type and category. A changed title never reuses a stale image.
 // The prebuilt cover depicts the leading item; the full digest/count remains in its caption.
 function uaCoverKey(array $meta): string {
-    return hash('sha256',json_encode(['editorial-042',$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale'],$meta['motif'],$meta['source'],$meta['id']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    return hash('sha256',json_encode(['editorial-043',$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale'],$meta['motif'],$meta['source'],$meta['id']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
 }
 // Packed JPEGs are immutable repository assets. Load a bounded pack only for the requested title.
 function uaCoverBundled(array $meta): ?string {
