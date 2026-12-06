@@ -117,10 +117,30 @@ function studioSaveNotices(string $root,array $post): void {
     $json=json_encode($s,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n";$tmp=tempnam($root,'ua-notice-');if($tmp===false)throw new RuntimeException('Settings storage unavailable');
     try{if(!chmod($tmp,0600)||file_put_contents($tmp,$json,LOCK_EX)!==strlen($json)||!rename($tmp,$root.'/telegram-notices-settings.json'))throw new RuntimeException('Notice settings save failed');}finally{if(is_file($tmp))@unlink($tmp);}
 }
+function studioCronStatus(string $root): void {
+    $file=$root.'/telegram-cron-status.json';
+    if(!is_readable($file)){echo '<p role="status">Scheduler: no heartbeat recorded yet. Cron execution is unverified.</p>';return;}
+    try{
+        $raw=file_get_contents($file,false,null,0,4097);
+        if(!is_string($raw)||strlen($raw)>4096)throw new RuntimeException();
+        $s=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+        if(!is_array($s)||!is_string($s['checked_at']??null)||!is_string($s['fact']??null)||!is_string($s['notice']??null))throw new RuntimeException();
+        $at=DateTimeImmutable::createFromFormat(DATE_ATOM,$s['checked_at']);
+        if(!$at||$at->format(DATE_ATOM)!==$s['checked_at'])throw new RuntimeException();
+        $age=time()-$at->getTimestamp();
+        $state=$age>=0&&$age<=900?'Recent heartbeat':'Stale or invalid heartbeat';
+        $factLabels=['disabled'=>'Disabled','not_due'=>'Not due','sent'=>'Sent','already_attempted'=>'Already attempted','no_valid_fact'=>'No valid fact','error'=>'Error'];
+        $noticeLabels=['notices_disabled'=>'Disabled','notices_not_due'=>'Not due','notice_sent'=>'Sent','notice_already_attempted'=>'Already attempted','no_valid_notice'=>'No valid notice','no_new_notice'=>'No new notice','error'=>'Error'];
+        if(!isset($factLabels[$s['fact']],$noticeLabels[$s['notice']]))throw new RuntimeException();
+        echo '<p role="status"><b>'.e($state).'</b> · '.e($at->setTimezone(new DateTimeZone('Europe/Istanbul'))->format('Y-m-d H:i:s')).' Istanbul</p>';
+        echo '<p>Facts: '.e($factLabels[$s['fact']]).' · Notices: '.e($noticeLabels[$s['notice']]).'</p><small>Latest completed CLI run only. An attempt is not proof of delivery; verify Telegram. A recent heartbeat does not mean both jobs are enabled.</small>';
+    }catch(Throwable $ex){echo '<p role="status">Scheduler heartbeat unavailable or invalid.</p>';}
+}
 function studioRenderNotices(string $root): void {
     ?><section class="panel" id="telegram-notices"><h2>📢 Official notices · Test lab</h2><p>Uses the same official notice feed as the red home slider. The facts topic can also receive notices. No new cron required. Only the existing test group is allowed. No post is sent when settings are saved.</p>
     <?php if(isset($_SESSION['notice_feedback'])):?><p role="status"><?=e($_SESSION['notice_feedback'])?></p><?php unset($_SESSION['notice_feedback']);endif;
     try{$c=uaNoticeSettings($root);}catch(Throwable $ex){echo '<p class="error">Invalid notice settings. Save corrected settings to recover.</p>';$c=null;try{$f=uaManagedFactConfig($root);if($f)$c=['chat_id'=>$f['chat_id'],'thread_id'=>$f['thread_id'],'locale'=>$f['locale'],'audience'=>$f['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];}catch(Throwable $ignored){}}
+    studioCronStatus($root);
     if(!$c){echo '<p>Configure the fact test group first.</p></section>';return;}
     ?><p>Test chat: <b><?=e($c['chat_id'])?></b> · Topic: <b><?=e($c['thread_id']??'Not configured')?></b></p>
     <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>">
