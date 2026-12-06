@@ -36,7 +36,12 @@ function botAppLink(string $route): ?string {
     global $miniAppUrl;
     if(!filter_var($miniAppUrl,FILTER_VALIDATE_URL)||!str_starts_with($miniAppUrl,'https://'))return null;
     if(!preg_match('~^(home|topics|services|metro|forms|universities|toolkit/(check|budget|dates|saved)|topic/[a-z0-9-]{1,40}|article/[a-z0-9-]{1,100}|university/[a-z0-9-]{1,60})$~D',$route))return null;
-    return explode('#',$miniAppUrl,2)[0].'#'.$route;
+    // Telegram reserves the fragment for Mini App launch data.
+    $base=explode('#',$miniAppUrl,2)[0];
+    $parts=explode('?',$base,2);
+    $params=[];if(isset($parts[1]))parse_str($parts[1],$params);
+    $params['ua_route']=$route;
+    return $parts[0].'?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
 }
 function botAppButton(string $label,string $route,bool $private): ?array {
     $url=botAppLink($route);if($url===null)return null;
@@ -106,10 +111,9 @@ function menuRoute(string $text,string $preferred): ?array {
     return null;
 }
 function configureAppMenu(int $chat,string $locale): void {
-    global $miniAppUrl;
-    if(!filter_var($miniAppUrl,FILTER_VALIDATE_URL)||!str_starts_with($miniAppUrl,'https://'))return;
+    $url=botAppLink('home');if($url===null)return;
     $titles=['tr'=>'UniAtlas','en'=>'UniAtlas','fa'=>'UniAtlas','ar'=>'UniAtlas'];
-    try {telegram('setChatMenuButton',['chat_id'=>$chat,'menu_button'=>['type'=>'web_app','text'=>$titles[$locale],'web_app'=>['url'=>$miniAppUrl]]]);}catch(Throwable $e){error_log('UniAtlas menu button unavailable');}
+    try {telegram('setChatMenuButton',['chat_id'=>$chat,'menu_button'=>['type'=>'web_app','text'=>$titles[$locale],'web_app'=>['url'=>$url]]]);}catch(Throwable $e){error_log('UniAtlas menu button unavailable');}
 }
 function sendMenu(int $chat,string $locale,bool $private): void {
     global $miniAppUrl;
@@ -124,7 +128,7 @@ function sendMenu(int $chat,string $locale,bool $private): void {
     }
     $rows=[[['text'=>$labels['toolkit'],'style'=>'primary'],['text'=>$labels['latest']]], [['text'=>$labels['forms']],['text'=>$labels['metro']]], [['text'=>$labels['benefits'],'style'=>'success']]];
     foreach(array_chunk(['residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help'],2) as $pair){$rows[]=array_map(fn($id)=>['text'=>$labels[$id]],$pair);}
-    if(filter_var($miniAppUrl,FILTER_VALIDATE_URL)&&str_starts_with($miniAppUrl,'https://'))$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$miniAppUrl]]];
+    if(($home=botAppLink('home'))!==null)$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$home]]];
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>false]]);
     configureAppMenu($chat,$locale);
 }

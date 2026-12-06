@@ -83,3 +83,6 @@ M04 partial: local checklist, monthly TRY budget and annual estimate, personal d
 
 ### 2026-12-06 — Telegram navigation sync
 M05 partial: four-language toolkit, forms, metro, university directory and latest published guides in existing webhook. Private chat uses Mini App deep links; group inline menus use HTTPS URL buttons. Personal toolkit storage stays in the browser. Published articles use the same SQL publication/verification/expiry gate as the public API; no drafts or scheduled posts. No token, webhook secret or bot configuration changed. PHP runtime, live Telegram and hosting deployment remain pending.
+
+### 2026-12-06 — Telegram deep-link fix
+Bot routes use the allowlisted ua_route query parameter rather than Telegram's launch fragment. After SDK initialization the app restores internal route and consumes the parameter while preserving other query parameters. Legacy browser hashes remain supported. Request fresh Telegram buttons after deployment. Simulated launch tests passed; live Telegram acceptance pending.
