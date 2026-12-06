@@ -21,7 +21,7 @@ let cache;
 async function data(){if(cache)return cache;const r=await fetch('assets/metro-data.json?v=061');if(!r.ok)throw Error();return cache=await r.json()}
 async function render(target,locale,active){
  const t=text[locale]||text.en;
- try{const [d,bundle]=await Promise.all([data(),fetch('assets/map-hotspots.json?v=061').then(r=>r.ok?r.json():null).catch(()=>null)]);if(!active())return;
+ try{const [d,bundle]=await Promise.all([data(),fetch('assets/map-hotspots.json?v=063').then(r=>r.ok?r.json():null).catch(()=>null)]);if(!active())return;
  const byId=new Map(d.lines.map(l=>[l.id,l]));const byStation=new Map();for(const g of d.transfers)for(const k of g)byStation.set(k,g.filter(x=>x!==k));
  let type='',selected='',q='',zoom=1;
  const top=N('section',undefined,'tx-top'),stats=N('div',undefined,'tx-stats');stats.append(N('b',d.lines.length+' '+t[29]),N('span',d.lines.reduce((n,l)=>n+count(l),0)+' '+t[9]));top.append(stats,N('p',t[19],'muted'));target.append(top);
