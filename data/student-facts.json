@@ -1,0 +1,182 @@
+[
+  {
+    "id": "renew",
+    "category": "residence",
+    "audience": "international",
+    "source": "Göç İdaresi",
+    "url": "https://www.goc.gov.tr/ikamet-genel-bilgiler/",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "İkamet iznin bitmeden önceki 60 gün içinde uzatma başvurusu yapabilirsin.",
+      "en": "You can apply to renew your residence permit during the final 60 days, before it expires.",
+      "fa": "می‌توانی از ۶۰ روز مانده به پایان اقامت و پیش از انقضای آن، درخواست تمدید بدهی.",
+      "ar": "يمكنك طلب تمديد الإقامة خلال آخر 60 يوماً وقبل انتهاء صلاحيتها."
+    }
+  },
+  {
+    "id": "address",
+    "category": "residence",
+    "audience": "international",
+    "source": "Göç İdaresi",
+    "url": "https://www.goc.gov.tr/ikamet-genel-bilgiler/",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "İkamet iznin varken adresin değişirse gerekli belgeleri 20 iş günü içinde bildirmelisin.",
+      "en": "If you move while holding a residence permit, report the change with the required documents within 20 working days.",
+      "fa": "اگر در زمان اعتبار اقامت خانه‌ات را عوض کنی، باید تغییر آدرس را با مدارک لازم ظرف ۲۰ روز کاری اعلام کنی.",
+      "ar": "إذا غيّرت عنوانك أثناء سريان الإقامة فعليك إبلاغ الجهات المختصة بالوثائق اللازمة خلال 20 يوم عمل."
+    }
+  },
+  {
+    "id": "deposit",
+    "category": "rights",
+    "audience": "all",
+    "source": "Türk Borçlar Kanunu · 342",
+    "url": "https://mevzuat.adalet.gov.tr/mevzuat/103273?query=6098",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Konut kiralarken kararlaştırılan depozito üç aylık kirayı aşamaz.",
+      "en": "When renting a home, an agreed security deposit cannot exceed three months' rent.",
+      "fa": "اگر خانه اجاره کنی، ودیعه تعیین‌شده در قرارداد نباید بیشتر از سه ماه اجاره باشد.",
+      "ar": "عند استئجار منزل لا يجوز أن يتجاوز مبلغ الضمان المتفق عليه إيجار ثلاثة أشهر."
+    }
+  },
+  {
+    "id": "certificate",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yok-ogrenci-belgesi-sorgulama",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Öğrenci belgeni e-Devlet üzerinden sorgulayabilirsin.",
+      "en": "You can access your student certificate through e-Devlet.",
+      "fa": "می‌توانی گواهی دانشجویی‌ات را از طریق e-Devlet دریافت کنی.",
+      "ar": "يمكنك الاستعلام عن شهادة الطالب عبر e-Devlet."
+    }
+  },
+  {
+    "id": "mhrs",
+    "category": "health",
+    "audience": "all",
+    "source": "MHRS · Sağlık Bakanlığı",
+    "url": "https://mhrs.gov.tr/",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Hastane muayene randevusu için MHRS veya ALO 182'yi kullanabilirsin.",
+      "en": "You can use MHRS or call 182 to request a hospital appointment.",
+      "fa": "برای گرفتن نوبت معاینه بیمارستان می‌توانی از MHRS یا شماره ۱۸۲ استفاده کنی.",
+      "ar": "يمكنك طلب موعد للفحص في المستشفى عبر MHRS أو الاتصال بالرقم 182."
+    }
+  },
+  {
+    "id": "emergency",
+    "category": "health",
+    "audience": "all",
+    "source": "112 Acil Çağrı Merkezi",
+    "url": "https://www.112.gov.tr/112-acm-projesi",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Türkiye'de acil durumda tek numara 112'yi arayabilirsin.",
+      "en": "In an emergency in Türkiye, you can call the single emergency number 112.",
+      "fa": "اگر در ترکیه با وضعیت اضطراری روبه‌رو شدی، با شماره واحد ۱۱۲ تماس بگیر.",
+      "ar": "في حالات الطوارئ في تركيا اتصل بالرقم الموحد 112."
+    }
+  },
+  {
+    "id": "transcript",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yuksekogretim-kurulu-transkript-belgesi-sorgulama",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Transkript kaydını e-Devlet'te kontrol edebilirsin.",
+      "en": "You can check your transcript through e-Devlet.",
+      "fa": "می‌توانی سوابق ریزنمرات دانشگاهی‌ات را در e-Devlet بررسی کنی.",
+      "ar": "يمكنك التحقق من كشف درجاتك الجامعي عبر e-Devlet."
+    }
+  },
+  {
+    "id": "address-certificate",
+    "category": "residence",
+    "audience": "all",
+    "source": "Nüfus ve Vatandaşlık İşleri · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/nvi-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Yerleşim yeri belgeni e-Devlet üzerinden sorgulayabilirsin. Bu hizmet adres değişikliği başvurusu değildir.",
+      "en": "You can check your registered address certificate on e-Devlet. This service does not change your address.",
+      "fa": "می‌توانی گواهی آدرس ثبت‌شده را از e-Devlet دریافت کنی؛ این خدمت برای تغییر آدرس نیست.",
+      "ar": "يمكنك الاستعلام عن وثيقة عنوانك المسجل عبر e-Devlet؛ هذه الخدمة ليست لتغيير العنوان."
+    }
+  },
+  {
+    "id": "graduate-certificate",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yuksekogretim-mezun-belgesi-sorgulama",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Mezuniyet belgeni YÖK'ün e-Devlet hizmetinden sorgulayabilirsin.",
+      "en": "You can check your higher-education graduation certificate via YÖK's e-Devlet service.",
+      "fa": "می‌توانی گواهی فارغ‌التحصیلی دانشگاهی را از خدمت YÖK در e-Devlet بررسی کنی.",
+      "ar": "يمكنك الاستعلام عن وثيقة تخرجك الجامعية عبر خدمة YÖK في e-Devlet."
+    }
+  },
+  {
+    "id": "criminal-record",
+    "category": "rights",
+    "audience": "all",
+    "source": "Adalet Bakanlığı · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/adli-sicil-kaydi",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Staj veya iş başvurusu için istenen adli sicil kaydını e-Devlet'ten sorgulayabilirsin.",
+      "en": "If an internship or job application requires a criminal record document, you can access the official e-Devlet service.",
+      "fa": "اگر برای کارآموزی یا استخدام گواهی سوءپیشینه لازم داری، می‌توانی از خدمت رسمی e-Devlet استفاده کنی.",
+      "ar": "إذا طُلب منك سجل عدلي للتدريب أو العمل، يمكنك استخدام الخدمة الرسمية عبر e-Devlet."
+    }
+  },
+  {
+    "id": "mobile-lines",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/mobil-hat-sorgulama",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Adına kayıtlı mobil hatları e-Devlet'teki Mobil Hat Sorgulama hizmetinden kontrol edebilirsin.",
+      "en": "Use the Mobile Line Inquiry service on e-Devlet to check lines registered in your name.",
+      "fa": "از بخش Mobil Hat Sorgulama در e-Devlet می‌توانی سیم‌کارت‌های ثبت‌شده به نام خود را بررسی کنی.",
+      "ar": "يمكنك التحقق من خطوط الهاتف المسجلة باسمك عبر خدمة الاستعلام عن الخطوط المحمولة في e-Devlet."
+    }
+  },
+  {
+    "id": "consumer-application",
+    "category": "rights",
+    "audience": "all",
+    "source": "Ticaret Bakanlığı · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/tuketici-sikayeti-uygulamasi",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Tüketici hakem heyetine e-Devlet üzerinden başvuru yapılabilir. Güncel yetki ve başvuru şartlarını kontrol et.",
+      "en": "You can apply to a consumer arbitration committee through e-Devlet; check the current jurisdiction and application requirements.",
+      "fa": "می‌توانی از طریق e-Devlet به هیئت حل اختلاف مصرف‌کنندگان درخواست بدهی؛ شرایط و حدود صلاحیت فعلی را بررسی کن.",
+      "ar": "يمكنك تقديم طلب إلى لجنة تحكيم المستهلك عبر e-Devlet؛ تحقق من شروط الاختصاص والتقديم الحالية."
+    }
+  }
+]
