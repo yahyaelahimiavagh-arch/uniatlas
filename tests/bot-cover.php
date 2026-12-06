@@ -5,7 +5,9 @@ function expect($ok,string $name):void{if(!$ok)throw new RuntimeException('FAIL 
 $x=['id'=>'certificate','category'=>'universities','translations'=>['fa'=>'متن','tr'=>'Metin','en'=>'Text','ar'=>'نص']];
 foreach(['fa','tr','en','ar'] as $l)expect(uaCoverMeta([$x],$l,'fact')['title']!==$x['translations'][$l],'short specific title '.$l);
 expect(uaCoverMeta([$x+['priority'=>'urgent']], 'fa','notice')['variant']==='urgent','urgent badge');
-expect(uaCoverMeta([$x,$x],'en','notice')['more']===' + 1 more','multi-notice cover count');
+expect(uaCoverMeta([$x,$x],'en','notice')['more']==='','no duplicate count on artwork');
+expect(uaCoverMeta([['id'=>'mobile-lines','category'=>'rights','translations'=>['fa'=>'خطوط']]],'fa','fact')['motif']==='sim','SIM illustration overrides generic rights category');
+expect(uaCoverMeta([['id'=>'mobile-lines','translations'=>['fa'=>'خطوط']]],'fa','fact')['title']==='چه سیم‌کارت‌هایی به نام شماست؟','meaningful Persian headline');
 expect(uaCoverVisual('سلام',true)!=='سلام'&&str_contains(uaCoverVisual('شماره ۱۲۳',true),'۱۲۳'),'RTL joining and numeric order');
 expect(uaCoverCaptionFits('<b>'.str_repeat('آ',1024).'</b>'),'Persian character limit');
 expect(!uaCoverCaptionFits(str_repeat('😀',513)),'emoji UTF-16 limit');
@@ -30,8 +32,8 @@ if(function_exists('imagettftext')&&uaCoverFont(true)!==null&&class_exists('CURL
 }else echo "SKIP real JPEG: requires GD/FreeType, DejaVu Sans and curl\n";
 
 if(class_exists('CURLStringFile')){
-    $sent=[];$meta=uaCoverMeta([$x],'fa','fact');$jpeg=uaCoverBundled($meta);
+    $sent=[];$records=json_decode(file_get_contents(__DIR__.'/../data/student-facts.json'),true,512,JSON_THROW_ON_ERROR);$real=array_values(array_filter($records,fn($a)=>$a['id']==='certificate'))[0];$meta=uaCoverMeta([$real],'fa','fact');$jpeg=uaCoverBundled($meta);
     expect(is_string($jpeg)&&strlen($jpeg)>1000,'packed Persian JPEG is available without GD or host fonts');
-    uaCoverSend($p,[$x],'fa','fact',$send);
+    uaCoverSend($p,[$real],'fa','fact',$send);
     expect(count($sent)===1&&$sent[0][0]==='sendPhoto'&&$sent[0][1]['photo'] instanceof CURLStringFile&&$sent[0][1]['photo']->data===$jpeg&&$sent[0][1]['caption']===$p['text']&&$sent[0][1]['reply_markup']===$p['reply_markup'],'packed JPEG upload uses memory and preserves caption and buttons');
 }
