@@ -306,11 +306,96 @@ function uaFactCommand(array $m,string $text,string $locale,bool $private): bool
     if($result!=='sent')uaFactDiagnostic($m,$result==='already_attempted'?'UniAtlas: today has already been attempted.':'UniAtlas: no current verified fact.');
     return true;
 }
+
+function uaNoticeSettings(string $root): ?array {
+    $fact=uaManagedFactConfig($root);if(!$fact)return null;
+    $file=$root.'/telegram-notices-settings.json';
+    if(!file_exists($file))return ['chat_id'=>$fact['chat_id'],'thread_id'=>null,'locale'=>$fact['locale'],'audience'=>$fact['audience'],'send_at'=>'10:15','manual_enabled'=>false,'daily_enabled'=>false];
+    $raw=file_get_contents($file,false,null,0,8193);if(!is_string($raw)||strlen($raw)>8192)throw new RuntimeException('Invalid notice settings');
+    $s=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+    if(!is_array($s)||($s['test_only']??null)!==true||($s['chat_id']??null)!==$fact['chat_id']||!is_int($s['thread_id']??null)||$s['thread_id']<1||$s['thread_id']===$fact['thread_id']||!in_array($s['locale']??null,['tr','en','fa','ar'],true)||!in_array($s['audience']??null,['all','local','international'],true)||!is_string($s['send_at']??null)||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$s['send_at'])||!is_bool($s['manual_enabled']??null)||!is_bool($s['daily_enabled']??null))throw new RuntimeException('Invalid notice settings');
+    return $s;
+}
+function uaNoticeDate($s): bool {
+    if(!is_string($s)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$s))return false;
+    [$y,$m,$d]=array_map('intval',explode('-',$s));return checkdate($m,$d,$y);
+}
+function uaNoticeItems(string $locale,string $audience,string $day): array {
+    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
+    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_OFFICIAL_NOTICES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Notice feed unavailable');
+    $d=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
+    if(!is_array($d)||!uaNoticeDate($d['checked']??null)||!is_array($d['items']??null)||!uaNoticeDate($day))throw new RuntimeException('Invalid notice feed');
+    if($d['checked']>$day||strtotime($day.'T00:00:00Z')-strtotime($d['checked'].'T00:00:00Z')>172800)return [];
+    $items=[];$seen=[];
+    foreach($d['items'] as $x){
+        if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,100}$/D',$x['id'])||!uaNoticeDate($x['published']??null)||!uaNoticeDate($x['until']??null)||$x['published']>$d['checked']||$x['until']<$day||$x['until']<$x['published'])continue;
+        if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
+        if(!is_string($x['url']??null)||!filter_var($x['url'],FILTER_VALIDATE_URL)||!preg_match('~^https://(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:/|$)~iD',$x['url'])||!is_string($x['source']??null)||trim($x['source'])===''||strlen($x['source'])>240||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])===''||strlen($x['translations'][$locale])>1800)continue;
+        $urlKey=hash('sha256',strtolower(rtrim(explode('#',$x['url'],2)[0],'/')));
+        $key=hash('sha256',$x['id']);if(isset($seen[$key])||isset($seen[$urlKey]))continue;$seen[$key]=true;$seen[$urlKey]=true;
+        $x['checked']=$d['checked'];$x['key']=$key;$x['url_key']=$urlKey;$items[]=$x;
+    }
+    usort($items,static fn($a,$b)=>strcmp($b['published'],$a['published'])?:strcmp($a['id'],$b['id']));return array_slice($items,0,8);
+}
+
+
+function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): array {
+    $t=['fa'=>['اطلاعیه‌های رسمی','تاریخ انتشار','آخرین بررسی منابع','منبع رسمی','ورود به UniAtlas'],'tr'=>['Resmî duyurular','Yayın tarihi','Son kaynak kontrolü','Resmî kaynak','UniAtlas’ı aç'],'en'=>['Official notices','Published','Sources checked','Official source','Open UniAtlas'],'ar'=>['الإعلانات الرسمية','تاريخ النشر','آخر فحص للمصادر','المصدر الرسمي','افتح UniAtlas']][$locale];
+    $h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $text='✦ <b>UNIATLAS</b> | <i>Student Guide</i>'."\n\n".'📢 <b>'.$h($t[0]).'</b>';
+    $rows=[];foreach($items as $i=>$x){$text.="\n\n".'<b>'.($i+1).'. '.$h($x['translations'][$locale]).'</b>'."\n".'🏛 '.$h($x['source'])."\n".'📅 '.$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
+    $text.="\n\n".$h($t[2]).': <code>'.$h($items[0]['checked'])."</code>\n#UniAtlas";
+    if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[4],'url'=>$url,'style'=>'primary']];
+    $p=['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
+    if($thread!==null)$p['message_thread_id']=$thread;return $p;
+}
+function uaNoticeDeliver(array $c,string $day,callable $send): string {
+    global $privateRoot;
+    $items=uaNoticeItems($c['locale'],$c['audience'],$day);if(!$items)return 'no_valid_notice';
+    $path=$privateRoot.'/telegram-notices-delivery.json';$f=fopen($path,'c+');if(!$f)throw new RuntimeException('Notice state unavailable');
+    try{
+        if(!flock($f,LOCK_EX))throw new RuntimeException('Notice lock unavailable');
+        rewind($f);$raw=stream_get_contents($f,262145);if(!is_string($raw)||strlen($raw)>262144)throw new RuntimeException('Notice state invalid');
+        $state=$raw===''?[]:json_decode($raw,true,512,JSON_THROW_ON_ERROR);if(!is_array($state))throw new RuntimeException('Notice state invalid');
+        $key=(string)$c['chat_id'].':'.$c['thread_id'];$dest=$state[$key]??['day'=>'','attempts'=>[]];if(!is_array($dest)||!is_string($dest['day']??null)||!is_array($dest['attempts']??null))throw new RuntimeException('Notice destination state invalid');
+        if($dest['day']!==''&&!uaNoticeDate($dest['day']))throw new RuntimeException('Notice day invalid');
+        if($dest['day']>=$day)return 'notice_already_attempted';
+        $cut=(new DateTimeImmutable($day,new DateTimeZone('UTC')))->modify('-90 days')->format('Y-m-d');
+        foreach($dest['attempts'] as $k=>$d){if(!preg_match('/^[a-f0-9]{64}$/D',(string)$k)||!uaNoticeDate($d))throw new RuntimeException('Notice attempt invalid');if($d<$cut)unset($dest['attempts'][$k]);}
+        $new=array_values(array_filter($items,static fn($x)=>!isset($dest['attempts'][$x['key']])&&!isset($dest['attempts'][$x['url_key']])));
+        if(!$new)return 'no_new_notice';
+        // Single bounded digest. Remaining notices stay eligible on later days.
+        $new=array_slice($new,0,2);$dest['day']=$day;foreach($new as $x){$dest['attempts'][$x['key']]=$day;$dest['attempts'][$x['url_key']]=$day;}
+        $state[$key]=$dest;$json=json_encode($state,JSON_THROW_ON_ERROR);
+        if(strlen($json)>262144)throw new RuntimeException('Notice state too large');
+        rewind($f);if(!ftruncate($f,0)||fwrite($f,$json)!==strlen($json)||!fflush($f))throw new RuntimeException('Notice state write failed');
+        if(function_exists('fsync')&&!fsync($f))throw new RuntimeException('Notice state sync failed');
+        $send('sendMessage',uaNoticePayload($new,$c['locale'],$c['chat_id'],$c['thread_id']));return 'notice_sent';
+    }finally{flock($f,LOCK_UN);fclose($f);}
+}
+function uaNoticeCommand(array $m,string $text,string $locale,bool $private): bool {
+    if(!preg_match('/^\/(uanoticepreview|uanotice)(?:@\w+)?(?:\s+(fa|tr|en|ar))?\s*$/D',$text,$match))return false;
+    $cmd=$match[1];$locale=$match[2]??$locale;
+    if($cmd==='uanoticepreview'){if(!$private)return true;$items=uaNoticeItems($locale,'all',uaFactDay());if($items)telegram('sendMessage',uaNoticePayload(array_slice($items,0,2),$locale,(int)$m['chat']['id'],null));else uaFactDiagnostic($m,'UniAtlas: no fresh official notice.');return true;}
+    if($private||!uaFactAdmin($m))return true;
+    global $privateRoot;$c=uaNoticeSettings($privateRoot);
+    if(!$c||!$c['manual_enabled']||$c['chat_id']!==$m['chat']['id']||$c['thread_id']===null||$c['thread_id']!==uaFactThread($m))return true;
+    $result=uaNoticeDeliver($c,uaFactDay(),'telegram');if($result!=='notice_sent')uaFactDiagnostic($m,'UniAtlas: '.$result);return true;
+}
+function uaNoticeCron(): string {
+    global $privateRoot;$c=uaNoticeSettings($privateRoot);if(!$c||!$c['daily_enabled']||$c['thread_id']===null)return 'notices_disabled';
+    $now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');if($now<$c['send_at'])return 'notices_not_due';
+    return uaNoticeDeliver($c,uaFactDay(),'telegram');
+}
+
 if($cli){
-    try{$c=uaFactConfig();if(!$c||!$c['daily_enabled']){echo "disabled\n";exit(0);}
-        if($c['managed']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');if($now<$c['send_at']){echo "not_due\n";exit(0);}}
-        $result=uaFactDeliver($c,uaFactDay(),'telegram');echo $result."\n";exit(0);
-    }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");exit(1);}
+    $failed=false;
+    try{$c=uaFactConfig();$result='disabled';
+        if($c&&$c['daily_enabled']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');$result=$c['managed']&&$now<$c['send_at']?'not_due':uaFactDeliver($c,uaFactDay(),'telegram');}
+        echo $result."\n";
+    }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");$failed=true;}
+    try{echo uaNoticeCron()."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas notice delivery failed; inspect settings and state.\n");$failed=true;}
+    exit($failed?1:0);
 }
 
 try{
@@ -319,6 +404,7 @@ try{
         if(!is_string($text)||!isset($m['chat']['id']))exit;
         $private=($m['chat']['type']??'')==='private';$chat=(int)$m['chat']['id'];
         $preferred=lang(explode('-',$m['from']['language_code']??'tr')[0]);
+        if(uaNoticeCommand($m,$text,$preferred,$private))exit;
         if(uaFactCommand($m,$text,$preferred,$private))exit;
         if(preg_match('/^\/(start|menu)(?:@\w+)?(?:\s|$)/',$text)){sendMenu($chat,$preferred,$private);exit;}
         if(preg_match('/^\/(toolkit|forms|metro|universities|latest)(?:@\w+)?(?:\s|$)/',$text,$cmd)){

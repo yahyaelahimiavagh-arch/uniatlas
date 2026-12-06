@@ -30,3 +30,6 @@ Private /uafactpreview fa is repeatable and does not consume daily delivery. Pos
 
 ## Studio controls (alpha.29)
 Open admin.php#telegram-bot, authenticate, verify the displayed test destination, select language, audience and time, and save with password confirmation. The private legacy destination is immutable in this panel. Daily enablement requires an explicit checkbox and a separate Hostinger PHP CLI cron every five minutes. The panel shows the actual path; verify PHP binary. Existing daily attempt lock is unchanged. No live send on save. Other message types not yet implemented.
+
+## Official notice digest (alpha.30)
+Create a separate topic in the same test group and run /uatestid there. Copy its topic ID to admin.php#telegram-notices; confirm password and destination. Keep scheduled notices off until testing /uanoticepreview fa privately and /uanotice as admin in the intended topic. Then enable scheduled notices. Existing --daily-fact cron also runs the notice job independently; no new cron. Outputs notices_disabled, notices_not_due, no_valid_notice, no_new_notice, notice_already_attempted or notice_sent. Feed freshness is bounded to two days. Both jobs preserve separate delivery state. No real group retargeting.
