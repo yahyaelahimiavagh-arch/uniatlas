@@ -1,23 +1,23 @@
-name: Build semantic editorial covers
+name: Build branded editorial covers
 on:
   push:
-    branches: [feature/semantic-covers-042]
+    branches: [feature/editorial-refinement-043]
     paths: [.github/workflows/build-portable-covers.yml]
 permissions:
   contents: write
 jobs:
   build:
-    if: github.ref == 'refs/heads/feature/semantic-covers-042' && github.repository == 'yahyaelahimiavagh-arch/uniatlas'
+    if: github.ref == 'refs/heads/feature/editorial-refinement-043' && github.repository == 'yahyaelahimiavagh-arch/uniatlas'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feature/semantic-covers-042
+          ref: feature/editorial-refinement-043
       - name: Install multilingual build renderer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y python3-pil fonts-noto-core fonts-dejavu-core
+          sudo apt-get install -y python3-pil python3-cairosvg fonts-noto-core fonts-dejavu-core
           /usr/bin/python3 -c 'from PIL import features; assert features.check_feature("raqm")'
           curl -fL --retry 2 --max-time 30 https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/fonts/ttf/Vazirmatn-Bold.ttf -o /tmp/Vazirmatn-Bold.ttf || true
           if test -s /tmp/Vazirmatn-Bold.ttf; then echo 'UA_RTL_FONT=/tmp/Vazirmatn-Bold.ttf' >> "$GITHUB_ENV"; fi
@@ -31,5 +31,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- public/assets/cover-packs public/assets/covers deploy/manifest.json
           git diff --cached --quiet && exit 0
-          git commit -m "Build semantic editorial cover packs"
-          git push origin HEAD:refs/heads/feature/semantic-covers-042
+          git commit -m "Build branded editorial cover packs"
+          git push origin HEAD:refs/heads/feature/editorial-refinement-043
