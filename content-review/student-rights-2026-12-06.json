@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "status": "review",
+  "articles": [
+    {
+      "slug": "student-work-permit",
+      "category_id": "career",
+      "audience": "international",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": "UİGM değerlendirme kriterleri B/9; 6458 m.41",
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Yabancı öğrenciler ne zaman çalışabilir?",
+          "summary": "Ön lisans ve lisans öğrencileri ilk yıldan sonra kısmi süreli çalışabilir.",
+          "body": "Örgün ön lisans ve lisans öğrencileri ilk öğrenim yılını tamamladıktan sonra çalışma izniyle kısmi süreli çalışabilir. Örgün lisansüstü öğrenciler için bu iki sınırlama uygulanmaz. Öğrencilik YÖK kayıtlarına göre değerlendirilir. Ev hizmetleri ve öğrencinin durumuna uygun olmayan eğlence işleri olumsuz değerlendirilir. Çalışma izni olmadan işe başlanmamalıdır.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "When can international students work?",
+          "summary": "Full-time-enrolled associate and bachelor students may work part-time after their first year.",
+          "body": "After completing their first academic year, students enrolled in formal associate or bachelor programs may work part-time with a work permit. These two restrictions do not apply to students in formal postgraduate programs. Student status is determined using YÖK records. Applications for domestic services and unsuitable entertainment jobs are assessed negatively. Do not start employment without the required permit.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "دانشجویان خارجی از چه زمانی می‌توانند کار کنند؟",
+          "summary": "دانشجویان حضوری کاردانی و کارشناسی پس از سال اول می‌توانند پاره‌وقت کار کنند.",
+          "body": "دانشجویان دوره‌های حضوری کاردانی و کارشناسی پس از تکمیل سال اول تحصیل، با دریافت اجازه کار می‌توانند پاره‌وقت کار کنند. این دو محدودیت برای دانشجویان تحصیلات تکمیلی حضوری اعمال نمی‌شود. وضعیت دانشجویی بر اساس اطلاعات YÖK بررسی می‌شود. درخواست کار در خدمات خانگی و مشاغل نامتناسب در بخش سرگرمی ارزیابی منفی می‌شود. بدون مجوز لازم کار را آغاز نکنید.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "متى يمكن للطلاب الأجانب العمل؟",
+          "summary": "يمكن لطلاب الدبلوم الجامعي والبكالوريوس النظاميين العمل بدوام جزئي بعد السنة الأولى.",
+          "body": "يمكن لطلاب الدبلوم الجامعي والبكالوريوس في التعليم النظامي العمل بدوام جزئي بعد إتمام السنة الدراسية الأولى والحصول على تصريح عمل. لا ينطبق هذان القيدان على طلاب الدراسات العليا النظاميين. تُقيّم صفة الطالب وفق سجلات YÖK. تُقيّم طلبات العمل في الخدمات المنزلية وأعمال الترفيه غير المناسبة للطالب سلباً. لا تبدأ العمل دون التصريح اللازم.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "UİGM — Yabancı öğrenciler (B/9)",
+          "url": "https://csgb.gov.tr/uigm/calisma-izni/calisma-izni-degerlendirme-kriterleri/",
+          "verified_at": null
+        },
+        {
+          "name": "Göç İdaresi — Çalışma izni",
+          "url": "https://www.goc.gov.tr/calisma-izni-sss",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "work-permit-residence-criteria-2026",
+      "category_id": "career",
+      "audience": "international",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": "UİGM A/4.1–4.3; 03.08.2026",
+      "research_date": "2026-12-06",
+      "effective_date": "2026-08-03",
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Çalışma izninde son üç yıl kuralı",
+          "summary": "3 Ağustos 2026 itibarıyla son üç yılda en az bir yıl yasal kalış istisnası.",
+          "body": "Son üç yılda çalışma izni, ikamet izni veya uluslararası koruma kapsamında en az bir yıl yasal kalışı olan yabancıların yurt içi başvurularında istihdam ve mali yeterlilik kriterlerinin uygulanmaması esastır. Aynı işyerinde bu kapsamdaki en fazla üç yabancı için geçerlidir. Yabancı çalışan sayısının Türk çalışan sayısını aşmaması esastır; dördüncü ve sonraki başvurularda ilgili kriterler uygulanır. Bu kural İran vatandaşlarına özgü değildir; ücret, öğrencilik ve diğer şartlar devam eder, izin garantisi değildir.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "The three-year lookback rule for work permits",
+          "summary": "From 3 August 2026, at least one year of lawful stay within the preceding three years may qualify.",
+          "body": "Domestic applications for people with at least one year of lawful stay within the last three years under a work permit, residence permit or international protection are generally exempt from employment-count and financial-adequacy criteria for up to three qualifying foreigners at a workplace. Foreign workers should not outnumber Turkish workers; the fourth and later applicants face the relevant criteria. This is not Iran-specific. Wage, student-status and other conditions remain; approval is not guaranteed.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "قانون سه سال اخیر برای اجازه کار",
+          "summary": "از ۳ اوت ۲۰۲۶، حداقل یک سال حضور قانونی در سه سال اخیر می‌تواند مشمول استثنا شود.",
+          "body": "در درخواست داخلی اتباع خارجی با حداقل یک سال حضور قانونی در سه سال گذشته تحت اجازه کار، اقامت یا حمایت بین‌المللی، اصل بر اعمال نشدن معیارهای تعداد کارکنان و توان مالی برای حداکثر سه نیروی خارجی واجد شرایط در یک محل کار است. تعداد کارکنان خارجی اصولاً نباید از کارکنان ترک بیشتر باشد؛ برای نفر چهارم به بعد معیارهای مربوط اعمال می‌شود. این قانون ویژه ایرانیان نیست. شرایط دستمزد، دانشجویی و سایر الزامات برقرارند و صدور مجوز تضمین نمی‌شود.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "قاعدة السنوات الثلاث الأخيرة لتصريح العمل",
+          "summary": "من 3 أغسطس 2026، قد تكفي سنة واحدة من الإقامة القانونية خلال السنوات الثلاث السابقة للاستثناء.",
+          "body": "في الطلبات الداخلية لمن أقاموا قانونياً سنة على الأقل خلال السنوات الثلاث السابقة بتصريح عمل أو إقامة أو حماية دولية، الأصل عدم تطبيق معايير عدد العاملين والملاءة المالية لما يصل إلى ثلاثة أجانب مستوفين للشروط في مكان العمل. الأصل ألا يزيد عدد العمال الأجانب على الأتراك؛ وتطبق المعايير المعنية من العامل الرابع فصاعداً. لا يقتصر الحكم على الإيرانيين، وتبقى شروط الأجر والدراسة وغيرها، ولا يضمن الموافقة.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "UİGM — İstihdam ve mali yeterlilik kriteri istisnası",
+          "url": "https://csgb.gov.tr/uigm/calisma-izni/calisma-izni-degerlendirme-kriterleri/",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "employer-work-permit-application",
+      "category_id": "career",
+      "audience": "international",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": "UİGM Başvuru Türleri; Çalışma İzni SSS, soru 46",
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "İşveren çalışma iznine nasıl başvurur?",
+          "summary": "İşverene bağlı izin için yetkili işveren e-İzin sistemini kullanır.",
+          "body": "Yurt içi başvurusu için Bakanlığın genel kuralı en az altı ay süreli ve halen geçerli ikamet iznidir. İşyerinin yetkili temsilcisi e-İzin üzerinden işveren adına başvurur. Geçerli izin veya gerekli muafiyet olmadan çalışmaya başlanamaz. Yurt içi başvuruya uygun olmayanlar yurt dışı prosedürünü incelemelidir.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "How does an employer apply for a work permit?",
+          "summary": "An authorized employer representative uses e-İzin for employer-linked permits.",
+          "body": "For domestic applications the ministry's general rule is a still-valid residence permit issued for at least six months. An authorized workplace representative applies through e-İzin. Employment must not begin without the required permit or exemption. If not eligible for a domestic application, consult the overseas procedure.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "کارفرما چگونه برای اجازه کار درخواست می‌دهد؟",
+          "summary": "نماینده مجاز کارفرما از سامانه e-İzin استفاده می‌کند.",
+          "body": "قاعده عمومی وزارت کار برای درخواست داخلی، داشتن اجازه اقامتِ صادرشده برای حداقل شش ماه است که هنوز اعتبار داشته باشد. نماینده مجاز محل کار از طریق e-İzin درخواست ثبت می‌کند. بدون اجازه کار یا معافیت لازم نباید کار آغاز شود. اگر شرایط درخواست داخلی فراهم نیست، روش درخواست از خارج ترکیه بررسی شود.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "كيف يقدم صاحب العمل طلب تصريح العمل؟",
+          "summary": "يستخدم ممثل صاحب العمل المخول نظام e-İzin.",
+          "body": "القاعدة العامة للطلبات الداخلية هي وجود تصريح إقامة صادر لمدة ستة أشهر على الأقل ولا يزال سارياً. يقدم ممثل المنشأة المخول الطلب عبر e-İzin. لا يجوز بدء العمل قبل الحصول على التصريح أو الإعفاء اللازم. عند عدم الأهلية للطلب الداخلي، راجع إجراءات الطلب من الخارج.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "UİGM — Başvuru türleri",
+          "url": "https://csgb.gov.tr/uigm/calisma-izni/basvuru-turleri/",
+          "verified_at": null
+        },
+        {
+          "name": "UİGM — Çalışma izni SSS",
+          "url": "https://www.csgb.gov.tr/sikca-sorulan-sorular/uluslararasi-%C4%B1sgucu-genel-mudurlugu/calisma-%C4%B1zni",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "residence-renewal-window",
+      "category_id": "residence",
+      "audience": "international",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": "Göç İdaresi — İkamet Genel Bilgiler",
+      "research_date": "2026-12-06",
+      "effective_date": null,
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "İkamet izni ne zaman uzatılır?",
+          "summary": "Uzatma başvurusu son 60 gün içinde, izin bitmeden yapılır.",
+          "body": "İkamet izni uzatma başvuruları bitiş tarihinden 60 gün önce başlayarak izin süresi dolmadan e-İkamet üzerinden yapılır. Kendi ikamet türünüze ilişkin güncel belge listesini kontrol edin. Başvuru sürelerini karıştırmayın; öğrenci statüsündeki değişiklikler için Göç İdaresine danışın.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "When should a residence permit be renewed?",
+          "summary": "Apply during the final 60 days, before expiration.",
+          "body": "The renewal window starts 60 days before the residence permit expires. Submit through e-İkamet before expiry. Check the current document list for your permit type. Consult Migration Management if your student status changes.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "چه زمانی باید اقامت را تمدید کرد؟",
+          "summary": "در ۶۰ روز پایانی و پیش از انقضای اقامت اقدام کنید.",
+          "body": "بازه درخواست تمدید از ۶۰ روز پیش از انقضای اجازه اقامت شروع می‌شود. قبل از انقضا از طریق e-İkamet درخواست دهید. فهرست به‌روز مدارک نوع اقامت خود را بررسی کنید. در صورت تغییر وضعیت دانشجویی با اداره مهاجرت مشورت کنید.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "متى يجب تجديد تصريح الإقامة؟",
+          "summary": "قدم الطلب خلال الستين يوماً الأخيرة وقبل انتهاء التصريح.",
+          "body": "تبدأ فترة التجديد قبل انتهاء تصريح الإقامة بستين يوماً. قدم الطلب عبر e-İkamet قبل انتهاء الصلاحية. تحقق من قائمة الوثائق الحالية لنوع إقامتك، واستشر إدارة الهجرة عند تغير وضعك الدراسي.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "Göç İdaresi — İkamet Genel Bilgiler",
+          "url": "https://www.goc.gov.tr/ikamet-genel-bilgiler/",
+          "verified_at": null
+        },
+        {
+          "name": "e-İkamet",
+          "url": "https://e-ikamet.goc.gov.tr/",
+          "verified_at": null
+        }
+      ]
+    },
+    {
+      "slug": "work-exemption-portal-2026",
+      "category_id": "career",
+      "audience": "international",
+      "status": "review",
+      "source_type": "official_editorial_summary",
+      "legal_reference": "UİGM duyuru 17.09.2026",
+      "research_date": "2026-12-06",
+      "effective_date": "2026-09-17",
+      "review_due_at": null,
+      "review_interval_recommended_days": 30,
+      "translations": {
+        "tr": {
+          "title": "Çalışma izni muafiyeti için yeni sistem",
+          "summary": "17 Eylül 2026 itibarıyla yeni muafiyet başvuruları yeni portaldan yapılır.",
+          "body": "Yeni muafiyet başvuruları calismaizni.csgb.gov.tr üzerinden yapılır. 17 Eylül 2026 öncesinde yapılan başvurular eski e-Muafiyet sisteminde takip edilir. Başvuru yapmadan önce staj veya diğer faaliyetinizin muafiyet kapsamında olup olmadığını ve güncel belgeleri kontrol edin. Başvuru tek başına çalışma hakkı vermez.",
+          "review_status": "draft"
+        },
+        "en": {
+          "title": "New work permit exemption portal",
+          "summary": "New exemption applications use the new portal from 17 September 2026.",
+          "body": "Submit new exemption applications at calismaizni.csgb.gov.tr. Applications submitted before 17 September 2026 continue to be tracked in the previous e-Muafiyet system. Before applying, check whether your internship or other activity qualifies and review current documentation. An application alone does not grant work rights.",
+          "review_status": "draft"
+        },
+        "fa": {
+          "title": "سامانه جدید معافیت اجازه کار",
+          "summary": "از ۱۷ سپتامبر ۲۰۲۶ درخواست‌های جدید در سامانه جدید ثبت می‌شوند.",
+          "body": "درخواست جدید معافیت در calismaizni.csgb.gov.tr ثبت می‌شود. درخواست‌های قبل از ۱۷ سپتامبر ۲۰۲۶ در سامانه قبلی e-Muafiyet پیگیری می‌شوند. پیش از درخواست، شرایط شمول کارآموزی یا فعالیت خود و مدارک جاری را بررسی کنید. ثبت درخواست به‌تنهایی حق کار ایجاد نمی‌کند.",
+          "review_status": "draft"
+        },
+        "ar": {
+          "title": "البوابة الجديدة لإعفاء تصريح العمل",
+          "summary": "من 17 سبتمبر 2026 تُقدم طلبات الإعفاء الجديدة عبر البوابة الجديدة.",
+          "body": "قدم طلبات الإعفاء الجديدة عبر calismaizni.csgb.gov.tr. تستمر متابعة الطلبات المقدمة قبل 17 سبتمبر 2026 في نظام e-Muafiyet السابق. قبل التقديم، تحقق من أهلية التدريب أو النشاط للإعفاء والوثائق الحالية. لا يمنح مجرد تقديم الطلب حق العمل.",
+          "review_status": "draft"
+        }
+      },
+      "sources": [
+        {
+          "name": "UİGM — 17 Eylül 2026 duyurusu",
+          "url": "https://csgb.gov.tr/uigm/duyurular/17092026/",
+          "verified_at": null
+        },
+        {
+          "name": "Çalışma izni portalı",
+          "url": "https://calismaizni.csgb.gov.tr/",
+          "verified_at": null
+        }
+      ]
+    }
+  ]
+}
