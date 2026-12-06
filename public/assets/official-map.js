@@ -22,7 +22,7 @@ function mount(target,locale,data,bundle,onStation){
  const valid=Array.isArray(bundle?.points)&&bundle.width===1536&&bundle.height===973&&bundle.source===data.officialMap&&bundle.sha256==='f24774c851a16377d2c9ee0dce3f877c526a3bf15a29cd69d4240ff9e9a75a37';
  const points=valid?bundle.points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<1536&&p.y>=0&&p.y<973&&byId.has(p.line)&&[...byId.get(p.line).stations,...byId.get(p.line).branch].includes(p.station)):[];
  const total=data.lines.reduce((n,l)=>n+new Set([...l.stations,...l.branch]).size,0);
- let zoom=1,installed=false,loaded=false,filter='',groupType='',full=false,dragged=false,suppressUntil=0,prevDistance=0,prevMid=null;
+ let lastPinKey='',zoom=1,installed=false,loaded=false,filter='',groupType='',full=false,dragged=false,suppressUntil=0,prevDistance=0,prevMid=null;
  const box=E('section',undefined,'official-map-viewer'),title=E('h2',t[0]),tools=E('div',undefined,'om-tools'),status=E('p',undefined,'om-status'),help=E('p',t[7],'muted'),coverage=E('p',undefined,'muted');
  const view=E('div',undefined,'om-viewport');view.tabIndex=0;view.setAttribute('aria-label',t[0]);
  const stage=E('div',undefined,'om-stage'),img=E('img',undefined,'om-image'),overlay=E('div',undefined,'om-overlay');
@@ -39,6 +39,7 @@ function mount(target,locale,data,bundle,onStation){
  function currentTotal(){return data.lines.filter(l=>filter?l.id===filter:!groupType||l.type===groupType).reduce((n,l)=>n+new Set([...l.stations,...l.branch]).size,0)}
  function drawPins(){
    const pp=filtered();coverage.textContent=t[12]+': '+pp.length+' / '+currentTotal()+' · '+t[14];
+   const key=[filter,groupType,loaded,installed,stage.clientWidth>=1450,pp.length].join('|');if(key===lastPinKey)return;lastPinKey=key;
    overlay.replaceChildren();chooser.hidden=true;
    if(!loaded)return;
    if(!installed){status.textContent=t[9];return;}
