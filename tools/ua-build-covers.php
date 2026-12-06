@@ -22,30 +22,74 @@ function uaBuildCoverSet(string $root): array {
 }
 $set=uaBuildCoverSet($root);
 $dir=$root.'/public/assets/covers';
-$mp=$root.'/deploy/manifest.json';$manifest=json_decode(file_get_contents($mp),true,512,JSON_THROW_ON_ERROR);
-if(($argv[1]??'')==='--check'){
-    foreach($set as $key=>$meta){
-        $rel='public/assets/covers/'.$key.'.jpg';$p=$root.'/'.$rel;
-        if(!is_file($p)||filesize($p)<1000||filesize($p)>5000000)throw new RuntimeException('Missing cover: '.$key);
-        $size=getimagesize($p);if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG)throw new RuntimeException('Invalid JPEG: '.$key);
-        if(($manifest['files'][$rel]??'')!==hash_file('sha256',$p))throw new RuntimeException('Missing or invalid manifest hash: '.$key);
+$packed=$root.'/public/assets/cover-packs';
+$mp=$root.'/deploy/manifest.json';
+$manifest=json_decode(file_get_contents($mp),true,512,JSON_THROW_ON_ERROR);
+function uaCheckDeployLimits(string $root,array $manifest,string $mp): void {
+    $total=0;$files=$manifest['files']??[];
+    if(count($files)<1||count($files)>150||filesize($mp)>65536)throw new RuntimeException('Host deployment manifest exceeds original installer limits');
+    foreach($files as $rel=>$hash){
+        $p=$root.'/'.$rel;
+        if(!is_file($p)||filesize($p)>2097152||!hash_equals($hash,hash_file('sha256',$p)))throw new RuntimeException('Host deployment file invalid: '.$rel);
+        $total+=filesize($p);
     }
-    echo "Bundled JPEG check passed: ".count($set)." covers\n";exit;
+    if($total>20971520)throw new RuntimeException('Host deployment exceeds 20 MiB');
+    echo 'Host installer budget OK: '.count($files).' files; '.$total.' bytes; manifest '.filesize($mp)." bytes\n";
+}
+if(($argv[1]??'')==='--check'){
+    $index=json_decode(file_get_contents($packed.'/index.json'),true,512,JSON_THROW_ON_ERROR);
+    if(($index['version']??null)!==1||array_keys($index['items'])!==array_keys($set))throw new RuntimeException('Packed cover index differs from active content');
+    foreach($set as $key=>$meta){
+        $jpeg=uaCoverBundled($meta);
+        if($jpeg===null)throw new RuntimeException('Cannot load packed JPEG: '.$key);
+    }
+    uaCheckDeployLimits($root,$manifest,$mp);
+    echo "Packed JPEG check passed: ".count($set)." covers\n";exit;
 }
 if(($argv[1]??'')!=='--write')throw new RuntimeException('Use --write or --check');
 if(!is_dir($dir)&&!mkdir($dir,0755,true))throw new RuntimeException('Cannot create cover directory');
-$photos=[];
-$fetch=static function(int $id)use(&$photos){if(!array_key_exists($id,$photos))$photos[$id]=uaCoverFetch($id);return $photos[$id];};
-foreach($set as $key=>$meta){
-    $rel='public/assets/covers/'.$key.'.jpg';$p=$root.'/'.$rel;
-    $tmp=uaCoverRender($meta,$fetch);
-    if(!is_string($tmp)||!is_file($tmp))throw new RuntimeException('Cover generation failed: '.$key);
-    if(!rename($tmp,$p)){@unlink($tmp);throw new RuntimeException('Cover move failed');}
-    chmod($p,0644);$manifest['files'][$rel]=hash_file('sha256',$p);
-}
+if(!is_dir($packed)&&!mkdir($packed,0755,true))throw new RuntimeException('Cannot create pack directory');
+$photos=[];$fetch=static function(int $id)use(&$photos){if(!array_key_exists($id,$photos))$photos[$id]=uaCoverFetch($id);return $photos[$id];};
 foreach(array_keys($manifest['files']) as $rel){
-    if(preg_match('~^public/assets/covers/([a-f0-9]{64})\.jpg$~D',$rel,$m)&&!isset($set[$m[1]])){unset($manifest['files'][$rel]);if(is_file($root.'/'.$rel))unlink($root.'/'.$rel);}
+    if(str_starts_with($rel,'public/assets/covers/')||str_starts_with($rel,'public/assets/cover-packs/'))unset($manifest['files'][$rel]);
 }
+foreach(glob($packed.'/pack-*.json')?:[] as $old)unlink($old);
+$index=['version'=>1,'items'=>[]];$pack=[];$packBytes=2;$n=0;
+$flush=static function()use(&$pack,&$packBytes,&$n,&$manifest,$root){
+    if(!$pack)return;
+    $rel='public/assets/cover-packs/'.sprintf('pack-%03d.json',$n);
+    $body=json_encode($pack,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+    if(strlen($body)>1500000)throw new RuntimeException('Pack too large');
+    if(file_put_contents($root.'/'.$rel,$body)!==strlen($body))throw new RuntimeException('Pack write failed');
+    $manifest['files'][$rel]=hash('sha256',$body);
+    $n++;$pack=[];$packBytes=2;
+};
+foreach($set as $key=>$meta){
+    $p=$dir.'/'.$key.'.jpg';
+    if(!is_file($p)){
+        $tmp=uaCoverRender($meta,$fetch);
+        if(!is_string($tmp)||!is_file($tmp)||!rename($tmp,$p))throw new RuntimeException('Cover generation failed: '.$key);
+        chmod($p,0644);
+    }
+    $im=imagecreatefromjpeg($p);if(!$im)throw new RuntimeException('Invalid source JPEG');
+    $jpeg=null;
+    try{
+        // Keep the exact 1200x675 layout and typography. Reduce only encoding quality.
+        foreach([82,78,74,70,66,62,58,54,50,46,42,38,34,30] as $q){
+            ob_start();imagejpeg($im,null,$q);$candidate=ob_get_clean();
+            if(is_string($candidate)&&strlen($candidate)<=52000){$jpeg=$candidate;break;}
+        }
+    }finally{imagedestroy($im);}
+    if($jpeg===null)throw new RuntimeException('Image cannot fit package budget: '.$key);
+    $encoded=base64_encode($jpeg);$entryBytes=strlen($encoded)+strlen($key)+8;
+    if($packBytes+$entryBytes>1450000)$flush();
+    $pack[$key]=$encoded;$packBytes+=$entryBytes;
+    $index['items'][$key]=['pack'=>sprintf('pack-%03d.json',$n),'sha256'=>hash('sha256',$jpeg)];
+}
+$flush();
+$rel='public/assets/cover-packs/index.json';$body=json_encode($index,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+file_put_contents($root.'/'.$rel,$body);$manifest['files'][$rel]=hash('sha256',$body);
 foreach(['public/bot-cover.php','public/webhook.php','public/version.json'] as $rel)$manifest['files'][$rel]=hash_file('sha256',$root.'/'.$rel);
 file_put_contents($mp,json_encode($manifest,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)."\n");
-echo "Generated ".count($set)." ready-to-upload JPEGs; ".count(array_filter($photos,'is_string'))." of ".count($photos)." topic photo sources fetched.\n";
+uaCheckDeployLimits($root,$manifest,$mp);
+echo 'Packed '.count($set).' JPEGs into '.$n." bounded JSON files.\n";

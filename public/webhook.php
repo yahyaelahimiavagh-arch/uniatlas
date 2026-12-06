@@ -26,7 +26,7 @@ $update=[];if(!$cli){$raw=file_get_contents('php://input',false,null,0,1048576);
 function telegram(string $method,array $payload): mixed {
     global $token;
     $c=curl_init('https://api.telegram.org/bot'.$token.'/'.$method);
-    $multipart=isset($payload['photo'])&&$payload['photo'] instanceof CURLFile;
+    $multipart=isset($payload['photo'])&&($payload['photo'] instanceof CURLFile||$payload['photo'] instanceof CURLStringFile);
     if($multipart){$body=[];foreach($payload as $k=>$v)$body[$k]=is_array($v)||is_bool($v)?json_encode($v,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR):$v;}
     else $body=json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     curl_setopt_array($c,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$body,CURLOPT_HTTPHEADER=>$multipart?[]:['Content-Type: application/json'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>3,CURLOPT_TIMEOUT=>12]);
@@ -536,10 +536,10 @@ try{
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.40: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.41: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.40 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(function_exists('imagettftext')&&uaCoverFont(in_array($l,['fa','ar'],true))!==null?'available':'unavailable')]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.41 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(function_exists('imagettftext')&&uaCoverFont(in_array($l,['fa','ar'],true))!==null?'available':'unavailable')]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
