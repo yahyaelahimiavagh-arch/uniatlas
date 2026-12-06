@@ -20,6 +20,7 @@ try {
 } catch (Throwable $e) { http_response_code(503); exit; }
 if ($token==='' || (!$cli&&($secret===''||!hash_equals($secret,$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']??'')))) { if($cli){fwrite(STDERR,"Bot configuration unavailable\n");exit(2);}http_response_code(403);exit; }
 require $privateRoot.'/src/catalog.php';
+require __DIR__.'/guide-feed.php';
 $update=[];if(!$cli){$raw=file_get_contents('php://input',false,null,0,1048576);$update=json_decode($raw,true);if(!is_array($update)){http_response_code(400);exit;}}
 function telegram(string $method,array $payload): mixed {
     global $token;
@@ -53,6 +54,7 @@ function botNavRow(array &$rows,string $label,string $route,bool $private): void
     $b=botAppButton($label,$route,$private);if($b!==null)$rows[]=[$b];
 }
 function botPublished(string $locale,string $category=''): ?array {
+    $curated=uaPublicGuides($locale,$category);
     try{
         $db=uaDatabase();
         $sql="SELECT a.id,a.slug,a.category_id,a.audience,r.revision,r.verified_at,r.review_due_at,r.expires_at,t.title,t.summary FROM ua_articles a JOIN ua_categories c ON c.id=a.category_id JOIN ua_article_revisions r ON r.article_id=a.id AND r.revision=a.published_revision JOIN ua_article_translations t ON t.article_id=r.article_id AND t.revision=r.revision WHERE c.enabled=1 AND a.status='published' AND t.locale=? AND t.review_status='approved' AND r.verified_at IS NOT NULL AND r.verified_at<=UTC_TIMESTAMP() AND (r.review_due_at IS NULL OR r.review_due_at>UTC_TIMESTAMP()) AND (r.expires_at IS NULL OR r.expires_at>UTC_TIMESTAMP()) AND EXISTS(SELECT 1 FROM ua_article_sources s WHERE s.article_id=r.article_id AND s.revision=r.revision AND s.verified_at IS NOT NULL AND s.verified_at<=UTC_TIMESTAMP())";
@@ -68,11 +70,12 @@ function botPublished(string $locale,string $category=''): ?array {
             $items[]=['slug'=>$x['slug'],'title'=>$x['title'],'sources'=>$sources];
             if(count($items)>=8)break;
         }
-        return $items;
-    }catch(Throwable $e){error_log('UniAtlas bot guides unavailable');return null;}
+        $seen=array_fill_keys(array_column($curated,'slug'),true);foreach($items as $x)if(!isset($seen[$x['slug']]))$curated[]=$x;
+        return $curated;
+    }catch(Throwable $e){error_log('UniAtlas bot DB guides unavailable');return $curated;}
 }
 function botGuideRows(array &$rows,?array $items,bool $private): void {
-    foreach($items??[] as $x){
+    foreach(array_slice($items??[],0,8) as $x){
         $title=$x['title'];if(preg_match('/^.{1,55}/us',$title,$m))$title=$m[0].($m[0]===$title?'':'…');
         botNavRow($rows,'📄 '.$title,'article/'.$x['slug'],$private);
     }
@@ -95,6 +98,62 @@ function sendAppSection(int $chat,string $locale,string $id,bool $private): void
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$t[$i].($rows?'':"\n\n".$t[17]),'reply_markup'=>['inline_keyboard'=>$rows]]);
 }
 
+function uaPublicMenuLabels(string $locale): array {
+    return array_combine(['dailyfacts','dailyoffers','dailynotices','dailycalendar','allguides'],[
+        'tr'=>['💡 Bilgi arşivi','🎁 Fırsat arşivi','📢 Resmî duyurular','📅 Öğrenci takvimi','📚 Tüm rehberler'],
+        'en'=>['💡 Facts archive','🎁 Opportunities archive','📢 Official notices','📅 Student calendar','📚 All guides'],
+        'fa'=>['💡 آرشیو دانستنی‌ها','🎁 آرشیو فرصت‌ها','📢 اطلاعیه‌های رسمی','📅 تقویم دانشجویی','📚 همه راهنماها'],
+        'ar'=>['💡 أرشيف المعلومات','🎁 أرشيف الفرص','📢 الإعلانات الرسمية','📅 التقويم الطلابي','📚 جميع الأدلة']
+    ][lang($locale)]);
+}
+function uaPublicArchiveFacts(string $locale,bool $opportunity): array {
+    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
+    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Archive unavailable');
+    $data=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);$items=[];
+    foreach($data as $x)if(uaFactChoose([$x],$locale,'all',uaFactDay(),$opportunity)!==null)$items[]=$x;
+    return $items;
+}
+function uaPublicShort(string $s,int $n=48): string {
+    $s=preg_replace('/\s+/u',' ',trim($s))??$s;
+    if(preg_match('/^.{1,'.$n.'}/us',$s,$m))return $m[0].($m[0]===$s?'':'…');return $s;
+}
+function uaPublicArchive(int $chat,string $locale,string $kind,int $page=0): void {
+    $labels=uaPublicMenuLabels($locale);if(!isset($labels[$kind]))return;
+    $day=uaFactDay();
+    if($kind==='dailycalendar'){telegram('sendMessage',uaCalendarPayload(uaCalendarItems($locale,'all',$day),$locale,$day,$chat,null));return;}
+    if($kind==='dailynotices'){
+        $items=uaNoticeItems($locale,'all',$day);
+        if($items){telegram('sendMessage',uaNoticePayload(array_slice($items,0,2),$locale,$chat,null));return;}
+    }else{
+        $items=$kind==='allguides'?uaPublicGuides($locale):uaPublicArchiveFacts($locale,$kind==='dailyoffers');
+        $page=max(0,min($page,max(0,(int)ceil(count($items)/8)-1)));$rows=[];
+        foreach(array_slice($items,$page*8,8) as $x){
+            $key=$kind==='allguides'?$x['slug']:$x['id'];$prefix=$kind==='allguides'?'g':($kind==='dailyoffers'?'o':'f');
+            $title=$kind==='allguides'?$x['title']:$x['translations'][$locale];
+            $rows[]=[['text'=>uaPublicShort($title),'callback_data'=>'pub:'.$prefix.':'.$locale.':'.$key]];
+        }
+        $nav=[];if($page>0)$nav[]=['text'=>'‹','callback_data'=>'list:'.$kind.':'.$locale.':'.($page-1)];
+        if(($page+1)*8<count($items))$nav[]=['text'=>'›','callback_data'=>'list:'.$kind.':'.$locale.':'.($page+1)];if($nav)$rows[]=$nav;
+        botNavRow($rows,botWords($locale)[9],$kind==='allguides'?'topics':'home',true);
+        $empty=['fa'=>'فعلاً محتوای معتبر موجود نیست.','tr'=>'Şu anda geçerli içerik yok.','en'=>'No current content.','ar'=>'لا يوجد محتوى صالح حالياً.'][$locale];
+        telegram('sendMessage',['chat_id'=>$chat,'text'=>$labels[$kind]."\n\n".($items?(($page+1).' / '.max(1,(int)ceil(count($items)/8)).' · '.count($items)):$empty),'reply_markup'=>['inline_keyboard'=>$rows]]);return;
+    }
+    $empty=['fa'=>'اطلاعیه تازه تأییدشده‌ای موجود نیست.','tr'=>'Yeni doğrulanmış duyuru yok.','en'=>'No fresh verified notices.','ar'=>'لا توجد إعلانات جديدة موثقة.'][$locale];
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>$labels[$kind]."\n\n".$empty]);
+}
+function uaPublicOpen(int $chat,string $locale,string $kind,string $key): void {
+    if($kind!=='g'){
+        foreach(uaPublicArchiveFacts($locale,$kind==='o') as $x)if($x['id']===$key){uaSendFact($x,$locale,$chat,null,'telegram',$kind==='o');return;}
+        return;
+    }
+    $items=uaPublicGuides($locale,'',$key);if(!$items)return;$x=$items[0];$h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+    $rows=[];foreach($x['sources'] as $s)$rows[]=[['text'=>'✓ '.uaPublicShort($s['name']),'url'=>$s['url'],'style'=>'success']];
+    botNavRow($rows,botWords($locale)[9],'article/'.$key,true);
+    $checked=['tr'=>'Son kontrol','en'=>'Last checked','fa'=>'آخرین بررسی','ar'=>'آخر مراجعة'][$locale];
+    $text='✦ <b>UNIATLAS</b>'."\n\n".'<b>'.$h($x['title'])."</b>\n\n".$h($x['body'])."\n\n".$h($checked).': '.$h($x['verified_at']);
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]]);
+}
+
 function menuLabels(string $locale): array {
     $ids=['benefits','residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help','web'];
     $labels=[
@@ -103,7 +162,7 @@ function menuLabels(string $locale): array {
         'fa'=>['🎁 فرصت‌های دانشجویی','🪪 اقامت و آدرس','🚇 حمل‌ونقل','🛡️ سلامت و بیمه','🎓 دانشگاه‌ها','🏛️ استانبول‌گردی','📅 رویدادها','📚 کلاس‌های رایگان','💼 کار و کارآموزی','⚖️ حقوق دانشجو','🏠 هزینه‌ها و فرم‌ها','🤝 جامعه دانشجویی','🏅 بورسیه و خوابگاه','🌐 زبان','❓ راهنما','🌐 ورود به اپلیکیشن UniAtlas'],
         'ar'=>['🎁 مزايا الطلاب','🪪 الإقامة والعنوان','🚇 المواصلات','🛡️ الصحة والتأمين','🎓 الجامعات','🏛️ اكتشف إسطنبول','📅 الفعاليات','📚 دورات مجانية','💼 العمل والتدريب','⚖️ حقوق الطلاب','🏠 المعيشة والوثائق','🤝 المجتمع','🏅 المنح والسكن','🌐 اللغة','❓ مساعدة','🌐 افتح تطبيق UniAtlas'],
     ];
-    $t=botWords($locale);return array_merge(array_combine($ids,$labels[lang($locale)]),['toolkit'=>$t[0],'forms'=>$t[1],'metro'=>$t[2],'latest'=>$t[3]]);
+    $t=botWords($locale);return array_merge(array_combine($ids,$labels[lang($locale)]),['toolkit'=>$t[0],'forms'=>$t[1],'metro'=>$t[2],'latest'=>$t[3]],uaPublicMenuLabels($locale));
 }
 function menuRoute(string $text,string $preferred): ?array {
     foreach(array_unique(array_merge([lang($preferred)],LANGUAGES)) as $locale){
@@ -128,7 +187,7 @@ function sendMenu(int $chat,string $locale,bool $private): void {
         $rows[]=[['text'=>$labels['language'],'callback_data'=>'languages']];
         telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['inline_keyboard'=>$rows]]);return;
     }
-    $rows=[[['text'=>$labels['toolkit'],'style'=>'primary'],['text'=>$labels['latest']]], [['text'=>$labels['forms']],['text'=>$labels['metro']]], [['text'=>$labels['benefits'],'style'=>'success']]];
+    $rows=[[['text'=>$labels['dailyfacts'],'style'=>'primary'],['text'=>$labels['dailyoffers'],'style'=>'success']],[['text'=>$labels['dailynotices']],['text'=>$labels['dailycalendar']]],[['text'=>$labels['allguides'],'style'=>'primary']], [['text'=>$labels['toolkit'],'style'=>'primary'],['text'=>$labels['latest']]], [['text'=>$labels['forms']],['text'=>$labels['metro']]], [['text'=>$labels['benefits'],'style'=>'success']]];
     foreach(array_chunk(['residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help'],2) as $pair){$rows[]=array_map(fn($id)=>['text'=>$labels[$id]],$pair);}
     if(($home=botAppLink('home'))!==null)$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$home]]];
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>false]]);
@@ -463,6 +522,7 @@ try{
         if(!is_string($text)||!isset($m['chat']['id']))exit;
         $private=($m['chat']['type']??'')==='private';$chat=(int)$m['chat']['id'];
         $preferred=lang(explode('-',$m['from']['language_code']??'tr')[0]);
+        if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
         if(uaNoticeCommand($m,$text,$preferred,$private))exit;
         if(uaFactCommand($m,$text,$preferred,$private))exit;
@@ -477,7 +537,8 @@ try{
         if(!$private)exit;
         $route=menuRoute($text,$preferred);if($route===null)exit;
         [$locale,$id]=$route;
-        if($id==='toolkit'){sendToolkit($chat,$locale,true);}
+        if(isset(uaPublicMenuLabels($locale)[$id])){uaPublicArchive($chat,$locale,$id);}
+        elseif($id==='toolkit'){sendToolkit($chat,$locale,true);}
         elseif($id==='latest'){sendLatest($chat,$locale,true);}
         elseif(in_array($id,['forms','metro'],true)){sendAppSection($chat,$locale,$id,true);}
         elseif($id==='language'){sendLanguages($chat);}
@@ -491,7 +552,9 @@ try{
         if(!is_array($chat)||!is_string($d)||!isset($c['id'],$chat['id']))exit;
         telegram('answerCallbackQuery',['callback_query_id'=>$c['id']]);
         $id=(int)$chat['id'];$private=($chat['type']??'')==='private';
-        if($d==='languages')sendLanguages($id);
+        if($private&&preg_match('/^list:(dailyfacts|dailyoffers|allguides):(tr|en|fa|ar):([0-9]{1,3})$/D',$d,$match))uaPublicArchive($id,$match[2],$match[1],(int)$match[3]);
+        elseif($private&&preg_match('/^pub:([gof]):(tr|en|fa|ar):([a-z0-9-]{1,49})$/D',$d,$match))uaPublicOpen($id,$match[2],$match[1],$match[3]);
+        elseif($d==='languages')sendLanguages($id);
         elseif(preg_match('/^lang:(tr|en|fa|ar)$/',$d,$match))sendMenu($id,$match[1],$private);
         elseif(preg_match('/^toolkit:(tr|en|fa|ar)$/',$d,$match))sendToolkit($id,$match[1],$private);
         elseif(preg_match('/^latest:(tr|en|fa|ar)$/',$d,$match))sendLatest($id,$match[1],$private);

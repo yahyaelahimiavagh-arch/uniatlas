@@ -19,6 +19,7 @@ jobs:
           php tests/notice-priority.php
           php tests/opportunities.php
           php tests/calendar.php
+          php tests/public-guides.php
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
       - name: Notice feed and JavaScript
