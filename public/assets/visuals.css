@@ -13,3 +13,26 @@ select,input{background:var(--surface);border-color:var(--outline);color:var(--i
 @supports(backdrop-filter:blur(7px)){.dock{background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(7px)}}
 footer{color:var(--muted);font-size:12px}dialog{background:var(--surface);color:var(--ink);border-color:var(--outline);border-radius:26px;padding:22px;max-height:85dvh;overflow:auto}dialog::backdrop{background:#1d1b1766}dialog a{background:var(--glass);border:1px solid var(--outline);border-radius:16px;margin:8px 0;padding:12px;color:var(--gold-ink)}#close{background:var(--metal);color:#221b10;font-weight:800;min-height:46px;border-radius:17px}#status{color:var(--gold-ink)}.ua-fullscreen main{padding-top:calc(16px + var(--ua-safe-top))}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(min-width:620px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.topic{min-height:130px;padding:18px}}@media(max-width:340px){main{padding-inline:12px}.brand b{font-size:20px}.topic{padding:10px}.topic b{font-size:13px}}@media(prefers-reduced-motion:reduce){.topic{transition:none}.topic:active{transform:none}}
+
+/* Photographic cards — Pexels stock images, source records below.
+   External CDN; the solid dark base remains readable if a photo fails. */
+.hero{isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:235px;padding:24px 20px;background-color:#292620;background-image:linear-gradient(0deg,rgba(16,13,10,.92) 0%,rgba(16,13,10,.66) 36%,rgba(16,13,10,.08) 100%),url("https://images.pexels.com/photos/13121804/pexels-photo-13121804.jpeg?auto=compress&cs=tinysrgb&w=1100");background-size:cover;background-position:center 48%;border-color:#665234}
+.hero svg{display:none}.hero h1{color:#fff;text-shadow:0 2px 9px #0008;max-width:24ch}.hero p{color:#fff4dc;text-shadow:0 1px 4px #000b}.hero .eyebrow{color:#ffe2a0}
+.topic{isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:148px;padding:13px;gap:24px;overflow:hidden;background-color:#302a24;background-image:linear-gradient(0deg,rgba(17,14,11,.96) 0%,rgba(17,14,11,.76) 30%,rgba(17,14,11,.20) 75%,rgba(17,14,11,.12) 100%),var(--topic-photo,linear-gradient(135deg,#665234,#302a24));background-size:cover;background-position:center;border:1px solid #9c8050;color:white}
+.topic b{position:relative;display:block;max-width:100%;font-size:14px;line-height:1.4;font-weight:850;text-shadow:0 1px 4px #000b}.topic .icon{background:#211b16c9;color:#ffe2a0;border:1px solid #ffe2a080;width:36px;height:36px;border-radius:12px;flex:none}.topic .icon svg{width:22px;height:22px}.topic:hover,.topic:focus-visible{border-color:var(--accent)}.topic[data-topic="residence"]{background-position:center 45%}.topic[data-topic="universities"]{background-position:center 40%}
+.topic[data-topic="residence"]{--topic-photo:url("https://images.pexels.com/photos/33497885/pexels-photo-33497885.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="transport"]{--topic-photo:url("https://images.pexels.com/photos/30765105/pexels-photo-30765105.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="health"]{--topic-photo:url("https://images.pexels.com/photos/5407238/pexels-photo-5407238.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="benefits"]{--topic-photo:url("https://images.pexels.com/photos/34804003/pexels-photo-34804003.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="museums"]{--topic-photo:url("https://images.pexels.com/photos/13098032/pexels-photo-13098032.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="courses"]{--topic-photo:url("https://images.pexels.com/photos/8197511/pexels-photo-8197511.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="events"]{--topic-photo:url("https://images.pexels.com/photos/13137880/pexels-photo-13137880.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="universities"]{--topic-photo:url("https://images.pexels.com/photos/13167195/pexels-photo-13167195.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="career"]{--topic-photo:url("https://images.pexels.com/photos/5439152/pexels-photo-5439152.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="rights"]{--topic-photo:url("https://images.pexels.com/photos/5668882/pexels-photo-5668882.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="community"]{--topic-photo:url("https://images.pexels.com/photos/6340691/pexels-photo-6340691.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="living"]{--topic-photo:url("https://images.pexels.com/photos/27505120/pexels-photo-27505120.jpeg?auto=compress&cs=tinysrgb&w=480")}
+.topic[data-topic="scholarships"]{--topic-photo:url("https://images.pexels.com/photos/27638188/pexels-photo-27638188.jpeg?auto=compress&cs=tinysrgb&w=480")}
+@media(min-width:620px){.hero{min-height:300px;padding:30px}.topic{min-height:180px;padding:16px}.topic b{font-size:16px}}
+@media(max-width:340px){.topic{min-height:135px;padding:10px;gap:18px}.topic b{font-size:13px}.hero{min-height:210px;padding:18px}}
+.photo-credits{font-size:11px;color:var(--muted);margin-top:12px}.photo-credits summary{cursor:pointer}.photo-credits a{color:var(--gold-ink);display:inline-block;margin:5px 8px;overflow-wrap:anywhere}
