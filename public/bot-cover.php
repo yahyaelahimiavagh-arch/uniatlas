@@ -159,7 +159,7 @@ function uaCoverRender(array $meta,?callable $fetch=null): ?string {
         imagefilledrectangle($im,72,76,124,81,$accent);
         uaCoverText($im,$meta['label'],24,$anchor,148,$accent,$font,$rtl);
         $size=56;$lines=[];
-        for(;$size>=28;$size-=3){$lines=uaCoverLines($meta['title'],$size,$font,$rtl,$textWidth);if(count($lines)<=4&&max(array_map(fn($l)=>uaCoverMeasure($l,$size,$font,$rtl),$lines)?:[0])<=$textWidth)break;}
+        for(;$size>=28;$size-=3){$lines=uaCoverLines($meta['title'],$size,$font,$rtl,$textWidth);if(count($lines)<=4&&count($lines)*(int)round($size*1.8)<=330&&max(array_map(fn($l)=>uaCoverMeasure($l,$size,$font,$rtl),$lines)?:[0])<=$textWidth)break;}
         if(count($lines)>4){$lines=array_slice($lines,0,4);$lines[3].='…';}
         $size=max(28,$size);$lineHeight=(int)round($size*1.8);$y=235;
         foreach($lines as $line){uaCoverText($im,$line,$size,$anchor,$y,$white,$font,$rtl);$y+=$lineHeight;}
@@ -177,14 +177,32 @@ function uaCoverCaptionFits(string $html): bool {
     $n=preg_match_all('/./us',$plain,$m);$extra=preg_match_all('/[\x{10000}-\x{10FFFF}]/u',$plain,$a);
     return $n!==false&&$extra!==false&&$n+$extra<=1024;
 }
+// Hash the exact current title, type and category. A changed title never reuses a stale image.
+// The prebuilt cover depicts the leading item; the full digest/count remains in its caption.
+function uaCoverKey(array $meta): string {
+    return hash('sha256',json_encode([$meta['title'],$meta['label'],$meta['category'],$meta['variant'],$meta['locale']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+}
+function uaCoverBundled(array $meta): ?string {
+    $p=__DIR__.'/assets/covers/'.uaCoverKey($meta).'.jpg';
+    return is_readable($p)&&is_file($p)&&filesize($p)>0&&filesize($p)<=5000000?$p:null;
+}
 function uaCoverSend(array $p,array $items,string $locale,string $type,callable $send,?callable $render=null): void {
     if(!$items||!uaCoverCaptionFits($p['text'])){$send('sendMessage',$p);return;}
-    $path=($render??'uaCoverRender')(uaCoverMeta($items,$locale,$type));
-    if(!is_string($path)||!is_file($path)){$send('sendMessage',$p);return;}
+    $meta=uaCoverMeta($items,$locale,$type);
+    // Explicit test renderer bypasses bundled assets; production always prefers ready-made JPEG.
+    $bundled=$render===null?uaCoverBundled($meta):null;
+    $path=$bundled;
+    if($path===null)$path=($render??'uaCoverRender')($meta);
+    if(!is_string($path)||!is_file($path)||!class_exists('CURLFile')){
+        if($bundled===null&&is_string($path)&&is_file($path))@unlink($path);
+        error_log('UniAtlas cover unavailable; text fallback');
+        $send('sendMessage',$p);return;
+    }
     try{
         $media=$p;$media['photo']=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');$media['caption']=$media['text'];unset($media['text'],$media['link_preview_options']);
         try{$send('sendPhoto',$media);return;}catch(RuntimeException $e){if($e->getCode()!==400)throw $e;}
+        error_log('UniAtlas cover upload rejected; text fallback');
         // Definitive Telegram 400 rejection only; never resend after ambiguous network failure.
         $send('sendMessage',$p);
-    }finally{@unlink($path);}
+    }finally{if($bundled===null)@unlink($path);}
 }
