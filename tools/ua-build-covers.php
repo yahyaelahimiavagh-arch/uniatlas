@@ -91,6 +91,7 @@ $flush();
 $rel='public/assets/cover-packs/index.json';$body=json_encode($index,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
 file_put_contents($root.'/'.$rel,$body);$manifest['files'][$rel]=hash('sha256',$body);
 foreach(['public/bot-cover.php','public/webhook.php','public/version.json'] as $rel)$manifest['files'][$rel]=hash_file('sha256',$root.'/'.$rel);
+$fontRel='public/assets/cover-packs/runtime-font.json';if(is_file($root.'/'.$fontRel))$manifest['files'][$fontRel]=hash_file('sha256',$root.'/'.$fontRel);
 file_put_contents($mp,json_encode($manifest,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)."\n");
 uaCheckDeployLimits($root,$manifest,$mp);
 echo 'Packed '.count($set).' JPEGs into '.$n." bounded JSON files.\n";
