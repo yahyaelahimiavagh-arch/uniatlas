@@ -30,7 +30,7 @@ function diagram(lines,selectStation,selectLine,exportMode=false){
    const badge=svg('g',{role:'button',tabindex:exportMode?-1:0,'aria-label':line.id,class:'metro-svg-click'});
    badge.append(svg('rect',{x:10,y:y-16,width:70,height:32,rx:9,fill:line.color}),svg('text',{x:45,y:y+5,'text-anchor':'middle',fill:'#fff','font-size':14,'font-weight':700},line.id));g.append(badge);
    if(!exportMode){badge.addEventListener('click',()=>selectLine(line.id));badge.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectLine(line.id)}})}
-   g.append(svg('path',{d:'M'+x1+' '+y+' H'+x2,stroke:line.color,'stroke-width':6,fill:'none','stroke-linecap':'round'}));
+   const track=svg('path',{d:'M'+x1+' '+y+' H'+x2,stroke:line.color,'stroke-width':6,fill:'none','stroke-linecap':'round',class:'metro-svg-click'});g.append(track);if(!exportMode){track.addEventListener('click',()=>selectLine(line.id));const hit=svg('path',{d:'M'+x1+' '+y+' H'+x2,stroke:'transparent','stroke-width':22,fill:'none',class:'metro-svg-click'});hit.addEventListener('click',()=>selectLine(line.id));g.append(hit);}
    function dot(name,x,yy,branch=false){
       const item=svg('g',{role:'button',tabindex:exportMode?-1:0,'aria-label':line.id+' '+name,class:'metro-svg-click'});
       item.append(svg('title',{},name),svg('circle',{cx:x,cy:yy,r:15,fill:'transparent'}),svg('circle',{cx:x,cy:yy,r:5,fill:'#fff',stroke:line.color,'stroke-width':3}),svg('text',{x:x+4,y:yy+13,transform:'rotate(45 '+(x+4)+' '+(yy+13)+')','font-size':10,fill:'#253449'},name));
