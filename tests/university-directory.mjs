@@ -159,3 +159,24 @@ for(const a of hostCatalog.files){const m=d.records.find(r=>r.id===a.id).logo;as
  assert.ok(js.includes("const UA_UNI_DIRECTORY_STATE={query:"));
  assert.ok(js.includes('count.setAttribute("role","status")'));
  console.log("University directory selectors: type, service, query, sorting, five locales");
+
+ // My UniAtlas pure helpers: same catalog, no external service or personal data upload.
+ const myCode=js.slice(js.indexOf('function myUniversityId('),js.indexOf('let myUniversity='));
+ const myHelpers=Function(myCode+';return {myUniversityId,myUniversityLinks,mySafeUrl,myNextDate}')();
+ assert.equal(myHelpers.myUniversityId('istinye',d.records),'istinye');
+ for(const invalid of [null,{},'missing','<script>'])assert.equal(myHelpers.myUniversityId(invalid,d.records),'');
+ const sampleUni=d.records.find(x=>x.id==='istinye');
+ for(const [kind,item] of myHelpers.myUniversityLinks(sampleUni)){if(item){assert.ok(sampleUni.links.includes(item));assert.equal(kind,item.kind)}}
+ assert.equal(myHelpers.mySafeUrl('javascript:alert(1)'),null);
+ assert.equal(myHelpers.mySafeUrl('https://user:pass@example.com'),null);
+ assert.equal(myHelpers.myUniversityLinks({links:[]}).filter(x=>x[1]).length,0);
+ const datesFixture=[{id:'b',date:'2026-12-09'},{id:'a',date:'2026-12-07'},{id:'z',date:'2026-12-06'}];
+ assert.equal(myHelpers.myNextDate(datesFixture,'2026-12-07').id,'a');
+ assert.equal(myHelpers.myNextDate(datesFixture,'2026-12-10'),null);
+ const myWords=JSON.parse(js.match(/^const UA_MY_WORDS=(.+);$/m)[1]);
+ for(const l of ['tr','en','fa','ar','ru'])assert.equal(myWords[l].length,17);
+ assert.ok(js.includes('localStorage.setItem("ua-my-university-v1",myUniversity)'));
+ assert.ok(js.includes('localStorage.removeItem("ua-my-university-v1")'));
+ assert.ok(js.includes('myProfileChoice(x)'));
+ assert.ok(js.includes('renderHomeToolkit();renderMyUniAtlas()'));
+ console.log('My UniAtlas helpers: known IDs, safe listed links, upcoming dates, local storage wiring and five locales');

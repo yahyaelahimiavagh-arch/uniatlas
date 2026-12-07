@@ -60,3 +60,10 @@ assert '@media(min-width:1440px)' in css
 assert '[dir=rtl] .ua-directory-grid .ua-university-arrow' in css
 assert 'UA_UNI_DIRECTORY_STATE' in js and 'ua-uni-directory-reset' in js
 print('Alpha.70 directory controls and adaptive layout: static checks only')
+
+assert p.ids.count('home-my-uniatlas')==1
+assert html.index('id="home-my-uniatlas"')<html.index('id="home-shortcuts"')
+assert '.ua-my-panel{display:grid;' in css
+assert '.ua-my-links,.ua-my-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in css
+assert 'myProfileChoice(x)' in js and 'renderMyUniAtlas()' in js
+print('My UniAtlas placement and scoped responsive controls (static)')

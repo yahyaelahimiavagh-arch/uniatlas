@@ -175,3 +175,30 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
 @media(max-width:360px){.ua-uni-directory-fields{grid-template-columns:minmax(0,1fr)}.ua-directory-grid>.ua-university-card{grid-template-columns:52px minmax(0,1fr) auto;gap:9px;padding:9px}.ua-directory-grid .ua-uni-visual{width:52px;height:52px}}
 @media(min-width:1024px){.ua-desktop-browser .ua-uni-directory-controls{padding:18px}.ua-desktop-browser .ua-uni-directory-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.ua-desktop-browser .ua-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ua-desktop-browser .ua-directory-grid>.ua-university-card{min-height:116px;padding:14px}.ua-desktop-browser .ua-directory-grid .ua-university-text strong{font-size:15px}}
 @media(min-width:1440px){.ua-desktop-browser .ua-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* My UniAtlas: restrained local-first home panel, existing palette and shell. */
+.ua-my-panel{display:grid;gap:12px;min-width:0;margin:0 0 12px;padding:14px;background:var(--surface);border:1px solid var(--outline);border-radius:14px}
+.ua-my-top,.ua-my-title,.ua-my-identity>div{min-width:0;display:grid;gap:4px}
+.ua-my-title .dashboard-heading,.ua-my-title p,.ua-my-note{margin:0}
+.ua-my-note,.ua-my-title p{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.ua-my-picker{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px}
+.ua-my-picker select{width:100%;min-width:0;min-height:44px;border:1px solid var(--outline);background:var(--surface);color:var(--ink);border-radius:9px;font:inherit;padding:8px}
+.ua-my-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.ua-my-identity strong{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.ua-my-controls,.ua-my-profile-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ua-my-profile-choice{margin:8px 0 14px}
+.ua-my-action{min-height:44px;border:1px solid var(--outline);background:var(--surface);color:var(--blue);font:inherit;border-radius:10px;padding:8px 12px;text-align:start;cursor:pointer;overflow-wrap:anywhere}
+.ua-my-action[aria-pressed=true]{border-color:var(--blue);font-weight:700}
+.ua-my-secondary{color:var(--muted)}
+.ua-my-links,.ua-my-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.ua-my-link,.ua-my-metric,.ua-my-deadline{display:grid;align-content:start;gap:5px;min-width:0;padding:10px;border:1px solid var(--outline);border-radius:10px;background:var(--surface);color:var(--ink);text-align:start;text-decoration:none;font:inherit;overflow-wrap:anywhere;white-space:normal;box-sizing:border-box}
+.ua-my-link,.ua-my-metric,.ua-my-deadline{font-size:13px;line-height:1.4}
+.ua-my-link small,.ua-my-metric small,.ua-my-deadline small,.ua-my-deadline time{font-size:11px;color:var(--muted);line-height:1.5}
+.ua-my-link{color:var(--blue)}
+.ua-my-missing{color:var(--muted)}
+.ua-my-metric,.ua-my-deadline{cursor:pointer;min-height:44px;width:100%}
+.ua-my-metric strong{font-size:15px}
+.ua-my-deadline time{justify-self:start;unicode-bidi:isolate}
+.ua-my-panel :focus-visible,.ua-my-profile-choice :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:360px){.ua-my-links,.ua-my-metrics{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1024px){.ua-desktop-browser .ua-my-panel{padding:18px}.ua-desktop-browser .ua-my-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
