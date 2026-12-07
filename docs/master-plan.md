@@ -317,3 +317,5 @@ Alpha.68 cumulative batch 4: 36 new service links across eight universities, 321
 Alpha.68 cumulative batch 5: 35 new links across eight universities, 356 total (132 more than Alpha.67 across 34 institutions). Six source-listed or minimal-shell links distinguished; no authenticated access tests. Previous CI 47856455017 passed. No merge/deploy or production changes.
 
 Alpha.68 batch 6: 20 new service links, 376 total. Logo-first university cards and profile; 20/61 logo references with documented source/license, 41 initials fallbacks. Preserve historic photo metadata without rendering campus photos. External image rendering and remaining logo rights/current identity verification pending. Previous CI 47858581349 passed. No merge/deploy.
+
+Alpha.68 additional logo audit: eight Commons files with institutional source and PD-textlogo designation; 28/61 logos configured, 33 initials fallbacks. Remote loading/current brand verification remains pending.

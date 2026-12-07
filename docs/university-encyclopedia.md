@@ -247,3 +247,16 @@ Coverage by link type: {"website":61,"calendar":58,"programs":57,"obs":9,"studen
 - istun: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Sa%C4%9Fl%C4%B1k_ve_Teknoloji_%C3%9Cniversitesi_logo.png (Public domain (Commons label; trademark may apply))
 - bilgi: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Bilgi_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
 - fenerbahce: https://commons.wikimedia.org/wiki/File:FBU_logo.svg (CC0)
+
+### Additional logo sources · 2026-12-07
+
+Eight additional institutional marks, 28 total. Source file pages identify institutional origin and PD-textlogo label; trademark restrictions still apply. Older files not guaranteed to reflect current branding. 33 remaining initial placeholders. No remote image delivery testing.
+
+- aydin: https://commons.wikimedia.org/wiki/File:Istanbul_Ayd%C4%B1n_University_logo.svg
+- sabanci: https://commons.wikimedia.org/wiki/File:Sabanc%C4%B1_University_logo.svg
+- halic: https://commons.wikimedia.org/wiki/File:Hali%C3%A7_University_logo_(2022).svg
+- fsm: https://commons.wikimedia.org/wiki/File:Fatih_Sultan_Mehmet_University_logo.svg
+- beykoz: https://commons.wikimedia.org/wiki/File:Beykoz_University_logo.svg
+- arel: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Arel_University_logo.svg
+- sisli: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C5%9Ei%C5%9Fli_Meslek_Y%C3%BCksekokulu_logo.svg
+- nisantasi: https://commons.wikimedia.org/wiki/File:Istanbul_Ni%C5%9Fanta%C5%9F%C4%B1_University_logo.png
