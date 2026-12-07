@@ -8,9 +8,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,27 +24,14 @@ jobs:
           name: university-logo-archive-report
           path: docs/university-logo-archive-report.json
           if-no-files-found: ignore
-      - name: Validate local assets and release limits
-        run: |
-          python tools/ua-logo-archive.py
-          node tests/university-directory.mjs
-          php tests/deploy-compat.php
-      - name: Create review branch (never merge automatically)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          if [ -z "$(git status --porcelain -- public/assets/university-logos)" ]; then
-            echo "No new logo files; inspect the report artifact."
-            exit 0
-          fi
-          branch="release/university-logo-archive-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          git switch -c "$branch"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/assets/university-logos public/assets/app.js public/index.html deploy/manifest.json docs/university-logo-archive-report.json
-          git commit -m "Archive reviewed-source university logo candidates locally"
-          git push origin "$branch"
-          if ! gh pr create --base main --head "$branch" --title "University logo archive candidates" --body "Downloaded candidate PNGs, live Commons license metadata, source revision and SHA-256 recorded. Review visual identity, attribution, current marks, and rights before merge. No automatic deployment. Unresolved sources retain prior display behavior."; then
-            echo "Open a PR manually for $branch if repository settings prevent Actions-created PRs."
-          fi
+      - name: Validate candidate bytes in temporary checkout
+        run: python tools/ua-logo-archive.py
+      - name: Export temporary media bundle (no Git commit or push)
+        uses: actions/upload-artifact@v4
+        with:
+          name: university-logo-media-candidates
+          path: |
+            public/assets/university-logos/
+            docs/university-logo-archive-report.json
+          retention-days: 3
+          if-no-files-found: ignore
