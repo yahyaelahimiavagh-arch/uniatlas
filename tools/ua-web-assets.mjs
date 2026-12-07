@@ -9,8 +9,9 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
 let count=0;
 const next=old.replace(/((?:src|href)=")(assets\/[a-zA-Z0-9_.-]+\.(?:js|css))\?v=[a-zA-Z0-9]+(")/g,(_,a,p,z)=>{
   const rel='public/'+p;
-  if(!m.files[rel])throw Error('Untracked asset: '+rel);
-  const h=hash(readFileSync(resolve(root,rel)));if(h!==m.files[rel])throw Error('Asset manifest mismatch: '+rel);
+  const h=hash(readFileSync(resolve(root,rel)));
+  if(!m.files[rel]&&process.argv[2]==='--write')m.files[rel]=h;
+  if(h!==m.files[rel])throw Error('Asset manifest mismatch: '+rel);
   count++;return a+p+'?v='+h.slice(0,12)+z;
 });
 if(count<5)throw Error('Missing versioned assets');
