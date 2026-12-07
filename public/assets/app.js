@@ -252,40 +252,47 @@ function myProfileChoice(record){
     function paint(){const on=myUniversity===record.id;b.textContent=w[on?9:8];b.setAttribute("aria-pressed",String(on));msg.textContent=w[myStorage?12:13]}
     msg.setAttribute("role","status");wrap.append(b,msg);paint();return wrap;
 }
+const UA_MY_COMPACT={"tr":["Hesap seçenekleri","Google ve e-posta ile hesap açma hazırlanıyor. Şimdilik misafir olarak devam edin; veriler cihazınızda kalır.","Gizlilik","Bağlantı durumları","Kontrol listesi","Bütçe","Kayıtlar","OBS","Takvim","Öğrenci işleri","Uluslararası ofis","Web sitesi"],"en":["Account options","Google and email accounts are being prepared. Continue as a guest for now; your data stays on this device.","Privacy","Link review details","Checklist","Budget","Saved","OBS","Calendar","Student affairs","International office","Website"],"fa":["حساب کاربری","ورود گوگل و ثبت‌نام ایمیلی در حال آماده‌سازی است. فعلاً به‌عنوان مهمان ادامه بده؛ اطلاعات روی همین دستگاه می‌ماند.","حریم خصوصی","وضعیت بررسی پیوندها","چک‌لیست","بودجه","ذخیره‌ها","OBS","تقویم","امور دانشجویی","دانشجویان خارجی","وب‌سایت"],"ar":["خيارات الحساب","يجري إعداد حسابات Google والبريد الإلكتروني. تابع كضيف حالياً؛ تبقى بياناتك على هذا الجهاز.","الخصوصية","حالة مراجعة الروابط","قائمة المهام","الميزانية","المحفوظات","OBS","التقويم","شؤون الطلاب","المكتب الدولي","الموقع"],"ru":["Настройки аккаунта","Вход через Google и почту готовится. Пока продолжайте как гость; данные остаются на этом устройстве.","Конфиденциальность","Статус проверки ссылок","Список дел","Бюджет","Сохранено","OBS","Календарь","Студенческий отдел","Международный отдел","Сайт"]};
+let myExpanded=true,myAccountExpanded=false;
 function renderMyUniAtlas(){
     const host=el("home-my-uniatlas");if(!host)return;
-    const w=UA_MY_WORDS[language],t=UA_UNI_WORDS[language],tt=UA_TK[language],record=UA_UNIVERSITIES.records.find(x=>x.id===myUniversity);
-    const panel=make("div",undefined,"ua-my-panel"),top=make("div",undefined,"ua-my-top"),title=make("div",undefined,"ua-my-title");
-    title.append(make("h2",w[0],"dashboard-heading"),make("p",w[2],"muted"));top.append(title);panel.append(top);
+    const w=UA_MY_WORDS[language],t=UA_UNI_WORDS[language],tt=UA_TK[language],c=UA_MY_COMPACT[language],record=UA_UNIVERSITIES.records.find(x=>x.id===myUniversity);
+    const panel=make("details",undefined,"ua-my-panel"),summary=make("summary",undefined,"ua-my-summary"),title=make("span",undefined,"ua-my-title");
+    title.append(make("strong",w[0],"dashboard-heading"),make("small",record?universityDisplayName(record):w[1],"muted"));
+    summary.append(title,make("span","⌄","ua-my-chevron"));panel.append(summary);panel.open=myExpanded;
+    panel.addEventListener("toggle",()=>{if(panel.isConnected)myExpanded=panel.open});
+    const body=make("div",undefined,"ua-my-body");
+    const accounts=make("details",undefined,"ua-my-account-options");accounts.open=myAccountExpanded;
+    const accountSummary=make("summary",c[0]);accounts.append(accountSummary,make("p",c[1],"ua-my-note"));
+    const privacy=make("a",c[2],"ua-my-privacy");privacy.href="privacy.html";privacy.target="_blank";privacy.rel="noopener noreferrer";accounts.append(privacy);
+    accounts.addEventListener("toggle",()=>{if(accounts.isConnected)myAccountExpanded=accounts.open});body.append(accounts);
     const field=make("label",undefined,"ua-my-picker"),select=make("select");
-    field.append(make("span",w[record?5:4]));
-    const blank=make("option",w[1]);blank.value="";select.append(blank);
+    field.append(make("span",w[record?5:4]));const blank=make("option",w[1]);blank.value="";select.append(blank);
     for(const x of [...UA_UNIVERSITIES.records].sort((a,b)=>universityDisplayName(a).localeCompare(universityDisplayName(b),language,{sensitivity:"base"}))){const o=make("option",universityDisplayName(x));o.value=x.id;select.append(o)}
-    select.value=myUniversity;select.addEventListener("change",()=>{mySetUniversity(select.value);host.querySelector("select")?.focus()});field.append(select);
+    select.value=myUniversity;select.addEventListener("change",()=>{mySetUniversity(select.value);host.querySelector("select")?.focus()});field.append(select);body.append(field);
     if(record){
         const identity=make("div",undefined,"ua-my-identity"),info=make("div");
-        info.append(make("small",w[3],"muted"),make("strong",universityDisplayName(record)),make("small",universityType(record),"muted"));
-        identity.append(universityVisual(record),info);panel.append(identity);
-        const controls=make("div",undefined,"ua-my-controls");controls.append(action(w[7],()=>go("university/"+record.id),"ua-my-action"),action(w[6],()=>{mySetUniversity("");host.querySelector("select")?.focus()},"ua-my-action ua-my-secondary"));panel.append(controls);
-        const grid=make("div",undefined,"ua-my-links"),kinds={obs:10,calendar:9,student:13,international:11,website:8};
-        for(const [kind,item] of myUniversityLinks(record)){
-            if(item){const a=link(t[kinds[kind]],mySafeUrl(item.url),"ua-my-link");a.append(make("small",universityLinkStatus(item.status,language)));grid.append(a)}
-            else{const missing=make("div",undefined,"ua-my-link ua-my-missing");missing.append(make("span",t[kinds[kind]]),make("small",w[15]));grid.append(missing)}
-        }
-        panel.append(grid,make("p",w[14],"ua-my-note"));
-    }
-    panel.append(field);
-    if(record){
+        info.append(make("strong",universityDisplayName(record)),make("small",universityType(record),"muted"));
+        identity.append(universityVisual(record),info);body.append(identity);
+        const controls=make("div",undefined,"ua-my-controls");controls.append(action(w[7],()=>go("university/"+record.id),"ua-my-action"),action(w[6],()=>{mySetUniversity("");host.querySelector("select")?.focus()},"ua-my-action ua-my-secondary"));body.append(controls);
+        const grid=make("div",undefined,"ua-my-links"),kinds={obs:10,calendar:9,student:13,international:11,website:8},icons=["portal","forms","topics","residence","portal"];
+        const review=make("details",undefined,"ua-my-review"),reviewList=make("ul");review.append(make("summary",c[3]),make("p",w[14],"ua-my-note"),reviewList);
+        myUniversityLinks(record).forEach(([kind,item],i)=>{
+            const label=c[7+i],icon=make("span",undefined,"ua-my-service-icon");icon.append(serviceIcon(icons[i]));
+            if(item){const a=link(label,mySafeUrl(item.url),"ua-my-link");a.replaceChildren(icon,make("span",label),make("span","↗","ua-my-external"));a.title=t[kinds[kind]]+" — "+universityLinkStatus(item.status,language);grid.append(a)}
+            else{const missing=make("div",undefined,"ua-my-link ua-my-missing");missing.append(icon,make("span",label+" · "+w[15]));grid.append(missing)}
+            reviewList.append(make("li",t[kinds[kind]]+": "+(item?universityLinkStatus(item.status,language):w[15])));
+        });
+        body.append(grid,make("p",w[14],"ua-my-note"),review);
         const metrics=make("div",undefined,"ua-my-metrics");
-        for(const [key,label,value] of [["check",tt[1],tkDone()+" / "+tkCount()],["budget",tt[2],tkMoney(tkTotal())],["saved",tt[4],String(tkState.saved.length)]]){
-            const b=action("",()=>go("toolkit/"+key),"ua-my-metric");b.append(make("small",label),make("strong",value));metrics.append(b)
+        for(const [key,label,value] of [["check",c[4],tkDone()+" / "+tkCount()],["budget",c[5],tkMoney(tkTotal())],["saved",c[6],String(tkState.saved.length)]]){
+            const b=action("",()=>go("toolkit/"+key),"ua-my-metric");b.append(tkIcon(key),make("small",label),make("strong",value));metrics.append(b)
         }
         const next=myNextDate(tkState.dates,tkToday()),date=action("",()=>go("toolkit/dates"),"ua-my-deadline");date.append(make("small",w[10]));
         if(next){const days=tkDays(next.date);date.append(make("strong",next.title),make("span",days===0?tt[21]:days+" "+tt[23]));const time=make("time",next.date);time.dateTime=next.date;time.dir="ltr";date.append(time)}else date.append(make("span",w[11]));
-        panel.append(metrics,date);
-    }
-    panel.append(make("p",w[myStorage?12:13],"ua-my-note"));
-    host.replaceChildren(panel);
+        body.append(metrics,date);
+    }else body.append(make("p",w[2],"ua-my-note"));
+    body.append(make("p",w[myStorage?12:13],"ua-my-note"));panel.append(body);host.replaceChildren(panel);
 }
 
 function tkIcon(key){const paths={check:"M4 6h3m3 0h10M4 12h3m3 0h10M4 18h3m3 0h10M3 5l1 2 3-4",budget:"M5 3h14v18H5z M8 6h8v4H8z M8 13h1m3 0h1m3 0h1M8 17h1m3 0h1m3 0h1",dates:"M3 5h18v16H3z M7 2v6m10-6v6M3 10h18M12 13v4l3 1",saved:"M6 3h12v18l-6-4-6 4z"};const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");const p=document.createElementNS(s.namespaceURI,"path");p.setAttribute("d",paths[key]);s.append(p);return s}
