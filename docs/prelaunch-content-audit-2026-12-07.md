@@ -181,3 +181,26 @@ Audit-only checkpoint: the 443-link public dataset and historical per-link resea
 | istun | https://www.istun.edu.tr/tr/ogrenci-isleri/akademik-takvim | Direct: current programme-specific calendar links. |
 
 Next: remaining calendar links (Ticaret through Şişli, except Topkapı and İstinye already rechecked in 5A), then unresolved links and remaining service/campus/logo audits. No deployment, new post, or paid service.
+
+## Alpha.69 batch 5E — calendar initial pass completion, 2026-12-07
+
+14 remaining inherited academic calendar destinations attempted. Twelve readable official pages with current-year calendar tables or explicit relevant calendar links; Üsküdar readable redirect with current medical/dental links and general year heading, but general calendar contents not extracted; one unavailable destination (Koç). Thus 13 readable with current-year indications, not 13 fully verified general calendars. No linked documents or individual dates checked or copied. Previous CI 47899214927 succeeded on 4e5be4455ae694c52421d7e2f803ba4e5a319eff.
+
+| Institution | Existing destination | Evidence and limitation |
+|---|---|---|
+| ticaret | https://ticaret.edu.tr/akademik-takvim/ | Readable; 2026–2027 undergraduate/associate, postgraduate and preparatory links. |
+| yeni-yuzyil | https://www.yeniyuzyil.edu.tr/akademik-takvim | Readable; current general, medicine, dentistry, language and postgraduate links. |
+| kadir-has | https://akademiktakvim.khas.edu.tr/lisans | Readable; undergraduate 2026–2027 table; do not generalize to graduate programmes. |
+| koc | https://registrar.ku.edu.tr/en/academic-calendar/ | Direct retrieval unavailable; current exact destination and calendar not independently confirmed. Retain historical source_listed status; do not infer broken or closed. |
+| maltepe | https://www.maltepe.edu.tr/tr/akademik-takvimler | Readable; current undergraduate/associate, graduate, medicine, language and TÖMER links. |
+| mef | https://www.mef.edu.tr/tr/akademik-takvim | Readable; official current calendar link points to Google Docs, linked document not inspected. |
+| ozyegin | https://www.ozyegin.edu.tr/tr/ogrenci-hizmetleri/akademik-takvim | Readable; 2026–2027 calendar link; linked document not inspected. |
+| piri-reis | https://pirireis.edu.tr/ogrenci/akademik-takvim/lisans-ve-onlisans-akademik-takvim-2026-2027/ | Readable; 2026–2027 associate/undergraduate calendar table and senate decision dated 2026-07-30. |
+| sabanci | https://www.sabanciuniv.edu/en/academic-calendar | Readable; 2026–2027 events table by programme/term. |
+| uskudar | https://uskudar.edu.tr/tr/akademik-takvim | Existing URL redirects to https://uskudar.edu.tr/akademik-takvim, readable official page with current medicine/dentistry links and 2026–2027 heading. General calendar contents not extracted; retain source_listed status pending browser verification. |
+| yeditepe | https://www.yeditepe.edu.tr/tr/akademik/akademik-takvim | Readable; calendar table includes current academic-year events and dates in 2026 and 2027. |
+| adiguzel | https://www.adiguzel.edu.tr/akademik-takvim/ | Readable; 2026–2027 fall/spring calendar link. |
+| issb | https://www.issb.edu.tr/ogrenci/akademik-takvim | Readable; current academic-year link. |
+| sisli | https://www.sisli.edu.tr/akademik-takvim/ | Readable; current calendar link marked revised 2026-10-01. |
+
+Coverage: 58 calendar entries in 61 directory records. Batches 5A/5C/5D/5E attempted all inherited calendar destinations; the 3 records without a calendar (tibu, tju, msu) remain absent pending official evidence. Existing metadata and 443-link count unchanged. Outstanding: prior four 5C and six 5D unresolved items, Koç and Üsküdar general calendar in 5E, plus Cerrahpaşa source-listed in 5A. Do not treat initial pass completion as full verification. No production assets, deployment, new Telegram messages, or paid tools. Next: resolve held calendar targets and review OBS/OIS provenance.
