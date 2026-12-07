@@ -38,13 +38,24 @@ function uaCheckDeployLimits(string $root,array $manifest,string $mp): void {
 }
 if(($argv[1]??'')==='--check'){
     $index=json_decode(file_get_contents($packed.'/index.json'),true,512,JSON_THROW_ON_ERROR);
-    if(($index['version']??null)!==1||array_keys($index['items'])!==array_keys($set))throw new RuntimeException('Packed cover index differs from active content');
+    if(($index['version']??null)!==1||!is_array($index['items']??null))throw new RuntimeException('Invalid packed cover index');
+    // Content updates no longer require rebuilding every immutable editorial JPEG.
+    // A new key must render successfully with the same runtime renderer deployed to the host.
+    // Existing indexed active covers must still validate; corrupted packs are not silently accepted.
+    $dynamic=0;
     foreach($set as $key=>$meta){
-        $jpeg=uaCoverBundled($meta);
-        if($jpeg===null)throw new RuntimeException('Cannot load packed JPEG: '.$key);
+        if(array_key_exists($key,$index['items'])){
+            if(uaCoverBundled($meta)===null)throw new RuntimeException('Cannot load packed JPEG: '.$key);
+            continue;
+        }
+        $path=uaCoverRender($meta);
+        if(!is_string($path)||!is_file($path))throw new RuntimeException('Cannot generate missing active cover: '.$key);
+        try{$size=getimagesize($path);if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG)throw new RuntimeException('Invalid dynamic JPEG: '.$key);}finally{unlink($path);}
+        $dynamic++;
     }
+    echo "New or changed content with verified dynamic JPEG: ".$dynamic."\n";
     uaCheckDeployLimits($root,$manifest,$mp);
-    echo "Packed JPEG check passed: ".count($set)." covers\n";exit;
+    echo "Active cover check passed: ".count($set)." covers (packed or generated)\n";exit;
 }
 if(($argv[1]??'')!=='--write')throw new RuntimeException('Use --write or --check');
 if(!is_dir($dir)&&!mkdir($dir,0755,true))throw new RuntimeException('Cannot create cover directory');
