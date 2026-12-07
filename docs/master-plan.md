@@ -35,7 +35,7 @@ Owner decision: no dedicated admin panel is required. GitHub is the durable sour
 
 ### E. Public discovery, Telegram community and Russian (owner-approved 2026-12-07; launch priority)
 
-Baseline: repository public/version.json is 0.6.0-alpha.60; this is a roadmap revision, not a runtime release. Existing launch/security gates remain in force. Official website: https://uniatlas.elahimiavagh.com/ ; official bot: https://t.me/UniAtlasBot . Public group and separate channel handles are not yet confirmed; never guess or publish test chat links. If there is no separate channel, establish an announcement-only channel as an optional owner action, distinct from the discussion group.
+Baseline: repository public/version.json is 0.6.0-alpha.60; this is a roadmap revision, not a runtime release. Existing launch/security gates remain in force. Official website: https://uniatlas.elahimiavagh.com/ ; official bot: https://t.me/UniAtlasBot . Owner confirmed public discussion group https://t.me/IstanbulStudents . Separate channel handle is not yet confirmed; never guess or publish test chat links. If there is no separate channel, establish an announcement-only channel as an optional owner action, distinct from the discussion group.
 
 **Phase 1 — Alpha.61 candidate: community links and public identity**
 - [ ] Add a localized Telegram community block on the homepage and accessible footer links for the official bot, owner-confirmed main group, and channel if one exists. Link to the main group from bot navigation and Mini App; distinguish Join discussion / Open bot / Follow announcements. Use one shared public configuration, validate HTTPS t.me destinations, omit unconfigured links. Keep existing navigation and layout preferences.
@@ -43,6 +43,8 @@ Baseline: repository public/version.json is 0.6.0-alpha.60; this is a roadmap re
 - [ ] Public Telegram landing page (/telegram/ or equivalent stable route) explains the bot, group, channel and website, provides crawlable HTML links and clear independent-project identity. A public username improves discoverability, but direct t.me indexing/ranking is outside our control. Public broadcast remains separately gated.
 
 **Phase 2 — Alpha.62 candidate: Russian localization**
+
+Alpha.61: owner screenshot confirms /uacommunity responded with group and bot buttons; link navigation and web acceptance remain separate. Alpha.62 introduces a preliminary Russian resource directory and private bot entry, not full five-locale acceptance. Keep existing runtime locale whitelist unchanged until full localization and data validation are ready.
 - [ ] Add ru across web, Mini App, API, Telegram language selection, commands/descriptions where supported, search aliases, guide/article/category data, forms UI, notices, calendar, opportunities and localized editorial covers. Keep printable official forms in Turkish. Store Turkish original source and independent translation review state. Add fallback only for missing UI strings; do not expose untranslated or unreviewed Russian content as verified. Mark ru coverage honestly and publish only complete reviewed pages.
 - [ ] Test Cyrillic font coverage and cover rendering, case-insensitive Cyrillic searches including İstanbul/Стамбул, dates/numbers, onboarding, Telegram routes, RTL regression, localization parity, missing keys, and existing data/deploy size limits. Preserve all four existing locales. Full five-locale acceptance replaces historical four-locale launch criteria; earlier four-language release evidence remains historical.
 

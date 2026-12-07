@@ -6,7 +6,7 @@
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
     "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-    "public/index.html": "e6a8f2d34ff0b8f8f99176e998af375277e3d0db59ccec60bec0c61173b5e61d",
+    "public/index.html": "1139d4aa4a9157868896ee6630666594abe4d6e6069456acf48343374b601712",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "11d1607f6664d298d0b4118cd6d4a3dc77590a05bad46f9e73fd46228bd6d356",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,8 +18,8 @@
     "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
     "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
     "public/assets/official-map.js": "c483800ebac93aa219e8f9263da1228dd1325e9b084003831aa834c55002104f",
-    "public/version.json": "7d7a1eeca66f12882ae820acc08d410b4974d187fe8ce9b61abf30157665fd7e",
-    "public/webhook.php": "42cd0938884413266f6f591177e11b76dd557601c58518381b7eefe6da712885",
+    "public/version.json": "3fe811b0d943d8b7357655b8e888d356be26731bf6f0bd89bb75b21f6851ea74",
+    "public/webhook.php": "8766da06edb42f4e092f6b830994dee139e73657d4b8c5168db76076d9e90ebc",
     "public/guide-feed.php": "810c5d51e98efca5ac0bf7d30dec6b5e1c7562d2591d4c2b375fd39196dad68d",
     "public/api/v1/articles.php": "9d9e1a0892c432d72d03e361db4c54c0706b6291f2f9294503b34354d578934a",
     "public/bot-cover.php": "cdd0d4125aaf2c828a109f762431d272405adff96aad135e724cef013c0ba4bb",
@@ -48,6 +48,7 @@
     "public/story-cover.php": "7a3f29a3cd6c4e9efa75f107a30bbaa71b6136e92eb97934eb67f573e1e2d36d",
     "public/privacy.html": "db1912c9738947114e5784ed0690d64cea2508cfbdc07ea1d741ab78b1ebd885",
     "public/community-links.json": "885399a29c99a71785a0ca9da74f3ae09622b99e30404092748ae9d315a28f5a",
-    "public/telegram/index.html": "3cfb598fceb1c9aa33a1b648c592f78551c9b3ed6ca402c81dec9d9baa2bcd34"
+    "public/telegram/index.html": "400e41c78b28a410a9008d29b3ed277e751c445c534cda27c0680957aad5ece8",
+    "public/ru/index.html": "81806a997e1e30e49f9f363445eeab3d0971fe0cb9a1a66699f6f2043b2e90e2"
   }
 }

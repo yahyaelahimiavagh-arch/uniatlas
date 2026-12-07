@@ -240,8 +240,17 @@ function sendMenu(int $chat,string $locale,bool $private): void {
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>false]]);
     configureAppMenu($chat,$locale);
 }
+function uaRussianMenu(int $chat): void {
+    $base='https://uniatlas.elahimiavagh.com/ru/';
+    $topics=['residence'=>'Вид на жительство и регистрация адреса','transport'=>'Транспорт и Istanbulkart','health'=>'Здоровье и страхование','benefits'=>'Студенческие возможности','museums'=>'Музеи и знакомство со Стамбулом','courses'=>'Бесплатные курсы','events'=>'Мероприятия','universities'=>'Университеты','career'=>'Работа и стажировки','rights'=>'Права студентов и потребителей','community'=>'Сообщество и волонтёрство','living'=>'Расходы на жизнь и документы','scholarships'=>'Стипендии и общежития'];
+    $rows=[];foreach($topics as $id=>$label)$rows[]=[['text'=>$label,'url'=>$base.'#'.$id]];
+    $links=uaCommunityLinks();if(isset($links['group']))$rows[]=[['text'=>'Студенческая группа','url'=>$links['group']]];
+    $rows[]=[['text'=>'Русская версия сайта','url'=>$base,'style'=>'primary']];
+    $rows[]=[['text'=>'Другие языки / Other languages','callback_data'=>'languages']];
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>'🇷🇺 UniAtlas — студенческий гид по Стамбулу. Предварительная русская версия: основные темы и ссылки. Полный перевод готовится.','reply_markup'=>['inline_keyboard'=>$rows]]);
+}
 function sendLanguages(int $chat): void {
-    telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dil / Language / زبان / اللغة','reply_markup'=>['inline_keyboard'=>[[['text'=>'Türkçe','callback_data'=>'lang:tr'],['text'=>'English','callback_data'=>'lang:en']],[['text'=>'فارسی','callback_data'=>'lang:fa'],['text'=>'العربية','callback_data'=>'lang:ar']]]]]);
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dil / Language / زبان / اللغة','reply_markup'=>['inline_keyboard'=>[[['text'=>'Türkçe','callback_data'=>'lang:tr'],['text'=>'English','callback_data'=>'lang:en']],[['text'=>'فارسی','callback_data'=>'lang:fa'],['text'=>'العربية','callback_data'=>'lang:ar']],[['text'=>'Русский · Beta','callback_data'=>'ua:ru']]]]]);
 }
 function richTopic(array $item,string $locale,string $note): array {
     $h=static fn(string $v):string=>htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
@@ -682,7 +691,7 @@ try{
         if($private&&($m['from']['id']??null)===$chat&&!($m['from']['is_bot']??false)){
             if(preg_match('/^\/uafeatures(?:@\w+)?\s*$/D',$text)){
                 $me=telegram('getMe',[]);$wh=telegram('getWebhookInfo',[]);$updates=$wh['allowed_updates']??null;
-                $lines=['UniAtlas alpha.60 · Features'];
+                $lines=['UniAtlas alpha.62 · Features'];
                 foreach(['supports_inline_queries','supports_guest_queries','has_topics_enabled','has_topic_sidebar','has_main_web_app'] as $k)$lines[]=$k.': '.(!empty($me[$k])?'enabled':'not reported / off');
                 foreach(['inline_query','guest_message'] as $k)$lines[]=$k.': '.(is_array($updates)?(in_array($k,$updates,true)?'subscribed':'not explicitly subscribed'):'default / unknown');
                 telegram('sendMessage',['chat_id'=>$chat,'text'=>implode("\n",$lines)]);exit;
@@ -793,6 +802,7 @@ try{
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
         if(uaNoticeCommand($m,$text,$preferred,$private))exit;
         if(uaFactCommand($m,$text,$preferred,$private))exit;
+        if($private&&preg_match('/^\/(?:ru(?:@\w+)?|start(?:@\w+)?\s+ru)\s*$/D',$text)){uaRussianMenu($chat);exit;}
         if(preg_match('/^\/(start|menu)(?:@\w+)?(?:\s|$)/',$text)){sendMenu($chat,$preferred,$private);exit;}
         if(preg_match('/^\/(toolkit|forms|metro|universities|latest)(?:@\w+)?(?:\s|$)/',$text,$cmd)){
             if(!$private)exit;
@@ -841,6 +851,7 @@ try{
             if(is_int($messageId)&&$messageId>0)uaPublicArchive($id,$match[2],$match[1],(int)$match[3],$messageId);
         }
         elseif($private&&preg_match('/^pub:([gof]):(tr|en|fa|ar):([a-z0-9-]{1,49})$/D',$d,$match))uaPublicOpen($id,$match[2],$match[1],$match[3]);
+        elseif($private&&$d==='ua:ru')uaRussianMenu($id);
         elseif($d==='languages')sendLanguages($id);
         elseif(preg_match('/^lang:(tr|en|fa|ar)$/',$d,$match))sendMenu($id,$match[1],$private);
         elseif(preg_match('/^toolkit:(tr|en|fa|ar)$/',$d,$match))sendToolkit($id,$match[1],$private);
