@@ -22,16 +22,35 @@ function ua_logo_bootstrap(string $commit,string $path): string {
     return $bytes;
 }
 function ua_logo_install(string $target,string $bytes,array $m):void {
-    if(is_link($target))ua_logo_fail('Refusing symlink target');
-    if(file_exists($target)){ua_logo_validate(ua_logo_read($target),$m);return;}
-    $temp=tempnam(dirname($target),'.ua-logo-');if($temp===false)ua_logo_fail('Temporary file failed');
+    // Lock cooperating installers on a stable private lock file, never on a public image.
+    $lockPath=__DIR__.'/.ua-logo-import.lock';
+    if(is_link($lockPath))ua_logo_fail('Refusing symlink lock');
+    $lock=fopen($lockPath,'c');
+    if(!$lock)ua_logo_fail('Cannot open import lock');
+    $temp=null;
     try {
+        if(!flock($lock,LOCK_EX))ua_logo_fail('Cannot acquire import lock');
+        clearstatcache(true,$target);
+        if(is_link($target))ua_logo_fail('Refusing symlink target');
+        if(file_exists($target)){ua_logo_validate(ua_logo_read($target),$m);return;}
+        ua_logo_validate($bytes,$m);
+        $temp=tempnam(dirname($target),'.ua-logo-');
+        if($temp===false)ua_logo_fail('Temporary file failed');
+        if(dirname($temp)!==dirname($target))ua_logo_fail('Temporary file outside media directory');
         if(file_put_contents($temp,$bytes,LOCK_EX)!==strlen($bytes))ua_logo_fail('Write failed');
+        ua_logo_validate(ua_logo_read($temp),$m);
         if(!chmod($temp,0644))ua_logo_fail('chmod failed');
-        // Publish without overwriting an existing immutable file.
-        if(!@link($temp,$target)){if(!is_file($target)||is_link($target))ua_logo_fail('Atomic publish failed');}
+        // The lock serializes importers; recheck before atomic same-directory rename.
+        clearstatcache(true,$target);
+        if(is_link($target))ua_logo_fail('Refusing symlink target');
+        if(file_exists($target)){ua_logo_validate(ua_logo_read($target),$m);return;}
+        if(!rename($temp,$target))ua_logo_fail('Atomic publish failed');
+        $temp=null;
         ua_logo_validate(ua_logo_read($target),$m);
-    } finally { if(is_file($temp))unlink($temp); }
+    } finally {
+        if(is_string($temp)&&is_file($temp))unlink($temp);
+        flock($lock,LOCK_UN);fclose($lock);
+    }
 }
 function ua_logo_run(array $args):int {
     $o=getopt('', ['public-root:','from-dir:','bootstrap','check']);
