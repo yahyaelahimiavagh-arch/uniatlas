@@ -131,3 +131,7 @@ assert.ok(js.includes('date.dir="ltr"'));
 assert.ok(js.includes('ua-university-link-grid'));
 for(const id of ['itu','bogazici','bahcesehir'])assert.equal(d.records.find(x=>x.id===id).brand_source.display_review,'hold');
 assert.equal(d.records.find(x=>x.id==='bahcesehir').brand_source.source,'https://bau.edu.tr/icerik/3338-kurumsal-iletisim-daire-baskanligi-vektorel-logo');
+
+// Local logo copies are content-addressed and keep original provenance intact.
+assert.ok(js.includes('m.local.path:(large?m.full:m.thumbnail)'));
+for(const r of d.records){const m=r.logo;if(!m?.local)continue;const a=m.local;assert.match(a.path,/^assets\/university-logos\/[a-z0-9-]+-[a-f0-9]{12}\.png$/);assert.ok(a.path.startsWith('assets/university-logos/'+r.id+'-'));assert.match(a.sha256,/^[a-f0-9]{64}$/);assert.ok(a.source_sha1&&a.retrieved&&a.license);assert.notEqual(m.display_review,'hold');const png=fs.readFileSync(new URL('../public/'+a.path,import.meta.url));assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');}
