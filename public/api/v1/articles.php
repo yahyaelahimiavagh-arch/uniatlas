@@ -7,7 +7,7 @@ require dirname(__DIR__,2).'/guide-feed.php';
 header('Content-Type: application/json; charset=utf-8');header('X-Content-Type-Options: nosniff');header('Cache-Control: no-store');
 if(($_SERVER['REQUEST_METHOD']??'')!=='GET'){http_response_code(405);header('Allow: GET');exit;}
 function arg(string $key,string $default=''): string{return is_string($_GET[$key]??null)?$_GET[$key]:$default;}
-$language=lang(arg('lang','tr'));$category=arg('category');$slug=arg('slug');$audience=arg('audience','all');
+$language=uaPublicLocale(arg('lang','tr'));$category=arg('category');$slug=arg('slug');$audience=arg('audience','all');
 if(!in_array($audience,['all','local','international'],true)||($category!==''&&!preg_match('/^[a-z0-9-]{1,40}$/D',$category))||($slug!==''&&!preg_match('/^[a-z0-9-]{1,100}$/D',$slug))){http_response_code(400);echo '{"error":"invalid_filter"}';exit;}
 $page=filter_var(arg('page','1'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>1000]]);if($page===false){http_response_code(400);echo '{"error":"invalid_page"}';exit;}
 $curated=uaPublicGuides($language,$category,$slug,$audience);
