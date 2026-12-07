@@ -124,3 +124,10 @@ assert.equal(kocCalendar.research_date,'2026-12-07');
 assert.match(kocCalendar.evidence,/Owner-provided browser screenshot/);
 const statusLabels=JSON.parse(js.match(/^const UA_UNI_STATUS=(.+);$/m)[1]);
 for(const locale of ['tr','en','fa','ar','ru'])assert.ok(statusLabels[locale].owner_browser_reviewed);
+
+// Alpha.69.1: all statuses use the same dedicated card structure and separate ISO date.
+assert.ok(js.includes('b.append(head,note,date);b.dataset.reviewStatus=l.status'));
+assert.ok(js.includes('date.dir="ltr"'));
+assert.ok(js.includes('ua-university-link-grid'));
+for(const id of ['itu','bogazici','bahcesehir'])assert.equal(d.records.find(x=>x.id===id).brand_source.display_review,'hold');
+assert.equal(d.records.find(x=>x.id==='bahcesehir').brand_source.source,'https://bau.edu.tr/icerik/3338-kurumsal-iletisim-daire-baskanligi-vektorel-logo');
