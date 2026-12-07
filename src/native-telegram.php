@@ -78,3 +78,43 @@ function uaNativePollReserve(string $root,int $chat,string $day): bool {
         return true;
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
+
+/** Only a bounded classification is exposed; never include raw API replies, tokens or request data. */
+final class UaNativeApiError extends RuntimeException {
+    public string $reason;
+    public function __construct(int $code,string $reason){parent::__construct('Telegram request failed',$code);$this->reason=$reason;}
+}
+function uaNativeApiReason(mixed $description): string {
+    if(!is_string($description))return 'NO_API_DESCRIPTION';
+    $d=strtoupper(substr($description,0,1024));
+    foreach(['INPUT_MEDIA_WIDGET_HTML_INVALID','INPUT_MEDIA_WIDGET_TOO_LARGE','WIDGET_NOT_ALLOWED','WIDGETS_NOT_AVAILABLE','BOT_METHOD_INVALID','METHOD_NOT_FOUND','MESSAGE_NOT_MODIFIED','CHAT_NOT_FOUND','BOT_BLOCKED','PEER_ID_INVALID'] as $key)if(str_contains($d,$key))return $key;
+    if(str_contains($d,'MESSAGE IS NOT MODIFIED'))return 'MESSAGE_NOT_MODIFIED';
+    if(str_contains($d,'METHOD NOT FOUND')||str_contains($d,'UNKNOWN METHOD'))return 'METHOD_NOT_FOUND';
+    if(str_contains($d,'WIDGET')&&(str_contains($d,'NOT ALLOWED')||str_contains($d,'NOT SUPPORTED')||str_contains($d,'UNAVAILABLE')||str_contains($d,'DISABLED')))return 'WIDGET_RESTRICTED';
+    if(str_contains($d,'WIDGET')&&str_contains($d,'INVALID'))return 'WIDGET_INVALID';
+    if(str_contains($d,'WIDGET')&&str_contains($d,'TOO LARGE'))return 'WIDGET_TOO_LARGE';
+    return 'OTHER_API_ERROR';
+}
+/** State is carried in the bot's private chat message buttons, not a server-side file. */
+function uaNativeBudgetKeyboard(string $locale,array $values,?string $url=null): array {
+    $locale=uaNativeLocale($locale);$w=uaNativeWords($locale);
+    if(count($values)!==4)throw new InvalidArgumentException('Invalid budget');
+    foreach($values as $v)if(!is_int($v)||$v<0||$v>200)throw new InvalidArgumentException('Invalid budget value');
+    $state=implode(':',$values);$rows=[];$lines=['<b>'.uaNativeEscape($w[5]).'</b>'];
+    foreach($values as $i=>$v){
+        $lines[]=uaNativeEscape($w[6+$i]).': '.number_format($v*500,0,'.',',').' ₺';
+        $rows[]=[['text'=>'−500','callback_data'=>"uab:$locale:$state:$i:m"],['text'=>$w[6+$i].' · '.number_format($v*500),'callback_data'=>"uab:$locale:$state:$i:n"],['text'=>'+500','callback_data'=>"uab:$locale:$state:$i:p"]];
+    }
+    $lines[]="\n<b>".uaNativeEscape($w[10]).': '.number_format(array_sum($values)*500,0,'.',',').' ₺</b>';
+    $notes=['fa'=>'ماشین‌حساب دکمه‌ای؛ ارقام در همین پیام خصوصی تلگرام قرار دارند، نه دیتابیس UniAtlas.','tr'=>'Düğmeli hesaplayıcı; tutarlar UniAtlas veritabanında değil, bu özel Telegram mesajındadır.','en'=>'Button calculator; amounts are in this private Telegram message, not the UniAtlas database.','ar'=>'حاسبة بالأزرار؛ المبالغ في رسالة تيليغرام الخاصة هذه وليست في قاعدة بيانات UniAtlas.'];
+    $lines[]="\n".uaNativeEscape($notes[$locale]);
+    $rows[]=[['text'=>['fa'=>'شروع دوباره','tr'=>'Sıfırla','en'=>'Reset','ar'=>'إعادة ضبط'][$locale],'callback_data'=>"uab:$locale:$state:0:r"]];
+    if($url!==null)$rows[]=[['text'=>'UniAtlas ↗','web_app'=>['url'=>$url]]];
+    return ['text'=>implode("\n",$lines),'parse_mode'=>'HTML','reply_markup'=>['inline_keyboard'=>$rows]];
+}
+function uaNativeBudgetCallback(string $data): ?array {
+    if(!preg_match('/^uab:(fa|tr|en|ar):([0-9]{1,3}):([0-9]{1,3}):([0-9]{1,3}):([0-9]{1,3}):([0-3]):([mpnr])$/D',$data,$m))return null;
+    $v=array_map('intval',array_slice($m,2,4));foreach($v as $x)if($x>200)return null;
+    $i=(int)$m[6];$op=$m[7];if($op==='r')$v=[0,0,0,0];elseif($op!=='n')$v[$i]=max(0,min(200,$v[$i]+($op==='p'?1:-1)));
+    return [$m[1],$v];
+}
