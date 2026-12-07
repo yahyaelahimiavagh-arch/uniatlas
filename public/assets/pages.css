@@ -103,3 +103,35 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
   .ua-desktop-browser .cards.ua-balanced,.ua-desktop-browser .ua-university-grid{--cols:4}
   .ua-desktop-browser .ua-home-uni-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Alpha.65: independent columns eliminate the empty row beneath the lead story. */
+.ua-home-main{display:contents}
+.ua-desktop-language{display:none}
+@media(min-width:1024px){
+  .ua-desktop-browser .ua-desktop-language:not([hidden]){display:block;max-width:none;min-height:42px;padding:8px 12px;font-size:14px}
+  .ua-desktop-browser .ua-header-actions .ua-search-toggle{width:auto;min-width:160px;justify-content:flex-start;gap:10px;padding:0 12px;display:flex;align-items:center}
+  .ua-desktop-browser .ua-search-toggle::after{content:attr(aria-label);font-size:14px;font-weight:600}
+  .ua-desktop-browser #page-home:not([hidden]){grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);grid-template-rows:auto 1fr;gap:16px}
+  .ua-desktop-browser #page-home>#ua-featured{grid-column:1;grid-row:1;align-self:start}
+  .ua-desktop-browser #page-home>.ua-home-newsrail{grid-column:2;grid-row:1 / 3;align-self:start}
+  .ua-desktop-browser #page-home>.ua-home-main{grid-column:1;grid-row:2;display:grid;gap:12px;align-content:start;min-width:0}
+  .ua-desktop-browser .ua-home-main>*{min-width:0}
+  .ua-desktop-browser .ua-home-main>.dashboard-heading{margin:0}
+  .ua-desktop-browser .dashboard-heading{font-size:18px;line-height:1.35}
+  .ua-desktop-browser #home-shortcuts,.ua-desktop-browser #home-toolkit .ua-tool-grid{--cols:2}
+  .ua-desktop-browser .ua-home-uni-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ua-desktop-browser .ua-home-uni-card .ua-uni-visual{height:118px}
+  .ua-desktop-browser .ua-home-uni-card .ua-university-text{padding:8px 10px 12px}
+  .ua-desktop-browser .ua-home-uni-card .ua-university-text strong,.ua-desktop-browser .ua-home-uni-card .ua-university-text b{font-size:14px;line-height:1.4}
+  .ua-desktop-browser .ua-home-main .featured-grid.ua-balanced{--cols:2}
+  .ua-desktop-browser .ua-home-main .featured-service,.ua-desktop-browser .ua-home-main .shortcut{font-size:14px;min-height:54px}
+  .ua-desktop-browser .ua-tool-text strong,.ua-desktop-browser .ua-tool-text b,.ua-desktop-browser .ua-opportunity-copy strong{font-size:14px}
+  .ua-desktop-browser .ua-tool-text small,.ua-desktop-browser .ua-opportunity-copy small{font-size:12px}
+  .ua-desktop-browser .ua-important .ua-feature-copy h2{font-size:18px}
+  .ua-desktop-browser .ua-app-about{padding:18px}
+  .ua-desktop-browser .ua-app-about a{font-size:14px}
+}
+@media(min-width:1440px){
+  .ua-desktop-browser .ua-home-uni-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ua-desktop-browser #home-shortcuts{--cols:4}
+}
