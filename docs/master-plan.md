@@ -362,3 +362,5 @@ See [prelaunch content audit](prelaunch-content-audit-2026-12-07.md). Fix permit
 Alpha.69 batch 5A: 25 missing-status links rechecked; three destinations corrected; source metadata, campus sampling and logo caution documented. Full university review remains open. See prelaunch-content-audit-2026-12-07.md.
 
 Alpha.69 batch 5B: homepage audit of all 52 directory-listed URLs; SBÜ multi-location scope warning; official census and remaining service/logo/campus checks open. See prelaunch audit.
+
+Alpha.69 batch 5C (audit-only): 16 inherited academic calendar destinations rechecked; 12 readable official pages with 2026–2027 calendar content or links, four direct retrieval failures (TAU, Beykent, Biruni, Demiroğlu). Beykent and Biruni exact URLs indexed; TAU alternative indexed but not directly accessible; Demiroğlu exact destination unconfirmed. Preserve public metadata, no new verification claim or copied deadlines. All four remain launch-review blockers pending browser/source verification. See [prelaunch audit](prelaunch-content-audit-2026-12-07.md). Remaining calendar/service, campus and logo review open. No deployment or Telegram changes.
