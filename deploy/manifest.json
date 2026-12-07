@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "1812b9414d757465d4ef544098cf1af6c5363b76a13f1d4dd9d9ddca4ab0bd71",
+        "public/index.html": "3cb120cf0279e729ef29865d09f1b9275d613b34f8c33473bdf86a1c2d6a6011",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -14,11 +14,11 @@
         "public/assets/metro-data.json": "17e5c410fb0f6c74497ad235146a0c39ca25843b6f8ee286aafe37316f163607",
         "public/assets/metro.js": "c178751d7a5a4a84dc5d006512958c22c3dd86e0fc87157cf89d281dceb45aa4",
         "public/assets/pages.css": "c3f9803929a80cb0812c9436b7843ec5b596de6d4e1379950a6fc0ccd3bb01bd",
-        "public/assets/app.js": "3ffc8c7729277864de4124934c09ea22cc0a31d30a654f052750e9bf54c77884",
+        "public/assets/app.js": "03a63cd425c141a1af25e63329a0a6dfb4b71999f292c8d1ca17f0f00ec5f501",
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "b0d668f7be971a977f3d0a4bfc5421cd56385dd9d7ada9b75bdf2046d2b47fca",
+        "public/version.json": "0d251a30000b32d0ccf09fae952645840af935fe57a0d0ac9607f76be041aaa8",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -55,6 +55,8 @@
         "public/seo-content.php": "95a311b533ebdc923b1ed58e36fbf8c6dd29d175a0e674073eaecc746c47bcf0",
         "public/seo.php": "7107957ef1fdfb7680026754b5e312241c2fae441198773da5f5ae73f8c9ea45",
         "public/sitemap.php": "7f6805d96da5f53299856271d2b398ceb208e370e6f3386723abc9d1d5c94761",
-        "public/robots.txt": "e2203d225f957d6e71f2c1e798d9eb0e209b6d4d2b47707c8e9ce7afb4a51cc3"
+        "public/robots.txt": "e2203d225f957d6e71f2c1e798d9eb0e209b6d4d2b47707c8e9ce7afb4a51cc3",
+        "tools/ua-import-university-logos.php": "4ce6e7810df2cd5b187a79bc6631263cfabb80201eed0b1ceefb07a075b06246",
+        "tools/university-logo-bootstrap.json": "9d4a36ad059b19892d739809a9b779b1c7c71f810e35cae2d4c43d6a8fb0d5cd"
     }
 }
