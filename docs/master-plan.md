@@ -1,7 +1,7 @@
 # UniAtlas — Master plan
 Version 1.6 · 2026-12-06 · GitHub-first editorial workflow, no admin UI requirement (not a release)
 
-Latest release work: alpha.36 direct guide publication; alpha.35 is the preceding deployed release. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
+Launch readiness update (2026-12-07): alpha.48 Cover Studio and typography were owner-tested; freeze further visual refinements and Studio expansion. Alpha.49 adds bounded scheduler heartbeat and an admin-only /uastatus in the existing test topic. Actual cron runs and main-group permission are still unverified. Historical release work: alpha.36 direct guide publication; alpha.35 is the preceding deployed release. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
  
 ## 0. Single launch checklist — scope frozen
 
