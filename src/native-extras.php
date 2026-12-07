@@ -140,3 +140,8 @@ function uaExtraLocale(string $root,int $chat,string $fallback,?string $selected
         return is_string($d[$chat]??null)&&in_array($d[$chat],['tr','en','fa','ar','ru'],true)?$d[$chat]:$fallback;
     });}catch(Throwable $e){return $selected===null?$fallback:uaNativeLocale($selected);}
 }
+
+function uaExtraLocaleReset(string $root,int $chat): bool {
+    if($chat<=0)return false;
+    try{uaExtraState($root,'locale',static function(array &$d)use($chat){unset($d[$chat]);});return true;}catch(Throwable $e){return false;}
+}
