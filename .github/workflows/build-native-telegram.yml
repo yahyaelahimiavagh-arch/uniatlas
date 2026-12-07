@@ -1,0 +1,43 @@
+name: Verify native Telegram interactions
+on:
+  push:
+    branches: [feature/telegram-native-057]
+    paths: [.github/workflows/build-native-telegram.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/telegram-native-057'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/telegram-native-057
+      - name: Refresh manifest and verify
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['src/native-telegram.php','public/webhook.php','public/version.json']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          php -l public/webhook.php
+          php -l src/native-telegram.php
+          php tests/native-telegram.php
+          php tests/production-routing.php
+          php tests/content-history.php
+          php tests/scheduler-receipt.php
+          php tests/opportunities.php
+          php tools/ua-build-covers.php --check
+          python3 tests/http-acceptance.py
+      - name: Commit manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Synchronize native Telegram deployment hashes"
+          git push origin HEAD:refs/heads/feature/telegram-native-057
