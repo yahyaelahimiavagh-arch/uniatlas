@@ -151,3 +151,27 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
 @media(max-width:480px){.ua-university-link-grid{grid-template-columns:minmax(0,1fr)}.ua-university-link-grid>.ua-university-link-card{min-height:0;padding:11px}}
 @media(min-width:1024px){.ua-desktop-browser .ua-university-link-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 @media(min-width:1024px) and (max-width:1279px){.ua-desktop-browser .ua-university-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Alpha.70: directory controls and readable adaptive cards, scoped away from home and Mini App shell. */
+.ua-uni-directory-controls{display:grid;gap:12px;margin:12px 0 16px;padding:14px;background:var(--surface);border:1px solid var(--outline);border-radius:14px;min-width:0}
+.ua-uni-directory-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ua-uni-directory-field{display:grid;gap:5px;min-width:0;font-size:12px;font-weight:650;color:var(--muted);text-align:start}
+.ua-uni-directory-field select{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--outline);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit}
+.ua-uni-directory-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ua-uni-directory-status p,.ua-uni-directory-note{margin:0;line-height:1.5;font-size:12px;overflow-wrap:anywhere}
+.ua-uni-directory-note{color:var(--muted)}
+.ua-uni-directory-reset{min-height:40px;border:1px solid var(--outline);border-radius:9px;padding:7px 12px;color:var(--blue);background:var(--surface);font:inherit;cursor:pointer}
+.ua-uni-directory-reset:disabled{opacity:.55;cursor:default}
+.ua-directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;min-width:0}
+.ua-directory-grid>.ua-university-card{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;min-width:0;min-height:100px;width:100%;padding:12px;box-sizing:border-box;white-space:normal;text-align:start}
+.ua-directory-grid .ua-uni-visual{width:64px;height:64px}
+.ua-directory-grid .ua-university-text strong{font-size:14px;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+.ua-directory-grid .ua-university-text small{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.ua-directory-grid .ua-university-text .ua-uni-card-credit{font-size:11px!important}
+.ua-directory-grid .ua-uni-directory-link-count{font-weight:600}
+.ua-uni-directory-empty{grid-column:1/-1;padding:24px 12px;border:1px dashed var(--outline);border-radius:12px;text-align:center}
+.ua-uni-directory-controls :focus-visible,.ua-directory-grid>.ua-university-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[dir=rtl] .ua-directory-grid .ua-university-arrow{transform:scaleX(-1)}
+@media(max-width:360px){.ua-uni-directory-fields{grid-template-columns:minmax(0,1fr)}.ua-directory-grid>.ua-university-card{grid-template-columns:52px minmax(0,1fr) auto;gap:9px;padding:9px}.ua-directory-grid .ua-uni-visual{width:52px;height:52px}}
+@media(min-width:1024px){.ua-desktop-browser .ua-uni-directory-controls{padding:18px}.ua-desktop-browser .ua-uni-directory-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.ua-desktop-browser .ua-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ua-desktop-browser .ua-directory-grid>.ua-university-card{min-height:116px;padding:14px}.ua-desktop-browser .ua-directory-grid .ua-university-text strong{font-size:15px}}
+@media(min-width:1440px){.ua-desktop-browser .ua-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

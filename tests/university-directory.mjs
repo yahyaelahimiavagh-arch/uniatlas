@@ -141,3 +141,21 @@ assert.equal(d.records.filter(r=>r.logo?.host).length,28);
 const deployManifest=JSON.parse(fs.readFileSync(new URL('../deploy/manifest.json',import.meta.url),'utf8'));
 assert.ok(!Object.keys(deployManifest.files).some(p=>p.startsWith('public/assets/university-logos/')));
 for(const a of hostCatalog.files){const m=d.records.find(r=>r.id===a.id).logo;assert.equal(m.host.path,a.path);assert.equal(m.host.sha256,a.sha256);assert.equal(m.source,a.source);assert.notEqual(m.display_review,'hold');assert.match(a.path,/^assets\/university-logos\/[a-z0-9-]+-[a-f0-9]{12}\.png$/);assert.match(a.sha256,/^[a-f0-9]{64}$/);assert.ok(a.source_sha1&&a.retrieved&&a.license&&a.author&&a.license_url);}
+
+ // Alpha.70: execute the actual pure selector against directory records without a DOM.
+ const directoryCode=js.slice(js.indexOf('const UA_UNI_DIRECTORY_SERVICES='),js.indexOf('function universityPage(){'));
+ const chooseDirectory=Function(directoryCode+';return universityDirectoryResults')();
+ const baseState={query:"",type:"all",service:"all",order:"asc"};
+ const matchDirectory=(q,parts)=>parts.join(" ").toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr"));
+ const displayDirectory=(x,l)=>l==="ru"?(x.aliases.find(a=>/[А-Яа-яЁё]/.test(a))||x.name):x.name;
+ const resultDirectory=(state,l="tr")=>chooseDirectory(d.records,{...baseState,...state},l,matchDirectory,displayDirectory);
+ assert.equal(resultDirectory({}).length,d.records.length);
+ assert.deepEqual(resultDirectory({type:"public",service:"calendar"}).map(x=>x.id).sort(),d.records.filter(x=>x.type==="public"&&x.links.some(l=>l.kind==="calendar")).map(x=>x.id).sort());
+ assert.equal(resultDirectory({query:"__not_a_university__"}).length,0);
+ assert.ok(resultDirectory({query:"İstinye"}).some(x=>x.id==="istinye"));
+ assert.deepEqual(resultDirectory({order:"desc"}).map(x=>x.id),resultDirectory({}).map(x=>x.id).reverse());
+ assert.deepEqual(resultDirectory({type:"unknown",service:"unknown"}).map(x=>x.id),resultDirectory({}).map(x=>x.id));
+ for(const locale of ["tr","en","fa","ar","ru"]){const labelData=JSON.parse(js.match(/^const UA_UNI_DIRECTORY_WORDS=(.+);$/m)[1]);assert.equal(labelData[locale].length,10);assert.equal(resultDirectory({},locale).length,61)}
+ assert.ok(js.includes("const UA_UNI_DIRECTORY_STATE={query:"));
+ assert.ok(js.includes('count.setAttribute("role","status")'));
+ console.log("University directory selectors: type, service, query, sorting, five locales");
