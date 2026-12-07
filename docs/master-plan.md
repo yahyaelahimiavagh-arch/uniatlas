@@ -340,3 +340,9 @@ Alpha.68 batch 12: 5 new university links; 443 total. Ticaret OBS login and libr
 
 ### Alpha.69 — prelaunch correction batch 1
 See [prelaunch content audit](prelaunch-content-audit-2026-12-07.md). Fix permit wording and primary legal source, missing link status, web/SEO warnings, privacy and form provenance. Preserve all prior dates and verification limits. Remaining audit and human review are launch gates; no deployment or broadcast changes.
+
+## Alpha.69 batch 2 — legal source corrections, 2026-12-07
+- Material correction: 2014 SGK notice was superseded by Law 7538 (published 15 Jan 2025), articles 6 and 8. Annual academic-year three-month window, premium payment condition and scholarship distinction; enacted text https://www.resmigazete.gov.tr/eskiler/2025/01/20250115-1.htm; parliamentary text https://cdn.tbmm.gov.tr/KKBSPublicFile/D28/Y3/KanunMetni/7b38d86e-42ce-43e7-8e07-5dbe62d1cee7.htm. Replace obsolete public source, five-language summaries and bodies.
+- Graduation: student residence ends on graduation; 10-day transition under implementing regulation arts 26/35 is distinct from graduate short-term permit six-month application window under art 28(16). Sources https://mevzuat.adalet.gov.tr/mevzuat/106981 and https://kocaeli.goc.gov.tr/ogrenci-ikamet-izni-icin-dikkat-edilmesi-gereken-hususlar.
+- Work-permit exception summary clarifies domestic application, employment/financial criteria only, not approval. Employer guide clarifies original six-month permit duration versus remaining time, citing https://csgb.gov.tr/uigm/calisma-izni/basvuru-turleri/. 
+- Facts JSON, JS, PHP guide and Russian review manifest synchronized. Existing reviewed dates and expiry preserved; machine-assisted translations, not human legal certification. Corrected facts use text-only Telegram until cover audit. No prior Telegram messages changed. Full retrospective audit and live testing remain open.

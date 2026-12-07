@@ -395,7 +395,7 @@ function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $sen
     $p=uaFactPayload($x,$locale,$chat,$thread,$opportunity);
     if($discussion){$q=uaProductionDiscussion($x,$locale,$opportunity);if($q!=='')$p['text'].="\n\n".htmlspecialchars($q,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
     // Corrected legal summary: avoid stale bundled cover text until cover assets are reviewed.
-    if(!$opportunity&&($x['id']??'')==='student-work-permit'){$send('sendMessage',$p);return;}
+    if(!$opportunity&&in_array($x['id']??'',['student-work-permit','foreign-student-gss','post-graduation-residence','work-permit-residence-criteria-2026','employer-work-permit-application'],true)){$send('sendMessage',$p);return;}
     uaCoverSend($p,[$x],$locale,$opportunity?'opportunity':'fact',$send);
 }
 function uaGroupLaunch(array $m,string $locale): void {
