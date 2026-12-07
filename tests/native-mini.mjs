@@ -14,6 +14,7 @@ assert.equal(n.mapDownloadUrl('/map-reference.php?download=1'),'https://uniatlas
 assert.equal(n.mapDownloadUrl('/map-reference.php'),null);
 assert.equal(n.prefs('{"language":"xx","audience":"all"}'),null);
 assert.equal(n.prefs('{"language":"fa","audience":"all","location":"private"}').language,'fa');
+assert.equal(n.prefs('{"language":"ru","audience":"international"}').language,'ru');
 let got=false;ctx.navigator.geolocation={getCurrentPosition(ok){ok({coords:{latitude:41,longitude:29}})}};
 n.locate(p=>{got=p.coords.latitude===41},()=>assert.fail('browser location'));assert.equal(got,true);
 ctx.Telegram={WebApp:{initData:'x',isVersionAtLeast:()=>true,LocationManager:{init(cb){cb()},isLocationAvailable:true,getLocation(cb){cb({latitude:42,longitude:30})}}}};

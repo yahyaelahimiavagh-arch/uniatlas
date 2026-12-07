@@ -13,8 +13,12 @@
       "tr": "e-YDS İngilizce başvuru son günü (kontenjan daha erken dolabilir).",
       "en": "English e-YDS application deadline (capacity may fill earlier).",
       "fa": "آخرین روز ثبت‌نام e-YDS انگلیسی (ظرفیت ممکن است زودتر تکمیل شود).",
-      "ar": "آخر يوم للتقديم لاختبار e-YDS للإنجليزية (قد تنفد المقاعد مبكراً)."
-    }
+      "ar": "آخر يوم للتقديم لاختبار e-YDS للإنجليزية (قد تنفد المقاعد مبكراً).",
+      "ru": "Последний день подачи заявлений на английский e-YDS (места могут закончиться раньше)."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   },
   {
     "id": "eyds-exam-2026-12",
@@ -30,8 +34,12 @@
       "tr": "e-YDS İngilizce sınav günü; yalnızca kayıtlı adaylar. 13.30'dan sonra giriş yok.",
       "en": "English e-YDS exam day; registered candidates only. No admission after 13:30.",
       "fa": "روز آزمون e-YDS انگلیسی؛ فقط داوطلبان ثبت‌نام‌شده. ورود بعد از ساعت ۱۳:۳۰ ممنوع است.",
-      "ar": "يوم اختبار e-YDS للإنجليزية للمسجلين فقط؛ لا دخول بعد الساعة 13:30."
-    }
+      "ar": "يوم اختبار e-YDS للإنجليزية للمسجلين فقط؛ لا دخول بعد الساعة 13:30.",
+      "ru": "День экзамена по английскому e-YDS; только для зарегистрированных кандидатов. Вход после 13:30 запрещён."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   },
   {
     "id": "war-peace-harbiye-2026-12",
@@ -47,7 +55,11 @@
       "tr": "Savaş ve Barış (16+), Harbiye Muhsin Ertuğrul Sahnesi. Seans ve bilet durumunu kontrol et.",
       "en": "War and Peace (16+), Harbiye Muhsin Ertuğrul Stage. Check performance times and ticket availability.",
       "fa": "نمایش جنگ و صلح (۱۶+)، سالن Harbiye Muhsin Ertuğrul. ساعت اجرا و وضعیت بلیت را بررسی کن.",
-      "ar": "مسرحية الحرب والسلام (16+)، مسرح Harbiye Muhsin Ertuğrul. تحقق من المواعيد وتوفر التذاكر."
-    }
+      "ar": "مسرحية الحرب والسلام (16+)، مسرح Harbiye Muhsin Ertuğrul. تحقق من المواعيد وتوفر التذاكر.",
+      "ru": "«Война и мир» (16+), сцена Harbiye Muhsin Ertuğrul. Проверьте расписание спектаклей и наличие билетов."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   }
 ]

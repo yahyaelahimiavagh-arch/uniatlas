@@ -3,12 +3,13 @@ declare(strict_types=1);
 // Public, reviewed guide retrieval only. Never record query text or personal widget values.
 function uaNativeLocale(mixed $l): string {
     $l=is_string($l)?strtolower(explode('-',$l)[0]):'';
-    return in_array($l,['fa','tr','en','ar'],true)?$l:'en';
+    return in_array($l,['fa','tr','en','ar','ru'],true)?$l:'en';
 }
 function uaNativeWords(string $l): array {
     return [
         'fa'=>['جستجوی راهنماهای UniAtlas','راهنمای مرتبط و معتبر پیدا نشد.','مشاهده راهنما','منبع رسمی','آخرین بررسی','بودجه ماهانه (لیر)','اجاره','خوراک','حمل‌ونقل','سایر','مجموع','کدام موضوع برای شما مهم‌تر است؟','اقامت و مدارک','دانشگاه','کار و کارآموزی','زندگی و مسکن','برای بررسی معتبر بودن یک اطلاعیه، کدام مسیر بهتر است؟','منبع رسمی منتشرکننده','پیام بدون منبع','شایعه گروه','تبلیغ ناشناس','منبع رسمی و تاریخ اطلاعیه را بررسی کنید.','ابزار در این نسخه تلگرام در دسترس نیست.'],
         'tr'=>['UniAtlas rehber araması','Güncel, ilgili rehber bulunamadı.','Rehberi aç','Resmî kaynak','Son kontrol','Aylık bütçe (TL)','Kira','Yemek','Ulaşım','Diğer','Toplam','Sizin için en önemli konu hangisi?','İkamet ve belgeler','Üniversite','İş ve staj','Yaşam ve konut','Bir duyuruyu doğrulamak için hangisi daha güvenilir?','Yayımlayan resmî kurum','Kaynaksız mesaj','Grup söylentisi','Anonim reklam','Resmî kaynağı ve duyuru tarihini kontrol edin.','Araç bu Telegram sürümünde kullanılamıyor.'],
+        'ru'=>['Поиск руководств UniAtlas','Актуальных подходящих руководств не найдено.','Открыть руководство','Официальный источник','Последняя проверка','Ежемесячный бюджет (TRY)','Аренда','Питание','Транспорт','Прочее','Итого','Какая тема для вас важнее всего?','ВНЖ и документы','Университет','Работа и стажировки','Жизнь и жильё','Как лучше проверить объявление?','Официальное учреждение, опубликовавшее объявление','Сообщение без источника','Слухи в группе','Анонимная реклама','Проверьте официальный источник и дату публикации.','Этот инструмент недоступен в вашей версии Telegram.'],
         'en'=>['Search UniAtlas guides','No current matching guide found.','Open guide','Official source','Last checked','Monthly budget (TRY)','Rent','Food','Transport','Other','Total','Which topic matters most to you?','Residence and documents','University','Jobs and internships','Living and housing','What is the best way to verify a notice?','Publishing official institution','Unsourced message','Group rumor','Anonymous advertisement','Check the official source and publication date.','This tool is unavailable in your Telegram version.'],
         'ar'=>['البحث في أدلة UniAtlas','لم نجد دليلاً حديثاً مطابقاً.','افتح الدليل','المصدر الرسمي','آخر مراجعة','الميزانية الشهرية (ليرة)','الإيجار','الطعام','النقل','أخرى','المجموع','ما الموضوع الأكثر أهمية لك؟','الإقامة والوثائق','الجامعة','العمل والتدريب','المعيشة والسكن','ما أفضل طريقة للتحقق من إعلان؟','الجهة الرسمية الناشرة','رسالة بلا مصدر','إشاعة في مجموعة','إعلان مجهول','تحقق من المصدر الرسمي وتاريخ النشر.','الأداة غير متاحة في إصدار تيليغرام لديك.']
     ][uaNativeLocale($l)];
@@ -16,7 +17,7 @@ function uaNativeWords(string $l): array {
 function uaNativeEscape(string $s): string {return htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function uaNativeNormalize(string $s): string {
     $s=strtr($s,['ي'=>'ی','ى'=>'ی','ك'=>'ک','‌'=>' ','İ'=>'i','I'=>'i']);
-    $s=function_exists('mb_strtolower')?mb_strtolower($s,'UTF-8'):strtolower($s);
+    $s=function_exists('mb_strtolower')?mb_strtolower($s,'UTF-8'):strtolower(strtr($s, array_combine(preg_split('//u','АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',-1,PREG_SPLIT_NO_EMPTY),preg_split('//u','абвгдеёжзийклмнопрстуфхцчшщъыьэюя',-1,PREG_SPLIT_NO_EMPTY))));
     return trim(preg_replace('/[^\p{L}\p{N}]+/u',' ',$s)??'');
 }
 function uaNativeSearch(string $query,string $locale,?string $day=null,bool $empty=true): array {
@@ -106,14 +107,14 @@ function uaNativeBudgetKeyboard(string $locale,array $values,?string $url=null):
         $rows[]=[['text'=>'−500','callback_data'=>"uab:$locale:$state:$i:m"],['text'=>$w[6+$i].' · '.number_format($v*500),'callback_data'=>"uab:$locale:$state:$i:n"],['text'=>'+500','callback_data'=>"uab:$locale:$state:$i:p"]];
     }
     $lines[]="\n<b>".uaNativeEscape($w[10]).': '.number_format(array_sum($values)*500,0,'.',',').' ₺</b>';
-    $notes=['fa'=>'ماشین‌حساب دکمه‌ای؛ ارقام در همین پیام خصوصی تلگرام قرار دارند، نه دیتابیس UniAtlas.','tr'=>'Düğmeli hesaplayıcı; tutarlar UniAtlas veritabanında değil, bu özel Telegram mesajındadır.','en'=>'Button calculator; amounts are in this private Telegram message, not the UniAtlas database.','ar'=>'حاسبة بالأزرار؛ المبالغ في رسالة تيليغرام الخاصة هذه وليست في قاعدة بيانات UniAtlas.'];
+    $notes=['fa'=>'ماشین‌حساب دکمه‌ای؛ ارقام در همین پیام خصوصی تلگرام قرار دارند، نه دیتابیس UniAtlas.','tr'=>'Düğmeli hesaplayıcı; tutarlar UniAtlas veritabanında değil, bu özel Telegram mesajındadır.','en'=>'Button calculator; amounts are in this private Telegram message, not the UniAtlas database.','ru'=>'Калькулятор с кнопками; суммы находятся в этом личном сообщении Telegram, а не в базе данных UniAtlas.','ar'=>'حاسبة بالأزرار؛ المبالغ في رسالة تيليغرام الخاصة هذه وليست في قاعدة بيانات UniAtlas.'];
     $lines[]="\n".uaNativeEscape($notes[$locale]);
-    $rows[]=[['text'=>['fa'=>'شروع دوباره','tr'=>'Sıfırla','en'=>'Reset','ar'=>'إعادة ضبط'][$locale],'callback_data'=>"uab:$locale:$state:0:r"]];
+    $rows[]=[['text'=>['fa'=>'شروع دوباره','tr'=>'Sıfırla','en'=>'Reset','ru'=>'Сбросить','ar'=>'إعادة ضبط'][$locale],'callback_data'=>"uab:$locale:$state:0:r"]];
     if($url!==null)$rows[]=[['text'=>'UniAtlas ↗','web_app'=>['url'=>$url]]];
     return ['text'=>implode("\n",$lines),'parse_mode'=>'HTML','reply_markup'=>['inline_keyboard'=>$rows]];
 }
 function uaNativeBudgetCallback(string $data): ?array {
-    if(!preg_match('/^uab:(fa|tr|en|ar):([0-9]{1,3}):([0-9]{1,3}):([0-9]{1,3}):([0-9]{1,3}):([0-3]):([mpnr])$/D',$data,$m))return null;
+    if(!preg_match('/^uab:(fa|tr|en|ar|ru):([0-9]{1,3}):([0-9]{1,3}):([0-9]{1,3}):([0-9]{1,3}):([0-3]):([mpnr])$/D',$data,$m))return null;
     $v=array_map('intval',array_slice($m,2,4));foreach($v as $x)if($x>200)return null;
     $i=(int)$m[6];$op=$m[7];if($op==='r')$v=[0,0,0,0];elseif($op!=='n')$v[$i]=max(0,min(200,$v[$i]+($op==='p'?1:-1)));
     return [$m[1],$v];

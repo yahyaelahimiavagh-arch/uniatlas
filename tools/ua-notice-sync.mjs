@@ -7,7 +7,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const source=resolve(root,'data/official-notices.json');
 const target=resolve(root,'public/assets/app.js');
 const manifest=resolve(root,'deploy/manifest.json');
-const locales=['tr','en','fa','ar'];
+const locales=['tr','en','fa','ar','ru'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const fail=msg=>{throw new Error(msg)};
@@ -30,6 +30,7 @@ for(const x of bundle.items){
   const priority=x.priority??'normal';
   if(!['urgent','important','normal'].includes(priority))fail('Invalid priority: '+x.id);
   if(priority==='urgent'&&(x.urgent_approved!==true||x.urgent_approved_on!==bundle.checked))fail('Urgent approval date must match reviewed snapshot: '+x.id);
+  if(x.ru_review!=='approved'||typeof x.ru_review_method!=='string'||!x.ru_review_method.trim()||!date(x.ru_review_date)||x.ru_review_date>today)fail('Russian translation review missing: '+x.id);
   ids.add(x.id);urls.add(key);
 }
 const old=readFileSync(target,'utf8'),pattern=/^const UA_OFFICIAL_NOTICES=(.+);$/gm;

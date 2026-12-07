@@ -7,7 +7,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const source=resolve(root,'data/student-facts.json');
 const target=resolve(root,'public/assets/app.js');
 const manifest=resolve(root,'deploy/manifest.json');
-const locales=['tr','en','fa','ar'];
+const locales=['tr','en','fa','ar','ru'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const fail=msg=>{throw new Error(msg)};
@@ -26,6 +26,7 @@ for(const x of bundle){
   if(!['all','local','international'].includes(x.audience)||!['residence','career','transport','museums','health','benefits','courses','universities','rights','living','scholarships','housing'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=2400))fail('Missing translation: '+x.id);
   if(x.details!==undefined&&(!x.guide_slug||!locales.every(l=>typeof x.details?.[l]==='string'&&x.details[l].trim()&&Buffer.byteLength(x.details[l])<=1800&&Buffer.byteLength(x.details[l])+Buffer.byteLength(x.translations[l])<=3200)))fail('Invalid guide details: '+x.id);
+  if(x.ru_review!=='approved'||typeof x.ru_review_method!=='string'||!x.ru_review_method.trim()||!date(x.ru_review_date)||x.ru_review_date>today)fail('Russian translation review missing: '+x.id);
   ids.add(x.id);
 }
 const old=readFileSync(target,'utf8'),pattern=/^const UA_SOURCE_FACTS=(.+);$/gm;

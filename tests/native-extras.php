@@ -13,6 +13,11 @@ try{
     expect(uaExtraReminderTake($root,$now->modify('+1 day'))===null,'no duplicate send');
     uaExtraRemind($root,123,'2026-12-09','en',$now);uaExtraReminders($root,123,true);
     expect(uaExtraReminders($root,123)===[],'cancel all');
+    expect(uaExtraLocale($root,123,'en')==='en','language fallback');
+    expect(uaExtraLocale($root,123,'en','ru')==='ru'&&uaExtraLocale($root,123,'en')==='ru','private Russian language preference');
+    expect(uaExtraLocaleReset($root,123)&&uaExtraLocale($root,123,'en')==='en','language preference deleted');
+    expect(uaExtraRemind($root,123,'2026-12-08','ru',$now)==='saved','Russian reminder');
+    expect(uaExtraReminderTake($root,$now->modify('+1 day'))===[123,'2026-12-08','ru'],'Russian reminder delivery');
     $calls=0;$create=function($name)use(&$calls){$calls++;return ['message_thread_id'=>42];};
     expect(uaExtraTopic($root,123,'study',$create)===42&&uaExtraTopic($root,123,'study',$create)===42&&$calls===1,'idempotent topic');
     uaExtraMetric($root,'start','2026-12-07');uaExtraMetric($root,'start','2026-12-07');

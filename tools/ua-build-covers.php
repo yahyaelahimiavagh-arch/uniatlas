@@ -4,10 +4,11 @@ if(PHP_SAPI!=='cli')exit(1);
 $root=dirname(__DIR__);
 require $root.'/public/bot-cover.php';
 require $root.'/public/guide-feed.php';
-function uaBuildCoverSet(string $root): array {
+function uaBuildCoverSet(string $root,bool $checkRussian=false): array {
     $set=[];
-    $add=static function(array $x,string $type)use(&$set){
-        foreach(['tr','en','fa','ar'] as $l){
+    $add=static function(array $x,string $type)use(&$set,$checkRussian){
+        foreach($checkRussian?['tr','en','fa','ar','ru']:['tr','en','fa','ar'] as $l){
+            if($l==='ru'&&($type==='guide'?($x['translation_review_ru']??''):($x['ru_review']??''))!=='approved')continue;
             if($type==='guide'){$v=$x;$v['title']=$x['translations'][$l]['title'];}else $v=$x;
             $meta=uaCoverMeta([$v],$l,$type);$meta['more']='';$set[uaCoverKey($meta)]=$meta;
         }
@@ -20,7 +21,8 @@ function uaBuildCoverSet(string $root): array {
     foreach(uaPublicGuideBundle() as $x)$add($x,'guide');
     ksort($set);return $set;
 }
-$set=uaBuildCoverSet($root);
+// Russian covers use the existing Cyrillic-capable runtime renderer; keep packed assets within the host budget.
+$set=uaBuildCoverSet($root,($argv[1]??'')==='--check');
 $dir=$root.'/public/assets/covers';
 $packed=$root.'/public/assets/cover-packs';
 $mp=$root.'/deploy/manifest.json';

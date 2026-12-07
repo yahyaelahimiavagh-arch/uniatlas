@@ -1,0 +1,2207 @@
+{
+  "locale": "ru",
+  "status": "staged",
+  "forms": {
+    "templates": [
+      {
+        "id": "rent",
+        "cat": "housing",
+        "title": {
+          "tr": "Konut kira sözleşmesi",
+          "en": "Residential rental agreement",
+          "fa": "قرارداد اجاره مسکن",
+          "ar": "عقد إيجار سكني",
+          "ru": "Договор аренды жилья"
+        },
+        "subject": "KONUT KİRA SÖZLEŞMESİ",
+        "fields": [
+          {
+            "label": "Kiraya veren adı soyadı / unvanı",
+            "long": false,
+            "ui": {
+              "tr": "Kiraya veren adı soyadı / unvanı",
+              "en": "Landlord full name / company name",
+              "fa": "نام و نام خانوادگی یا عنوان موجر",
+              "ar": "اسم المؤجر الكامل / اسم الشركة",
+              "ru": "Имя и фамилия / наименование арендодателя"
+            }
+          },
+          {
+            "label": "Kiraya veren kimlik / vergi no (gerekiyorsa)",
+            "long": false,
+            "ui": {
+              "tr": "Kiraya veren kimlik / vergi no (gerekiyorsa)",
+              "en": "Landlord ID / tax number (if needed)",
+              "fa": "شماره هویت یا مالیاتی موجر (در صورت نیاز)",
+              "ar": "رقم هوية المؤجر / الرقم الضريبي (عند الحاجة)",
+              "ru": "Идентификационный / налоговый номер арендодателя (при необходимости)"
+            }
+          },
+          {
+            "label": "Kiraya veren tebligat adresi",
+            "long": true,
+            "ui": {
+              "tr": "Kiraya veren tebligat adresi",
+              "en": "Landlord correspondence address",
+              "fa": "آدرس ابلاغ موجر",
+              "ar": "عنوان تبليغ المؤجر",
+              "ru": "Адрес для корреспонденции арендодателя"
+            }
+          },
+          {
+            "label": "Kiracı adı soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Kiracı adı soyadı",
+              "en": "Tenant full name",
+              "fa": "نام و نام خانوادگی مستأجر",
+              "ar": "اسم المستأجر الكامل",
+              "ru": "Имя и фамилия арендатора"
+            }
+          },
+          {
+            "label": "Kiracı kimlik / pasaport no (gerekiyorsa)",
+            "long": false,
+            "ui": {
+              "tr": "Kiracı kimlik / pasaport no (gerekiyorsa)",
+              "en": "Tenant ID / passport number (if needed)",
+              "fa": "شماره هویت یا گذرنامه مستأجر (در صورت نیاز)",
+              "ar": "رقم هوية المستأجر / جواز السفر (عند الحاجة)",
+              "ru": "Идентификационный номер / номер паспорта арендатора (при необходимости)"
+            }
+          },
+          {
+            "label": "Kiracı iletişim / tebligat adresi",
+            "long": true,
+            "ui": {
+              "tr": "Kiracı iletişim / tebligat adresi",
+              "en": "Tenant contact / correspondence address",
+              "fa": "اطلاعات تماس یا آدرس ابلاغ مستأجر",
+              "ar": "بيانات الاتصال / عنوان تبليغ المستأجر",
+              "ru": "Контакты / адрес для корреспонденции арендатора"
+            }
+          },
+          {
+            "label": "Kiralananın tam adresi ve bağımsız bölüm no",
+            "long": true,
+            "ui": {
+              "tr": "Kiralananın tam adresi ve bağımsız bölüm no",
+              "en": "Full rental address and unit number",
+              "fa": "آدرس کامل ملک و شماره واحد",
+              "ar": "عنوان العقار الكامل ورقم الوحدة",
+              "ru": "Полный адрес арендуемого жилья и номер квартиры"
+            }
+          },
+          {
+            "label": "Kira başlangıç tarihi",
+            "long": false,
+            "ui": {
+              "tr": "Kira başlangıç tarihi",
+              "en": "Lease start date",
+              "fa": "تاریخ شروع اجاره",
+              "ar": "تاريخ بدء الإيجار",
+              "ru": "Дата начала аренды"
+            }
+          },
+          {
+            "label": "Sözleşme süresi",
+            "long": false,
+            "ui": {
+              "tr": "Sözleşme süresi",
+              "en": "Lease duration",
+              "fa": "مدت قرارداد اجاره",
+              "ar": "مدة عقد الإيجار",
+              "ru": "Срок аренды"
+            }
+          },
+          {
+            "label": "Aylık kira bedeli (TL)",
+            "long": false,
+            "ui": {
+              "tr": "Aylık kira bedeli (TL)",
+              "en": "Monthly rent (TRY)",
+              "fa": "اجاره ماهانه (لیر ترکیه)",
+              "ar": "الإيجار الشهري (ليرة تركية)",
+              "ru": "Ежемесячная арендная плата (TRY)"
+            }
+          },
+          {
+            "label": "Ödeme günü ve yöntemi / hesap bilgisi",
+            "long": false,
+            "ui": {
+              "tr": "Ödeme günü ve yöntemi / hesap bilgisi",
+              "en": "Payment day and method / account details",
+              "fa": "روز و روش پرداخت / اطلاعات حساب",
+              "ar": "يوم وطريقة الدفع / بيانات الحساب",
+              "ru": "День и способ оплаты / банковские реквизиты"
+            }
+          },
+          {
+            "label": "Güvence (depozito) bedeli ve şekli",
+            "long": false,
+            "ui": {
+              "tr": "Güvence (depozito) bedeli ve şekli",
+              "en": "Security deposit amount and method",
+              "fa": "مبلغ و روش پرداخت ودیعه",
+              "ar": "قيمة التأمين وطريقة دفعه",
+              "ru": "Сумма и способ внесения залога"
+            }
+          },
+          {
+            "label": "Aidat ve kullanım giderlerinin paylaşımı",
+            "long": true,
+            "ui": {
+              "tr": "Aidat ve kullanım giderlerinin paylaşımı",
+              "en": "Allocation of building fees and utilities",
+              "fa": "نحوه تقسیم شارژ ساختمان و هزینه‌های مصرفی",
+              "ar": "توزيع رسوم المبنى ونفقات الاستخدام",
+              "ru": "Распределение платы за обслуживание здания и коммунальных расходов"
+            }
+          },
+          {
+            "label": "Teslim edilen demirbaşlar / anahtarlar",
+            "long": true,
+            "ui": {
+              "tr": "Teslim edilen demirbaşlar / anahtarlar",
+              "en": "Fixtures and keys handed over",
+              "fa": "وسایل ثابت و کلیدهای تحویلی",
+              "ar": "التجهيزات والمفاتيح المسلّمة",
+              "ru": "Переданные предметы обстановки и ключи"
+            }
+          },
+          {
+            "label": "Mevcut kusurlar / sayaç bilgileri",
+            "long": true,
+            "ui": {
+              "tr": "Mevcut kusurlar / sayaç bilgileri",
+              "en": "Existing defects / meter readings",
+              "fa": "عیوب موجود / اطلاعات کنتورها",
+              "ar": "العيوب الحالية / قراءات العدادات",
+              "ru": "Имеющиеся дефекты / показания счётчиков"
+            }
+          },
+          {
+            "label": "Özel şartlar (emredici hukuka uygun)",
+            "long": true,
+            "ui": {
+              "tr": "Özel şartlar (emredici hukuka uygun)",
+              "en": "Special terms (consistent with mandatory law)",
+              "fa": "شرایط ویژه (مطابق مقررات آمره)",
+              "ar": "شروط خاصة (وفق الأحكام القانونية الآمرة)",
+              "ru": "Особые условия (в соответствии с императивными нормами)"
+            }
+          },
+          {
+            "label": "Düzenleme tarihi ve yeri",
+            "long": false,
+            "ui": {
+              "tr": "Düzenleme tarihi ve yeri",
+              "en": "Date and place of signing",
+              "fa": "تاریخ و محل تنظیم قرارداد",
+              "ar": "تاريخ ومكان تحرير العقد",
+              "ru": "Дата и место подписания"
+            }
+          }
+        ],
+        "body": [
+          "1. Kiralanan, konut olarak kullanılmak üzere teslim edilir. Taraflar, teslim durumunu ve demirbaşları ayrıca tutanakla kayıt altına alabilir.",
+          "2. Kira bedeli, belirtilen zamanda ve yöntemle ödenir. Ödemelerin belgeleri saklanır.",
+          "3. Güvence kararlaştırılmışsa 6098 sayılı Türk Borçlar Kanunu (TBK) m. 342 hükümleri uygulanır. Para olarak güvence için kanunda öngörülen banka usulü gözetilir.",
+          "4. Kira artışı, yenileme, bildirim, fesih ve iade konularında yürürlükteki emredici mevzuat uygulanır. Bu örnek, kanuni hakları sınırlandıran bir hüküm içermez.",
+          "5. Taraflar kiralananı ve sözleşmedeki bilgileri kontrol ederek, üzerinde anlaştıkları metnin birer imzalı nüshasını saklar."
+        ],
+        "source": "https://mevzuat.adalet.gov.tr/mevzuat/103273?query=6098",
+        "signature": [
+          "Kiraya veren",
+          "Kiracı"
+        ],
+        "bodyUi": [
+          {
+            "tr": "1. Kiralanan, konut olarak kullanılmak üzere teslim edilir. Taraflar, teslim durumunu ve demirbaşları ayrıca tutanakla kayıt altına alabilir.",
+            "en": "1. The property is handed over for residential use. Its condition and fixtures may be recorded separately.",
+            "fa": "۱. ملک برای سکونت تحویل داده می‌شود. وضعیت تحویل و وسایل را می‌توان جداگانه ثبت کرد.",
+            "ar": "١. يُسلّم العقار للسكن. ويمكن توثيق حالته وتجهيزاته في محضر مستقل.",
+            "ru": "1. Жильё передаётся для проживания. Его состояние и предметы обстановки могут быть зафиксированы отдельно."
+          },
+          {
+            "tr": "2. Kira bedeli, belirtilen zamanda ve yöntemle ödenir. Ödemelerin belgeleri saklanır.",
+            "en": "2. Rent is paid at the stated time and by the stated method. Payment records are retained.",
+            "fa": "۲. اجاره در زمان و به روش تعیین‌شده پرداخت می‌شود و رسیدها نگهداری می‌شوند.",
+            "ar": "٢. يُدفع الإيجار في الوقت وبالطريقة المحددين، وتُحفظ مستندات الدفع.",
+            "ru": "2. Арендная плата вносится в указанный срок указанным способом. Подтверждения оплаты сохраняются."
+          },
+          {
+            "tr": "3. Güvence kararlaştırılmışsa 6098 sayılı Türk Borçlar Kanunu (TBK) m. 342 hükümleri uygulanır. Para olarak güvence için kanunda öngörülen banka usulü gözetilir.",
+            "en": "3. If a deposit is agreed, Article 342 of Turkish Code of Obligations No. 6098 applies, including the statutory banking procedure for monetary deposits.",
+            "fa": "۳. در صورت توافق بر ودیعه، ماده ۳۴۲ قانون تعهدات ترکیه شماره ۶۰۹۸ و روش بانکی مقرر برای ودیعه نقدی رعایت می‌شود.",
+            "ar": "٣. عند الاتفاق على التأمين، تطبق المادة ٣٤٢ من قانون الالتزامات التركي رقم ٦٠٩٨ والإجراء المصرفي المقرر للتأمين النقدي.",
+            "ru": "3. Если согласован залог, применяется статья 342 Закона Турции об обязательствах № 6098, включая установленный законом банковский порядок для денежного залога."
+          },
+          {
+            "tr": "4. Kira artışı, yenileme, bildirim, fesih ve iade konularında yürürlükteki emredici mevzuat uygulanır. Bu örnek, kanuni hakları sınırlandıran bir hüküm içermez.",
+            "en": "4. Mandatory current law governs rent increases, renewal, notice, termination and return. This template does not restrict statutory rights.",
+            "fa": "۴. افزایش اجاره، تمدید، ابلاغ، فسخ و بازگشت ملک تابع مقررات آمره جاری است. این نمونه حقوق قانونی را محدود نمی‌کند.",
+            "ar": "٤. تخضع زيادة الإيجار والتجديد والإشعار والإنهاء والإعادة للأحكام الآمرة السارية. ولا يقيد هذا النموذج الحقوق القانونية.",
+            "ru": "4. Повышение арендной платы, продление, уведомление, прекращение договора и возврат жилья регулируются действующими императивными нормами. Этот образец не ограничивает законные права."
+          },
+          {
+            "tr": "5. Taraflar kiralananı ve sözleşmedeki bilgileri kontrol ederek, üzerinde anlaştıkları metnin birer imzalı nüshasını saklar.",
+            "en": "5. Both parties check the property and contract details and keep a signed copy of the agreed text.",
+            "fa": "۵. طرفین ملک و اطلاعات قرارداد را بررسی کرده و هر کدام یک نسخه امضاشده از متن توافق را نگه می‌دارند.",
+            "ar": "٥. يتحقق الطرفان من العقار وبيانات العقد ويحتفظ كل منهما بنسخة موقعة من النص المتفق عليه.",
+            "ru": "5. Обе стороны проверяют сведения о жилье и договоре и сохраняют подписанный экземпляр согласованного текста."
+          }
+        ]
+      },
+      {
+        "id": "handover",
+        "cat": "housing",
+        "title": {
+          "tr": "Ev teslim tutanağı",
+          "en": "Property handover record",
+          "fa": "صورت‌جلسه تحویل خانه",
+          "ar": "محضر تسليم المسكن",
+          "ru": "Акт приёма-передачи жилья"
+        },
+        "subject": "KİRALANAN KONUT TESLİM TUTANAĞI",
+        "fields": [
+          {
+            "label": "Kiraya veren",
+            "long": false,
+            "ui": {
+              "tr": "Kiraya veren",
+              "en": "Landlord",
+              "fa": "موجر",
+              "ar": "المؤجر",
+              "ru": "Арендодатель"
+            }
+          },
+          {
+            "label": "Kiracı",
+            "long": false,
+            "ui": {
+              "tr": "Kiracı",
+              "en": "Tenant",
+              "fa": "مستأجر",
+              "ar": "المستأجر",
+              "ru": "Арендатор"
+            }
+          },
+          {
+            "label": "Konut adresi",
+            "long": false,
+            "ui": {
+              "tr": "Konut adresi",
+              "en": "Property address",
+              "fa": "آدرس ملک",
+              "ar": "عنوان المسكن",
+              "ru": "Адрес жилья"
+            }
+          },
+          {
+            "label": "Teslim tarihi",
+            "long": false,
+            "ui": {
+              "tr": "Teslim tarihi",
+              "en": "Handover date",
+              "fa": "تاریخ تحویل",
+              "ar": "تاريخ التسليم",
+              "ru": "Дата передачи"
+            }
+          },
+          {
+            "label": "Teslim yönü (giriş / çıkış)",
+            "long": false,
+            "ui": {
+              "tr": "Teslim yönü (giriş / çıkış)",
+              "en": "Handover type (move-in / move-out)",
+              "fa": "نوع تحویل (ورود / تخلیه)",
+              "ar": "نوع التسليم (دخول / إخلاء)",
+              "ru": "Вид передачи (въезд / выезд)"
+            }
+          },
+          {
+            "label": "Anahtar adedi",
+            "long": false,
+            "ui": {
+              "tr": "Anahtar adedi",
+              "en": "Number of keys",
+              "fa": "تعداد کلیدها",
+              "ar": "عدد المفاتيح",
+              "ru": "Количество ключей"
+            }
+          },
+          {
+            "label": "Elektrik sayaç değeri",
+            "long": false,
+            "ui": {
+              "tr": "Elektrik sayaç değeri",
+              "en": "Electricity meter reading",
+              "fa": "عدد کنتور برق",
+              "ar": "قراءة عداد الكهرباء",
+              "ru": "Показания электросчётчика"
+            }
+          },
+          {
+            "label": "Su sayaç değeri",
+            "long": false,
+            "ui": {
+              "tr": "Su sayaç değeri",
+              "en": "Water meter reading",
+              "fa": "عدد کنتور آب",
+              "ar": "قراءة عداد المياه",
+              "ru": "Показания счётчика воды"
+            }
+          },
+          {
+            "label": "Doğalgaz sayaç değeri",
+            "long": false,
+            "ui": {
+              "tr": "Doğalgaz sayaç değeri",
+              "en": "Natural gas meter reading",
+              "fa": "عدد کنتور گاز",
+              "ar": "قراءة عداد الغاز",
+              "ru": "Показания газового счётчика"
+            }
+          },
+          {
+            "label": "Demirbaş ve eşya listesi",
+            "long": true,
+            "ui": {
+              "tr": "Demirbaş ve eşya listesi",
+              "en": "Inventory of fixtures and belongings",
+              "fa": "فهرست وسایل و تجهیزات",
+              "ar": "قائمة التجهيزات والأثاث",
+              "ru": "Опись оборудования и вещей"
+            }
+          },
+          {
+            "label": "Mevcut hasar / kusurlar",
+            "long": true,
+            "ui": {
+              "tr": "Mevcut hasar / kusurlar",
+              "en": "Existing damage / defects",
+              "fa": "آسیب‌ها و عیوب موجود",
+              "ar": "الأضرار / العيوب الحالية",
+              "ru": "Имеющиеся повреждения / дефекты"
+            }
+          },
+          {
+            "label": "Fotoğraf ve diğer ekler",
+            "long": true,
+            "ui": {
+              "tr": "Fotoğraf ve diğer ekler",
+              "en": "Photos and other attachments",
+              "fa": "عکس‌ها و سایر پیوست‌ها",
+              "ar": "الصور والمرفقات الأخرى",
+              "ru": "Фотографии и другие приложения"
+            }
+          },
+          {
+            "label": "Tarafların açıklamaları",
+            "long": true,
+            "ui": {
+              "tr": "Tarafların açıklamaları",
+              "en": "Comments by the parties",
+              "fa": "توضیحات طرفین",
+              "ar": "ملاحظات الطرفين",
+              "ru": "Замечания сторон"
+            }
+          }
+        ],
+        "body": [
+          "Taraflar, yukarıda yer alan teslim durumunu birlikte incelemiş ve gözlemlerini kaydetmiştir. Bu tutanak tek başına ibra, borç kabulü veya kanuni haklardan feragat anlamına gelmez."
+        ],
+        "source": "https://mevzuat.adalet.gov.tr/mevzuat/103273?query=6098",
+        "signature": [
+          "Teslim eden",
+          "Teslim alan"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Taraflar, yukarıda yer alan teslim durumunu birlikte incelemiş ve gözlemlerini kaydetmiştir. Bu tutanak tek başına ibra, borç kabulü veya kanuni haklardan feragat anlamına gelmez.",
+            "en": "The parties have inspected and recorded the handover condition together. This record alone is not a release, acknowledgment of debt or waiver of statutory rights.",
+            "fa": "طرفین وضعیت تحویل را با هم بررسی و ثبت کرده‌اند. این صورت‌جلسه به‌تنهایی به معنی تسویه، پذیرش بدهی یا اسقاط حقوق قانونی نیست.",
+            "ar": "عاين الطرفان حالة التسليم وسجلاها معاً. ولا يعد المحضر وحده إبراءً أو إقراراً بالدين أو تنازلاً عن الحقوق القانونية.",
+            "ru": "Стороны совместно осмотрели и зафиксировали состояние жилья при передаче. Сам по себе этот акт не является освобождением от обязательств, признанием долга или отказом от законных прав."
+          }
+        ]
+      },
+      {
+        "id": "deposit",
+        "cat": "housing",
+        "title": {
+          "tr": "Depozito iade talebi",
+          "en": "Deposit return request",
+          "fa": "درخواست بازگشت ودیعه",
+          "ar": "طلب إعادة التأمين",
+          "ru": "Заявление о возврате залога"
+        },
+        "subject": "GÜVENCE BEDELİNİN İADESİ TALEBİ",
+        "fields": [
+          {
+            "label": "Kiraya veren / muhatap",
+            "long": false,
+            "ui": {
+              "tr": "Kiraya veren / muhatap",
+              "en": "Landlord / recipient",
+              "fa": "موجر / مخاطب درخواست",
+              "ar": "المؤجر / المرسل إليه",
+              "ru": "Арендодатель / получатель"
+            }
+          },
+          {
+            "label": "Kiracı",
+            "long": false,
+            "ui": {
+              "tr": "Kiracı",
+              "en": "Tenant",
+              "fa": "مستأجر",
+              "ar": "المستأجر",
+              "ru": "Арендатор"
+            }
+          },
+          {
+            "label": "Kiralananın adresi",
+            "long": false,
+            "ui": {
+              "tr": "Kiralananın adresi",
+              "en": "Rental property address",
+              "fa": "آدرس ملک اجاره‌ای",
+              "ar": "عنوان العقار المستأجر",
+              "ru": "Адрес арендуемого жилья"
+            }
+          },
+          {
+            "label": "Sözleşme tarihi",
+            "long": false,
+            "ui": {
+              "tr": "Sözleşme tarihi",
+              "en": "Contract date",
+              "fa": "تاریخ قرارداد",
+              "ar": "تاريخ العقد",
+              "ru": "Дата договора"
+            }
+          },
+          {
+            "label": "Teslim / sona erme tarihi",
+            "long": false,
+            "ui": {
+              "tr": "Teslim / sona erme tarihi",
+              "en": "Handover / termination date",
+              "fa": "تاریخ تحویل / پایان قرارداد",
+              "ar": "تاريخ التسليم / انتهاء العقد",
+              "ru": "Дата передачи / прекращения договора"
+            }
+          },
+          {
+            "label": "Güvence bedeli",
+            "long": false,
+            "ui": {
+              "tr": "Güvence bedeli",
+              "en": "Security deposit amount",
+              "fa": "مبلغ ودیعه",
+              "ar": "قيمة التأمين",
+              "ru": "Сумма залога"
+            }
+          },
+          {
+            "label": "Ödeme / banka kaydı",
+            "long": false,
+            "ui": {
+              "tr": "Ödeme / banka kaydı",
+              "en": "Payment / bank record",
+              "fa": "سند پرداخت / رسید بانکی",
+              "ar": "سجل الدفع / الإيصال المصرفي",
+              "ru": "Подтверждение оплаты / банковская запись"
+            }
+          },
+          {
+            "label": "İletişim ve ödeme bilgisi",
+            "long": false,
+            "ui": {
+              "tr": "İletişim ve ödeme bilgisi",
+              "en": "Contact and payment details",
+              "fa": "اطلاعات تماس و پرداخت",
+              "ar": "بيانات الاتصال والدفع",
+              "ru": "Контакты и платёжные реквизиты"
+            }
+          },
+          {
+            "label": "Ekler / açıklamalar",
+            "long": true,
+            "ui": {
+              "tr": "Ekler / açıklamalar",
+              "en": "Attachments / explanations",
+              "fa": "پیوست‌ها / توضیحات",
+              "ar": "المرفقات / التوضيحات",
+              "ru": "Приложения / пояснения"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          }
+        ],
+        "body": [
+          "Kira ilişkisinin sona ermesi ve kiralananın teslimi kapsamında, güvence bedelinin TBK m. 342 ve uygulanabilir mevzuat çerçevesinde iade edilmesi için gereğinin yapılmasını talep ederim. Varsa kesintiye ilişkin dayanak ve belgelerin yazılı olarak bildirilmesini rica ederim."
+        ],
+        "source": "https://mevzuat.adalet.gov.tr/mevzuat/103273?query=6098",
+        "signature": [
+          "Talep eden kiracı"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Kira ilişkisinin sona ermesi ve kiralananın teslimi kapsamında, güvence bedelinin TBK m. 342 ve uygulanabilir mevzuat çerçevesinde iade edilmesi için gereğinin yapılmasını talep ederim. Varsa kesintiye ilişkin dayanak ve belgelerin yazılı olarak bildirilmesini rica ederim.",
+            "en": "I request return of the deposit following the end of the lease and handover under Article 342 and applicable law. Please provide written grounds and documents for any deductions.",
+            "fa": "پس از پایان اجاره و تحویل ملک، درخواست استرداد ودیعه طبق ماده ۳۴۲ و قوانین مربوط را دارم. لطفاً مستندات و دلایل هرگونه کسر را کتبی اعلام کنید.",
+            "ar": "أطلب إعادة التأمين بعد انتهاء الإيجار وتسليم العقار وفق المادة ٣٤٢ والقوانين السارية. يرجى إبلاغي كتابياً بأسباب ومستندات أي اقتطاع.",
+            "ru": "Прошу вернуть залог после прекращения аренды и передачи жилья в соответствии со статьёй 342 и применимым законодательством. Прошу письменно обосновать любые удержания и предоставить документы."
+          }
+        ]
+      },
+      {
+        "id": "repair",
+        "cat": "housing",
+        "title": {
+          "tr": "Onarım talebi",
+          "en": "Repair request",
+          "fa": "درخواست تعمیر ملک",
+          "ar": "طلب إصلاح المسكن",
+          "ru": "Заявление о ремонте"
+        },
+        "subject": "KİRALANAN KONUTTA ONARIM TALEBİ",
+        "fields": [
+          {
+            "label": "Kiraya veren / muhatap",
+            "long": false,
+            "ui": {
+              "tr": "Kiraya veren / muhatap",
+              "en": "Landlord / recipient",
+              "fa": "موجر / مخاطب درخواست",
+              "ar": "المؤجر / المرسل إليه",
+              "ru": "Арендодатель / получатель"
+            }
+          },
+          {
+            "label": "Kiracı",
+            "long": false,
+            "ui": {
+              "tr": "Kiracı",
+              "en": "Tenant",
+              "fa": "مستأجر",
+              "ar": "المستأجر",
+              "ru": "Арендатор"
+            }
+          },
+          {
+            "label": "Konut adresi",
+            "long": false,
+            "ui": {
+              "tr": "Konut adresi",
+              "en": "Property address",
+              "fa": "آدرس ملک",
+              "ar": "عنوان المسكن",
+              "ru": "Адрес жилья"
+            }
+          },
+          {
+            "label": "Sorunun tespit tarihi",
+            "long": false,
+            "ui": {
+              "tr": "Sorunun tespit tarihi",
+              "en": "Date problem was identified",
+              "fa": "تاریخ مشاهده مشکل",
+              "ar": "تاريخ اكتشاف المشكلة",
+              "ru": "Дата обнаружения проблемы"
+            }
+          },
+          {
+            "label": "Arıza / kusur açıklaması",
+            "long": true,
+            "ui": {
+              "tr": "Arıza / kusur açıklaması",
+              "en": "Description of fault / defect",
+              "fa": "شرح خرابی یا عیب",
+              "ar": "وصف العطل / العيب",
+              "ru": "Описание неисправности / дефекта"
+            }
+          },
+          {
+            "label": "Talep edilen işlem",
+            "long": true,
+            "ui": {
+              "tr": "Talep edilen işlem",
+              "en": "Requested action",
+              "fa": "اقدام مورد درخواست",
+              "ar": "الإجراء المطلوب",
+              "ru": "Запрашиваемое действие"
+            }
+          },
+          {
+            "label": "Ekler",
+            "long": false,
+            "ui": {
+              "tr": "Ekler",
+              "en": "Attachments",
+              "fa": "پیوست‌ها",
+              "ar": "المرفقات",
+              "ru": "Приложения"
+            }
+          },
+          {
+            "label": "Tarih / iletişim",
+            "long": false,
+            "ui": {
+              "tr": "Tarih / iletişim",
+              "en": "Date / contact details",
+              "fa": "تاریخ / اطلاعات تماس",
+              "ar": "التاريخ / بيانات الاتصال",
+              "ru": "Дата / контактные данные"
+            }
+          }
+        ],
+        "body": [
+          "Kiralananda tespit edilen ve yukarıda açıklanan sorunun incelenerek, ilgili yükümlülükler kapsamında giderilmesi için gereğinin yapılmasını ve tarafıma bilgi verilmesini rica ederim."
+        ],
+        "source": "https://mevzuat.adalet.gov.tr/mevzuat/103273?query=6098",
+        "signature": [
+          "Kiracı"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Kiralananda tespit edilen ve yukarıda açıklanan sorunun incelenerek, ilgili yükümlülükler kapsamında giderilmesi için gereğinin yapılmasını ve tarafıma bilgi verilmesini rica ederim.",
+            "en": "I request inspection and repair of the described problem under the applicable obligations, and notification of the result.",
+            "fa": "درخواست می‌کنم مشکل شرح‌داده‌شده مطابق تعهدات مربوط بررسی و برطرف شود و نتیجه به من اطلاع داده شود.",
+            "ar": "أطلب فحص المشكلة الموضحة وإصلاحها وفق الالتزامات ذات الصلة وإبلاغي بالنتيجة.",
+            "ru": "Прошу осмотреть и устранить указанную проблему в соответствии с применимыми обязательствами и сообщить о результате."
+          }
+        ]
+      },
+      {
+        "id": "general",
+        "cat": "uni",
+        "title": {
+          "tr": "Genel dilekçe",
+          "en": "General university petition",
+          "fa": "درخواست عمومی دانشگاه",
+          "ar": "طلب جامعي عام",
+          "ru": "Общее заявление в университет"
+        },
+        "subject": "GENEL ÖĞRENCİ DİLEKÇESİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Muhatap birim",
+            "long": false,
+            "ui": {
+              "tr": "Muhatap birim",
+              "en": "Recipient department",
+              "fa": "واحد دریافت‌کننده درخواست",
+              "ar": "الجهة المعنية",
+              "ru": "Подразделение-получатель"
+            }
+          },
+          {
+            "label": "Konu",
+            "long": false,
+            "ui": {
+              "tr": "Konu",
+              "en": "Subject",
+              "fa": "موضوع",
+              "ar": "الموضوع",
+              "ru": "Тема"
+            }
+          },
+          {
+            "label": "Talep ve gerekçe",
+            "long": true,
+            "ui": {
+              "tr": "Talep ve gerekçe",
+              "en": "Request and justification",
+              "fa": "درخواست و دلیل آن",
+              "ar": "الطلب وأسبابه",
+              "ru": "Просьба и обоснование"
+            }
+          },
+          {
+            "label": "Ekler",
+            "long": false,
+            "ui": {
+              "tr": "Ekler",
+              "en": "Attachments",
+              "fa": "پیوست‌ها",
+              "ar": "المرفقات",
+              "ru": "Приложения"
+            }
+          }
+        ],
+        "body": [
+          "Yukarıda açıkladığım talebim hakkında gereğinin yapılmasını saygılarımla arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Yukarıda açıkladığım talebim hakkında gereğinin yapılmasını saygılarımla arz ederim.",
+            "en": "I respectfully request action on the request explained above.",
+            "fa": "خواهشمندم درخواست توضیح‌داده‌شده در بالا بررسی و اقدام لازم انجام شود.",
+            "ar": "ألتمس اتخاذ الإجراء اللازم بشأن الطلب الموضح أعلاه.",
+            "ru": "Прошу рассмотреть изложенную выше просьбу и принять соответствующие меры."
+          }
+        ]
+      },
+      {
+        "id": "makeup",
+        "cat": "uni",
+        "title": {
+          "tr": "Mazeret sınavı",
+          "en": "Make-up exam request",
+          "fa": "درخواست امتحان جبرانی",
+          "ar": "طلب امتحان تعويضي",
+          "ru": "Заявление на пересдачу пропущенного экзамена"
+        },
+        "subject": "MAZERET SINAVI BAŞVURU DİLEKÇESİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Akademik yıl / dönem",
+            "long": false,
+            "ui": {
+              "tr": "Akademik yıl / dönem",
+              "en": "Academic year / semester",
+              "fa": "سال تحصیلی / ترم",
+              "ar": "السنة الأكاديمية / الفصل الدراسي",
+              "ru": "Учебный год / семестр"
+            }
+          },
+          {
+            "label": "Ders kodu / adı ve sınav tarihi",
+            "long": true,
+            "ui": {
+              "tr": "Ders kodu / adı ve sınav tarihi",
+              "en": "Course code / name and exam date",
+              "fa": "کد و نام درس و تاریخ امتحان",
+              "ar": "رمز المقرر / اسمه وتاريخ الامتحان",
+              "ru": "Код / название курса и дата экзамена"
+            }
+          },
+          {
+            "label": "Mazeret açıklaması",
+            "long": true,
+            "ui": {
+              "tr": "Mazeret açıklaması",
+              "en": "Explanation of excuse",
+              "fa": "شرح عذر موجه",
+              "ar": "شرح العذر",
+              "ru": "Объяснение уважительной причины"
+            }
+          },
+          {
+            "label": "Mazereti destekleyen ekler",
+            "long": false,
+            "ui": {
+              "tr": "Mazereti destekleyen ekler",
+              "en": "Supporting documents for the excuse",
+              "fa": "مدارک اثبات عذر موجه",
+              "ar": "المرفقات المؤيدة للعذر",
+              "ru": "Документы, подтверждающие причину"
+            }
+          }
+        ],
+        "body": [
+          "Belirttiğim mazeret nedeniyle katılamadığım sınav(lar) için, üniversitenin yürürlükteki kuralları kapsamında mazeret sınavına alınmam hususunda gereğini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Belirttiğim mazeret nedeniyle katılamadığım sınav(lar) için, üniversitenin yürürlükteki kuralları kapsamında mazeret sınavına alınmam hususunda gereğini arz ederim.",
+            "en": "Because of the stated excuse, I request permission to take a make-up exam for the missed exam(s), under current university rules.",
+            "fa": "به دلیل عذر ذکرشده، درخواست شرکت در امتحان جبرانی برای آزمون‌های ازدست‌رفته مطابق مقررات جاری دانشگاه را دارم.",
+            "ar": "بسبب العذر المذكور، ألتمس السماح لي بأداء امتحان تعويضي للامتحانات التي تغيبت عنها وفق قواعد الجامعة السارية.",
+            "ru": "В связи с указанной уважительной причиной прошу разрешить сдачу пропущенного экзамена (экзаменов) в соответствии с действующими правилами университета."
+          }
+        ]
+      },
+      {
+        "id": "freeze",
+        "cat": "uni",
+        "title": {
+          "tr": "Kayıt dondurma",
+          "en": "Leave of absence",
+          "fa": "درخواست مرخصی تحصیلی",
+          "ar": "طلب تجميد القيد",
+          "ru": "Академический отпуск"
+        },
+        "subject": "KAYIT DONDURMA TALEBİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Talep edilen akademik dönem(ler)",
+            "long": false,
+            "ui": {
+              "tr": "Talep edilen akademik dönem(ler)",
+              "en": "Requested academic semester(s)",
+              "fa": "ترم یا ترم‌های درخواستی",
+              "ar": "الفصل أو الفصول الدراسية المطلوبة",
+              "ru": "Запрашиваемый учебный семестр (семестры)"
+            }
+          },
+          {
+            "label": "Gerekçe",
+            "long": true,
+            "ui": {
+              "tr": "Gerekçe",
+              "en": "Reason",
+              "fa": "دلیل",
+              "ar": "السبب",
+              "ru": "Причина"
+            }
+          },
+          {
+            "label": "Destekleyici belgeler",
+            "long": false,
+            "ui": {
+              "tr": "Destekleyici belgeler",
+              "en": "Supporting documents",
+              "fa": "مدارک پشتیبان",
+              "ar": "الوثائق الداعمة",
+              "ru": "Подтверждающие документы"
+            }
+          }
+        ],
+        "body": [
+          "Yukarıdaki gerekçelerle belirtilen dönem(ler) için kayıt dondurma talebimin ilgili mevzuat ve üniversite kuralları kapsamında değerlendirilmesini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Yukarıdaki gerekçelerle belirtilen dönem(ler) için kayıt dondurma talebimin ilgili mevzuat ve üniversite kuralları kapsamında değerlendirilmesini arz ederim.",
+            "en": "I request evaluation of my leave of absence for the specified semester(s), for the reasons above, under applicable law and university rules.",
+            "fa": "با توجه به دلایل فوق، درخواست بررسی مرخصی تحصیلی برای ترم‌های مشخص‌شده مطابق مقررات مربوط و دانشگاه را دارم.",
+            "ar": "ألتمس دراسة طلب تجميد قيدي للفصول المحددة للأسباب المذكورة وفق القوانين وقواعد الجامعة.",
+            "ru": "Прошу рассмотреть предоставление академического отпуска на указанный семестр (семестры) по изложенным выше причинам в соответствии с применимым законодательством и правилами университета."
+          }
+        ]
+      },
+      {
+        "id": "grade",
+        "cat": "uni",
+        "title": {
+          "tr": "Not itirazı",
+          "en": "Grade review request",
+          "fa": "اعتراض به نمره",
+          "ar": "طلب مراجعة الدرجة",
+          "ru": "Заявление о пересмотре оценки"
+        },
+        "subject": "SINAV NOTU İTİRAZ DİLEKÇESİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Ders kodu / adı",
+            "long": false,
+            "ui": {
+              "tr": "Ders kodu / adı",
+              "en": "Course code / name",
+              "fa": "کد / نام درس",
+              "ar": "رمز المقرر / اسمه",
+              "ru": "Код / название курса"
+            }
+          },
+          {
+            "label": "Sınav türü ve tarihi",
+            "long": false,
+            "ui": {
+              "tr": "Sınav türü ve tarihi",
+              "en": "Exam type and date",
+              "fa": "نوع و تاریخ امتحان",
+              "ar": "نوع الامتحان وتاريخه",
+              "ru": "Вид и дата экзамена"
+            }
+          },
+          {
+            "label": "İlan edilen not",
+            "long": false,
+            "ui": {
+              "tr": "İlan edilen not",
+              "en": "Published grade",
+              "fa": "نمره اعلام‌شده",
+              "ar": "الدرجة المعلنة",
+              "ru": "Опубликованная оценка"
+            }
+          },
+          {
+            "label": "İtiraz gerekçesi",
+            "long": true,
+            "ui": {
+              "tr": "İtiraz gerekçesi",
+              "en": "Reason for objection",
+              "fa": "دلیل اعتراض",
+              "ar": "سبب الاعتراض",
+              "ru": "Причина возражения"
+            }
+          },
+          {
+            "label": "Ekler",
+            "long": false,
+            "ui": {
+              "tr": "Ekler",
+              "en": "Attachments",
+              "fa": "پیوست‌ها",
+              "ar": "المرفقات",
+              "ru": "Приложения"
+            }
+          }
+        ],
+        "body": [
+          "Belirtilen sınav sonucunun ilgili usul ve süreler kapsamında yeniden incelenmesini ve sonucun tarafıma bildirilmesini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Belirtilen sınav sonucunun ilgili usul ve süreler kapsamında yeniden incelenmesini ve sonucun tarafıma bildirilmesini arz ederim.",
+            "en": "I request review of the stated exam result within the applicable procedure and deadlines and notification of the outcome.",
+            "fa": "درخواست بررسی مجدد نتیجه امتحان ذکرشده در چارچوب رویه و مهلت‌های مربوط و اطلاع‌رسانی نتیجه را دارم.",
+            "ar": "ألتمس إعادة فحص نتيجة الامتحان المذكور وفق الإجراءات والمواعيد المعمول بها وإبلاغي بالنتيجة.",
+            "ru": "Прошу пересмотреть указанный результат экзамена в установленном порядке и в установленные сроки и сообщить о результате."
+          }
+        ]
+      },
+      {
+        "id": "exemption",
+        "cat": "uni",
+        "title": {
+          "tr": "Ders muafiyeti / intibak",
+          "en": "Course exemption / credit transfer",
+          "fa": "معافیت و تطبیق واحد",
+          "ar": "طلب إعفاء ومعادلة مقرر",
+          "ru": "Зачёт ранее изученных дисциплин / перенос кредитов"
+        },
+        "subject": "DERS MUAFİYETİ VE İNTİBAK TALEBİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Önceki kurum / program",
+            "long": false,
+            "ui": {
+              "tr": "Önceki kurum / program",
+              "en": "Previous institution / program",
+              "fa": "دانشگاه یا مؤسسه / رشته قبلی",
+              "ar": "المؤسسة / البرنامج السابق",
+              "ru": "Предыдущее учебное заведение / программа"
+            }
+          },
+          {
+            "label": "Önceden alınan dersler ve karşılıkları",
+            "long": true,
+            "ui": {
+              "tr": "Önceden alınan dersler ve karşılıkları",
+              "en": "Previously completed courses and equivalents",
+              "fa": "درس‌های گذرانده‌شده و معادل آن‌ها",
+              "ar": "المقررات السابقة وما يعادلها",
+              "ru": "Ранее изученные дисциплины и их эквиваленты"
+            }
+          },
+          {
+            "label": "Transkript / ders içerikleri / diğer ekler",
+            "long": false,
+            "ui": {
+              "tr": "Transkript / ders içerikleri / diğer ekler",
+              "en": "Transcript / course descriptions / other attachments",
+              "fa": "ریز نمرات / محتوای دروس / سایر پیوست‌ها",
+              "ar": "كشف الدرجات / محتوى المقررات / مرفقات أخرى",
+              "ru": "Выписка оценок / описания курсов / иные приложения"
+            }
+          }
+        ],
+        "body": [
+          "Daha önce tamamladığım derslerin, üniversitenin muafiyet ve intibak kuralları kapsamında değerlendirilmesini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Daha önce tamamladığım derslerin, üniversitenin muafiyet ve intibak kuralları kapsamında değerlendirilmesini arz ederim.",
+            "en": "I request evaluation of my completed courses under the university's exemption and credit-transfer rules.",
+            "fa": "درخواست بررسی درس‌های قبلاً گذرانده‌شده مطابق مقررات معافیت و تطبیق واحد دانشگاه را دارم.",
+            "ar": "ألتمس تقييم المقررات التي أكملتها وفق قواعد الإعفاء والمعادلة في الجامعة.",
+            "ru": "Прошу рассмотреть ранее изученные дисциплины в соответствии с правилами университета о зачёте и переносе кредитов."
+          }
+        ]
+      },
+      {
+        "id": "registration",
+        "cat": "uni",
+        "title": {
+          "tr": "Ders kayıt talebi",
+          "en": "Course registration request",
+          "fa": "درخواست ثبت درس",
+          "ar": "طلب تسجيل مقرر",
+          "ru": "Заявление о регистрации на курсы"
+        },
+        "subject": "DERS KAYIT / EKLEME-ÇIKARMA TALEBİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Akademik yıl / dönem",
+            "long": false,
+            "ui": {
+              "tr": "Akademik yıl / dönem",
+              "en": "Academic year / semester",
+              "fa": "سال تحصیلی / ترم",
+              "ar": "السنة الأكاديمية / الفصل الدراسي",
+              "ru": "Учебный год / семестр"
+            }
+          },
+          {
+            "label": "Ders kodu, adı ve talep edilen işlem",
+            "long": true,
+            "ui": {
+              "tr": "Ders kodu, adı ve talep edilen işlem",
+              "en": "Course code, name and requested action",
+              "fa": "کد و نام درس و اقدام مورد درخواست",
+              "ar": "رمز المقرر واسمه والإجراء المطلوب",
+              "ru": "Код, название курса и запрашиваемое действие"
+            }
+          },
+          {
+            "label": "Gerekçe",
+            "long": true,
+            "ui": {
+              "tr": "Gerekçe",
+              "en": "Reason",
+              "fa": "دلیل",
+              "ar": "السبب",
+              "ru": "Причина"
+            }
+          },
+          {
+            "label": "Ekler",
+            "long": false,
+            "ui": {
+              "tr": "Ekler",
+              "en": "Attachments",
+              "fa": "پیوست‌ها",
+              "ar": "المرفقات",
+              "ru": "Приложения"
+            }
+          }
+        ],
+        "body": [
+          "Belirtilen ders kayıt işlemlerinin üniversitenin ilgili kuralları kapsamında değerlendirilmesini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Belirtilen ders kayıt işlemlerinin üniversitenin ilgili kuralları kapsamında değerlendirilmesini arz ederim.",
+            "en": "I request evaluation of the specified course registration actions under university rules.",
+            "fa": "درخواست بررسی اقدامات ثبت درس ذکرشده مطابق مقررات دانشگاه را دارم.",
+            "ar": "ألتمس دراسة إجراءات تسجيل المقررات المحددة وفق قواعد الجامعة.",
+            "ru": "Прошу рассмотреть указанные действия по регистрации на курсы в соответствии с правилами университета."
+          }
+        ]
+      },
+      {
+        "id": "internship",
+        "cat": "work",
+        "title": {
+          "tr": "Staj başvurusu",
+          "en": "Internship request",
+          "fa": "درخواست کارآموزی",
+          "ar": "طلب تدريب عملي",
+          "ru": "Заявление на стажировку"
+        },
+        "subject": "STAJ BAŞVURU DİLEKÇESİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Staj türü (zorunlu / gönüllü)",
+            "long": false,
+            "ui": {
+              "tr": "Staj türü (zorunlu / gönüllü)",
+              "en": "Internship type (mandatory / voluntary)",
+              "fa": "نوع کارآموزی (اجباری / اختیاری)",
+              "ar": "نوع التدريب (إلزامي / تطوعي)",
+              "ru": "Вид стажировки (обязательная / добровольная)"
+            }
+          },
+          {
+            "label": "İşyeri unvanı ve adresi",
+            "long": true,
+            "ui": {
+              "tr": "İşyeri unvanı ve adresi",
+              "en": "Employer name and address",
+              "fa": "نام و آدرس محل کارآموزی",
+              "ar": "اسم جهة العمل وعنوانها",
+              "ru": "Название и адрес работодателя"
+            }
+          },
+          {
+            "label": "Planlanan başlangıç ve bitiş",
+            "long": false,
+            "ui": {
+              "tr": "Planlanan başlangıç ve bitiş",
+              "en": "Planned start and end dates",
+              "fa": "تاریخ شروع و پایان برنامه‌ریزی‌شده",
+              "ar": "تاريخا البدء والانتهاء المخططان",
+              "ru": "Планируемые даты начала и окончания"
+            }
+          },
+          {
+            "label": "Planlanan iş günü",
+            "long": false,
+            "ui": {
+              "tr": "Planlanan iş günü",
+              "en": "Planned working days",
+              "fa": "تعداد روزهای کاری برنامه‌ریزی‌شده",
+              "ar": "عدد أيام العمل المخططة",
+              "ru": "Планируемое число рабочих дней"
+            }
+          },
+          {
+            "label": "Ekler / işyeri kabul belgesi",
+            "long": false,
+            "ui": {
+              "tr": "Ekler / işyeri kabul belgesi",
+              "en": "Attachments / employer acceptance letter",
+              "fa": "پیوست‌ها / نامه پذیرش محل کارآموزی",
+              "ar": "المرفقات / خطاب قبول جهة العمل",
+              "ru": "Приложения / письмо о приёме от работодателя"
+            }
+          }
+        ],
+        "body": [
+          "Belirtilen stajın üniversite kurallarına göre değerlendirilmesini ve uygun bulunması halinde gerekli işlemlerin yapılmasını arz ederim. Bu dilekçe sigorta, çalışma izni veya işyeri kabul belgesi yerine geçmez."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Belirtilen stajın üniversite kurallarına göre değerlendirilmesini ve uygun bulunması halinde gerekli işlemlerin yapılmasını arz ederim. Bu dilekçe sigorta, çalışma izni veya işyeri kabul belgesi yerine geçmez.",
+            "en": "I request evaluation of the internship under university rules and completion of required procedures if approved. This petition does not replace insurance, a work permit or employer acceptance.",
+            "fa": "درخواست بررسی کارآموزی مطابق مقررات دانشگاه و انجام مراحل لازم در صورت تأیید را دارم. این درخواست جایگزین بیمه، اجازه کار یا نامه پذیرش محل کارآموزی نیست.",
+            "ar": "ألتمس دراسة التدريب وفق قواعد الجامعة واستكمال الإجراءات اللازمة عند الموافقة. ولا يغني هذا الطلب عن التأمين أو تصريح العمل أو قبول جهة العمل.",
+            "ru": "Прошу рассмотреть стажировку в соответствии с правилами университета и при одобрении выполнить необходимые процедуры. Это заявление не заменяет страхование, разрешение на работу или согласие работодателя."
+          }
+        ]
+      },
+      {
+        "id": "internship-exempt",
+        "cat": "work",
+        "title": {
+          "tr": "Staj muafiyeti",
+          "en": "Internship exemption",
+          "fa": "معافیت کارآموزی",
+          "ar": "طلب إعفاء من التدريب",
+          "ru": "Зачёт стажировки"
+        },
+        "subject": "STAJ MUAFİYETİ TALEBİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "İşyeri / önceki staj",
+            "long": false,
+            "ui": {
+              "tr": "İşyeri / önceki staj",
+              "en": "Employer / previous internship",
+              "fa": "محل کار / کارآموزی قبلی",
+              "ar": "جهة العمل / التدريب السابق",
+              "ru": "Работодатель / предыдущая стажировка"
+            }
+          },
+          {
+            "label": "Çalışma / staj tarihleri",
+            "long": false,
+            "ui": {
+              "tr": "Çalışma / staj tarihleri",
+              "en": "Employment / internship dates",
+              "fa": "تاریخ‌های اشتغال / کارآموزی",
+              "ar": "تواريخ العمل / التدريب",
+              "ru": "Даты работы / стажировки"
+            }
+          },
+          {
+            "label": "Yapılan görevler",
+            "long": true,
+            "ui": {
+              "tr": "Yapılan görevler",
+              "en": "Duties performed",
+              "fa": "وظایف انجام‌شده",
+              "ar": "المهام المنجزة",
+              "ru": "Выполняемые обязанности"
+            }
+          },
+          {
+            "label": "Kanıtlayıcı belgeler",
+            "long": true,
+            "ui": {
+              "tr": "Kanıtlayıcı belgeler",
+              "en": "Evidence documents",
+              "fa": "مدارک اثبات سابقه",
+              "ar": "الوثائق المثبتة",
+              "ru": "Подтверждающие документы"
+            }
+          }
+        ],
+        "body": [
+          "Önceki çalışma veya staj deneyimimin ilgili üniversite kuralları uyarınca staj muafiyeti açısından değerlendirilmesini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Önceki çalışma veya staj deneyimimin ilgili üniversite kuralları uyarınca staj muafiyeti açısından değerlendirilmesini arz ederim.",
+            "en": "I request evaluation of my previous employment or internship experience for an internship exemption under university rules.",
+            "fa": "درخواست بررسی سابقه کار یا کارآموزی قبلی برای معافیت کارآموزی مطابق مقررات دانشگاه را دارم.",
+            "ar": "ألتمس تقييم خبرتي السابقة في العمل أو التدريب لغرض الإعفاء من التدريب وفق قواعد الجامعة.",
+            "ru": "Прошу рассмотреть мой предыдущий опыт работы или стажировки для зачёта стажировки в соответствии с правилами университета."
+          }
+        ]
+      },
+      {
+        "id": "refund",
+        "cat": "uni",
+        "title": {
+          "tr": "Öğrenim ücreti iade talebi",
+          "en": "Tuition refund request",
+          "fa": "درخواست استرداد شهریه",
+          "ar": "طلب استرداد الرسوم الدراسية",
+          "ru": "Заявление о возврате платы за обучение"
+        },
+        "subject": "ÖĞRENİM ÜCRETİ İADESİ TALEBİ",
+        "fields": [
+          {
+            "label": "Üniversite / Fakülte / Enstitü",
+            "long": false,
+            "ui": {
+              "tr": "Üniversite / Fakülte / Enstitü",
+              "en": "University / faculty / institute",
+              "fa": "دانشگاه / دانشکده / مؤسسه",
+              "ar": "الجامعة / الكلية / المعهد",
+              "ru": "Университет / факультет / институт"
+            }
+          },
+          {
+            "label": "Bölüm / Program",
+            "long": false,
+            "ui": {
+              "tr": "Bölüm / Program",
+              "en": "Department / program",
+              "fa": "رشته / برنامه تحصیلی",
+              "ar": "القسم / البرنامج",
+              "ru": "Кафедра / программа"
+            }
+          },
+          {
+            "label": "Adı Soyadı",
+            "long": false,
+            "ui": {
+              "tr": "Adı Soyadı",
+              "en": "Full name",
+              "fa": "نام و نام خانوادگی",
+              "ar": "الاسم الكامل",
+              "ru": "Имя и фамилия"
+            }
+          },
+          {
+            "label": "Öğrenci numarası",
+            "long": false,
+            "ui": {
+              "tr": "Öğrenci numarası",
+              "en": "Student number",
+              "fa": "شماره دانشجویی",
+              "ar": "الرقم الجامعي",
+              "ru": "Студенческий номер"
+            }
+          },
+          {
+            "label": "Telefon / E-posta",
+            "long": false,
+            "ui": {
+              "tr": "Telefon / E-posta",
+              "en": "Phone / email",
+              "fa": "تلفن / ایمیل",
+              "ar": "الهاتف / البريد الإلكتروني",
+              "ru": "Телефон / электронная почта"
+            }
+          },
+          {
+            "label": "Tarih",
+            "long": false,
+            "ui": {
+              "tr": "Tarih",
+              "en": "Date",
+              "fa": "تاریخ",
+              "ar": "التاريخ",
+              "ru": "Дата"
+            }
+          },
+          {
+            "label": "Ödeme tarihi ve tutarı",
+            "long": false,
+            "ui": {
+              "tr": "Ödeme tarihi ve tutarı",
+              "en": "Payment date and amount",
+              "fa": "تاریخ و مبلغ پرداخت",
+              "ar": "تاريخ الدفع والمبلغ",
+              "ru": "Дата и сумма оплаты"
+            }
+          },
+          {
+            "label": "İade gerekçesi",
+            "long": true,
+            "ui": {
+              "tr": "İade gerekçesi",
+              "en": "Reason for refund",
+              "fa": "دلیل درخواست استرداد",
+              "ar": "سبب طلب الاسترداد",
+              "ru": "Причина возврата"
+            }
+          },
+          {
+            "label": "Ödeme belgesi / diğer ekler",
+            "long": false,
+            "ui": {
+              "tr": "Ödeme belgesi / diğer ekler",
+              "en": "Payment receipt / other attachments",
+              "fa": "رسید پرداخت / سایر پیوست‌ها",
+              "ar": "إيصال الدفع / مرفقات أخرى",
+              "ru": "Квитанция об оплате / другие приложения"
+            }
+          }
+        ],
+        "body": [
+          "Belirtilen ödemenin ilgili sözleşme, üniversite kuralları ve uygulanabilir mevzuat çerçevesinde incelenerek varsa iade hakkımın değerlendirilmesini arz ederim."
+        ],
+        "source": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari",
+        "signature": [
+          "Öğrenci imzası"
+        ],
+        "bodyUi": [
+          {
+            "tr": "Belirtilen ödemenin ilgili sözleşme, üniversite kuralları ve uygulanabilir mevzuat çerçevesinde incelenerek varsa iade hakkımın değerlendirilmesini arz ederim.",
+            "en": "I request review of the stated payment under the relevant contract, university rules and applicable law and evaluation of any entitlement to a refund.",
+            "fa": "درخواست بررسی پرداخت ذکرشده طبق قرارداد، مقررات دانشگاه و قانون مربوط و ارزیابی حق احتمالی استرداد را دارم.",
+            "ar": "ألتمس مراجعة الدفعة المذكورة وفق العقد وقواعد الجامعة والقانون الساري وتقييم أي حق في الاسترداد.",
+            "ru": "Прошу рассмотреть указанный платёж в соответствии с договором, правилами университета и применимым законодательством и оценить наличие права на возврат."
+          }
+        ]
+      }
+    ],
+    "official": [
+      {
+        "id": "rent-e",
+        "cat": "housing",
+        "title": {
+          "tr": "e-Devlet kira sözleşmesi",
+          "en": "e-Devlet rental agreement",
+          "fa": "قرارداد اجاره در e-Devlet",
+          "ar": "عقد الإيجار عبر الحكومة الإلكترونية",
+          "ru": "Договор аренды через e-Devlet"
+        },
+        "url": "https://www.turkiye.gov.tr/hazine-ve-maliye-kira-sozlesmesi-islemleri"
+      },
+      {
+        "id": "address",
+        "cat": "housing",
+        "title": {
+          "tr": "Adres belgesi",
+          "en": "Address certificate",
+          "fa": "گواهی آدرس",
+          "ar": "شهادة العنوان",
+          "ru": "Справка об адресе"
+        },
+        "url": "https://www.turkiye.gov.tr/nvi-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama"
+      },
+      {
+        "id": "ikamet",
+        "cat": "residence",
+        "title": {
+          "tr": "e-İkamet · Başvuru, formlar ve belgeler",
+          "en": "e-İkamet · Applications, forms & documents",
+          "fa": "e-İkamet · درخواست اقامت، فرم‌ها و مدارک",
+          "ar": "e-İkamet · الطلبات والنماذج والوثائق",
+          "ru": "e-İkamet · Заявления, бланки и документы"
+        },
+        "url": "https://e-ikamet.goc.gov.tr/"
+      },
+      {
+        "id": "marmara",
+        "cat": "uni",
+        "title": {
+          "tr": "Marmara Üniversitesi – öğrenci formları",
+          "en": "Marmara University forms",
+          "fa": "فرم‌های دانشگاه مارمارا",
+          "ar": "نماذج جامعة مرمرة",
+          "ru": "Бланки Университета Мармара"
+        },
+        "url": "https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari"
+      },
+      {
+        "id": "gedik",
+        "cat": "uni",
+        "title": {
+          "tr": "İstanbul Gedik Üniversitesi – dilekçeler",
+          "en": "Istanbul Gedik University forms",
+          "fa": "فرم‌های دانشگاه گدیک",
+          "ar": "نماذج جامعة إسطنبول غديك",
+          "ru": "Бланки Стамбульского университета Гедик"
+        },
+        "url": "https://www.gedik.edu.tr/ogrenciler/kayitli-ogrenciler/dilekce-ornekleri"
+      },
+      {
+        "id": "student",
+        "cat": "docs",
+        "title": {
+          "tr": "Öğrenci belgesi",
+          "en": "Student certificate",
+          "fa": "گواهی اشتغال به تحصیل",
+          "ar": "شهادة الطالب",
+          "ru": "Справка об обучении"
+        },
+        "url": "https://www.turkiye.gov.tr/yok-ogrenci-belgesi-sorgulama"
+      },
+      {
+        "id": "transcript",
+        "cat": "docs",
+        "title": {
+          "tr": "Transkript belgesi",
+          "en": "Transcript",
+          "fa": "ریز نمرات",
+          "ar": "كشف الدرجات",
+          "ru": "Выписка оценок"
+        },
+        "url": "https://www.turkiye.gov.tr/yuksekogretim-kurulu-transkript-belgesi-sorgulama"
+      },
+      {
+        "id": "work-exemption",
+        "cat": "work",
+        "title": {
+          "tr": "Çalışma izni muafiyeti",
+          "en": "Work permit exemption",
+          "fa": "معافیت اجازه کار",
+          "ar": "إعفاء تصريح العمل",
+          "ru": "Освобождение от разрешения на работу"
+        },
+        "url": "https://calismaizni.csgb.gov.tr/"
+      },
+      {
+        "id": "work-info",
+        "cat": "work",
+        "title": {
+          "tr": "Muafiyet başvuru sistemi duyurusu",
+          "en": "Exemption application system notice",
+          "fa": "اطلاعیه سامانه معافیت کار",
+          "ar": "إعلان نظام طلب الإعفاء",
+          "ru": "Объявление о системе подачи заявлений на освобождение"
+        },
+        "url": "https://www.csgb.gov.tr/uigm/tr/duyurular/17092026/"
+      }
+    ],
+    "categories": {
+      "housing": {
+        "tr": "Konut & kira",
+        "en": "Housing & rent",
+        "fa": "مسکن و اجاره",
+        "ar": "السكن والإيجار",
+        "ru": "Жильё и аренда"
+      },
+      "residence": {
+        "tr": "İkamet",
+        "en": "Residence",
+        "fa": "اقامت",
+        "ar": "الإقامة",
+        "ru": "ВНЖ"
+      },
+      "uni": {
+        "tr": "Üniversite",
+        "en": "University",
+        "fa": "دانشگاه",
+        "ar": "الجامعة",
+        "ru": "Университет"
+      },
+      "work": {
+        "tr": "Staj & çalışma",
+        "en": "Internship & work",
+        "fa": "کارآموزی و کار",
+        "ar": "التدريب والعمل",
+        "ru": "Стажировка и работа"
+      },
+      "docs": {
+        "tr": "e-Devlet belgeleri",
+        "en": "e-Devlet documents",
+        "fa": "مدارک e-Devlet",
+        "ar": "وثائق الحكومة الإلكترونية",
+        "ru": "Документы e-Devlet"
+      }
+    },
+    "copy": {
+      "all": {
+        "tr": "Tümü",
+        "en": "All",
+        "fa": "همه",
+        "ar": "الكل",
+        "ru": "Все"
+      },
+      "search": {
+        "tr": "Form veya belge ara…",
+        "en": "Search forms & documents…",
+        "fa": "جستجوی فرم و مدرک…",
+        "ar": "ابحث عن نموذج أو وثيقة…",
+        "ru": "Поиск бланков и документов…"
+      },
+      "sample": {
+        "tr": "UniAtlas örneği",
+        "en": "UniAtlas template",
+        "fa": "نمونه UniAtlas",
+        "ar": "نموذج UniAtlas",
+        "ru": "Образец UniAtlas"
+      },
+      "official": {
+        "tr": "Resmî bağlantıyı aç",
+        "en": "Open official service",
+        "fa": "باز کردن خدمت رسمی",
+        "ar": "فتح الخدمة الرسمية",
+        "ru": "Открыть официальный сервис"
+      },
+      "open": {
+        "tr": "Aç / doldur",
+        "en": "Open / fill",
+        "fa": "باز کردن / تکمیل",
+        "ar": "افتح / املأ",
+        "ru": "Открыть / заполнить"
+      },
+      "print": {
+        "tr": "Yazdır / PDF kaydet",
+        "en": "Print / save PDF",
+        "fa": "چاپ / ذخیره PDF",
+        "ar": "طباعة / حفظ PDF",
+        "ru": "Печать / сохранить PDF"
+      },
+      "download": {
+        "tr": "HTML indir",
+        "en": "Download HTML",
+        "fa": "دانلود HTML",
+        "ar": "تنزيل HTML",
+        "ru": "Скачать HTML"
+      },
+      "close": {
+        "tr": "Kapat",
+        "en": "Close",
+        "fa": "بستن",
+        "ar": "إغلاق",
+        "ru": "Закрыть"
+      },
+      "source": {
+        "tr": "Kaynak",
+        "en": "Source",
+        "fa": "منبع",
+        "ar": "المصدر",
+        "ru": "Источник"
+      },
+      "privacy": {
+        "tr": "Bilgiler sunucuya gönderilmez. Boş bırakıp yazdırabilir veya cihazınızda doldurabilirsiniz.",
+        "en": "Entries are not sent to a server. Print blank or fill on your device.",
+        "fa": "اطلاعات به سرور ارسال نمی‌شود؛ فرم را خالی چاپ کنید یا روی دستگاه تکمیل کنید.",
+        "ar": "لا تُرسل البيانات إلى الخادم. اطبع فارغاً أو املأه على جهازك.",
+        "ru": "Введённые данные не отправляются на сервер. Распечатайте пустой бланк или заполните его на своём устройстве."
+      },
+      "notice": {
+        "tr": "Örnek belgeler resmî form değildir. İmzalamadan veya sunmadan önce kurumunuzun güncel şartlarını kontrol edin.",
+        "en": "Templates are not official forms. Check current institutional requirements before signing or submitting.",
+        "fa": "نمونه‌ها فرم رسمی نیستند؛ قبل از امضا یا ارائه، شرایط به‌روز مرجع مربوط را بررسی کنید.",
+        "ar": "النماذج ليست رسمية. تحقق من الشروط الحالية قبل التوقيع أو التقديم.",
+        "ru": "Образцы не являются официальными бланками. Перед подписанием или подачей уточните актуальные требования учреждения."
+      },
+      "rentnote": {
+        "tr": "Kira için TBK m. 342–347 ve diğer yürürlükteki hükümler geçerlidir. İkamet için ayrıca istenen şekil ve noter şartlarını resmî listeden kontrol edin.",
+        "en": "Rent is subject to applicable law. Check the residence authority's current format and notarization requirements separately.",
+        "fa": "برای اجاره مقررات جاری اعمال می‌شود؛ شرایط قالب و تأیید دفتر اسناد رسمی برای اقامت را جداگانه از فهرست رسمی بررسی کنید.",
+        "ar": "تخضع الإيجارات للقانون الساري. تحقق من متطلبات الإقامة والتوثيق الرسمية بشكل منفصل.",
+        "ru": "Аренда регулируется применимым законодательством. Отдельно уточните актуальные требования миграционной службы к форме и нотариальному заверению."
+      },
+      "empty": {
+        "tr": "Sonuç bulunamadı",
+        "en": "No results",
+        "fa": "نتیجه‌ای یافت نشد",
+        "ar": "لا توجد نتائج",
+        "ru": "Ничего не найдено"
+      },
+      "saved": {
+        "tr": "Dosya indirilmeye hazır.",
+        "en": "File prepared for download.",
+        "fa": "فایل برای دانلود آماده شد.",
+        "ar": "الملف جاهز للتنزيل.",
+        "ru": "Файл подготовлен к скачиванию."
+      },
+      "lang": {
+        "tr": "Çıktı dili: Türkçe",
+        "en": "Output language: Turkish",
+        "fa": "زبان خروجی: ترکی",
+        "ar": "لغة المخرجات: التركية",
+        "ru": "Язык документа: турецкий"
+      },
+      "entry": {
+        "tr": "Resmî kullanım için serbest metin alanlarını Türkçe doldurun. Girilen bilgiler aynen çıktıya aktarılır.",
+        "en": "For official use, enter free-text values in Turkish. Your entries are copied as typed.",
+        "fa": "برای استفاده اداری، متن‌های آزاد را به ترکی وارد کنید. اطلاعات واردشده عیناً در خروجی درج می‌شوند.",
+        "ar": "للاستخدام الرسمي، أدخل النصوص الحرة باللغة التركية. تُنقل مدخلاتك كما كتبتها.",
+        "ru": "Для официального использования вводите текстовые данные на турецком. Они переносятся без изменений."
+      },
+      "preview": {
+        "tr": "Belge metni (açıklama)",
+        "en": "Document text (translation)",
+        "fa": "متن فرم (ترجمه راهنما)",
+        "ar": "نص الوثيقة (ترجمة توضيحية)",
+        "ru": "Текст документа (перевод)"
+      }
+    }
+  }
+}
