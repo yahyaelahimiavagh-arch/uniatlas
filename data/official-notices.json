@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-06",
+  "checked": "2026-12-07",
   "items": [
     {
       "id": "eyds-2026-12",
@@ -20,14 +20,15 @@
       "source": "ÖSYM",
       "url": "https://www.osym.gov.tr/2026-zorunlu-yabanci-dil-hazirlik-siniflarinda-basarisiz-olan-ogrencilerin-turkce-ogretim-yapan-yuksekogretim-programlarina-yerlestirme-sonuclari-aciklandi",
       "published": "2026-12-01",
-      "until": "2026-12-15",
+      "until": "2026-12-08",
       "audience": "all",
       "translations": {
-        "tr": "Zorunlu yabancı dil hazırlığında başarısız olan öğrencilerin Türkçe programlara yerleştirme sonuçları açıklandı.",
-        "en": "Placement results into Turkish-taught programs for students unsuccessful in compulsory foreign-language preparation are available.",
-        "fa": "نتایج جایابی در رشته‌های ترک‌زبان برای دانشجویان ناموفق دوره آمادگی اجباری زبان اعلام شد.",
-        "ar": "أُعلنت نتائج توزيع الطلاب غير الناجحين في السنة التحضيرية الإلزامية للغة الأجنبية على برامج تُدرّس بالتركية."
-      }
+        "tr": "Zorunlu yabancı dil hazırlığı sonrası Türkçe programlara yerleştirme sonuçları açıklandı. Kayıt hakkı kazananlar 2–8 Aralık 2026 tarihlerinde ilgili üniversiteye başvurmalı.",
+        "en": "Placement results after unsuccessful compulsory language preparation are available. Eligible placed candidates must register with the assigned university from 2 to 8 December 2026.",
+        "fa": "نتایج جایابی رشته‌های ترک‌زبان پس از عدم موفقیت در دوره اجباری آمادگی زبان اعلام شد. پذیرفته‌شدگان باید از ۲ تا ۸ دسامبر ۲۰۲۶ به دانشگاه مربوط برای ثبت‌نام مراجعه کنند.",
+        "ar": "أُعلنت نتائج التوزيع بعد عدم اجتياز السنة التحضيرية الإلزامية للغة. على المقبولين التسجيل لدى الجامعة المعنية بين 2 و8 ديسمبر 2026."
+      },
+      "priority": "important"
     }
   ]
 }
