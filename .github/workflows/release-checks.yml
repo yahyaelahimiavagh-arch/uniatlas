@@ -32,7 +32,9 @@ jobs:
           php tests/bot-cover.php
           php tools/ua-build-covers.php --check
       - name: Local HTTP acceptance
-        run: python3 tests/http-acceptance.py
+        run: |
+          python3 tests/http-acceptance.py
+          python3 tests/seo-http.py
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
       - name: Notice feed and JavaScript
