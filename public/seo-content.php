@@ -11,6 +11,47 @@ JSON
 ,true,512,JSON_THROW_ON_ERROR);
     return $words[$lang];
 }
+function uaSeoExtraWords(string $l): array {
+    static $words=null;if($words===null)$words=json_decode(<<<'JSON'
+{"tr":["Gezinme yolu","İlgili konular","Kampüs bilgileri","Devlet üniversitesi","Vakıf üniversitesi","Şehir","Bölge","Adres","Bütçe hesaplayıcı","Formlar ve belgeler","Metro haritası"],"en":["Breadcrumb","Related topics","Campus information","Public university","Foundation university","City","District","Address","Budget calculator","Forms and documents","Metro map"],"fa":["مسیر صفحه","موضوعات مرتبط","اطلاعات پردیس‌ها","دانشگاه دولتی","دانشگاه وقفی","شهر","منطقه","نشانی","محاسبه بودجه","فرم‌ها و مدارک","نقشه مترو"],"ar":["مسار التنقل","مواضيع ذات صلة","معلومات الحرم الجامعي","جامعة حكومية","جامعة وقفية","المدينة","المنطقة","العنوان","حاسبة الميزانية","النماذج والوثائق","خريطة المترو"],"ru":["Навигационная цепочка","Связанные темы","Информация о кампусах","Государственный университет","Университет фонда","Город","Район","Адрес","Калькулятор бюджета","Бланки и документы","Карта метро"]}
+JSON
+,true,512,JSON_THROW_ON_ERROR);return $words[$l];
+}
+function uaSeoBreadcrumbs(string $l,string $p,string $id,string $title): array {
+    $w=uaSeoWords($l);$crumbs=[['name'=>$w[2],'url'=>uaSeoUrl($l)]];
+    if($p==='home')return $crumbs;
+    if(in_array($p,['guide','topic'],true))$crumbs[]=['name'=>$w[3],'url'=>uaSeoUrl($l,'guides')];
+    if($p==='guide'){
+        $cat=uaSeoPublished($l)[$id]['category_id'];
+        if(uaSeoAvailable($l,'topic',$cat))$crumbs[]=['name'=>uaSeoTopics($l)[$cat]['title'],'url'=>uaSeoUrl($l,'topic',$cat)];
+    }
+    if($p==='university')$crumbs[]=['name'=>$w[5],'url'=>uaSeoUrl($l,'universities')];
+    $crumbs[]=['name'=>$title,'url'=>uaSeoUrl($l,$p,$id)];return $crumbs;
+}
+function uaSeoBreadcrumbJson(array $crumbs): string {
+    $items=[];foreach($crumbs as $i=>$c)$items[]=['@type'=>'ListItem','position'=>$i+1,'name'=>$c['name'],'item'=>$c['url']];
+    return json_encode(['@context'=>'https://schema.org','@type'=>'BreadcrumbList','itemListElement'=>$items],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
+}
+function uaSeoRelatedTopics(string $l,string $cat): string {
+    $related=['residence'=>['career','health','universities','rights'],'career'=>['residence','universities','rights'],'health'=>['residence','living'],'transport'=>['universities','living','museums'],'universities'=>['residence','scholarships','career','transport'],'benefits'=>['courses','universities'],'courses'=>['benefits','career'],'museums'=>['transport','living'],'rights'=>['residence','career','living'],'living'=>['transport','rights','health'],'scholarships'=>['universities','living']];
+    $out=[];foreach($related[$cat]??[] as $id)if(uaSeoAvailable($l,'topic',$id))$out[]=uaSeoA(uaSeoUrl($l,'topic',$id),uaSeoTopics($l)[$id]['title']);
+    return $out?'<h2>'.uaSeoH(uaSeoExtraWords($l)[1]).'</h2><ul><li>'.implode('</li><li>',$out).'</li></ul>':'';
+}
+function uaSeoUniversityFacts(string $l,array $x): string {
+    $w=uaSeoWords($l);$e=uaSeoExtraWords($l);$out='';
+    if(!empty($x['city']))$out.='<p>'.uaSeoH($e[5].': '.$x['city']).'</p>';
+    $type=['public'=>3,'foundation'=>4][$x['type']??'']??null;
+    if($type!==null&&uaSeoSafe($x['type_source']??''))$out.='<p>'.uaSeoH($e[$type]).' · '.uaSeoA($x['type_source'],$w[27]).'</p>';
+    $campuses=[];
+    foreach($x['campuses']??[] as $c){
+        if(empty($c['name'])||!uaSeoSafe($c['source']??''))continue;
+        $s='<li><strong>'.uaSeoH($c['name']).'</strong>';
+        foreach(['district'=>6,'address'=>7] as $key=>$n)if(!empty($c[$key]))$s.=' · '.uaSeoH($e[$n].': '.$c[$key]);
+        $campuses[]=$s.' · '.uaSeoA($c['source'],$w[27]).'</li>';
+    }
+    if($campuses)$out.='<h2>'.uaSeoH($e[2]).'</h2><ul>'.implode('',$campuses).'</ul>';
+    return $out;
+}
 function uaSeoH(string $s): string {return htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function uaSeoUrl(string $l,string $p='home',string $id=''): string {
     return UA_SEO_BASE.'seo.php?'.http_build_query(['lang'=>$l]+($p==='home'?[]:['page'=>$p])+($id===''?[]:['id'=>$id]),'','&',PHP_QUERY_RFC3986);
@@ -69,18 +110,20 @@ function uaSeoTopicsHtml(string $l): string {
     }return $out.'</div>';
 }
 function uaSeoRender(string $l,string $p,string $id): array {
-    $w=uaSeoWords($l);$title=$w[0];$desc=$w[1];$route='home';$body='';$extra='';
+    $w=uaSeoWords($l);$e=uaSeoExtraWords($l);$title=$w[0];$desc=$w[1];$route='home';$body='';$extra='';
     if($p==='home'){
-        $body='<p>'.uaSeoH($desc).'</p><h2>'.uaSeoH($w[4]).'</h2>'.uaSeoTopicsHtml($l).'<p>'.uaSeoH($w[14]).'</p><h2>'.uaSeoH($w[3]).'</h2>'.uaSeoGuides($l,array_slice(uaSeoPublished($l),0,8)).'<p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).'</p><h2>'.uaSeoH($w[20]).'</h2><p>'.uaSeoA(uaSeoApp($l,'metro'),uaSeoTopics($l)['transport']['title']??$w[7]).' · '.uaSeoA(uaSeoApp($l,'forms'),$w[20]).' · '.uaSeoA(uaSeoApp($l,'toolkit/budget'),$w[20]).'</p>';
+        $body='<p>'.uaSeoH($desc).'</p><h2>'.uaSeoH($w[4]).'</h2>'.uaSeoTopicsHtml($l).'<p>'.uaSeoH($w[14]).'</p><h2>'.uaSeoH($w[3]).'</h2>'.uaSeoGuides($l,array_slice(uaSeoPublished($l),0,8)).'<p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).'</p><h2>'.uaSeoH($w[20]).'</h2><p>'.uaSeoA(uaSeoApp($l,'metro'),$e[10]).' · '.uaSeoA(uaSeoApp($l,'forms'),$e[9]).' · '.uaSeoA(uaSeoApp($l,'toolkit/budget'),$e[8]).'</p>';
     }elseif($p==='guides'){
         $title=$w[3].' · '.$w[0];$route='topics';$body=uaSeoGuides($l,uaSeoPublished($l));if(!uaSeoPublished($l))$body='<p>'.uaSeoH($w[26]).'</p>';
     }elseif($p==='topic'){
         $x=uaSeoTopics($l)[$id];$title=$x['title'].' · '.$w[0];$route='topic/'.$id;$gs=uaSeoCategoryGuides($l,$id);$desc=$gs[0]['summary'];$body='<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,$gs).'<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($x['sources']).'<p>'.uaSeoH($w[14]).'</p>';
+        $body.=uaSeoRelatedTopics($l,$id);
     }elseif($p==='guide'){
         $g=uaSeoPublished($l)[$id];$title=$g['title'];$desc=$g['summary'];$route='article/'.$id;
         $aud=['all'=>23,'international'=>24,'local'=>25];$body='<p class="lead">'.uaSeoH($desc).'</p><p class="meta">'.uaSeoH($w[$aud[$g['audience']]??23].' · '.$w[9].': '.$g['verified_at'].' · '.$w[10].': '.$g['review_due_at']).'</p>';
         foreach(preg_split('/\R{2,}/u',$g['body']) as $paragraph)$body.='<p>'.nl2br(uaSeoH($paragraph),false).'</p>';
         $body.='<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($g['sources']).'<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,array_slice(array_values(array_filter(uaSeoCategoryGuides($l,$g['category_id']),fn($x)=>$x['slug']!==$id)),0,4));
+        $body.=uaSeoRelatedTopics($l,$g['category_id']);
         $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$g['title'],'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>uaSeoUrl($l,$p,$id),'publisher'=>['@type'=>'Organization','name'=>'UniAtlas','url'=>UA_SEO_BASE]],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
     }elseif($p==='universities'){
         $title=$w[5].' · '.$w[0];$desc=$w[16];$route='universities';$body='<p>'.uaSeoH($desc).'</p><div class="cards">';
@@ -88,8 +131,10 @@ function uaSeoRender(string $l,string $p,string $id): array {
         $body.='</div>';
     }elseif($p==='university'){
         $x=uaSeoUniversities()[$id];$title=uaSeoUniName($x,$l).' · '.$w[5];$desc=$w[22].' — '.$x['name'].'. '.$w[16];$route='university/'.$id;$body='<p>'.uaSeoH($w[16]).'</p><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p>';
+        $body.=uaSeoUniversityFacts($l,$x);
         if(isset($x['scope_note'][$l]))$body.='<p>'.uaSeoH($x['scope_note'][$l]).'</p>';
         $body.='<h2>'.uaSeoH($w[22]).'</h2><ul>';$kinds=uaSeoUniLabels($l);foreach(uaSeoUniLinks($x) as $link)$body.='<li>'.uaSeoA($link['url'],$kinds[$link['kind']]??$link['kind']).' · '.uaSeoH($link['research_date']).' · '.uaSeoA($link['source'],$w[27]).'</li>';$body.='</ul><p>'.uaSeoA($x['source'],$w[27]).'</p>';
+        $body.=uaSeoRelatedTopics($l,'universities');
     }elseif($p==='telegram'){
         $title=$w[6];$desc=$w[21];$body='<p>'.uaSeoH($desc).'</p><ul><li>'.uaSeoA('https://t.me/IstanbulStudents',$w[11]).' · @IstanbulStudents</li><li>'.uaSeoA('https://t.me/UniAtlasBot?start='.$l,$w[12]).' · @UniAtlasBot</li></ul><p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).' · '.uaSeoA(uaSeoUrl($l,'universities'),$w[5]).'</p>';
     }
