@@ -19,3 +19,17 @@ ok(count(uaNativeSearch('سیم کارت','fa',$day))>0,'Persian search');
 ok(uaNativeSearch(str_repeat('x',513),'fa',$day)===[],'oversize input denied');
 $dir=sys_get_temp_dir().'/ua-poll-'.bin2hex(random_bytes(8));mkdir($dir,0700);
 try{ok(uaNativePollReserve($dir,-1000000000001,$day),'reserve');ok(!uaNativePollReserve($dir,-1000000000001,$day),'duplicate prevented');ok(uaNativePollReserve($dir,-1000000000001,'2026-12-08'),'next day');}finally{foreach(glob($dir.'/*')?:[] as $p)unlink($p);rmdir($dir);}
+
+ok(uaNativeApiReason('Bad Request: INPUT_MEDIA_WIDGET_HTML_INVALID')==='INPUT_MEDIA_WIDGET_HTML_INVALID','safe widget error classification');
+ok(uaNativeApiReason('Not Found')==='OTHER_API_ERROR','no unsupported inference');
+ok(uaNativeApiReason('secret token 1234')==='OTHER_API_ERROR','never expose raw error');
+foreach(['fa','tr','en','ar'] as $l){
+    $v=uaNativeBudgetKeyboard($l,[1,2,3,4],'https://example.org/budget');
+    ok(str_contains($v['text'],'5,000')&&count($v['reply_markup']['inline_keyboard'])===6,'button budget '.$l);
+    foreach($v['reply_markup']['inline_keyboard'] as $row)foreach($row as $b)if(isset($b['callback_data']))ok(strlen($b['callback_data'])<=64,'callback limit');
+}
+ok(uaNativeBudgetCallback('uab:fa:0:2:3:4:0:m')===['fa',[0,2,3,4]],'lower bound');
+ok(uaNativeBudgetCallback('uab:fa:200:2:3:4:0:p')===['fa',[200,2,3,4]],'upper bound');
+ok(uaNativeBudgetCallback('uab:fa:0:2:3:4:0:p')===['fa',[1,2,3,4]],'increment');
+ok(uaNativeBudgetCallback('uab:fa:1:2:3:4:0:r')===['fa',[0,0,0,0]],'reset');
+ok(uaNativeBudgetCallback('uab:fa:201:2:3:4:0:p')===null,'invalid state denied');
