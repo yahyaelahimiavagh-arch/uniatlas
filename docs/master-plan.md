@@ -313,3 +313,5 @@ Alpha.68 cumulative batch 2: 16 new links across five universities, 258 total. D
 Alpha.68 cumulative batch 3: 27 additional links across six universities, 285 total (61 more than Alpha.67). Public direct retrieval versus source-listed/indexed distinguished. No authenticated login tests; some links are guidance/contact pages, not direct services. See university encyclopedia audit. No merge/deploy or production changes.
 
 Alpha.68 cumulative batch 4: 36 new service links across eight universities, 321 total (97 more than Alpha.67 across 26 institutions). All eight now have entries for OBS/OIS, student affairs, library and international services; three destinations are source-listed only. Public login page retrieval is not an authenticated service test. See university encyclopedia audit for exact sources. Previous CI 47855138439 passed. No merge/deploy.
+
+Alpha.68 cumulative batch 5: 35 new links across eight universities, 356 total (132 more than Alpha.67 across 34 institutions). Six source-listed or minimal-shell links distinguished; no authenticated access tests. Previous CI 47856455017 passed. No merge/deploy or production changes.
