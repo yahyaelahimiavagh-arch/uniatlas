@@ -33,3 +33,11 @@ assert "nav.hidden=!browser" in js
 assert "data-ua-desktop-seo" in js and "seo.php?lang='+language+'&page='+p" in js
 assert "function validAppRoute(" in js and "toolkit" in js
 print('Desktop shell static acceptance: routes, mobile fallback, locale wiring, Telegram guard')
+
+assert p.ids.count('ua-desktop-language')==1
+assert '.ua-home-main{display:contents}' in css
+assert 'grid-row:1 / 3;align-self:start' in css
+assert 'grid-column:1;grid-row:2;display:grid' in css
+assert "el('ua-desktop-language').addEventListener('change',()=>chooseLanguage(el('ua-desktop-language').value))" in js
+assert html.index('class="ua-home-newsrail"') < html.index('class="ua-home-main"') < html.index('id="home-shortcuts"')
+print('Desktop refinement: independent columns and locale selector wired')
