@@ -1,5 +1,5 @@
 """Local PHP HTTP acceptance; no real credentials, Telegram calls or host mutations."""
-import json, os, socket, subprocess, time, urllib.request, urllib.error
+import json, os, socket, subprocess, time, urllib.request, urllib.error, tempfile, secrets
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from datetime import datetime
@@ -53,8 +53,24 @@ try:
     assert req('/webhook.php')[0]==405
     assert req('/webhook.php','POST',b'{}')[0] in (403,503)
     assert req('/admin.php')[0]==403 # HTTP only; real host HTTPS auth checked separately
+    # PHP's development server may return index.html for missing paths.
+    # A 200 is acceptable only when the response is exactly the public shell,
+    # never a private file, and the requested path is absent from the docroot.
+    home_code,_,home_body=req('/')
+    assert home_code==200 and b'UniAtlas' in home_body
+    def isolated(path):
+        assert not (ROOT/'public'/path.lstrip('/')).exists(),('Unexpected public file',path)
+        code,h,body=req(path)
+        assert code in (403,404) or (code==200 and body==home_body and 'text/html' in h.get('Content-Type','')), (path,code)
+        return body
     for path in ('/db-config.php','/telegram-config.php','/data/catalog.json','/src/catalog.php','/deploy/manifest.json','/.git/config'):
-        assert req(path)[0]==404,path
+        isolated(path)
+    # Positive control: a real file outside the public root must not be served.
+    token=secrets.token_hex(24).encode()
+    with tempfile.NamedTemporaryFile(dir=ROOT,prefix='ua-private-canary-',suffix='.txt') as probe:
+        probe.write(token);probe.flush()
+        body=isolated('/'+Path(probe.name).name)
+        assert token not in body,'Private canary was exposed'
     print('Local HTTP acceptance passed: four languages, public API, method guards, private path isolation')
 finally:
     p.terminate()

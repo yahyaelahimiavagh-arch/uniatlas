@@ -14,3 +14,5 @@ Scope frozen: web + Telegram; no new features before launch. Owner reported Alph
 4. Explicitly approve main group/topic destination before any migration, retain test settings. Pilot before broader launch. Incomplete directory coverage remains clearly labeled.
 
 No paid dependencies, schedule changes or production group changes.
+
+Local PHP development server may serve the public HTML shell for unknown paths. The isolation test requires absent public files and either a denial/not-found response or the exact public shell; a temporary private canary outside the document root is also tested. This is not a claim about production routing.
