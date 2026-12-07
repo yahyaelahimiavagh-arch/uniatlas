@@ -309,3 +309,5 @@ Alpha.66 cumulative batch 6: 60 opportunity records (15 additional education, ac
 18 additional links across seven institutions; 224 → 242. Official public pages checked on 2026-12-07. Four links source-listed only (ITU student affairs, BAU library, BİLGİ SIS and student affairs), not direct functional verification. YTÜ international link is Erasmus programme unit, not all international admissions. No authenticated tests, full census or production changes. Keep prior release and user acceptance separate.
 
 Alpha.68 cumulative batch 2: 16 new links across five universities, 258 total. Directly retrieved public pages and source-listed SIS distinguished. Omitted unsupported login targets. No deployment or Telegram changes; see university encyclopedia audit for details.
+
+Alpha.68 cumulative batch 3: 27 additional links across six universities, 285 total (61 more than Alpha.67). Public direct retrieval versus source-listed/indexed distinguished. No authenticated login tests; some links are guidance/contact pages, not direct services. See university encyclopedia audit. No merge/deploy or production changes.
