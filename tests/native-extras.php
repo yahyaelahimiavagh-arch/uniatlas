@@ -15,6 +15,9 @@ try{
     expect(uaExtraReminders($root,123)===[],'cancel all');
     expect(uaExtraLocale($root,123,'en')==='en','language fallback');
     expect(uaExtraLocale($root,123,'en','ru')==='ru'&&uaExtraLocale($root,123,'en')==='ru','private Russian language preference');
+    expect(uaExtraLocaleSet($root,123,'ru')&&uaExtraLocale($root,123,'en')==='ru','explicit Russian write persists');
+    expect(!uaExtraLocaleSet($root,123,'invalid'),'invalid locale rejected');
+    expect(!uaExtraLocaleSet($root.'/missing',123,'ru'),'unavailable state never reports saved');
     expect(uaExtraLocaleReset($root,123)&&uaExtraLocale($root,123,'en')==='en','language preference deleted');
     expect(uaExtraRemind($root,123,'2026-12-08','ru',$now)==='saved','Russian reminder');
     expect(uaExtraReminderTake($root,$now->modify('+1 day'))===[123,'2026-12-08','ru'],'Russian reminder delivery');
