@@ -1234,5 +1234,879 @@
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
     "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-wifi-password",
+    "category": "living",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/genclik-ve-spor-gsb-wifi-sifre-islemleri",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "GSB yurdunda Wi-Fi şifre işlemleri için e-Devlet'teki resmi hizmeti kontrol et.",
+      "en": "For GSB dorm Wi-Fi password management, check the official e-Devlet service.",
+      "fa": "برای مدیریت رمز وای‌فای خوابگاه GSB سامانه رسمی e-Devlet را بررسی کن.",
+      "ar": "لإدارة كلمة مرور Wi-Fi في سكن GSB، راجع الخدمة الرسمية في e-Devlet.",
+      "ru": "Для управления паролем Wi-Fi в общежитии GSB проверьте официальный сервис e-Devlet."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-international-dorm-apply",
+    "category": "living",
+    "audience": "international",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/genclik-ve-spor-uluslararasi-ogrenciler-icin-yurt-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Uluslararası öğrenciler için ayrı GSB yurt başvuru hizmeti bulunur; başvuru dönemini ayrıca doğrula.",
+      "en": "GSB has a separate dorm application service for international students; confirm the application period separately.",
+      "fa": "GSB سامانه جداگانه درخواست خوابگاه دانشجویان خارجی دارد؛ زمان ثبت‌نام را جداگانه بررسی کن.",
+      "ar": "لدى GSB خدمة مستقلة لطلب السكن للطلاب الدوليين؛ تحقق من فترة التقديم.",
+      "ru": "У GSB есть отдельный сервис подачи заявки на общежитие для иностранных студентов; уточните сроки."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-international-dorm-result",
+    "category": "living",
+    "audience": "international",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/gsb-uluslararasi-ogrenciler-icin-yurt-basvuru-sonucu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Uluslararası öğrenci yurt başvuru sonucunu özel GSB hizmetinden kontrol et.",
+      "en": "Check international student dorm application results through GSB's dedicated service.",
+      "fa": "نتیجه درخواست خوابگاه دانشجویان خارجی را از سامانه اختصاصی GSB بررسی کن.",
+      "ar": "تحقق من نتيجة طلب السكن للطلاب الدوليين عبر خدمة GSB المخصصة.",
+      "ru": "Проверьте результат заявки иностранного студента на общежитие через отдельный сервис GSB."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-dorm-apply",
+    "category": "living",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/gsb-yurt-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "GSB yurt başvurusu için e-Devlet hizmeti bulunur; başvurunun açık olduğunu varsayma.",
+      "en": "There is an e-Devlet GSB dorm application service; do not assume applications are open.",
+      "fa": "سامانه درخواست خوابگاه GSB در e-Devlet وجود دارد؛ باز بودن ثبت‌نام را فرض نکن.",
+      "ar": "توجد خدمة طلب السكن لدى GSB في e-Devlet؛ لا تفترض أن التسجيل مفتوح.",
+      "ru": "В e-Devlet есть сервис подачи заявки на общежитие GSB; не считайте, что приём открыт."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-dorm-registration",
+    "category": "living",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/kyk-yurt-kayit-islemleri",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Yurda yerleştiysen resmi yurt kayıt hizmetini ve kayıt süresini kontrol et.",
+      "en": "If assigned a dorm place, check the official registration service and deadline.",
+      "fa": "اگر خوابگاه به تو تخصیص یافته، سامانه ثبت‌نام و مهلت آن را بررسی کن.",
+      "ar": "إذا حصلت على مكان في السكن، تحقق من خدمة التسجيل الرسمية وموعدها.",
+      "ru": "Если вам предоставлено место в общежитии, проверьте сервис регистрации и её сроки."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-dorm-certificate",
+    "category": "living",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/genclik-ve-spor-yurtta-barinma-belgesi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Yurtta barınma belgesini e-Devlet üzerinden sorgulayabilirsin; kabul şartını isteyen kuruma sor.",
+      "en": "Check the dorm accommodation certificate through e-Devlet; confirm acceptance with the requesting institution.",
+      "fa": "گواهی سکونت در خوابگاه را در e-Devlet بررسی کن؛ پذیرش آن را از سازمان درخواست‌کننده بپرس.",
+      "ar": "استعلم عن شهادة السكن في e-Devlet وتحقق من قبولها لدى الجهة الطالبة.",
+      "ru": "Проверьте справку о проживании в общежитии через e-Devlet; уточните её приём у запрашивающей организации."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-scholarship-apply",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/kyk-krediburs-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Burs ve öğrenim kredisi başvuru hizmetini e-Devlet'ten kontrol et; uygunluk ve dönem ayrı doğrulanmalıdır.",
+      "en": "Check the scholarship and student loan application service on e-Devlet; confirm eligibility and dates separately.",
+      "fa": "سامانه درخواست بورسیه و وام تحصیلی را در e-Devlet بررسی کن؛ شرایط و زمان ثبت‌نام جداگانه تأیید شود.",
+      "ar": "راجع خدمة طلب المنحة والقرض في e-Devlet وتحقق من الأهلية والمواعيد بشكل مستقل.",
+      "ru": "Проверьте сервис подачи заявки на стипендию и учебный кредит в e-Devlet; отдельно уточните условия и сроки."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-scholarship-result",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/genclik-ve-spor-burs-ogrenim-kredisi-basvuru-sonucu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Burs veya öğrenim kredisi başvuru sonucunu resmi GSB hizmetinden öğren.",
+      "en": "Check your scholarship or student loan application result through GSB's official service.",
+      "fa": "نتیجه درخواست بورسیه یا وام تحصیلی را از سامانه رسمی GSB بررسی کن.",
+      "ar": "تحقق من نتيجة طلب المنحة أو قرض الدراسة عبر خدمة GSB الرسمية.",
+      "ru": "Проверьте результат заявки на стипендию или учебный кредит через официальный сервис GSB."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-scholarship-undertaking",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/kyk-burs-kredi-onay-islemleri",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Burs/kredi taahhütnamesi onaylanmadan önce tüm koşulları ve varsa geri ödeme yükümlülüğünü oku.",
+      "en": "Before confirming a scholarship or loan undertaking, read all terms and any repayment obligations.",
+      "fa": "پیش از تأیید تعهدنامه بورسیه یا وام، تمام شرایط و تعهد احتمالی بازپرداخت را بخوان.",
+      "ar": "قبل تأكيد تعهد المنحة أو القرض اقرأ جميع الشروط والتزامات السداد إن وجدت.",
+      "ru": "Перед подтверждением обязательства по стипендии или кредиту прочитайте условия и возможные требования возврата."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-scholarship-certificate",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/genclik-ve-spor-kredi-burs-durum-belgesi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Kredi veya burs durum belgesini GSB'nin e-Devlet hizmetinden kontrol et.",
+      "en": "Check your loan or scholarship status certificate via GSB's e-Devlet service.",
+      "fa": "گواهی وضعیت وام یا بورسیه را در خدمت GSB در e-Devlet بررسی کن.",
+      "ar": "راجع شهادة وضع القرض أو المنحة عبر خدمة GSB في e-Devlet.",
+      "ru": "Проверьте справку о статусе кредита или стипендии через сервис GSB в e-Devlet."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-scholarship-cancel",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/kyk-kredi-burs-iptal-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Burs veya kredi iptali için resmi başvuru hizmeti vardır; iptal sonuçlarını önceden GSB'den öğren.",
+      "en": "An official cancellation service exists for scholarships and loans; ask GSB about consequences first.",
+      "fa": "سامانه رسمی لغو بورسیه یا وام وجود دارد؛ پیش از اقدام پیامدهای لغو را از GSB بپرس.",
+      "ar": "توجد خدمة رسمية لإلغاء المنحة أو القرض؛ استفسر من GSB عن النتائج قبل الإلغاء.",
+      "ru": "Есть официальный сервис отмены стипендии или кредита; заранее уточните последствия в GSB."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "gsb-loan-deferral",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "GSB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/kyk-geri-odeme-erteleme-basvuru",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Öğrenim kredisi geri ödeme erteleme başvurusunu resmi hizmetten incele; erteleme otomatik değildir.",
+      "en": "Explore the official student loan repayment deferral service; deferral is not automatic.",
+      "fa": "سامانه درخواست تعویق بازپرداخت وام تحصیلی را بررسی کن؛ تعویق خودکار نیست.",
+      "ar": "اطلع على خدمة طلب تأجيل سداد قرض الدراسة؛ التأجيل ليس تلقائيًا.",
+      "ru": "Изучите официальный сервис заявления об отсрочке выплаты учебного кредита; отсрочка не автоматическая."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-online-enrollment",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yok-universite-ekayit",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Üniversite e-kayıt hizmetini kontrol et; üniversitenin ve öğrenci statünün uygunluğunu doğrula.",
+      "en": "Check the university online enrollment service; verify eligibility with your university.",
+      "fa": "سامانه ثبت‌نام آنلاین دانشگاه را بررسی و شرایط دانشگاه و وضعیت دانشجویی خود را تأیید کن.",
+      "ar": "راجع خدمة التسجيل الجامعي الإلكتروني وتحقق من أهليتك لدى الجامعة.",
+      "ru": "Проверьте сервис онлайн-зачисления в университет; уточните право на его использование в вузе."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-equivalence-status",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yok-denklik-basvurusu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Denklik başvurunun durumunu YÖK'ün e-Devlet hizmetinden takip et.",
+      "en": "Track your diploma equivalence application through YÖK's e-Devlet service.",
+      "fa": "وضعیت درخواست معادل‌سازی مدرک را از خدمت YÖK در e-Devlet پیگیری کن.",
+      "ar": "تابع حالة طلب معادلة شهادتك عبر خدمة YÖK في e-Devlet.",
+      "ru": "Отслеживайте заявку на признание эквивалентности диплома через сервис YÖK в e-Devlet."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-school-recognition",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yok-okul-tanima-belgesi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Yurt dışındaki okul için YÖK okul tanıma belgesi hizmetini incele; tanıma ve diploma denkliği aynı işlem değildir.",
+      "en": "Check YÖK's foreign institution recognition service; institutional recognition and diploma equivalence are distinct.",
+      "fa": "سامانه شناسایی دانشگاه خارجی YÖK را بررسی کن؛ شناسایی مؤسسه و معادل‌سازی مدرک یک فرایند نیستند.",
+      "ar": "راجع خدمة الاعتراف بالمؤسسات الأجنبية لدى YÖK؛ الاعتراف بالمؤسسة ومعادلة الشهادة إجراءان مختلفان.",
+      "ru": "Проверьте сервис признания иностранного учебного заведения YÖK; признание вуза и эквивалентность диплома — разные процедуры."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-equivalence-application",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yok-denklik-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Yurt dışı diploma denkliği için resmi ön başvuru hizmetini ve güncel belge şartlarını incele.",
+      "en": "Check the official preliminary application for foreign diploma equivalence and current document requirements.",
+      "fa": "سامانه پیش‌درخواست معادل‌سازی مدرک خارجی و شرایط به‌روز مدارک را بررسی کن.",
+      "ar": "راجع خدمة الطلب الأولي لمعادلة الشهادة الأجنبية ومتطلبات الوثائق الحالية.",
+      "ru": "Проверьте официальный сервис предварительной заявки на эквивалентность иностранного диплома и актуальные требования к документам."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-enrollment-certificate",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yuksekogretim-kurulu-universite-e-kayit-belge-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Üniversite elektronik kayıt belgesini YÖK'ün resmi hizmetinden sorgula.",
+      "en": "Check your university electronic enrollment certificate through YÖK.",
+      "fa": "گواهی ثبت‌نام الکترونیکی دانشگاه را از سامانه رسمی YÖK بررسی کن.",
+      "ar": "استعلم عن وثيقة التسجيل الجامعي الإلكتروني عبر خدمة YÖK.",
+      "ru": "Проверьте справку об электронном зачислении в университет через YÖK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-equivalence-certificate",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yuksekogretim-denklik-belgesi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Denklik durum belgesini YÖK hizmetinden sorgula; belgenin kapsamını kontrol et.",
+      "en": "Check the equivalence status document through YÖK and review its scope.",
+      "fa": "گواهی وضعیت معادل‌سازی را از YÖK بررسی کن و به دامنه اعتبار آن توجه کن.",
+      "ar": "استعلم عن وثيقة وضع المعادلة لدى YÖK وراجع نطاقها.",
+      "ru": "Проверьте документ о статусе эквивалентности через YÖK и уточните его назначение."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-thesis-entry",
+    "category": "universities",
+    "audience": "all",
+    "source": "YÖK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/yok-lisansustu-ogrencilerinin-tez-veri-girisi-4593",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Lisansüstü öğrenciler için tez veri girişi hizmeti bulunur; işlemleri enstitünle doğrula.",
+      "en": "There is a thesis data entry service for postgraduate students; confirm procedures with your institute.",
+      "fa": "برای دانشجویان تحصیلات تکمیلی سامانه ثبت اطلاعات پایان‌نامه وجود دارد؛ مراحل را با دانشکده تأیید کن.",
+      "ar": "توجد خدمة إدخال بيانات الرسالة لطلاب الدراسات العليا؛ تحقق من الإجراءات مع معهدك.",
+      "ru": "Для аспирантов и магистрантов есть сервис ввода данных диссертации; уточните порядок в своём институте."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-subscription-cancel",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-abonelik-fesih-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Telekom aboneliğini feshetmeden önce BTK'nın resmi hizmetini ve sözleşmedeki ücretleri kontrol et.",
+      "en": "Before cancelling a telecom subscription, check BTK's official service and contractual fees.",
+      "fa": "پیش از لغو اشتراک مخابراتی، سامانه رسمی BTK و هزینه‌های قرارداد را بررسی کن.",
+      "ar": "قبل إلغاء اشتراك الاتصالات راجع خدمة BTK الرسمية والرسوم التعاقدية.",
+      "ru": "Перед расторжением договора связи проверьте сервис BTK и предусмотренные договором платежи."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-subscription-transfer",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-abonelik-nakil-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Taşınırken abonelik nakli için BTK hizmetini kontrol et; yeni adresteki altyapıyı doğrula.",
+      "en": "When moving, check BTK's subscription relocation service and confirm infrastructure at the new address.",
+      "fa": "هنگام اسباب‌کشی سامانه انتقال اشتراک BTK و زیرساخت آدرس جدید را بررسی کن.",
+      "ar": "عند الانتقال راجع خدمة نقل الاشتراك لدى BTK وتحقق من البنية التحتية في العنوان الجديد.",
+      "ru": "При переезде проверьте сервис переноса абонентского договора BTK и инфраструктуру по новому адресу."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-number-porting",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-numara-tasima",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Numara taşıma durumunu BTK'nın resmi sorgulama hizmetinden kontrol et.",
+      "en": "Check number portability status through BTK's official inquiry service.",
+      "fa": "وضعیت انتقال شماره تلفن را از سامانه رسمی BTK بررسی کن.",
+      "ar": "تحقق من حالة نقل رقم الهاتف عبر خدمة BTK الرسمية.",
+      "ru": "Проверьте статус переноса номера через официальный сервис BTK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-tariff-compare",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-tarife-karsilastirma",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Telefon veya internet paketi seçmeden önce BTK'nın tarife karşılaştırma hizmetine bak.",
+      "en": "Before selecting a phone or internet plan, check BTK's tariff comparison service.",
+      "fa": "پیش از انتخاب بسته تلفن یا اینترنت، سامانه مقایسه تعرفه BTK را ببین.",
+      "ar": "قبل اختيار باقة الهاتف أو الإنترنت راجع خدمة مقارنة التعرفات لدى BTK.",
+      "ru": "Перед выбором тарифа телефона или интернета проверьте сервис сравнения тарифов BTK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-foreigner-registration",
+    "category": "rights",
+    "audience": "international",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-yabancilar-icin-e-kayit-basvurusu-onay-islemleri",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Yabancılar için BTK e-kayıt onay hizmeti bulunur; işlemin uygunluğunu operatörle doğrula.",
+      "en": "BTK offers an e-registration confirmation service for foreigners; verify applicability with your operator.",
+      "fa": "BTK سامانه تأیید ثبت الکترونیکی اتباع خارجی دارد؛ کاربرد آن را با اپراتور تأیید کن.",
+      "ar": "توجد خدمة تأكيد التسجيل الإلكتروني للأجانب لدى BTK؛ تحقق من انطباقها مع المشغل.",
+      "ru": "У BTK есть сервис подтверждения электронной регистрации для иностранцев; уточните применимость у оператора."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-telecom-balances",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-mobil-sabit-internet-kablo-tv-uydu-isletmecilerinden-borc-ve-alacak-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Telekom işletmecilerindeki borç ve alacaklarını resmi BTK hizmetinden kontrol et.",
+      "en": "Check telecom debts and credits through BTK's official service.",
+      "fa": "بدهی‌ها و مطالبات خود نزد اپراتورهای مخابراتی را از سامانه BTK بررسی کن.",
+      "ar": "تحقق من ديونك ومستحقاتك لدى شركات الاتصالات عبر خدمة BTK الرسمية.",
+      "ru": "Проверьте задолженности и причитающиеся суммы у операторов связи через официальный сервис BTK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-imei-number-match",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-imei-cep-eslestirme",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "IMEI ile telefon numarası eşleştirme işlemi için BTK'nın resmi hizmetini kullan; kişisel bilgilerini paylaşma.",
+      "en": "Use BTK's official IMEI and phone number matching service; do not share personal information.",
+      "fa": "برای تطبیق IMEI و شماره تلفن از سامانه رسمی BTK استفاده کن؛ اطلاعات شخصی را منتشر نکن.",
+      "ar": "استخدم خدمة BTK الرسمية لربط IMEI برقم الهاتف؛ لا تشارك بياناتك الشخصية.",
+      "ru": "Используйте официальный сервис BTK для сопоставления IMEI и номера телефона; не раскрывайте личные данные."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-device-registration-right",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-imei-kayit-hakki-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Yurt dışından telefon getirmeden önce cihaz kayıt hakkını BTK hizmetinden kontrol et.",
+      "en": "Before bringing a phone from abroad, check your device registration entitlement with BTK.",
+      "fa": "پیش از آوردن گوشی از خارج، حق ثبت دستگاه را در سامانه BTK بررسی کن.",
+      "ar": "قبل إحضار هاتف من الخارج تحقق من حق تسجيل الجهاز عبر خدمة BTK.",
+      "ru": "Прежде чем ввозить телефон из-за границы, проверьте право регистрации устройства через BTK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-lost-device-status",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-kayip-calinti-ihbar-sorgulama-iptal",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Kayıp veya çalıntı cihaz ihbarının durumunu BTK'nın resmi hizmetinden kontrol et.",
+      "en": "Check the status of a lost or stolen device report through BTK.",
+      "fa": "وضعیت گزارش گوشی گمشده یا سرقت‌شده را از سامانه رسمی BTK بررسی کن.",
+      "ar": "تحقق من حالة بلاغ الجهاز المفقود أو المسروق عبر BTK.",
+      "ru": "Проверьте статус заявления о потерянном или украденном устройстве через BTK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "btk-telecom-complaints",
+    "category": "rights",
+    "audience": "all",
+    "source": "BTK · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/btk-tuketici-sikayet-bildirim-sistemi-4764",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Telekom hizmetleriyle ilgili şikâyetler için BTK'nın resmi bildirim sistemini incele.",
+      "en": "For telecom service complaints, check BTK's official complaint reporting system.",
+      "fa": "برای شکایت از خدمات مخابراتی سامانه رسمی ثبت شکایت BTK را بررسی کن.",
+      "ar": "للشكاوى المتعلقة بخدمات الاتصالات راجع نظام الشكاوى الرسمي لدى BTK.",
+      "ru": "По жалобам на услуги связи проверьте официальный сервис обращений BTK."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "ptt-nearest-office",
+    "category": "living",
+    "audience": "all",
+    "source": "PTT · e-Devlet",
+    "url": "https://turkiye.gov.tr/en-yakin-ptt",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "En yakın PTT şubesini resmi sorgulama hizmetinden bul; çalışma saatini ayrıca kontrol et.",
+      "en": "Find a nearby PTT branch through the official locator; check its opening hours separately.",
+      "fa": "نزدیک‌ترین شعبه PTT را از سامانه رسمی پیدا کن و ساعت کاری را جداگانه بررسی کن.",
+      "ar": "ابحث عن أقرب فرع PTT عبر الخدمة الرسمية وتحقق من ساعات العمل.",
+      "ru": "Найдите ближайшее отделение PTT через официальный сервис; отдельно уточните часы работы."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "ptt-parcel-tracking",
+    "category": "living",
+    "audience": "all",
+    "source": "PTT · e-Devlet",
+    "url": "https://turkiye.gov.tr/ptt-gonderi-takip",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "PTT kayıtlı gönderini resmi takip sayfasından sorgula; şüpheli SMS bağlantılarına dikkat et.",
+      "en": "Track your registered PTT shipment through the official page; beware of suspicious SMS links.",
+      "fa": "مرسوله ثبت‌شده PTT را از صفحه رسمی پیگیری کن؛ مراقب لینک‌های مشکوک پیامکی باش.",
+      "ar": "تتبع شحنتك المسجلة لدى PTT من الصفحة الرسمية واحذر روابط الرسائل المشبوهة.",
+      "ru": "Отслеживайте зарегистрированное отправление PTT на официальной странице; остерегайтесь подозрительных SMS-ссылок."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "ptt-postcode",
+    "category": "living",
+    "audience": "all",
+    "source": "PTT · e-Devlet",
+    "url": "https://turkiye.gov.tr/ptt-posta-kodu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Adresinin posta kodunu PTT'nin resmi hizmetinden kontrol et.",
+      "en": "Check your address's postal code through PTT's official service.",
+      "fa": "کد پستی آدرس خود را از سامانه رسمی PTT بررسی کن.",
+      "ar": "تحقق من الرمز البريدي لعنوانك عبر خدمة PTT الرسمية.",
+      "ru": "Проверьте почтовый индекс вашего адреса через официальный сервис PTT."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "ptt-complaints",
+    "category": "living",
+    "audience": "all",
+    "source": "PTT · e-Devlet",
+    "url": "https://turkiye.gov.tr/ptt-talep-oneri-sikayet-basvurusu-ve-takibi",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "PTT hizmetleriyle ilgili talep veya şikâyetini resmi başvuru ve takip hizmetinden ilet.",
+      "en": "Use PTT's official request and complaint service to submit and track an issue.",
+      "fa": "درخواست یا شکایت مربوط به خدمات PTT را از سامانه رسمی ثبت و پیگیری کن.",
+      "ar": "قدّم طلبك أو شكواك بشأن خدمات PTT وتابعها عبر الخدمة الرسمية.",
+      "ru": "Подайте и отслеживайте обращение или жалобу на услуги PTT через официальный сервис."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-doctor-directory",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-bakanligi-doktor-bilgi-bankasi",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Doktor bilgisi için Sağlık Bakanlığı'nın resmi bilgi bankasını kontrol et.",
+      "en": "Check the Ministry of Health's official doctor information service.",
+      "fa": "برای بررسی اطلاعات پزشک از سامانه رسمی وزارت بهداشت استفاده کن.",
+      "ar": "راجع خدمة معلومات الأطباء الرسمية لوزارة الصحة.",
+      "ru": "Проверьте официальный справочник врачей Министерства здравоохранения."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-duty-pharmacy",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Nöbetçi eczaneyi resmi sorgulama hizmetinden bul; gitmeden önce güncel durumu kontrol et.",
+      "en": "Find a duty pharmacy through the official inquiry service; confirm current availability before visiting.",
+      "fa": "داروخانه شبانه‌روزی یا کشیک را از سامانه رسمی پیدا کن و پیش از مراجعه وضعیت را تأیید کن.",
+      "ar": "ابحث عن صيدلية مناوبة عبر الخدمة الرسمية وتحقق من وضعها قبل الذهاب.",
+      "ru": "Найдите дежурную аптеку через официальный сервис; уточните актуальность перед визитом."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-family-doctor-change",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-aile-hekimi-degistirme",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Aile hekimini değiştirmek için resmi hizmeti incele; uygunluk ve seçenekler hesabına bağlıdır.",
+      "en": "Explore the official family doctor change service; eligibility and options depend on your account.",
+      "fa": "سامانه رسمی تغییر پزشک خانواده را بررسی کن؛ شرایط و گزینه‌ها به حساب تو بستگی دارد.",
+      "ar": "راجع خدمة تغيير طبيب الأسرة الرسمية؛ الأهلية والخيارات تعتمد على حسابك.",
+      "ru": "Изучите официальный сервис смены семейного врача; доступность и варианты зависят от вашей учётной записи."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-medication-reports",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-e-imzali-ilac-kullanim-raporlari-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Mevcut ilaç kullanım raporlarını resmi sağlık hizmetinden kontrol et; tedaviyi doktoruna danış.",
+      "en": "Check existing medication-use reports through the official health service; discuss treatment with your doctor.",
+      "fa": "گزارش‌های موجود مصرف دارو را از سامانه رسمی بررسی کن؛ درباره درمان با پزشک مشورت کن.",
+      "ar": "راجع تقارير استخدام الأدوية الموجودة عبر الخدمة الرسمية واستشر طبيبك بشأن العلاج.",
+      "ru": "Проверьте имеющиеся справки о применении лекарств через официальный сервис; лечение обсудите с врачом."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-single-doctor-report",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-e-imzali-durum-bildirir-tek-hekim-saglik-raporlari-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Tek hekim sağlık raporunu resmi sorgulama hizmetinden kontrol et; belgeyi isteyen kurumun şartlarını doğrula.",
+      "en": "Check your single-physician health report through the official service; verify the requesting institution's requirements.",
+      "fa": "گزارش پزشکی تک‌پزشک را از سامانه رسمی بررسی و شرایط سازمان درخواست‌کننده را تأیید کن.",
+      "ar": "راجع تقرير الطبيب الفردي عبر الخدمة الرسمية وتحقق من شروط الجهة الطالبة.",
+      "ru": "Проверьте справку одного врача через официальный сервис и уточните требования запрашивающей организации."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-athlete-report",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-e-imzali-sporcu-raporlari-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Sporcu sağlık raporunun mevcut kaydını e-Devlet'ten sorgula; spor kulübünün koşullarını ayrıca öğren.",
+      "en": "Check existing athlete health reports on e-Devlet; verify your sports club's requirements separately.",
+      "fa": "گزارش پزشکی ورزشکار را در e-Devlet بررسی کن؛ شرایط باشگاه ورزشی را جداگانه بپرس.",
+      "ar": "استعلم عن تقرير صحة الرياضي في e-Devlet وتحقق من شروط النادي الرياضي بشكل مستقل.",
+      "ru": "Проверьте имеющуюся спортивную медицинскую справку в e-Devlet; отдельно уточните требования клуба."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "health-travel-vaccination",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-seyahat-sagligi-asilama-durumu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Seyahat sağlığı aşı kaydını resmi hizmetten kontrol et; seyahat gerekliliklerini sağlık uzmanıyla doğrula.",
+      "en": "Check travel vaccination records through the official service; confirm travel requirements with a health professional.",
+      "fa": "سوابق واکسیناسیون سفر را از سامانه رسمی بررسی کن و الزامات سفر را با متخصص سلامت تأیید کن.",
+      "ar": "راجع سجلات تطعيم السفر عبر الخدمة الرسمية وتحقق من المتطلبات مع مختص صحي.",
+      "ru": "Проверьте сведения о вакцинации для поездок через официальный сервис; требования уточните у медицинского специалиста."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "iskur-occupation-dictionary",
+    "category": "career",
+    "audience": "all",
+    "source": "İŞKUR · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/turk-meslek-sozlugu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Meslek adlarını araştırırken İŞKUR Türk Meslekler Sözlüğü hizmetini incele.",
+      "en": "When researching occupational titles, explore İŞKUR's Turkish occupational dictionary.",
+      "fa": "برای شناخت عنوان‌های شغلی، فرهنگ مشاغل ترکیه در İŞKUR را بررسی کن.",
+      "ar": "عند البحث عن المسميات المهنية راجع قاموس المهن التركي لدى İŞKUR.",
+      "ru": "При изучении названий профессий проверьте турецкий классификатор профессий İŞKUR."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "iskur-job-application-status",
+    "category": "career",
+    "audience": "all",
+    "source": "İŞKUR · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/is-basvuru-sonucu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "İŞKUR üzerinden yaptığın iş başvurusunun durumunu resmi sorgulama hizmetinden takip et.",
+      "en": "Track the status of your İŞKUR job application through the official inquiry service.",
+      "fa": "وضعیت درخواست شغلی خود در İŞKUR را از سامانه رسمی پیگیری کن.",
+      "ar": "تابع حالة طلب التوظيف المقدم عبر İŞKUR من الخدمة الرسمية.",
+      "ru": "Отслеживайте статус отклика на вакансию через официальный сервис İŞKUR."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "iskur-registration-certificate",
+    "category": "career",
+    "audience": "all",
+    "source": "İŞKUR · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/iskur-kayit-belgesi",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "İŞKUR kayıt belgesi hizmetini kontrol et; bu belge çalışma izninin yerine geçmez.",
+      "en": "Check the İŞKUR registration certificate service; this certificate does not replace a work permit.",
+      "fa": "سامانه گواهی ثبت‌نام İŞKUR را بررسی کن؛ این گواهی جایگزین اجازه کار نیست.",
+      "ar": "راجع خدمة شهادة التسجيل لدى İŞKUR؛ هذه الشهادة لا تحل محل تصريح العمل.",
+      "ru": "Проверьте сервис справки о регистрации İŞKUR; справка не заменяет разрешение на работу."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "nvi-address-number",
+    "category": "residence",
+    "audience": "all",
+    "source": "NVİ · e-Devlet",
+    "url": "https://turkiye.gov.tr/nvi-adres-bilgilerim",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Adres numaranı NVİ'nin resmi hizmetinden kontrol et; bu sorgulama adres değişikliği bildirimi değildir.",
+      "en": "Check your address number through NVİ's official service; this inquiry does not change your address.",
+      "fa": "شماره آدرس خود را از سامانه NVİ بررسی کن؛ این استعلام به معنی تغییر آدرس نیست.",
+      "ar": "تحقق من رقم عنوانك عبر خدمة NVİ الرسمية؛ هذا الاستعلام لا يغير العنوان.",
+      "ru": "Проверьте номер адреса через официальный сервис NVİ; запрос не изменяет адрес."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "nvi-address-history",
+    "category": "residence",
+    "audience": "all",
+    "source": "NVİ · e-Devlet",
+    "url": "https://turkiye.gov.tr/nvi-tarihceli-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Geçmiş adres bilgilerini içeren belgeyi NVİ'nin resmi hizmetinden sorgula; hangi belgenin istendiğini doğrula.",
+      "en": "Check the historical address certificate through NVİ; confirm which document is required.",
+      "fa": "گواهی شامل سابقه آدرس را از سامانه NVİ بررسی کن؛ نوع مدرک موردنیاز را تأیید کن.",
+      "ar": "استعلم عن شهادة العناوين السابقة عبر NVİ وتحقق من نوع الوثيقة المطلوبة.",
+      "ru": "Проверьте справку с историей адресов через NVİ; уточните, какой документ требуется."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "nvi-household-certificate",
+    "category": "residence",
+    "audience": "all",
+    "source": "NVİ · e-Devlet",
+    "url": "https://turkiye.gov.tr/nvi-ayni-hanede-ikamet-eden-kisi-belgesi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "translations": {
+      "tr": "Aynı hanede ikamet eden kişilere ilişkin belge için NVİ hizmetini kontrol et; kişisel verileri yalnızca yetkili alıcıyla paylaş.",
+      "en": "Check NVİ's household residents certificate service; share personal data only with authorized recipients.",
+      "fa": "سامانه گواهی ساکنان یک خانوار NVİ را بررسی کن؛ اطلاعات شخصی را فقط به گیرنده مجاز بده.",
+      "ar": "راجع خدمة شهادة المقيمين في المسكن نفسه لدى NVİ؛ شارك البيانات الشخصية مع الجهات المخولة فقط.",
+      "ru": "Проверьте сервис справки о совместно проживающих лицах NVİ; передавайте персональные данные только уполномоченным получателям."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   }
 ]
