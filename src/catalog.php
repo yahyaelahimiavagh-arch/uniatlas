@@ -2,6 +2,9 @@
 declare(strict_types=1);
 const LANGUAGES = ['tr', 'en', 'fa', 'ar'];
 function lang(string $input): string { return in_array($input, LANGUAGES, true) ? $input : 'tr'; }
+const PUBLIC_LANGUAGES = ['tr','en','fa','ar','ru'];
+function uaPublicLocale(string $input): string { return in_array($input,PUBLIC_LANGUAGES,true)?$input:'tr'; }
+function uaRussianCategoryTitles(): array { return ['residence'=>'ВНЖ и регистрация адреса','transport'=>'Транспорт и Istanbulkart','health'=>'Здоровье и страхование','benefits'=>'Студенческие возможности','museums'=>'Музеи и знакомство со Стамбулом','courses'=>'Бесплатные курсы','events'=>'Мероприятия','universities'=>'Университеты','career'=>'Работа и стажировки','rights'=>'Права студентов и потребителей','community'=>'Сообщество и волонтёрство','living'=>'Расходы на жизнь и документы','scholarships'=>'Стипендии и общежития']; }
 function uaDatabase(): PDO {
     static $db=null;
     if($db instanceof PDO)return $db;
@@ -32,13 +35,15 @@ function uaCatalogItems(): array {
     return $items=json_decode(file_get_contents(__DIR__.'/../data/catalog.json'),true,512,JSON_THROW_ON_ERROR);
 }
 function catalog(string $language='tr', string $audience='all', string $query=''): array {
-    $language=lang($language);$items=uaCatalogItems();$query=trim($query);
+    $language=uaPublicLocale($language);$items=uaCatalogItems();$query=trim($query);
     if(preg_match('/^.{0,100}/us',$query,$match)!==1)$query='';else $query=$match[0];
     $result=[];
     foreach($items as $item){
         if($audience==='local'&&$item['audience']==='international')continue;
         if($audience==='international'&&$item['audience']==='local')continue;
-        $haystack=implode(' ',array_merge([$item['id']],array_values($item['title']),array_column($item['sources'],'name')));
+        $ru=$item['title']['ru']??uaRussianCategoryTitles()[$item['id']]??null;if($ru!==null)$item['title']['ru']=$ru;
+        if(!isset($item['title'][$language]))continue;
+        $haystack=implode(' ',array_merge([$item['id']],array_values($item['title']),array_column($item['sources'],'name'),$language==='ru'?['Стамбул','Стамбульский']:[]));
         if($query!==''&&preg_match('/'.preg_quote($query,'/').'/iu',$haystack)!==1)continue;
         $item['title']=$item['title'][$language];$result[]=$item;
     }
