@@ -711,6 +711,81 @@
       "text": "Изучайте бесплатные онлайн-учебники OpenStax для вузов. Проверьте соответствие программе и лицензию выбранной книги.",
       "source": "https://openstax.org/higher-education",
       "source_text": "Explore OpenStax's free online college textbooks. Check alignment with your syllabus and the chosen book's license."
+    },
+    "yok-courses-platform": {
+      "text": "Изучайте цифровые учебные материалы университетов на платформе YÖK Dersleri. Доступ не означает зачисление или получение зачётных единиц.",
+      "source": "https://yokdersleri.yok.gov.tr/",
+      "source_text": "Explore digital course materials shared by universities on YÖK Dersleri. Access does not imply enrollment or academic credit."
+    },
+    "yok-national-thesis-center": {
+      "text": "Ищите диссертации и магистерские работы Турции в Национальном центре. Скачивайте только разрешённые полные тексты, указывайте источники и соблюдайте ограничения.",
+      "source": "https://tez.yok.gov.tr/UlusalTezMerkezi/",
+      "source_text": "Search Turkish postgraduate theses at the National Thesis Center. Download only authorized full texts, cite sources and respect access restrictions."
+    },
+    "dergipark-academic-search": {
+      "text": "Ищите научные журналы и статьи через DergiPark. Отдельно оценивайте рецензирование, качество публикации и лицензию.",
+      "source": "https://dergipark.org.tr/tr/",
+      "source_text": "Find academic journals and articles through DergiPark. Evaluate peer-review status, publication quality and reuse licenses separately."
+    },
+    "tr-dizin-research-index": {
+      "text": "Используйте TR Dizin для поиска научных публикаций Турции. Индексация сама по себе не гарантирует достоверность исследования.",
+      "source": "https://trdizin.gov.tr/",
+      "source_text": "Use TR Dizin to discover academic publications in Türkiye. Indexing alone does not guarantee a study's accuracy."
+    },
+    "yunus-emre-turkish-portal": {
+      "text": "Изучите портал турецкого языка Института Юнуса Эмре. Уточните регистрацию, уровни и доступ; не считайте его официальной языковой квалификацией.",
+      "source": "https://turkce.yee.org.tr/",
+      "source_text": "Explore the Yunus Emre Institute Turkish-learning portal. Check registration, levels and current access conditions; do not assume a formal language qualification."
+    },
+    "tuba-open-course-materials": {
+      "text": "Изучайте академические материалы на портале открытых курсов TÜBA. Проверяйте доступность и лицензии каждого курса.",
+      "source": "https://acikders.tuba.gov.tr/",
+      "source_text": "Explore academic resources on TÜBA's open course materials portal. Check availability and licensing for each course."
+    },
+    "turkish-national-agency-opportunities": {
+      "text": "Следите за программами и объявлениями Erasmus+ через Национальное агентство Турции. Уточняйте порядок подачи, отбор в вузе и сроки в соответствующем объявлении.",
+      "source": "https://www.ua.gov.tr/",
+      "source_text": "Follow Erasmus+ programmes and announcements through the Turkish National Agency. Students should confirm application routes, university selection and dates in the relevant notice."
+    },
+    "tubitak-2209a-research": {
+      "text": "Изучите программу 2209-A поддержки студенческих исследовательских проектов. Уточните актуальный конкурс, требования к студенту и руководителю и бюджетные правила; открытый приём и финансирование не гарантированы.",
+      "source": "https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-universite-ogrencileri-arastirma-projeleri-destekleme-programi",
+      "source_text": "Explore the 2209-A university student research project support programme. Verify current calls, student and supervisor criteria and budget rules; no open call or funding is guaranteed."
+    },
+    "tubitak-2209b-industry-research": {
+      "text": "Изучите программу 2209-B поддержки студенческих исследований для промышленности. Уточните требования к руководителю, промышленному партнёру, участникам и подаче в актуальном конкурсе.",
+      "source": "https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-b-universite-ogrencileri-sanayiye-yonelik-arastirma-projeleri-destegi-programi",
+      "source_text": "Explore 2209-B industry-oriented student research support. Check supervisor, industry partner, eligibility and application requirements in the current call."
+    },
+    "europass-cv": {
+      "text": "Создайте бесплатное резюме в Europass. Адаптируйте язык и формат к требованиям получателя; не раскрывайте лишние персональные данные.",
+      "source": "https://europa.eu/europass/en/create-europass-cv",
+      "source_text": "Create a free CV with Europass. Adapt it to the recipient's language and file-format requirements; avoid sharing unnecessary personal data."
+    },
+    "cern-student-programmes": {
+      "text": "Изучите студенческие программы CERN. Уточняйте специальность, гражданство, уровень образования, сроки и другие требования каждой программы.",
+      "source": "https://careers.cern/students",
+      "source_text": "Explore CERN student programmes. Confirm field of study, nationality, education level, application dates and other requirements for each programme."
+    },
+    "un-online-volunteering": {
+      "text": "Изучите задания онлайн-волонтёрства UNV. Уточняйте возраст, язык, навыки и время для каждого задания; волонтёрство не является оплачиваемой работой.",
+      "source": "https://www.unv.org/become-online-volunteer",
+      "source_text": "Explore UNV online volunteering assignments. Check assignment-specific age, language, skills and time requirements; volunteering is not paid employment."
+    },
+    "british-council-learnenglish": {
+      "text": "Используйте бесплатные онлайн-упражнения и материалы LearnEnglish Британского совета. Отличайте платные занятия и экзаменационные услуги от бесплатных ресурсов.",
+      "source": "https://learnenglish.britishcouncil.org/",
+      "source_text": "Use free online exercises and learning resources from British Council LearnEnglish. Distinguish paid classes and test services from free materials."
+    },
+    "dw-learn-german": {
+      "text": "Изучайте материалы Deutsche Welle по немецкому языку в соответствии с уровнем. Не считайте их заменой официального языкового экзамена или сертификата.",
+      "source": "https://learngerman.dw.com/en/learn-german/s-9528",
+      "source_text": "Explore Deutsche Welle's German-learning resources by level. Do not assume these materials replace an official language exam or certificate."
+    },
+    "louvre-online-collections": {
+      "text": "Изучайте историю искусства и культурное наследие в онлайн-базе коллекций Лувра. Проверяйте права использования изображений; онлайн-доступ не даёт бесплатного посещения музея.",
+      "source": "https://collections.louvre.fr/en/",
+      "source_text": "Explore art history and cultural heritage through the Louvre's online collections database. Check image reuse rights; online access does not grant free physical admission."
     }
   },
   "notices": {

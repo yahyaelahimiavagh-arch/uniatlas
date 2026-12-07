@@ -979,5 +979,290 @@
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
     "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-courses-platform",
+    "category": "courses",
+    "audience": "all",
+    "source": "YÖK Dersleri Platformu",
+    "url": "https://yokdersleri.yok.gov.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "YÖK Dersleri Platformu üzerinden üniversitelerin paylaştığı dijital ders kaynaklarını incele. Erişim, ders kaydı veya kredi kazanımı anlamına gelmez.",
+      "en": "Explore digital course materials shared by universities on YÖK Dersleri. Access does not imply enrollment or academic credit.",
+      "fa": "منابع دیجیتال درسی دانشگاه‌ها را در سامانه YÖK Dersleri بررسی کن. دسترسی به منابع به معنی ثبت‌نام یا دریافت واحد درسی نیست.",
+      "ar": "استكشف المواد الدراسية الرقمية التي تشاركها الجامعات عبر منصة YÖK Dersleri. الوصول لا يعني التسجيل أو الحصول على وحدات دراسية.",
+      "ru": "Изучайте цифровые учебные материалы университетов на платформе YÖK Dersleri. Доступ не означает зачисление или получение зачётных единиц."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yok-national-thesis-center",
+    "category": "benefits",
+    "audience": "all",
+    "source": "YÖK · Ulusal Tez Merkezi",
+    "url": "https://tez.yok.gov.tr/UlusalTezMerkezi/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Ulusal Tez Merkezi'nde Türkiye'deki lisansüstü tezleri araştır. Yalnızca erişime açılmış tam metinleri indir; kaynak göster ve erişim kısıtlarına uy.",
+      "en": "Search Turkish postgraduate theses at the National Thesis Center. Download only authorized full texts, cite sources and respect access restrictions.",
+      "fa": "در مرکز ملی پایان‌نامه YÖK پایان‌نامه‌های تحصیلات تکمیلی ترکیه را جستجو کن. فقط متن‌های دارای دسترسی مجاز را دریافت کن و منابع را ذکر کن.",
+      "ar": "ابحث عن رسائل الدراسات العليا التركية في المركز الوطني للرسائل. نزّل النصوص الكاملة المتاحة بإذن فقط، واذكر المصادر واحترم القيود.",
+      "ru": "Ищите диссертации и магистерские работы Турции в Национальном центре. Скачивайте только разрешённые полные тексты, указывайте источники и соблюдайте ограничения."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "dergipark-academic-search",
+    "category": "benefits",
+    "audience": "all",
+    "source": "TÜBİTAK ULAKBİM · DergiPark",
+    "url": "https://dergipark.org.tr/tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "DergiPark üzerinden akademik dergi ve makaleleri araştır. Makalenin hakemlik durumunu, yayın kalitesini ve kullanım lisansını ayrıca değerlendir.",
+      "en": "Find academic journals and articles through DergiPark. Evaluate peer-review status, publication quality and reuse licenses separately.",
+      "fa": "در DergiPark مجلات و مقالات دانشگاهی را جستجو کن. وضعیت داوری، کیفیت انتشار و مجوز استفاده را جداگانه بررسی کن.",
+      "ar": "ابحث عن المجلات والمقالات الأكاديمية عبر DergiPark. قيّم التحكيم وجودة النشر وترخيص الاستخدام بشكل مستقل.",
+      "ru": "Ищите научные журналы и статьи через DergiPark. Отдельно оценивайте рецензирование, качество публикации и лицензию."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "tr-dizin-research-index",
+    "category": "benefits",
+    "audience": "all",
+    "source": "TÜBİTAK ULAKBİM · TR Dizin",
+    "url": "https://trdizin.gov.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Türkiye'deki akademik yayınları araştırırken TR Dizin'i kullan. Dizin kaydı tek başına bir çalışmanın doğruluğunu garanti etmez.",
+      "en": "Use TR Dizin to discover academic publications in Türkiye. Indexing alone does not guarantee a study's accuracy.",
+      "fa": "برای یافتن آثار دانشگاهی ترکیه از TR Dizin استفاده کن. نمایه‌شدن به‌تنهایی صحت یک پژوهش را تضمین نمی‌کند.",
+      "ar": "استخدم TR Dizin لاكتشاف المنشورات الأكاديمية في تركيا. الفهرسة وحدها لا تضمن صحة الدراسة.",
+      "ru": "Используйте TR Dizin для поиска научных публикаций Турции. Индексация сама по себе не гарантирует достоверность исследования."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "yunus-emre-turkish-portal",
+    "category": "courses",
+    "audience": "all",
+    "source": "Yunus Emre Enstitüsü",
+    "url": "https://turkce.yee.org.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Yunus Emre Enstitüsü'nün Türkçe öğrenme portalını incele. Kayıt, seviye ve güncel erişim koşullarını platformda doğrula; resmi dil yeterlilik belgesi varsayma.",
+      "en": "Explore the Yunus Emre Institute Turkish-learning portal. Check registration, levels and current access conditions; do not assume a formal language qualification.",
+      "fa": "سامانه آموزش ترکی مؤسسه یونس امره را بررسی کن. ثبت‌نام، سطوح و شرایط دسترسی را در پلتفرم تأیید کن؛ مدرک رسمی زبان را فرض نکن.",
+      "ar": "استكشف بوابة تعلم التركية لمعهد يونس أمره. تحقق من التسجيل والمستويات وشروط الوصول؛ لا تفترض الحصول على مؤهل لغوي رسمي.",
+      "ru": "Изучите портал турецкого языка Института Юнуса Эмре. Уточните регистрацию, уровни и доступ; не считайте его официальной языковой квалификацией."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "tuba-open-course-materials",
+    "category": "courses",
+    "audience": "all",
+    "source": "Türkiye Bilimler Akademisi · TÜBA",
+    "url": "https://acikders.tuba.gov.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "TÜBA'nın açık ders malzemeleri portalında akademik konulara ilişkin kaynakları araştır. İçerik erişimi ve lisans koşullarını ders bazında kontrol et.",
+      "en": "Explore academic resources on TÜBA's open course materials portal. Check availability and licensing for each course.",
+      "fa": "منابع علمی سامانه درس‌های آزاد TÜBA را بررسی کن. دسترسی و شرایط مجوز هر درس را جداگانه بررسی کن.",
+      "ar": "استكشف الموارد الأكاديمية في بوابة المواد الدراسية المفتوحة لـ TÜBA. تحقق من الإتاحة والترخيص لكل مقرر.",
+      "ru": "Изучайте академические материалы на портале открытых курсов TÜBA. Проверяйте доступность и лицензии каждого курса."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "turkish-national-agency-opportunities",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "Türkiye Ulusal Ajansı",
+    "url": "https://www.ua.gov.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Türkiye Ulusal Ajansı üzerinden Erasmus+ program ve duyurularını takip et. Öğrenciler başvuru yöntemini, üniversite seçimini ve güncel tarihleri ilgili ilanla doğrulamalıdır.",
+      "en": "Follow Erasmus+ programmes and announcements through the Turkish National Agency. Students should confirm application routes, university selection and dates in the relevant notice.",
+      "fa": "برنامه‌ها و اطلاعیه‌های Erasmus+ را از آژانس ملی ترکیه پیگیری کن. شیوه درخواست، انتخاب دانشگاه و تاریخ‌ها را از اطلاعیه مربوط تأیید کن.",
+      "ar": "تابع برامج وإعلانات Erasmus+ عبر الوكالة الوطنية التركية. تحقق من مسار التقديم واختيار الجامعة والمواعيد في الإعلان المعني.",
+      "ru": "Следите за программами и объявлениями Erasmus+ через Национальное агентство Турции. Уточняйте порядок подачи, отбор в вузе и сроки в соответствующем объявлении."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "tubitak-2209a-research",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "TÜBİTAK · 2209-A",
+    "url": "https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-universite-ogrencileri-arastirma-projeleri-destekleme-programi",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "2209-A üniversite öğrencileri araştırma projeleri destek programını incele. Güncel çağrı, öğrenci ve danışman şartları ile bütçe kurallarını doğrula; açık başvuru veya destek garantisi yoktur.",
+      "en": "Explore the 2209-A university student research project support programme. Verify current calls, student and supervisor criteria and budget rules; no open call or funding is guaranteed.",
+      "fa": "برنامه حمایت از پروژه‌های پژوهشی دانشجویان 2209-A را بررسی کن. فراخوان جاری، شرایط دانشجو و استاد راهنما و مقررات بودجه را تأیید کن؛ ثبت‌نام فعال یا حمایت مالی تضمینی نیست.",
+      "ar": "استكشف برنامج 2209-A لدعم مشروعات أبحاث طلاب الجامعات. تحقق من الدعوة الحالية وشروط الطالب والمشرف وقواعد الميزانية؛ لا ضمان لفتح التقديم أو التمويل.",
+      "ru": "Изучите программу 2209-A поддержки студенческих исследовательских проектов. Уточните актуальный конкурс, требования к студенту и руководителю и бюджетные правила; открытый приём и финансирование не гарантированы."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "tubitak-2209b-industry-research",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "TÜBİTAK · 2209-B",
+    "url": "https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-b-universite-ogrencileri-sanayiye-yonelik-arastirma-projeleri-destegi-programi",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "2209-B sanayiye yönelik öğrenci araştırma projeleri programını araştır. Güncel çağrıda danışman, sanayi ortağı, uygunluk ve başvuru şartlarını doğrula.",
+      "en": "Explore 2209-B industry-oriented student research support. Check supervisor, industry partner, eligibility and application requirements in the current call.",
+      "fa": "برنامه حمایت پژوهشی دانشجویان با محور صنعت 2209-B را بررسی کن. شرایط استاد راهنما، شریک صنعتی، واجد شرایط بودن و درخواست را از فراخوان جاری تأیید کن.",
+      "ar": "استكشف دعم أبحاث الطلاب الموجهة للصناعة 2209-B. تحقق من شروط المشرف والشريك الصناعي والأهلية والتقديم في الدعوة الحالية.",
+      "ru": "Изучите программу 2209-B поддержки студенческих исследований для промышленности. Уточните требования к руководителю, промышленному партнёру, участникам и подаче в актуальном конкурсе."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "europass-cv",
+    "category": "career",
+    "audience": "all",
+    "source": "European Union · Europass",
+    "url": "https://europa.eu/europass/en/create-europass-cv",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Europass ile ücretsiz özgeçmiş oluştur. Başvuracağın kurumun istediği dil ve dosya biçimine göre düzenle; kişisel bilgilerini gereksiz paylaşma.",
+      "en": "Create a free CV with Europass. Adapt it to the recipient's language and file-format requirements; avoid sharing unnecessary personal data.",
+      "fa": "با Europass رزومه رایگان بساز. آن را مطابق زبان و قالب موردنیاز سازمان مقصد تنظیم کن و اطلاعات شخصی غیرضروری منتشر نکن.",
+      "ar": "أنشئ سيرة ذاتية مجانية عبر Europass. عدّلها وفق لغة وصيغة الملف المطلوبة لدى الجهة المستقبلة وتجنب مشاركة بيانات شخصية غير ضرورية.",
+      "ru": "Создайте бесплатное резюме в Europass. Адаптируйте язык и формат к требованиям получателя; не раскрывайте лишние персональные данные."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "cern-student-programmes",
+    "category": "career",
+    "audience": "all",
+    "source": "CERN Careers",
+    "url": "https://careers.cern/students",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "CERN'in öğrenci programlarını incele. Her programın öğrenim alanı, vatandaşlık, eğitim düzeyi, başvuru tarihi ve diğer şartlarını ilandan doğrula.",
+      "en": "Explore CERN student programmes. Confirm field of study, nationality, education level, application dates and other requirements for each programme.",
+      "fa": "برنامه‌های دانشجویی CERN را بررسی کن. رشته، تابعیت، مقطع، مهلت و دیگر شرایط هر برنامه را از فراخوان خودش تأیید کن.",
+      "ar": "استكشف برامج الطلاب لدى CERN. تحقق من التخصص والجنسية والمستوى الدراسي والمواعيد والشروط الأخرى لكل برنامج.",
+      "ru": "Изучите студенческие программы CERN. Уточняйте специальность, гражданство, уровень образования, сроки и другие требования каждой программы."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "un-online-volunteering",
+    "category": "career",
+    "audience": "all",
+    "source": "United Nations Volunteers",
+    "url": "https://www.unv.org/become-online-volunteer",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "UNV'nin çevrim içi gönüllülük görevlerini keşfet. Göreve özel yaş, dil, beceri ve zaman şartlarını kontrol et; gönüllülük ücretli iş değildir.",
+      "en": "Explore UNV online volunteering assignments. Check assignment-specific age, language, skills and time requirements; volunteering is not paid employment.",
+      "fa": "فرصت‌های داوطلبی آنلاین UNV را بررسی کن. شرایط سنی، زبان، مهارت و زمان هر مأموریت را ببین؛ داوطلبی شغل حقوق‌بگیر نیست.",
+      "ar": "استكشف مهام التطوع عن بعد لدى UNV. تحقق من شروط العمر واللغة والمهارات والوقت لكل مهمة؛ التطوع ليس وظيفة مدفوعة.",
+      "ru": "Изучите задания онлайн-волонтёрства UNV. Уточняйте возраст, язык, навыки и время для каждого задания; волонтёрство не является оплачиваемой работой."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "british-council-learnenglish",
+    "category": "courses",
+    "audience": "all",
+    "source": "British Council · LearnEnglish",
+    "url": "https://learnenglish.britishcouncil.org/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "British Council LearnEnglish'in ücretsiz çevrim içi alıştırma ve öğrenme kaynaklarını kullan. Ücretli dersleri ve sınav hizmetlerini ücretsiz içerikten ayrı değerlendir.",
+      "en": "Use free online exercises and learning resources from British Council LearnEnglish. Distinguish paid classes and test services from free materials.",
+      "fa": "از تمرین‌ها و منابع رایگان آنلاین LearnEnglish شورای بریتانیا استفاده کن. کلاس‌ها و خدمات آزمون پولی را از منابع رایگان جدا بدان.",
+      "ar": "استخدم تمارين وموارد LearnEnglish المجانية على الإنترنت من المجلس الثقافي البريطاني. ميّز الدروس وخدمات الاختبار المدفوعة عن المواد المجانية.",
+      "ru": "Используйте бесплатные онлайн-упражнения и материалы LearnEnglish Британского совета. Отличайте платные занятия и экзаменационные услуги от бесплатных ресурсов."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "dw-learn-german",
+    "category": "courses",
+    "audience": "all",
+    "source": "Deutsche Welle · Learn German",
+    "url": "https://learngerman.dw.com/en/learn-german/s-9528",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Deutsche Welle'nin Almanca öğrenme kaynaklarını seviyene göre incele. Bu materyallerin resmi dil sınavı veya sertifika yerine geçtiğini varsayma.",
+      "en": "Explore Deutsche Welle's German-learning resources by level. Do not assume these materials replace an official language exam or certificate.",
+      "fa": "منابع آموزش آلمانی Deutsche Welle را متناسب با سطح خود بررسی کن. این منابع را جایگزین آزمون یا مدرک رسمی زبان فرض نکن.",
+      "ar": "استكشف موارد تعلم الألمانية من Deutsche Welle بحسب مستواك. لا تفترض أنها تحل محل امتحان أو شهادة لغة رسمية.",
+      "ru": "Изучайте материалы Deutsche Welle по немецкому языку в соответствии с уровнем. Не считайте их заменой официального языкового экзамена или сертификата."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "louvre-online-collections",
+    "category": "museums",
+    "audience": "all",
+    "source": "Musée du Louvre",
+    "url": "https://collections.louvre.fr/en/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Louvre'un çevrim içi koleksiyon veri tabanından sanat tarihi ve kültürel miras araştırması yap. Görsel kullanım haklarını kontrol et; fiziksel müze girişine ücretsiz erişim sağlamaz.",
+      "en": "Explore art history and cultural heritage through the Louvre's online collections database. Check image reuse rights; online access does not grant free physical admission.",
+      "fa": "در پایگاه آنلاین مجموعه‌های لوور درباره تاریخ هنر و میراث فرهنگی پژوهش کن. حقوق استفاده از تصاویر را بررسی کن؛ دسترسی آنلاین به معنی ورود رایگان به موزه نیست.",
+      "ar": "استكشف تاريخ الفن والتراث عبر قاعدة مجموعات اللوفر على الإنترنت. تحقق من حقوق استخدام الصور؛ الوصول الرقمي لا يمنح دخولاً مجانياً للمتحف.",
+      "ru": "Изучайте историю искусства и культурное наследие в онлайн-базе коллекций Лувра. Проверяйте права использования изображений; онлайн-доступ не даёт бесплатного посещения музея."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   }
 ]

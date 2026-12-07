@@ -9,7 +9,7 @@ $tmp=tempnam(sys_get_temp_dir(),'ua-opp-');
 try{
     file_put_contents($tmp,"<?php\n".substr($src,$start,$end-$start));require $tmp;
     $items=json_decode(file_get_contents(__DIR__.'/../data/student-opportunities.json'),true,512,JSON_THROW_ON_ERROR);
-    expect(count($items)===45,'45 opportunities');
+    expect(count($items)===60,'60 opportunities');
     $day='2026-12-06';
     foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose($items,$locale,'all',$day,true)!==null,'valid '.$locale);
     expect(uaFactChoose([$items[1]],'fa','all',$day,true)['id']==='github-education','approved provider URL');

@@ -34,3 +34,23 @@ Official provider and university pages reviewed on 2026-12-07. These are discove
 - freecodecamp-learning: https://www.freecodecamp.org/news/free-certificates
 - orcid-researcher-id: https://info.orcid.org/researchers/
 - openstax-textbooks: https://openstax.org/higher-education
+
+## Batch 6 — 15 more opportunities (60 total)
+
+Public provider pages reviewed 2026-12-07. These are informational and discovery resources, not verified currently open individual calls. No individual eligibility, funding, admissions or certificate promises. New editorial cutoff 2027-01-05. AI translation review, not independent review. Direct sources:
+
+- yok-courses-platform: https://yokdersleri.yok.gov.tr/
+- yok-national-thesis-center: https://tez.yok.gov.tr/UlusalTezMerkezi/
+- dergipark-academic-search: https://dergipark.org.tr/tr/
+- tr-dizin-research-index: https://trdizin.gov.tr/
+- yunus-emre-turkish-portal: https://turkce.yee.org.tr/
+- tuba-open-course-materials: https://acikders.tuba.gov.tr/
+- turkish-national-agency-opportunities: https://www.ua.gov.tr/
+- tubitak-2209a-research: https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-universite-ogrencileri-arastirma-projeleri-destekleme-programi
+- tubitak-2209b-industry-research: https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-b-universite-ogrencileri-sanayiye-yonelik-arastirma-projeleri-destegi-programi
+- europass-cv: https://europa.eu/europass/en/create-europass-cv
+- cern-student-programmes: https://careers.cern/students
+- un-online-volunteering: https://www.unv.org/become-online-volunteer
+- british-council-learnenglish: https://learnenglish.britishcouncil.org/
+- dw-learn-german: https://learngerman.dw.com/en/learn-german/s-9528
+- louvre-online-collections: https://collections.louvre.fr/en/
