@@ -73,5 +73,173 @@
       "fa": "اطلاعیه‌های برنامه ملی کارآموزی را از مسیر رسمی دنبال کن. این مطلب به معنی باز بودن ثبت‌نام نیست؛ شرایط تابعیت، دانشجویی و هر فراخوان را بررسی کن.",
       "ar": "تابع إعلانات البرنامج الوطني للتدريب عبر القناة الرسمية. هذا ليس إعلاناً عن فتح التسجيل؛ تحقق من شروط الجنسية والصفة الطلابية والإعلان."
     }
+  },
+  {
+    "id": "jetbrains-education",
+    "category": "benefits",
+    "audience": "all",
+    "source": "JetBrains",
+    "url": "https://sales.jetbrains.com/hc/en-gb/articles/11557849416594-Who-is-eligible-for-free-individual-educational-licenses",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "guide_slug": "jetbrains-education",
+    "titles": {
+      "tr": "JetBrains öğrenci lisansı",
+      "en": "JetBrains student license",
+      "fa": "لایسنس دانشجویی JetBrains",
+      "ar": "ترخيص JetBrains للطلاب"
+    },
+    "translations": {
+      "tr": "Akredite kurumların öğrencileri ücretsiz eğitim lisansına başvurabilir.",
+      "en": "Students of accredited institutions can apply for free educational licenses.",
+      "fa": "دانشجویان مراکز آموزشی معتبر می‌توانند برای مجوز آموزشی رایگان درخواست دهند.",
+      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني."
+    },
+    "details": {
+      "tr": "Akredite kurumların öğrencileri ücretsiz eğitim lisansına başvurabilir. Doğrulama ve kullanım şartlarını kontrol edin; ticari kullanım hakkı varsaymayın.",
+      "en": "Students of accredited institutions can apply for free educational licenses. Check verification and use terms; do not assume commercial rights.",
+      "fa": "دانشجویان مراکز آموزشی معتبر می‌توانند برای مجوز آموزشی رایگان درخواست دهند. شرایط احراز و استفاده را بررسی کنید؛ مجوز تجاری فرض نکنید.",
+      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني. تحقق من شروط التحقق والاستخدام ولا تفترض حق الاستخدام التجاري."
+    }
+  },
+  {
+    "id": "autodesk-education",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Autodesk Education",
+    "url": "https://www.autodesk.com/support/account/education/students-educators/overview",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "guide_slug": "autodesk-education",
+    "titles": {
+      "tr": "Autodesk eğitim erişimi",
+      "en": "Autodesk Education access",
+      "fa": "دسترسی آموزشی Autodesk",
+      "ar": "الوصول التعليمي إلى Autodesk"
+    },
+    "translations": {
+      "tr": "Uygunluğu doğrulanan öğrenciler bir yıllık ücretsiz eğitim erişimi alabilir.",
+      "en": "Verified eligible students can receive one year of free educational access.",
+      "fa": "دانشجویان واجد شرایط پس از احراز می‌توانند یک سال دسترسی آموزشی رایگان دریافت کنند.",
+      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة."
+    },
+    "details": {
+      "tr": "Uygunluğu doğrulanan öğrenciler bir yıllık ücretsiz eğitim erişimi alabilir. Ürün, yenileme ve kullanım koşullarını kontrol edin.",
+      "en": "Verified eligible students can receive one year of free educational access. Check product, renewal and use conditions.",
+      "fa": "دانشجویان واجد شرایط پس از احراز می‌توانند یک سال دسترسی آموزشی رایگان دریافت کنند. شرایط محصولات، تمدید و استفاده را بررسی کنید.",
+      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة. تحقق من شروط المنتجات والتجديد والاستخدام."
+    }
+  },
+  {
+    "id": "microsoft-education-a1",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Microsoft Education — Office 365 A1",
+    "url": "https://www.microsoft.com/en/education/products/office",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "guide_slug": "microsoft-education-a1",
+    "titles": {
+      "tr": "Ücretsiz Office 365 A1",
+      "en": "Free Office 365 A1",
+      "fa": "Office 365 A1 رایگان",
+      "ar": "Office 365 A1 المجاني"
+    },
+    "translations": {
+      "tr": "Uygun okul e-posta adresine sahip öğrenciler ücretsiz Office 365 A1 eğitim planından yararlanabilir.",
+      "en": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.",
+      "fa": "دانشجویان دارای ایمیل آموزشی واجد شرایط می‌توانند از طرح رایگان Office 365 A1 استفاده کنند.",
+      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية."
+    },
+    "details": {
+      "tr": "Uygun okul e-posta adresine sahip öğrenciler ücretsiz Office 365 A1 eğitim planından yararlanabilir.\n\nMicrosoft'ta okul uygunluğunu doğrulayın. A1 web uygulamaları sunar; masaüstü Office lisansı veya ücretli AI özelliklerinin dahil olduğunu varsaymayın.",
+      "en": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.\n\nVerify school eligibility with Microsoft. A1 includes web apps; do not assume desktop Office licenses or paid AI features are included.",
+      "fa": "دانشجویان دارای ایمیل آموزشی واجد شرایط می‌توانند از طرح رایگان Office 365 A1 استفاده کنند.\n\nواجد شرایط بودن دانشگاه را در Microsoft بررسی کنید. A1 شامل برنامه‌های تحت وب است؛ نسخه کامل دسکتاپ یا امکانات پولی هوش مصنوعی را تضمین‌شده ندانید.",
+      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية.\n\nتحقق من أهلية المؤسسة لدى Microsoft. تتضمن A1 تطبيقات الويب؛ لا تفترض شمول ترخيص سطح المكتب أو مزايا الذكاء الاصطناعي المدفوعة."
+    }
+  },
+  {
+    "id": "unity-student-plan",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Unity Student",
+    "url": "https://unity.com/products/unity-student",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "guide_slug": "unity-student-plan",
+    "titles": {
+      "tr": "Unity Student Plan",
+      "en": "Unity Student Plan",
+      "fa": "طرح دانشجویی Unity",
+      "ar": "خطة Unity للطلاب"
+    },
+    "translations": {
+      "tr": "Akredite eğitim kurumlarındaki uygun yaştaki öğrenciler ücretsiz Unity Student planına başvurabilir.",
+      "en": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.",
+      "fa": "دانشجویان مراکز آموزشی معتبر با رعایت شرایط سنی می‌توانند برای طرح رایگان Unity Student درخواست دهند.",
+      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن."
+    },
+    "details": {
+      "tr": "Akredite eğitim kurumlarındaki uygun yaştaki öğrenciler ücretsiz Unity Student planına başvurabilir.\n\nResmî doğrulama sürecini tamamlayın; kişisel cihazlarda öğrenme ve geliştirme için sunulan planın güncel kullanım koşullarını inceleyin.",
+      "en": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.\n\nComplete the official verification and check the current license terms for learning and creating on personal devices.",
+      "fa": "دانشجویان مراکز آموزشی معتبر با رعایت شرایط سنی می‌توانند برای طرح رایگان Unity Student درخواست دهند.\n\nاحراز رسمی دانشجویی را انجام دهید و شرایط جاری استفاده از مجوز برای یادگیری و ساخت پروژه روی دستگاه شخصی را بررسی کنید.",
+      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن.\n\nأكمل التحقق الرسمي وراجع شروط الترخيص الحالية للتعلم والإنشاء على الأجهزة الشخصية."
+    }
+  },
+  {
+    "id": "figma-education",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Figma Help Center — Education eligibility",
+    "url": "https://help.figma.com/hc/en-us/articles/360041061214-Figma-for-Education-eligibility-application-and-verification",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "guide_slug": "figma-education",
+    "titles": {
+      "tr": "Figma Education",
+      "en": "Figma Education",
+      "fa": "Figma Education",
+      "ar": "Figma Education"
+    },
+    "translations": {
+      "tr": "Uygun eğitim programlarına katılan öğrenciler Figma Education planına başvurabilir.",
+      "en": "Students in eligible educational programs can apply for the Figma Education plan.",
+      "fa": "دانشجویان برنامه‌های آموزشی واجد شرایط می‌توانند برای طرح آموزشی Figma درخواست دهند.",
+      "ar": "يمكن للطلاب في البرامج التعليمية المؤهلة التقدم لخطة Figma التعليمية."
+    },
+    "details": {
+      "tr": "Uygun eğitim programlarına katılan öğrenciler Figma Education planına başvurabilir.\n\nResmî uygunluk ve doğrulama adımlarını kontrol edin. Eğitim planı koşullarını ve kullanılabilir özellikleri inceleyin; okul e-postası tek başına otomatik kabul değildir.",
+      "en": "Students in eligible educational programs can apply for the Figma Education plan.\n\nCheck the official eligibility and verification process and available features. A school email alone does not guarantee approval.",
+      "fa": "دانشجویان برنامه‌های آموزشی واجد شرایط می‌توانند برای طرح آموزشی Figma درخواست دهند.\n\nشرایط احراز رسمی و امکانات طرح را بررسی کنید. داشتن ایمیل دانشگاهی به‌تنهایی پذیرش را تضمین نمی‌کند.",
+      "ar": "يمكن للطلاب في البرامج التعليمية المؤهلة التقدم لخطة Figma التعليمية.\n\nراجع شروط الأهلية والتحقق والمزايا المتاحة. البريد الجامعي وحده لا يضمن القبول."
+    }
+  },
+  {
+    "id": "turkiye-scholarships-eligibility",
+    "category": "scholarships",
+    "audience": "international",
+    "source": "Türkiye Scholarships — Criteria & Scholarship Programs",
+    "url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms",
+    "checked": "2026-12-06",
+    "until": "2027-01-05",
+    "guide_slug": "turkiye-scholarships-eligibility",
+    "titles": {
+      "tr": "Türkiye Bursları kimlere açık?",
+      "en": "Who can apply for Türkiye Scholarships?",
+      "fa": "شرایط بورسیه Türkiye Bursları",
+      "ar": "أهلية منح Türkiye Bursları"
+    },
+    "translations": {
+      "tr": "Türkiye Bursları farklı eğitim seviyeleri için yaş, başarı ve uygunluk koşulları belirler.",
+      "en": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.",
+      "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.",
+      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي."
+    },
+    "details": {
+      "tr": "Türkiye Bursları farklı eğitim seviyeleri için yaş, başarı ve uygunluk koşulları belirler.\n\nTürk vatandaşları, vatandaşlığını kaybedenler ve Türkiye'de başvuracağı eğitim düzeyinde hâlen kayıtlı kişiler genel uygunluk listesinde kapsam dışıdır. Programın güncel koşullarını ve takvimini resmî siteden kontrol edin.\n\nBu genel bilgilendirmedir. Kişisel durumuna uygulanacak güncel şartları işlemden önce ilgili resmi kurumdan doğrula.",
+      "en": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.\n\nThe general eligibility list excludes Turkish citizens, former Turkish citizens, and students already enrolled at a Turkish university at the level they wish to apply for. Check the current program and application calendar on the official website.\n\nGeneral information only. Confirm the current requirements for your individual circumstances with the responsible authority before acting.",
+      "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.\n\nطبق فهرست عمومی، شهروندان ترکیه، افراد دارای تابعیت سابق ترکیه و دانشجویانی که اکنون در دانشگاه ترکیه در همان مقطع مورد درخواست ثبت‌نام هستند واجد شرایط نیستند. شرایط و تقویم جاری برنامه را در سایت رسمی بررسی کنید.\n\nاین راهنما اطلاعات عمومی است؛ پیش از اقدام، شرایط به‌روز متناسب با وضعیت خود را از مرجع رسمی مربوط بررسی کن.",
+      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.\n\nتستثني قائمة الأهلية العامة المواطنين الأتراك ومن فقدوا الجنسية التركية والطلاب المسجلين حالياً في جامعة تركية في المستوى نفسه الذي يريدون التقدم إليه. تحقق من شروط البرنامج والتقويم الرسمي.\n\nهذه معلومات عامة؛ تحقق من الشروط الحالية التي تنطبق على وضعك لدى الجهة الرسمية المختصة قبل اتخاذ إجراء."
+    }
   }
 ]
