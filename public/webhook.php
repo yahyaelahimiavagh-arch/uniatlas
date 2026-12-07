@@ -291,9 +291,10 @@ function uaOpportunityUrl(string $url): bool {
     return uaFactUrl($url)||in_array($url,['https://github.com/education/students','https://sales.jetbrains.com/hc/en-gb/articles/11557849416594-Who-is-eligible-for-free-individual-educational-licenses','https://www.autodesk.com/support/account/education/students-educators/overview','https://www.microsoft.com/en/education/products/office','https://unity.com/products/unity-student','https://help.figma.com/hc/en-us/articles/360041061214-Figma-for-Education-eligibility-application-and-verification'],true);
 }
 function uaFactEligible(array $facts,string $locale,string $audience,string $day,bool $opportunity=false): array {
-    if(!uaFactDate($day)||!in_array($locale,PUBLIC_LANGUAGES,true)||!in_array($audience,['all','local','international'],true))return [];
+    if(!uaFactDate($day)||!in_array($locale,['tr','en','fa','ar','ru'],true)||!in_array($audience,['all','local','international'],true))return [];
     $valid=[];$seen=[];
     foreach($facts as $x){
+        if($locale==='ru'&&($x['ru_review']??'pending')!=='approved')continue;
         if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,60}$/D',$x['id'])||isset($seen[$x['id']]))continue;
         if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
         if(!is_string($x['checked']??null)||!is_string($x['until']??null)||!uaFactDate($x['checked'])||!uaFactDate($x['until'])||$x['checked']>$day||$x['until']<$day)continue;
@@ -473,6 +474,7 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
     if($d['checked']>$day||strtotime($day.'T00:00:00Z')-strtotime($d['checked'].'T00:00:00Z')>172800)return [];
     $items=[];$seen=[];
     foreach($d['items'] as $x){
+        if($locale==='ru'&&($x['ru_review']??'pending')!=='approved')continue;
         if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,100}$/D',$x['id'])||!uaNoticeDate($x['published']??null)||!uaNoticeDate($x['until']??null)||$x['published']>$d['checked']||$x['until']<$day||$x['until']<$x['published'])continue;
         if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
         if(!is_string($x['url']??null)||!filter_var($x['url'],FILTER_VALIDATE_URL)||!preg_match('~^https://(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:/|$)~iD',$x['url'])||!is_string($x['source']??null)||trim($x['source'])===''||strlen($x['source'])>240||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])===''||strlen($x['translations'][$locale])>1800)continue;
@@ -555,6 +557,7 @@ function uaCalendarItems(string $locale,string $audience,string $day): array {
     $data=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);if(!is_array($data)||!uaFactDate($day))return [];
     $items=[];$seen=[];
     foreach($data as $x){
+        if($locale==='ru'&&($x['ru_review']??'pending')!=='approved')continue;
         if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,100}$/D',$x['id'])||isset($seen[$x['id']])||!in_array($x['kind']??null,['deadline','exam','event'],true))continue;
         foreach(['start','end','checked','review_until'] as $k)if(!is_string($x[$k]??null)||!uaFactDate($x[$k]))continue 2;
         if($x['start']>$x['end']||$x['checked']>$day||$x['review_until']<$day||$x['end']<$day||!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
@@ -696,6 +699,9 @@ try{
                 foreach(['supports_inline_queries','supports_guest_queries','has_topics_enabled','has_topic_sidebar','has_main_web_app'] as $k)$lines[]=$k.': '.(!empty($me[$k])?'enabled':'not reported / off');
                 foreach(['inline_query','guest_message'] as $k)$lines[]=$k.': '.(is_array($updates)?(in_array($k,$updates,true)?'subscribed':'not explicitly subscribed'):'default / unknown');
                 telegram('sendMessage',['chat_id'=>$chat,'text'=>implode("\n",$lines)]);exit;
+            }
+            if(preg_match('/^\/resetlanguage(?:@\w+)?\s*$/D',$text)){
+                $ok=uaExtraLocaleReset($privateRoot,$chat);telegram('sendMessage',['chat_id'=>$chat,'text'=>$ok?'✓ Language reset / Язык сброшен':'Language reset unavailable / Не удалось сбросить язык']);if($ok)sendLanguages($chat);exit;
             }
             if(preg_match('/^\/(remind|reminders|cancelreminders)(?:@\w+)?(?:\s+(\S+))?\s*$/D',$text,$a)){
                 $l=uaNativeLocale($preferred);$cmd=$a[1];$arg=$a[2]??'';
