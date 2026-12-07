@@ -64,3 +64,24 @@ Coverage by link type: {"website":61,"calendar":58,"programs":57,"obs":9,"studen
 - gelisim / international: https://international.gelisim.edu.tr/ — evidence https://international.gelisim.edu.tr/ (researched)
 - aydin / obs: https://ubis.aydin.edu.tr/ — evidence https://ubis.aydin.edu.tr/ (researched)
 - aydin / student: https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/ogrenciisleri/Pages/default.aspx — evidence https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/ogrenciisleri/Pages/default.aspx (researched)
+
+## Alpha.68 — service audit batch 2 · 2026-12-07
+
+16 more official service links across five institutions; 242 → 258. Fifteen public destination pages retrieved, one Özyeğin SIS destination returned no renderable content (official homepage lists it; source_listed). Kadir Has SPARKS is linked as HTTP in the university help page; not inserted as an unverified HTTPS login. Koç Registrar/Library/OIP and Yeditepe OBS were not directly retrievable and are omitted in this batch. Yeditepe international office covers exchange/cooperation, not necessarily all foreign admissions; Özyeğin international entry is intercultural support. No authenticated access attempted. No production changes. Coverage: {"website":61,"calendar":58,"programs":57,"obs":16,"student":22,"campuses":8,"library":9,"international":18,"announcements":6,"forms":3}.
+
+- acibadem / obs: https://obs.acibadem.edu.tr/oibs/std/ — evidence https://www.acibadem.edu.tr/ (researched)
+- acibadem / student: https://www.acibadem.edu.tr/ogrenci/ogrenci — evidence https://www.acibadem.edu.tr/ (researched)
+- acibadem / library: https://library.acibadem.edu.tr/ — evidence https://www.acibadem.edu.tr/ (researched)
+- acibadem / international: https://acibadem.edu.tr/en/international-office/international-students — evidence https://www.acibadem.edu.tr/universite/hakkinda/idari-birimler (researched)
+- ozyegin / obs: https://sis.ozyegin.edu.tr/ — evidence https://www.ozyegin.edu.tr/ (source_listed)
+- ozyegin / student: https://studentservices.ozyegin.edu.tr/tr — evidence https://www.ozyegin.edu.tr/ (researched)
+- ozyegin / library: https://library.ozyegin.edu.tr/tr — evidence https://www.ozyegin.edu.tr/ (researched)
+- ozyegin / international: https://www.ozyegin.edu.tr/tr/kulturlerarasi-farkindalik-ve-destek-ofisi/ogrenciler/kampus-hayati/ofisler-ve-hizmetler — evidence https://www.ozyegin.edu.tr/tr/kulturlerarasi-farkindalik-ve-destek-ofisi/ogrenciler/kampus-hayati/ofisler-ve-hizmetler (researched)
+- uskudar / obs: https://obs.uskudar.edu.tr/oibs/std/login.aspx — evidence https://sis.uskudar.edu.tr/ (researched)
+- uskudar / student: https://uskudar.edu.tr/ogrenci-isleri-daire-baskanligi-hakkinda — evidence https://uskudar.edu.tr/ogrenci-isleri-daire-baskanligi-hakkinda (researched)
+- uskudar / library: https://kutuphane.uskudar.edu.tr/ — evidence https://kutuphane.uskudar.edu.tr/ (researched)
+- uskudar / international: https://international.uskudar.edu.tr/en — evidence https://international.uskudar.edu.tr/en (researched)
+- kadir-has / student: https://www.khas.edu.tr/ogrenci-isleri-direktorlugu/ — evidence https://www.khas.edu.tr/ogrenci-isleri-direktorlugu/ (researched)
+- kadir-has / international: https://www.khas.edu.tr/en/international/ — evidence https://www.khas.edu.tr/en/international/ (researched)
+- yeditepe / library: https://www.yeditepe.edu.tr/tr/universitemiz/idari-ofisler/bilgi-merkezi-mudurlugu — evidence https://www.yeditepe.edu.tr/tr/universitemiz/idari-ofisler/bilgi-merkezi-mudurlugu (researched)
+- yeditepe / international: https://international.yeditepe.edu.tr/ — evidence https://international.yeditepe.edu.tr/ (researched)
