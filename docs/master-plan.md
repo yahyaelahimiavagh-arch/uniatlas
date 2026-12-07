@@ -360,3 +360,5 @@ See [prelaunch content audit](prelaunch-content-audit-2026-12-07.md). Fix permit
 - Classify all 60 entries: {"program_directory":16,"student_benefit":10,"general_resource":34}. Program directories explicitly do not imply open applications; public resources are not student-exclusive. Display label on daily website card and Telegram caption; corrected opportunity posts text-only pending cover review. Metadata classification is not source certification. No expiry dates extended. Individual source checks for other opportunities and human translation review remain open; no deploy or group posts.
 
 Alpha.69 batch 5A: 25 missing-status links rechecked; three destinations corrected; source metadata, campus sampling and logo caution documented. Full university review remains open. See prelaunch-content-audit-2026-12-07.md.
+
+Alpha.69 batch 5B: homepage audit of all 52 directory-listed URLs; SBÜ multi-location scope warning; official census and remaining service/logo/campus checks open. See prelaunch audit.

@@ -65,3 +65,63 @@ Scope: candidate based on PR #78 head 5a53f64681e140fb8bb4f4f21f30e9707f4810e4. 
 | istinye | obs | https://ois.istinye.edu.tr/ | https://ois.istinye.edu.tr/ | https://www.istinye.edu.tr/tr/iletisim | researched |
 | istinye | international | https://international.istinye.edu.tr/en | https://international.istinye.edu.tr/en | https://international.istinye.edu.tr/en | researched |
 | istinye | library | https://kutuphane.istinye.edu.tr/ | https://kutuphane.istinye.edu.tr/ | https://kutuphane.istinye.edu.tr/ | researched |
+
+## Alpha.69 batch 5B — homepage provenance audit, 2026-12-07
+- Attempted all 52 directory-listed homepages. 43 readable public pages (including explicit verified alternate language/redirect URLs); 8 exact official HTTPS destinations listed on institution-specific e-Devlet pages, direct retrieval unavailable; one unresolved HTTPS destination (TAU, e-Devlet only lists HTTP). Retain HTTPS and previous status/date for TAU. No failure interpreted as institutional closure. No authenticated access. 
+- 443 links, status distribution {"researched":363,"source_listed":79,"directory_listed":1}. Counts reflect historical metadata, not a fresh audit of all services. YÖK Atlas and YÖK directory direct access unavailable; official e-Devlet directory checked, but no complete city/type census established. Do not use third-party counts as official census. No new institutions or type changes. 
+- SBÜ official homepage lists Hamidiye in Istanbul, Gülhane in Ankara and Somali campus; add five-language scope warning, no extra campus count. Existing logo holds unchanged. Remaining 391 service/homepage links were not rechecked in this batch. Prior CI 47897088949 succeeded; new CI pending. No deployment, group posts, or paid tools.
+
+| Institution | Previous homepage | Current homepage | Evidence | Status | Limitation |
+|---|---|---|---|---|---|
+| bogazici | https://www.boun.edu.tr/ | https://bogazici.edu.tr/ | https://bogazici.edu.tr/ | researched | readable public homepage |
+| galatasaray | https://www.gsu.edu.tr/ | https://gsu.edu.tr/tr | https://gsu.edu.tr/tr | researched | readable public homepage |
+| istanbul-medeniyet | https://www.medeniyet.edu.tr/ | https://www.medeniyet.edu.tr/tr | https://www.medeniyet.edu.tr/tr | researched | readable public homepage |
+| cerrahpasa | https://www.iuc.edu.tr/ | https://www.iuc.edu.tr/ | https://www.turkiye.gov.tr/istanbul-universitesi-cerrahpasa | source_listed | security challenge |
+| msgsu | https://msgsu.edu.tr/ | https://msgsu.edu.tr/ | https://msgsu.edu.tr/ | researched | readable public homepage |
+| sbu | https://sbu.edu.tr/ | https://sbu.edu.tr/ | https://sbu.edu.tr/ | researched | readable public homepage |
+| tau | https://www.tau.edu.tr/ | https://www.tau.edu.tr/ | https://oidb.tau.edu.tr/tr/lisans | directory_listed | HTTPS retrieval unavailable; e-Devlet lists HTTP only: https://www.turkiye.gov.tr/turk-alman-universitesi. Retained original status/date and HTTPS URL. |
+| ytu | https://www.yildiz.edu.tr/ | https://www.yildiz.edu.tr/ | https://www.yildiz.edu.tr/ | researched | readable public homepage |
+| acibadem | https://www.acibadem.edu.tr/ | https://www.acibadem.edu.tr/ | https://www.acibadem.edu.tr/ | researched | readable public homepage |
+| altinbas | https://www.altinbas.edu.tr/ | https://www.altinbas.edu.tr/ | https://www.altinbas.edu.tr/ | researched | readable public homepage |
+| bahcesehir | https://bau.edu.tr/ | https://bau.edu.tr/ | https://bau.edu.tr/ | researched | readable public homepage |
+| beykent | https://www.beykent.edu.tr/ | https://www.beykent.edu.tr/ | https://www.turkiye.gov.tr/istanbul-beykent-universitesi | source_listed | retrieval unavailable |
+| beykoz | https://www.beykoz.edu.tr/ | https://www.beykoz.edu.tr/ | https://www.beykoz.edu.tr/ | researched | readable public homepage |
+| bezmialem | https://bezmialem.edu.tr/ | https://bezmialem.edu.tr/tr/Sayfalar/anasayfa.aspx | https://bezmialem.edu.tr/tr/Sayfalar/anasayfa.aspx | researched | readable public homepage |
+| biruni | https://www.biruni.edu.tr/ | https://www.biruni.edu.tr/ | https://www.turkiye.gov.tr/biruni-universitesi | source_listed | retrieval unavailable |
+| demiroglu | https://demiroglu.bilim.edu.tr/ | https://www.demiroglu.bilim.edu.tr/ | https://www.turkiye.gov.tr/demiroglu-bilim-universitesi | source_listed | official listed www host; not tested |
+| dogus | https://www.dogus.edu.tr/ | https://www.dogus.edu.tr/ | https://www.dogus.edu.tr/ | researched | readable public homepage |
+| fsm | https://www.fsm.edu.tr/ | https://www.fsm.edu.tr/ | https://www.fsm.edu.tr/ | researched | readable public homepage |
+| fenerbahce | https://www.fbu.edu.tr/ | https://www.fbu.edu.tr/ | https://www.fbu.edu.tr/ | researched | readable public homepage |
+| halic | https://www.halic.edu.tr/ | https://halic.edu.tr/tr/ | https://halic.edu.tr/tr/ | researched | readable public homepage |
+| isik | https://www.isikun.edu.tr/ | https://www.isikun.edu.tr/ | https://www.isikun.edu.tr/ | researched | readable public homepage |
+| ibn-haldun | https://www.ihu.edu.tr/ | https://www.ihu.edu.tr/tr | https://www.ihu.edu.tr/tr | researched | readable public homepage |
+| 29-mayis | https://www.29mayis.edu.tr/ | https://www.29mayis.edu.tr/tr/ | https://www.29mayis.edu.tr/tr/ | researched | readable public homepage |
+| arel | https://www.arel.edu.tr/ | https://arel.edu.tr/ | https://arel.edu.tr/ | researched | readable public homepage |
+| aydin | https://www.aydin.edu.tr/ | https://www.aydin.edu.tr/tr-tr/Pages/default.aspx | https://www.aydin.edu.tr/tr-tr/Pages/default.aspx | researched | readable public homepage |
+| bilgi | https://www.bilgi.edu.tr/ | https://www.bilgi.edu.tr/ | https://www.turkiye.gov.tr/istanbul-bilgi-universitesi | source_listed | retrieval unavailable |
+| esenyurt | https://esenyurt.edu.tr/ | https://www.esenyurt.edu.tr/ | https://www.esenyurt.edu.tr/ | researched | readable public homepage |
+| galata | https://www.galata.edu.tr/ | https://www.galata.edu.tr/tr | https://www.galata.edu.tr/tr | researched | readable public homepage |
+| gedik | https://www.gedik.edu.tr/ | https://www.gedik.edu.tr/ | https://www.gedik.edu.tr/ | researched | readable public homepage |
+| gelisim | https://gelisim.edu.tr/ | https://gelisim.edu.tr/tr/gelisim-anasayfa | https://gelisim.edu.tr/tr/gelisim-anasayfa | researched | readable public homepage |
+| kent | https://www.kent.edu.tr/ | https://www.kent.edu.tr/ | https://www.kent.edu.tr/ | researched | readable public homepage |
+| kultur | https://www.iku.edu.tr/ | https://www.iku.edu.tr/ | https://www.turkiye.gov.tr/istanbul-kultur-universitesi | source_listed | retrieval unavailable |
+| medipol | https://www.medipol.edu.tr/ | https://www.medipol.edu.tr/ | https://www.medipol.edu.tr/ | researched | readable public homepage |
+| nisantasi | https://www.nisantasi.edu.tr/ | https://www.nisantasi.edu.tr/ | https://www.nisantasi.edu.tr/ | researched | readable public homepage |
+| okan | https://www.okan.edu.tr/ | https://www.okan.edu.tr/ | https://www.okan.edu.tr/ | researched | readable public homepage |
+| rumeli | https://rumeli.edu.tr/ | https://www.rumeli.edu.tr/ | https://www.turkiye.gov.tr/istanbul-rumeli-universitesi | source_listed | retrieval unavailable |
+| izu | https://www.izu.edu.tr/ | https://www.izu.edu.tr/ | https://www.izu.edu.tr/ | researched | readable public homepage |
+| istun | https://www.istun.edu.tr/ | https://www.istun.edu.tr/ | https://www.istun.edu.tr/ | researched | readable public homepage |
+| ticaret | https://ticaret.edu.tr/ | https://ticaret.edu.tr/en/ | https://ticaret.edu.tr/en/ | researched | readable public homepage |
+| yeni-yuzyil | https://www.yeniyuzyil.edu.tr/ | https://www.yeniyuzyil.edu.tr/ | https://www.yeniyuzyil.edu.tr/ | researched | readable public homepage |
+| kadir-has | https://www.khas.edu.tr/ | https://www.khas.edu.tr/ | https://www.khas.edu.tr/ | researched | readable public homepage |
+| koc | https://www.ku.edu.tr/ | https://www.ku.edu.tr/ | https://www.turkiye.gov.tr/koc-universitesi | source_listed | retrieval unavailable |
+| maltepe | https://www.maltepe.edu.tr/ | https://www.maltepe.edu.tr/ | https://www.maltepe.edu.tr/ | researched | readable public homepage |
+| mef | https://www.mef.edu.tr/ | https://www.mef.edu.tr/en | https://www.mef.edu.tr/en | researched | readable public homepage |
+| ozyegin | https://www.ozyegin.edu.tr/ | https://www.ozyegin.edu.tr/tr | https://www.ozyegin.edu.tr/tr | researched | readable public homepage |
+| piri-reis | https://www.pirireis.edu.tr/ | https://pirireis.edu.tr/ | https://pirireis.edu.tr/ | researched | readable public homepage |
+| sabanci | https://www.sabanciuniv.edu/ | https://www.sabanciuniv.edu/tr | https://www.sabanciuniv.edu/tr | researched | readable public homepage |
+| uskudar | https://uskudar.edu.tr/ | https://uskudar.edu.tr/ | https://uskudar.edu.tr/ | researched | readable public homepage |
+| yeditepe | https://www.yeditepe.edu.tr/ | https://www.yeditepe.edu.tr/tr | https://www.yeditepe.edu.tr/tr | researched | readable public homepage |
+| adiguzel | https://www.adiguzel.edu.tr/ | https://www.adiguzel.edu.tr/ | https://www.adiguzel.edu.tr/ | researched | readable public homepage |
+| issb | https://www.issb.edu.tr/ | https://www.issb.edu.tr/ | https://www.issb.edu.tr/ | researched | readable public homepage |
+| sisli | https://www.sisli.edu.tr/ | https://www.sisli.edu.tr/ | https://www.sisli.edu.tr/ | researched | readable public homepage |
