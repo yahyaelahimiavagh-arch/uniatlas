@@ -2,6 +2,7 @@ name: Release checks
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +39,9 @@ jobs:
           node --version
           node --check public/assets/app.js
           node --check public/assets/native-mini.js
+          node --check public/assets/metro.js
+          node --check public/assets/official-map.js
+          node --check public/assets/visuals.js
           node tests/native-mini.mjs
           node tools/ua-native-mini-integrate.mjs --check
           node tools/ua-web-assets.mjs --check
