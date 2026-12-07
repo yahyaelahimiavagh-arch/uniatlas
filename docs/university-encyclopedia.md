@@ -474,3 +474,8 @@ Additional cross-checks: https://bau.edu.tr/ (UMIS GİRİŞ); https://issb.edu.t
 - Prior URL: https://registrar.ku.edu.tr/en/academic-calendar/
 - Replacement and source: https://ku.edu.tr/akademik/akademik-takvim-ve-dersler/akademik-takvim/
 - Status: owner_browser_reviewed; owner screenshot showed official browser address and calendar entries for Dec 2026–Jan 2027. Automated retrieval unavailable; no entire-year or authenticated verification.
+
+### Alpha.69.1 — owner-supplied logo references, 2026-12-07
+- ITU: owner supplied Turkish Wikipedia thumbnail; official https://iletisim.itu.edu.tr/kurumsal-kimlik warns about unauthorized use. Record reference only; do not embed yet.
+- Boğaziçi: official https://bogazici.edu.tr/tr/pages/bogazici-universitesi-kurumsal-logolari/8 provides downloadable PNG https://mediastore.cc.bogazici.edu.tr/web/upload/kurumsalkimlik/1-image-20250319-001102.png, retrieved and visually inspected. Owner's Maarif Encyclopedia page was inaccessible in automated retrieval. Usage review remains open.
+- BAU: official https://bau.edu.tr/icerik/3338-kurumsal-iletisim-daire-baskanligi-vektorel-logo and https://bau.edu.tr/icerik/3267-kurumsal-iletisim-direktorlugu-jpeg-logo retrieved. Prefer current official logo package over older Wikipedia/third-party files. Exact display file and use review open. No new logo embedded, no new authorization implied. Existing 29 logo metadata records unchanged.

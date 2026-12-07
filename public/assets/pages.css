@@ -138,3 +138,16 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
 
 /* Alpha.68 institutional identity: preserve logo aspect ratio, never crop marks. */
 .ua-university-card .ua-uni-visual,.ua-home-uni-card .ua-uni-visual{background:#fff;border:1px solid var(--outline);box-sizing:border-box}.ua-university-card .ua-uni-visual .ua-uni-logo{object-fit:contain;padding:7px}.ua-home-uni-card .ua-uni-visual .ua-uni-logo{padding:12px 14px}.ua-university-identity{display:flex;align-items:center;gap:16px;padding:16px;margin:12px 0;border:1px solid var(--outline);border-radius:14px;background:var(--surface)}.ua-university-identity .ua-uni-visual{width:132px;height:100px;background:#fff;border:1px solid var(--outline);box-sizing:border-box}.ua-university-identity .ua-uni-logo{padding:10px}.ua-university-identity-text{display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere}.ua-university-identity-text small{color:var(--muted)}.ua-university-identity-text a{font-size:11px;align-self:flex-start}@media(max-width:420px){.ua-university-identity{gap:10px;padding:10px}.ua-university-identity .ua-uni-visual{width:94px;height:80px}}
+
+/* Alpha.69.1: isolated university service cards, all statuses and directions. */
+.ua-university-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:stretch;min-width:0}
+.ua-university-link-grid>.ua-university-link-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;align-content:start;align-items:start;gap:8px;min-width:0;min-height:112px;padding:13px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none;text-align:start;box-sizing:border-box;line-height:1.45;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.ua-university-link-head{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:9px;min-width:0}
+.ua-university-link-head .service-icon{width:36px;height:36px;min-width:36px;flex:none}
+.ua-university-link-title{display:block;min-width:0;font-size:14px;line-height:1.45;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.ua-university-link-card .ua-link-status{display:block;min-width:0;color:var(--muted);font-size:12px;line-height:1.55;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.ua-university-link-date{display:block;font-size:11px;color:var(--muted);justify-self:start;unicode-bidi:isolate;white-space:nowrap}
+.ua-university-link-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:480px){.ua-university-link-grid{grid-template-columns:minmax(0,1fr)}.ua-university-link-grid>.ua-university-link-card{min-height:0;padding:11px}}
+@media(min-width:1024px){.ua-desktop-browser .ua-university-link-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media(min-width:1024px) and (max-width:1279px){.ua-desktop-browser .ua-university-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

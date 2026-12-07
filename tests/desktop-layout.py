@@ -41,3 +41,14 @@ assert 'grid-column:1;grid-row:2;display:grid' in css
 assert "el('ua-desktop-language').addEventListener('change',()=>chooseLanguage(el('ua-desktop-language').value))" in js
 assert html.index('class="ua-home-newsrail"') < html.index('class="ua-home-main"') < html.index('id="home-shortcuts"')
 print('Desktop refinement: independent columns and locale selector wired')
+
+# University card regression: shared featured-service flex layout caused RTL title collapse.
+profile=js[js.index('function universityProfile('):js.index('const UA_TK=')]
+assert 'ua-university-link-grid' in profile and 'ua-university-link-card' in profile
+assert 'featured-grid ua-balanced' not in profile and 'ua-university-listed' not in profile
+assert 'head.append(icon,title,arrow)' in profile and 'b.append(head,note,date)' in profile
+assert 'grid-template-columns:36px minmax(0,1fr) auto' in css
+assert '.ua-university-link-card .ua-link-status{display:block;min-width:0' in css
+assert '.ua-university-link-date{display:block;' in css and 'unicode-bidi:isolate' in css
+assert '.ua-desktop-browser .ua-university-link-grid{grid-template-columns:repeat(3,minmax(0,1fr))' in css
+print('University link card structure: status-independent rows, isolated LTR dates, desktop/mobile grid (static checks)')
