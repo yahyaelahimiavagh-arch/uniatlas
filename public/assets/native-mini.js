@@ -18,9 +18,9 @@ function device(app=web()){
 function prefs(raw){
  try{const x=JSON.parse(raw);return langs.includes(x?.language)&&audiences.includes(x?.audience)?{language:x.language,audience:x.audience}:null}catch{return null}
 }
-function publicArticle(slug,base=root.location.href){
+function publicArticle(slug,base=root.location.href,locale){
  if(typeof slug!=='string'||!/^[a-z0-9-]{1,100}$/.test(slug))return null;
- const u=new URL(base);u.search='';u.hash='';u.searchParams.set('ua_route','article/'+slug);return u.href;
+ const u=new URL(base);u.search='';u.hash='';u.searchParams.set('ua_route','article/'+slug);if(langs.includes(locale))u.searchParams.set('lang',locale);return u.href;
 }
 function shareUrl(url,title){return 'https://t.me/share/url?'+new URLSearchParams({url,text:title});}
 function mapDownloadUrl(href,base=root.location.href){
@@ -39,7 +39,7 @@ function text(locale){return words[locale]||words.en}
 function node(tag,value,cls){const n=root.document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n}
 function button(label,fn){const b=node('button',label,'tx-button');b.type='button';b.addEventListener('click',()=>{haptic();fn()});return b}
 function article(target,slug,title,locale){
- const url=publicArticle(slug);if(!url)return;
+ const url=publicArticle(slug,root.location.href,locale);if(!url)return;
  const w=text(locale);
  const labels={fa:['اشتراک در استوری','اشتراک پیام بومی'],en:['Share to Story','Share native message'],tr:['Hikâyede paylaş','Yerel mesajı paylaş'],ar:['شارك في القصة','شارك رسالة أصلية'],ru:['Поделиться в истории','Поделиться сообщением']}[locale]||['Share to Story','Share native message'];
  const fallback=()=>{const link=shareUrl(url,title);if(supports('openTelegramLink','6.1')){try{web().openTelegramLink(link);return}catch{}}root.open(link,'_blank','noopener,noreferrer')};
