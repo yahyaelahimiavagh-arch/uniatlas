@@ -319,3 +319,22 @@ Eight additional institutional marks, 28 total. Source file pages identify insti
 - piri-reis / obs: https://umis.pirireis.edu.tr/ — evidence https://ois.pirireis.edu.tr/auth/login (source_listed)
 - piri-reis / student: https://pirireis.edu.tr/ogrenci/ogrenci-isleri/ — evidence https://pirireis.edu.tr/ogrenci/ogrenci-isleri/ (researched)
 - piri-reis / library: https://kutuphane.pirireis.edu.tr/ — evidence https://pirireis.edu.tr/ogrenci/ (source_listed)
+
+## Alpha.68 batch 10 — student services and forms · 2026-12-07
+
+13 new official service links across Koç, Demiroğlu Bilim and İstanbul Yeni Yüzyıl; 421 total. Koç KUHub and student request links are public help pages, not direct login or paper forms. Koç international office omitted pending current official link verification. Demiroğlu OBS login retrieved; administrative directory, library, international (Erasmus office), and announcements source-listed only. Yeni Yüzyıl OBS source-listed; student affairs, library, international and forms retrieved. No credentials, logo changes, Telegram or deployment changes. CI/live acceptance pending.
+Coverage: {"website":61,"calendar":58,"programs":57,"obs":53,"student":55,"campuses":8,"library":54,"international":52,"announcements":11,"forms":12}.
+
+- koc / obs: https://help.ku.edu.tr/ithelp/kuhub — evidence https://help.ku.edu.tr/ithelp/kuhub (researched)
+- koc / student: https://help.ku.edu.tr/ithelp/kuhub-student-request-management — evidence https://help.ku.edu.tr/ithelp/kuhub-student-request-management (researched)
+- koc / library: https://library.ku.edu.tr/ — evidence https://help.ku.edu.tr/Libhelp/library-use-for-visitors-ziyaretcilerin-kutuphane- (source_listed)
+- demiroglu / obs: https://obs.demiroglu.bilim.edu.tr/login.aspx — evidence https://akts.demiroglu.bilim.edu.tr/ (researched)
+- demiroglu / student: https://demiroglu.bilim.edu.tr/kurumsal/universitemiz-hakkinda/idari-birimler — evidence https://demiroglu.bilim.edu.tr/kurumsal/universitemiz-hakkinda/idari-birimler (source_listed)
+- demiroglu / library: https://demiroglu.bilim.edu.tr/arastirma/kutuphane/kampus-kutuphanesi — evidence https://demiroglu.bilim.edu.tr/arastirma/kutuphane/kampus-kutuphanesi (source_listed)
+- demiroglu / international: https://demiroglu.bilim.edu.tr/uluslarararasi/uluslararasi-ofis/iletisim — evidence https://akts.demiroglu.bilim.edu.tr/ (source_listed)
+- demiroglu / announcements: https://demiroglu.bilim.edu.tr/kurumsal/duyurular — evidence https://demiroglu.bilim.edu.tr/kurumsal/duyurular (source_listed)
+- yeni-yuzyil / obs: https://obs.yeniyuzyil.edu.tr/ — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (source_listed)
+- yeni-yuzyil / student: https://www.yeniyuzyil.edu.tr/idari-birimler/ogrenci-isleri-daire-baskanligi — evidence https://www.yeniyuzyil.edu.tr/idari-birimler/ogrenci-isleri-daire-baskanligi (researched)
+- yeni-yuzyil / library: https://www.yeniyuzyil.edu.tr/kutuphane — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (researched)
+- yeni-yuzyil / international: https://international.yeniyuzyil.edu.tr/en/ — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (researched)
+- yeni-yuzyil / forms: https://www.yeniyuzyil.edu.tr/ogrenci-2/formlar-1 — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (researched)
