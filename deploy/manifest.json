@@ -18,8 +18,8 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "c483800ebac93aa219e8f9263da1228dd1325e9b084003831aa834c55002104f",
-        "public/version.json": "cc853bb1c5bed6d1eb40f6416e8f2895a5ea75cf2dc306afa78f88db9a129b8a",
-        "public/webhook.php": "353393bed6c285e6195d58a6215e0715bb3dd89a9b57f8d0b5e5998e264f7c37",
+        "public/version.json": "d99265c702bcd6564c8f0b2f2478b50e29d8e318c808cd223d319b1aa2d9f5ae",
+        "public/webhook.php": "89f74bdb8a89a5691d626b779b7dc97d59c40543749723cbedeaf7343e773d5f",
         "public/guide-feed.php": "810c5d51e98efca5ac0bf7d30dec6b5e1c7562d2591d4c2b375fd39196dad68d",
         "public/api/v1/articles.php": "9d9e1a0892c432d72d03e361db4c54c0706b6291f2f9294503b34354d578934a",
         "public/bot-cover.php": "f677fa9137c58bc5465bfbc1d987f0478241930096dd3544437b011174e2bcf8",
@@ -40,6 +40,6 @@
         "public/assets/cover-packs/runtime-font-vazirmatn.json": "cb441b808f1db98354f0a373aa8c038ddff3c5168a84421f116e12543fefa477",
         "public/assets/cover-packs/runtime-font-amiri.json": "f8cede19d784c5bef8b8c5cef2e1d0384a19371c0c17fa0132330a54e6c9f859",
         "public/assets/style.css": "6f9b4d889bb41e15b005ee49898e34fcb079a55ce0e11df87732c19392444ef1",
-        "src/production-routing.php": "0eeb400abeca971d61be942c840051f70c8543b7c7d8a4f8c029818a012cc26f"
+        "src/production-routing.php": "1296f1647f6f7b2722a0c7fa6741a7c2fa1fb68646364fb7671573b4056c34c2"
     }
 }

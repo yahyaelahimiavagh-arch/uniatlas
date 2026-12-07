@@ -1,0 +1,42 @@
+name: Verify official introduction
+on:
+  push:
+    branches: [feature/official-introduction-054]
+    paths: [.github/workflows/build-official-introduction.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/official-introduction-054'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/official-introduction-054
+      - name: Refresh manifest and verify introduction
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['src/production-routing.php','public/webhook.php','public/version.json']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          php -l src/production-routing.php
+          php -l public/webhook.php
+          php tests/production-routing.php
+          php tests/scheduler-receipt.php
+          php tests/notice-priority.php
+          python3 tests/http-acceptance.py
+          node tools/ua-web-assets.mjs --check
+          php tools/ua-build-covers.php --check
+      - name: Commit deployment manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh official introduction deployment hashes"
+          git push origin HEAD:refs/heads/feature/official-introduction-054

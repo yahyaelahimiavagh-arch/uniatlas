@@ -22,6 +22,11 @@ try{
     expect(uaProductionDiscussion(['id'=>'emergency'],'fa',false)==='','no discussion on emergency post');
     expect(uaProductionDiscussion(['category'=>'health'],'fa',false)!=='','discussion prompt');
     expect(uaProductionStatusAllowed($c,$c['chat_id'],12)&&!uaProductionStatusAllowed($c,-1000000000003,12),'status only configured destination');
+    expect(uaProductionIntroAllowed($c,$c['chat_id'],14),'intro allowed in social');
+    expect(!uaProductionIntroAllowed($c,$c['chat_id'],11),'intro denied in study');
+    expect(!uaProductionIntroAllowed($c,-1000000000003,14),'intro denied in other group');
+    expect(!uaProductionIntroAllowed(array_replace($c,['mode'=>'paused']),$c['chat_id'],14),'intro denied while paused');
+    foreach(['fa','tr','en','ar'] as $l){$intro=uaProductionIntro($l);expect(count($intro['buttons'])===5&&str_contains($intro['text'],'#UniAtlas'),'localized intro '.$l);}
     $bad=$c;$bad['topics']['study']=12;
     try{uaProductionSave($root,$bad);throw new LogicException('duplicate accepted');}catch(InvalidArgumentException $e){expect(uaProductionRead($root)===$c,'invalid settings preserve good config');}
     file_put_contents($root.'/telegram-production-routing.json','broken');
