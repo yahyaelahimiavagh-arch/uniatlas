@@ -16,7 +16,9 @@
       "ar": "آخر يوم للتقديم لاختبار e-YDS للإنجليزية (قد تنفد المقاعد مبكراً).",
       "ru": "Последний день подачи заявлений на английский e-YDS (места могут закончиться раньше)."
     },
-    "ru_review": "pending"
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   },
   {
     "id": "eyds-exam-2026-12",
@@ -35,7 +37,9 @@
       "ar": "يوم اختبار e-YDS للإنجليزية للمسجلين فقط؛ لا دخول بعد الساعة 13:30.",
       "ru": "День экзамена по английскому e-YDS; только для зарегистрированных кандидатов. Вход после 13:30 запрещён."
     },
-    "ru_review": "pending"
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   },
   {
     "id": "war-peace-harbiye-2026-12",
@@ -54,6 +58,8 @@
       "ar": "مسرحية الحرب والسلام (16+)، مسرح Harbiye Muhsin Ertuğrul. تحقق من المواعيد وتوفر التذاكر.",
       "ru": "«Война и мир» (16+), сцена Harbiye Muhsin Ertuğrul. Проверьте расписание спектаклей и наличие билетов."
     },
-    "ru_review": "pending"
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   }
 ]
