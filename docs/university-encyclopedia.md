@@ -303,3 +303,19 @@ Eight additional institutional marks, 28 total. Source file pages identify insti
 - aydin / library: https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/kutuphane/Pages/Hakk%C4%B1m%C4%B1zda.aspx — evidence https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/kutuphane/Pages/Hakk%C4%B1m%C4%B1zda.aspx (researched)
 - aydin / international: https://issa.aydin.edu.tr/ — evidence https://issa.aydin.edu.tr/ (researched)
 - topkapi / library: https://www.topkapi.edu.tr/tr-tr/kutuphane-hakkinda/13202 — evidence https://www.topkapi.edu.tr/tr-tr/kutuphane-hakkinda/13202 (researched)
+
+## Alpha.68 batch 9 — student services and forms · 2026-12-07
+
+11 additional links (397 → 408). Piri Reis official student menu and legacy OIS notice identify UMIS as the current student system; library destination had no readable content on direct retrieval. Both are source_listed. Bezmialem announcements link is the university-wide English archive linked by student affairs. Bezmialem international is admissions FAQ. Kadir Has MyKHAS is public entry page; direct login was inaccessible. No authenticated tests or logo changes. Coverage: {"website":61,"calendar":58,"programs":57,"obs":50,"student":52,"campuses":8,"library":51,"international":50,"announcements":10,"forms":11}.
+
+- bezmialem / obs: https://obs.bezmialem.edu.tr/ — evidence https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/anasayfa.aspx (researched)
+- bezmialem / student: https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/anasayfa.aspx — evidence https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/anasayfa.aspx (researched)
+- bezmialem / library: https://bezmialem.edu.tr/kutuphane/tr/Sayfalar/direktorlugumuz/hakkimizda.aspx — evidence https://bezmialem.edu.tr/kutuphane/tr/Sayfalar/direktorlugumuz/hakkimizda.aspx (researched)
+- bezmialem / international: https://bezmialem.edu.tr/tr/Sayfalar/idari/uluslararasi-iliskiler-direktorlugu/uluslararasi-ogrenciler/Sikca-Sorular-Sorular.aspx — evidence https://bezmialem.edu.tr/tr/Sayfalar/idari/uluslararasi-iliskiler-direktorlugu/uluslararasi-ogrenciler/Sikca-Sorular-Sorular.aspx (researched)
+- bezmialem / forms: https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/Ogrenci/Formlar/Formlar.aspx — evidence https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/Ogrenci/Formlar/Formlar.aspx (researched)
+- bezmialem / announcements: https://bezmialem.edu.tr/en/Pages/AllAnnouncements.aspx — evidence https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/anasayfa.aspx (researched)
+- kadir-has / obs: https://www.khas.edu.tr/mykhas/ — evidence https://www.khas.edu.tr/mykhas/ (researched)
+- kadir-has / library: https://library.khas.edu.tr/ — evidence https://library.khas.edu.tr/ (researched)
+- piri-reis / obs: https://umis.pirireis.edu.tr/ — evidence https://ois.pirireis.edu.tr/auth/login (source_listed)
+- piri-reis / student: https://pirireis.edu.tr/ogrenci/ogrenci-isleri/ — evidence https://pirireis.edu.tr/ogrenci/ogrenci-isleri/ (researched)
+- piri-reis / library: https://kutuphane.pirireis.edu.tr/ — evidence https://pirireis.edu.tr/ogrenci/ (source_listed)
