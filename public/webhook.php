@@ -516,14 +516,58 @@ function uaOpportunityCron(): string {
     return 'opportunity_'.uaFactDeliver($c,$now->format('Y-m-d'),'telegram',true);
 }
 
+// Scheduler receipt contains only bounded operational statuses; never chat IDs, tokens or content.
+function uaSchedulerReceipt(string $root,array $results,DateTimeImmutable $clock): void {
+    $allowed=['fact','notice','opportunity'];$safe=[];
+    foreach($allowed as $job){
+        $v=$results[$job]??'failed';
+        $safe[$job]=is_string($v)&&preg_match('/^[a-z_]{1,64}(?:;[a-z_]{1,64})?$/D',$v)?$v:'failed';
+    }
+    $body=json_encode(['version'=>1,'finished_at'=>$clock->format(DATE_ATOM),'results'=>$safe],JSON_THROW_ON_ERROR);
+    $tmp=tempnam($root,'.ua-cron-');if($tmp===false)throw new RuntimeException('Scheduler receipt unavailable');
+    try{if(!chmod($tmp,0600)||file_put_contents($tmp,$body,LOCK_EX)!==strlen($body)||!rename($tmp,$root.'/scheduler-receipt.json'))throw new RuntimeException('Scheduler receipt failed');}
+    finally{if(is_file($tmp))@unlink($tmp);}
+}
+function uaSchedulerRead(string $root): ?array {
+    try{
+        $raw=@file_get_contents($root.'/scheduler-receipt.json',false,null,0,4097);
+        if(!is_string($raw)||strlen($raw)>4096)return null;
+        $r=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
+        if(($r['version']??null)!==1||!is_string($r['finished_at']??null)||!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/D',$r['finished_at'])||!is_array($r['results']??null))return null;
+        foreach(['fact','notice','opportunity'] as $job)if(!is_string($r['results'][$job]??null)||!preg_match('/^[a-z_]{1,64}(?:;[a-z_]{1,64})?$/D',$r['results'][$job]))return null;
+        return ['finished_at'=>$r['finished_at'],'results'=>array_intersect_key($r['results'],array_fill_keys(['fact','notice','opportunity'],true))];
+    }catch(Throwable $e){return null;}
+}
+function uaSchedulerStatus(string $root,DateTimeImmutable $now): string {
+    $r=uaSchedulerRead($root);
+    $lines=['UniAtlas · Scheduler status','Istanbul: '.$now->format('Y-m-d H:i')];
+    if($r===null)$lines[]='Cron receipt: not recorded';
+    else{
+        $last=new DateTimeImmutable($r['finished_at']);$age=$now->getTimestamp()-$last->getTimestamp();
+        $lines[]='Last completed run: '.$last->setTimezone(new DateTimeZone('Europe/Istanbul'))->format('Y-m-d H:i:s');
+        $lines[]='Cron heartbeat: '.($age>=0&&$age<=900?'recent':'stale / check schedule');
+        foreach($r['results'] as $job=>$result)$lines[]=ucfirst($job).': '.$result;
+    }
+    try{$c=uaManagedFactConfig($root);$lines[]='Daily facts: '.($c&&$c['daily_enabled']?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily facts: config error';}
+    try{$c=uaNoticeSettings($root);$lines[]='Daily notices: '.($c&&$c['daily_enabled']&&$c['thread_id']!==null?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily notices: config error';}
+    $lines[]='An attempt is not proof of delivery. Check the actual test-group messages.';
+    return implode("\n",$lines);
+}
 if($cli){
-    $failed=false;
-    try{$c=uaFactConfig();$result='disabled';
-        if($c&&$c['daily_enabled']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');$result=$c['managed']&&$now<$c['send_at']?'not_due':uaFactDeliver($c,uaFactDay(),'telegram');}
-        echo $result."\n";
-    }catch(Throwable $e){fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");$failed=true;}
-    try{echo uaNoticeCron()."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas notice delivery failed; inspect settings and state.\n");$failed=true;}
-    try{echo uaOpportunityCron()."\n";}catch(Throwable $e){fwrite(STDERR,"UniAtlas opportunity delivery failed; inspect state.\n");$failed=true;}
+    $failed=false;$results=[];
+    // One bounded scheduler invocation at a time. Individual delivery locks remain unchanged.
+    $lock=fopen($privateRoot.'/scheduler-run.lock','c+');
+    if($lock===false){fwrite(STDERR,"Scheduler lock unavailable\n");exit(1);}
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);echo "scheduler_busy\n";exit(0);}
+    try{
+        try{$c=uaFactConfig();$result='disabled';
+            if($c&&$c['daily_enabled']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');$result=$c['managed']&&$now<$c['send_at']?'not_due':uaFactDeliver($c,uaFactDay(),'telegram');}
+            $results['fact']=$result;echo $result."\n";
+        }catch(Throwable $e){$results['fact']='failed';fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");$failed=true;}
+        try{$results['notice']=uaNoticeCron();echo $results['notice']."\n";}catch(Throwable $e){$results['notice']='failed';fwrite(STDERR,"UniAtlas notice delivery failed; inspect settings and state.\n");$failed=true;}
+        try{$results['opportunity']=uaOpportunityCron();echo $results['opportunity']."\n";}catch(Throwable $e){$results['opportunity']='failed';fwrite(STDERR,"UniAtlas opportunity delivery failed; inspect state.\n");$failed=true;}
+        try{uaSchedulerReceipt($privateRoot,$results,new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')));}catch(Throwable $e){fwrite(STDERR,"Scheduler receipt failed\n");$failed=true;}
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
     exit($failed?1:0);
 }
 
@@ -533,10 +577,18 @@ try{
         if(!is_string($text)||!isset($m['chat']['id']))exit;
         $private=($m['chat']['type']??'')==='private';$chat=(int)$m['chat']['id'];
         $preferred=lang(explode('-',$m['from']['language_code']??'tr')[0]);
+        if(preg_match('/^\/uastatus(?:@\w+)?\s*$/D',$text)){
+            // Only an administrator in the already authorized test group/topic may see status.
+            if(!$private&&uaFactAdmin($m)){
+                $c=uaFactConfig();
+                if($c&&$c['chat_id']===$chat&&$c['thread_id']===uaFactThread($m))uaFactDiagnostic($m,uaSchedulerStatus($privateRoot,new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'))));
+            }
+            exit;
+        }
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uadynamicpreview(?:@\w+)?(?:\s+(tr|en|fa|ar))?(?:\s+(modern|classic))?\s*$/D',$text,$preview)){
             $l=$preview[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.48: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.49: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');$meta['font_style']=$preview[2]??'modern';$path=uaCoverRender($meta);
             if($path===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: FAILED']);exit;}
             try{
@@ -544,16 +596,16 @@ try{
                 if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: invalid']);exit;}
                 $payload=uaFactPayload($x,$l,$chat);$payload['photo']=new CURLFile($path,'image/jpeg','uniatlas-dynamic.jpg');$payload['caption']=$payload['text'];unset($payload['text'],$payload['link_preview_options']);
                 telegram('sendPhoto',$payload);
-                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.48 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
+                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.49 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
             }finally{if(is_file($path))@unlink($path);}
             exit;
         }
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.48: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.49: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.48 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.49 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
