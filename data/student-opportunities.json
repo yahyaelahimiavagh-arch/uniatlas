@@ -466,5 +466,195 @@
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
     "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "mit-open-courseware",
+    "category": "courses",
+    "audience": "all",
+    "source": "MIT OpenCourseWare",
+    "url": "https://ocw.mit.edu/pages/get-started/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "MIT ders notları ve açık eğitim materyallerini ücretsiz incele; üniversiteye kayıt veya diploma sağlamaz.",
+      "en": "Explore free MIT course materials and notes; this is not enrollment or a degree.",
+      "fa": "به منابع آموزشی و جزوه‌های رایگان MIT دسترسی پیدا کن؛ این استفاده به معنی ثبت‌نام دانشگاهی یا دریافت مدرک نیست.",
+      "ar": "استكشف مواد MIT الدراسية المجانية؛ لا يعني ذلك التسجيل الجامعي أو الحصول على شهادة جامعية.",
+      "ru": "Изучайте бесплатные материалы курсов MIT; это не зачисление в университет и не получение диплома."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "openlearn-free-courses",
+    "category": "courses",
+    "audience": "all",
+    "source": "The Open University · OpenLearn",
+    "url": "https://www.open.edu/openlearn/free-courses/full-catalogue",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "OpenLearn'in ücretsiz kısa kurslarını keşfet; kursun kendi koşullarını ve varsa tamamlanma belgesini kontrol et.",
+      "en": "Explore free OpenLearn short courses; check each course's requirements and any completion recognition.",
+      "fa": "دوره‌های کوتاه رایگان OpenLearn را بررسی کن؛ شرایط هر دوره و گواهی احتمالی پایان آن را ببین.",
+      "ar": "استكشف دورات OpenLearn القصيرة المجانية وتحقق من شروط كل دورة وإثبات إكمالها إن وجد.",
+      "ru": "Изучите бесплатные короткие курсы OpenLearn; уточните условия курса и возможное подтверждение его прохождения."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "microsoft-learn-training",
+    "category": "courses",
+    "audience": "all",
+    "source": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/training/support/faq",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Microsoft Learn'in ücretsiz eğitimleriyle teknoloji becerilerini geliştir; sertifika sınavlarını ayrı değerlendir.",
+      "en": "Build technical skills with free Microsoft Learn training; certification exams are separate.",
+      "fa": "با آموزش رایگان Microsoft Learn مهارت‌های فناوری را تقویت کن؛ آزمون‌های گواهینامه را جداگانه بررسی کن.",
+      "ar": "طوّر مهاراتك التقنية بتدريب Microsoft Learn المجاني؛ امتحانات الشهادات منفصلة.",
+      "ru": "Развивайте технические навыки на бесплатных курсах Microsoft Learn; сертификационные экзамены рассматриваются отдельно."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "ibm-skillsbuild-students",
+    "category": "courses",
+    "audience": "all",
+    "source": "IBM SkillsBuild",
+    "url": "https://skillsbuild.org/tr/university/students",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "IBM SkillsBuild'in üniversite öğrencilerine yönelik ücretsiz teknoloji ve kariyer eğitimlerini incele; kayıt ve rozet koşullarını kursa göre doğrula.",
+      "en": "Explore IBM SkillsBuild's free technology and career training for university students; check registration and badge conditions for each course.",
+      "fa": "دوره‌های رایگان فناوری و مهارت شغلی IBM SkillsBuild ویژه دانشجویان را بررسی کن؛ شرایط ثبت‌نام و نشان آموزشی هر دوره را ببین.",
+      "ar": "استكشف تدريب IBM SkillsBuild المجاني في التقنية والمهارات المهنية للطلاب الجامعيين؛ تحقق من شروط التسجيل والشارات لكل دورة.",
+      "ru": "Изучите бесплатное обучение технологиям и карьерным навыкам IBM SkillsBuild для студентов вузов; уточните условия регистрации и получения значков."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "android-compose-learning",
+    "category": "courses",
+    "audience": "all",
+    "source": "Android Developers",
+    "url": "https://developer.android.com/courses/android-basics-compose/course",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Android Basics with Compose ile Kotlin ve Android uygulama geliştirme konularını kendi hızında öğren.",
+      "en": "Learn Kotlin and Android app development at your own pace with Android Basics with Compose.",
+      "fa": "با Android Basics with Compose، کاتلین و توسعه برنامه اندروید را با سرعت دلخواه خود یاد بگیر.",
+      "ar": "تعلّم Kotlin وتطوير تطبيقات Android وفق سرعتك مع Android Basics with Compose.",
+      "ru": "Изучайте Kotlin и разработку Android-приложений в своём темпе с Android Basics with Compose."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "khan-academy-learning",
+    "category": "courses",
+    "audience": "all",
+    "source": "Khan Academy",
+    "url": "https://support.khanacademy.org/hc/tr/articles/202260114-Does-it-cost-money-to-use-Khan-Academy",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Khan Academy'nin ücretsiz ders ve alıştırmalarından matematik ve diğer temel konuları pekiştirmek için yararlan.",
+      "en": "Use Khan Academy's free lessons and practice to strengthen mathematics and other foundational subjects.",
+      "fa": "از درس‌ها و تمرین‌های رایگان Khan Academy برای تقویت ریاضی و دیگر مباحث پایه استفاده کن.",
+      "ar": "استفد من دروس وتمارين Khan Academy المجانية لتعزيز الرياضيات والمواد الأساسية الأخرى.",
+      "ru": "Используйте бесплатные уроки и упражнения Khan Academy для укрепления знаний по математике и другим базовым предметам."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "doaj-open-journals",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Directory of Open Access Journals",
+    "url": "https://doaj.org/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Akademik araştırmaların için DOAJ'da açık erişimli dergi ve makaleleri ara; her çalışmanın kalitesini ayrıca değerlendir.",
+      "en": "Search DOAJ for open-access journals and articles; evaluate each study's quality independently.",
+      "fa": "برای تحقیقات دانشگاهی، مجلات و مقالات دسترسی آزاد را در DOAJ جستجو کن؛ کیفیت هر پژوهش را جداگانه ارزیابی کن.",
+      "ar": "ابحث في DOAJ عن المجلات والمقالات المفتوحة الوصول؛ قيّم جودة كل دراسة بشكل مستقل.",
+      "ru": "Ищите журналы и статьи открытого доступа в DOAJ; отдельно оценивайте качество каждого исследования."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "inkscape-vector-design",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Inkscape",
+    "url": "https://inkscape.org/about/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Ücretsiz ve açık kaynak Inkscape ile vektör çizimleri, diyagramlar ve sunum grafikleri hazırla.",
+      "en": "Create vector drawings, diagrams and presentation graphics with free, open-source Inkscape.",
+      "fa": "با Inkscape رایگان و متن‌باز، طرح‌های برداری، نمودارها و گرافیک ارائه آماده کن.",
+      "ar": "أنشئ رسومات متجهية ومخططات ورسومات للعروض باستخدام Inkscape المجاني مفتوح المصدر.",
+      "ru": "Создавайте векторные рисунки, схемы и графику для презентаций в бесплатном Inkscape с открытым кодом."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "zotero-research",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Zotero",
+    "url": "https://www.zotero.org/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Zotero'nun ücretsiz temel uygulamasıyla kaynakçanı düzenle ve atıf oluştur; ek dosya depolama koşullarını kontrol et.",
+      "en": "Organize references and generate citations with Zotero's free core application; check additional file storage terms.",
+      "fa": "با برنامه پایه رایگان Zotero منابع پژوهش و ارجاع‌ها را مدیریت کن؛ شرایط فضای ذخیره‌سازی اضافی را بررسی کن.",
+      "ar": "نظّم مراجعك وأنشئ الاستشهادات باستخدام تطبيق Zotero الأساسي المجاني؛ تحقق من شروط تخزين الملفات الإضافي.",
+      "ru": "Управляйте источниками и оформляйте ссылки в бесплатном основном приложении Zotero; уточните условия дополнительного хранения файлов."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "libreoffice-productivity",
+    "category": "benefits",
+    "audience": "all",
+    "source": "LibreOffice",
+    "url": "https://www.libreoffice.org/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Ücretsiz ve açık kaynak LibreOffice ile ödev, tablo ve sunum hazırla; teslim öncesinde dosya biçimi uyumluluğunu kontrol et.",
+      "en": "Prepare assignments, spreadsheets and presentations with free, open-source LibreOffice; check file-format compatibility before submission.",
+      "fa": "با LibreOffice رایگان و متن‌باز تکالیف، جدول‌ها و ارائه‌ها را آماده کن؛ پیش از تحویل، سازگاری قالب فایل را بررسی کن.",
+      "ar": "أعد الواجبات والجداول والعروض باستخدام LibreOffice المجاني مفتوح المصدر؛ تحقق من توافق تنسيق الملفات قبل التسليم.",
+      "ru": "Готовьте задания, таблицы и презентации в бесплатном LibreOffice с открытым кодом; перед сдачей проверьте совместимость форматов."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   }
 ]

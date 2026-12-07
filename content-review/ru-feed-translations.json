@@ -576,6 +576,56 @@
       "text": "Изучите бесплатное цифровое научно-популярное издание TÜBİTAK Bilim Genç. Используйте его для знакомства с научными темами, а для учебных работ обращайтесь к первичным источникам.",
       "source": "https://bilimgenc.tubitak.gov.tr/bilim-genc-hakkinda",
       "source_text": "Explore TÜBİTAK's free digital popular science publication Bilim Genç. Use it to discover scientific topics, and consult primary sources for academic assignments."
+    },
+    "mit-open-courseware": {
+      "text": "Изучайте бесплатные материалы курсов MIT; это не зачисление в университет и не получение диплома.",
+      "source": "https://ocw.mit.edu/pages/get-started/",
+      "source_text": "Explore free MIT course materials and notes; this is not enrollment or a degree."
+    },
+    "openlearn-free-courses": {
+      "text": "Изучите бесплатные короткие курсы OpenLearn; уточните условия курса и возможное подтверждение его прохождения.",
+      "source": "https://www.open.edu/openlearn/free-courses/full-catalogue",
+      "source_text": "Explore free OpenLearn short courses; check each course's requirements and any completion recognition."
+    },
+    "microsoft-learn-training": {
+      "text": "Развивайте технические навыки на бесплатных курсах Microsoft Learn; сертификационные экзамены рассматриваются отдельно.",
+      "source": "https://learn.microsoft.com/en-us/training/support/faq",
+      "source_text": "Build technical skills with free Microsoft Learn training; certification exams are separate."
+    },
+    "ibm-skillsbuild-students": {
+      "text": "Изучите бесплатное обучение технологиям и карьерным навыкам IBM SkillsBuild для студентов вузов; уточните условия регистрации и получения значков.",
+      "source": "https://skillsbuild.org/tr/university/students",
+      "source_text": "Explore IBM SkillsBuild's free technology and career training for university students; check registration and badge conditions for each course."
+    },
+    "android-compose-learning": {
+      "text": "Изучайте Kotlin и разработку Android-приложений в своём темпе с Android Basics with Compose.",
+      "source": "https://developer.android.com/courses/android-basics-compose/course",
+      "source_text": "Learn Kotlin and Android app development at your own pace with Android Basics with Compose."
+    },
+    "khan-academy-learning": {
+      "text": "Используйте бесплатные уроки и упражнения Khan Academy для укрепления знаний по математике и другим базовым предметам.",
+      "source": "https://support.khanacademy.org/hc/tr/articles/202260114-Does-it-cost-money-to-use-Khan-Academy",
+      "source_text": "Use Khan Academy's free lessons and practice to strengthen mathematics and other foundational subjects."
+    },
+    "doaj-open-journals": {
+      "text": "Ищите журналы и статьи открытого доступа в DOAJ; отдельно оценивайте качество каждого исследования.",
+      "source": "https://doaj.org/",
+      "source_text": "Search DOAJ for open-access journals and articles; evaluate each study's quality independently."
+    },
+    "inkscape-vector-design": {
+      "text": "Создавайте векторные рисунки, схемы и графику для презентаций в бесплатном Inkscape с открытым кодом.",
+      "source": "https://inkscape.org/about/",
+      "source_text": "Create vector drawings, diagrams and presentation graphics with free, open-source Inkscape."
+    },
+    "zotero-research": {
+      "text": "Управляйте источниками и оформляйте ссылки в бесплатном основном приложении Zotero; уточните условия дополнительного хранения файлов.",
+      "source": "https://www.zotero.org/",
+      "source_text": "Organize references and generate citations with Zotero's free core application; check additional file storage terms."
+    },
+    "libreoffice-productivity": {
+      "text": "Готовьте задания, таблицы и презентации в бесплатном LibreOffice с открытым кодом; перед сдачей проверьте совместимость форматов.",
+      "source": "https://www.libreoffice.org/",
+      "source_text": "Prepare assignments, spreadsheets and presentations with free, open-source LibreOffice; check file-format compatibility before submission."
     }
   },
   "notices": {
