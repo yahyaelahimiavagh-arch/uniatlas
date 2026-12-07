@@ -44,7 +44,11 @@ try:
         # Verify date-dependent publication without forcing expired material to appear.
         today=datetime.now(ZoneInfo('Europe/Istanbul')).date().isoformat()
         if '2026-12-07'<=today<='2027-01-05':
-            assert len(articles['items'])==40,(lang,len(articles['items']))
+            assert len(articles['items'])==50 and articles['has_more'],(lang,len(articles['items']))
+            second=obj('/api/v1/articles.php?lang='+lang+'&page=2')
+            assert len(second['items'])==10 and not second['has_more'],(lang,len(second['items']))
+            assert len({x['slug'] for x in articles['items']+second['items']})==60
+            articles['items']+=second['items']
         for row in articles['items']:
             assert row['title'] and row['summary'] and 'body' not in row
         if articles['items']:

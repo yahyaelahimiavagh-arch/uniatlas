@@ -9,6 +9,7 @@ $tmp=tempnam(sys_get_temp_dir(),'ua-opp-');
 try{
     file_put_contents($tmp,"<?php\n".substr($src,$start,$end-$start));require $tmp;
     $items=json_decode(file_get_contents(__DIR__.'/../data/student-opportunities.json'),true,512,JSON_THROW_ON_ERROR);
+    expect(count($items)===60,'60 opportunities');
     $day='2026-12-06';
     foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose($items,$locale,'all',$day,true)!==null,'valid '.$locale);
     expect(uaFactChoose([$items[1]],'fa','all',$day,true)['id']==='github-education','approved provider URL');
@@ -16,6 +17,7 @@ try{
     expect(uaFactChoose(array_slice($items,0,5),'fa','all','2026-12-21',true)===null,'original opportunities review expiry');
     expect(uaFactChoose($items,'fa','all','2027-01-06',true)===null,'expanded opportunities review expiry');
     foreach(array_slice($items,11) as $x)foreach(['fa','tr','en','ar'] as $l)expect(uaFactChoose([$x],$l,'all','2026-12-07',true)!==null,'new opportunity '.$x['id'].' '.$l);
+    foreach(array_slice($items,18) as $x){foreach(['tr','en','fa','ar','ru'] as $l)expect(uaFactChoose([$x],$l,'all','2026-12-07',true)!==null,'reviewed external opportunity '.$x['id'].' '.$l);if(!uaFactUrl($x['url']))expect(uaFactChoose([$x],'fa','all','2026-12-07')===null,'external source never added to facts');}
     $invalid=$items[1];$invalid['url']='https://github.com/unknown';
     expect(uaFactChoose([$invalid],'fa','all',$day,true)===null,'unknown provider rejected');
     $local=$items[0];$local['audience']='local';

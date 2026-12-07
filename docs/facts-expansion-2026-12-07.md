@@ -1,0 +1,50 @@
+# Alpha.66 · fact bank expansion · 2026-12-07
+
+46 additional official-service facts; 90 total, five locales. Public landing pages checked, no signed-in actions or eligibility tested. Existing review dates preserved; new cutoff 2027-02-05 is editorial, not an application deadline. No new opportunity records. Russian translation review by AI, not independent review. Direct sources:
+
+- gsb-wifi-password: https://www.turkiye.gov.tr/genclik-ve-spor-gsb-wifi-sifre-islemleri
+- gsb-international-dorm-apply: https://www.turkiye.gov.tr/genclik-ve-spor-uluslararasi-ogrenciler-icin-yurt-basvurusu
+- gsb-international-dorm-result: https://www.turkiye.gov.tr/gsb-uluslararasi-ogrenciler-icin-yurt-basvuru-sonucu-sorgulama
+- gsb-dorm-apply: https://www.turkiye.gov.tr/gsb-yurt-basvurusu
+- gsb-dorm-registration: https://www.turkiye.gov.tr/kyk-yurt-kayit-islemleri
+- gsb-dorm-certificate: https://www.turkiye.gov.tr/genclik-ve-spor-yurtta-barinma-belgesi-sorgulama
+- gsb-scholarship-apply: https://www.turkiye.gov.tr/kyk-krediburs-basvurusu
+- gsb-scholarship-result: https://www.turkiye.gov.tr/genclik-ve-spor-burs-ogrenim-kredisi-basvuru-sonucu-sorgulama
+- gsb-scholarship-undertaking: https://www.turkiye.gov.tr/kyk-burs-kredi-onay-islemleri
+- gsb-scholarship-certificate: https://www.turkiye.gov.tr/genclik-ve-spor-kredi-burs-durum-belgesi-sorgulama
+- gsb-scholarship-cancel: https://www.turkiye.gov.tr/kyk-kredi-burs-iptal-basvurusu
+- gsb-loan-deferral: https://www.turkiye.gov.tr/kyk-geri-odeme-erteleme-basvuru
+- yok-online-enrollment: https://www.turkiye.gov.tr/yok-universite-ekayit
+- yok-equivalence-status: https://www.turkiye.gov.tr/yok-denklik-basvurusu-sorgulama
+- yok-school-recognition: https://www.turkiye.gov.tr/yok-okul-tanima-belgesi-sorgulama
+- yok-equivalence-application: https://www.turkiye.gov.tr/yok-denklik-basvurusu
+- yok-enrollment-certificate: https://www.turkiye.gov.tr/yuksekogretim-kurulu-universite-e-kayit-belge-sorgulama
+- yok-equivalence-certificate: https://www.turkiye.gov.tr/yuksekogretim-denklik-belgesi-sorgulama
+- yok-thesis-entry: https://www.turkiye.gov.tr/yok-lisansustu-ogrencilerinin-tez-veri-girisi-4593
+- btk-subscription-cancel: https://www.turkiye.gov.tr/btk-abonelik-fesih-basvurusu
+- btk-subscription-transfer: https://www.turkiye.gov.tr/btk-abonelik-nakil-basvurusu
+- btk-number-porting: https://www.turkiye.gov.tr/btk-numara-tasima
+- btk-tariff-compare: https://www.turkiye.gov.tr/btk-tarife-karsilastirma
+- btk-foreigner-registration: https://www.turkiye.gov.tr/btk-yabancilar-icin-e-kayit-basvurusu-onay-islemleri
+- btk-telecom-balances: https://www.turkiye.gov.tr/btk-mobil-sabit-internet-kablo-tv-uydu-isletmecilerinden-borc-ve-alacak-sorgulama
+- btk-imei-number-match: https://www.turkiye.gov.tr/btk-imei-cep-eslestirme
+- btk-device-registration-right: https://www.turkiye.gov.tr/btk-imei-kayit-hakki-sorgulama
+- btk-lost-device-status: https://www.turkiye.gov.tr/btk-kayip-calinti-ihbar-sorgulama-iptal
+- btk-telecom-complaints: https://www.turkiye.gov.tr/btk-tuketici-sikayet-bildirim-sistemi-4764
+- ptt-nearest-office: https://turkiye.gov.tr/en-yakin-ptt
+- ptt-parcel-tracking: https://turkiye.gov.tr/ptt-gonderi-takip
+- ptt-postcode: https://turkiye.gov.tr/ptt-posta-kodu-sorgulama
+- ptt-complaints: https://turkiye.gov.tr/ptt-talep-oneri-sikayet-basvurusu-ve-takibi
+- health-doctor-directory: https://turkiye.gov.tr/saglik-bakanligi-doktor-bilgi-bankasi
+- health-duty-pharmacy: https://turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama
+- health-family-doctor-change: https://turkiye.gov.tr/saglik-aile-hekimi-degistirme
+- health-medication-reports: https://turkiye.gov.tr/saglik-e-imzali-ilac-kullanim-raporlari-sorgulama
+- health-single-doctor-report: https://turkiye.gov.tr/saglik-e-imzali-durum-bildirir-tek-hekim-saglik-raporlari-sorgulama
+- health-athlete-report: https://turkiye.gov.tr/saglik-e-imzali-sporcu-raporlari-sorgulama
+- health-travel-vaccination: https://turkiye.gov.tr/saglik-seyahat-sagligi-asilama-durumu-sorgulama
+- iskur-occupation-dictionary: https://www.turkiye.gov.tr/turk-meslek-sozlugu
+- iskur-job-application-status: https://www.turkiye.gov.tr/is-basvuru-sonucu-sorgulama
+- iskur-registration-certificate: https://www.turkiye.gov.tr/iskur-kayit-belgesi
+- nvi-address-number: https://turkiye.gov.tr/nvi-adres-bilgilerim
+- nvi-address-history: https://turkiye.gov.tr/nvi-tarihceli-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama
+- nvi-household-certificate: https://turkiye.gov.tr/nvi-ayni-hanede-ikamet-eden-kisi-belgesi-sorgulama

@@ -248,6 +248,236 @@
       "text": "При отключении воды проверьте официальный сервис İSKİ об авариях и ремонтных работах. Используйте последнее обновление: продолжительность отключения может меняться.",
       "source": "https://www.turkiye.gov.tr/istanbul-su-ve-kanalizasyon-idaresi-ariza-bakim-bilgisi-sorgulama",
       "source_text": "During a water interruption, check İSKİ's official fault and maintenance information service. Use the latest update because outage duration can change."
+    },
+    "gsb-wifi-password": {
+      "text": "Для управления паролем Wi-Fi в общежитии GSB проверьте официальный сервис e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/genclik-ve-spor-gsb-wifi-sifre-islemleri",
+      "source_text": "For GSB dorm Wi-Fi password management, check the official e-Devlet service."
+    },
+    "gsb-international-dorm-apply": {
+      "text": "У GSB есть отдельный сервис подачи заявки на общежитие для иностранных студентов; уточните сроки.",
+      "source": "https://www.turkiye.gov.tr/genclik-ve-spor-uluslararasi-ogrenciler-icin-yurt-basvurusu",
+      "source_text": "GSB has a separate dorm application service for international students; confirm the application period separately."
+    },
+    "gsb-international-dorm-result": {
+      "text": "Проверьте результат заявки иностранного студента на общежитие через отдельный сервис GSB.",
+      "source": "https://www.turkiye.gov.tr/gsb-uluslararasi-ogrenciler-icin-yurt-basvuru-sonucu-sorgulama",
+      "source_text": "Check international student dorm application results through GSB's dedicated service."
+    },
+    "gsb-dorm-apply": {
+      "text": "В e-Devlet есть сервис подачи заявки на общежитие GSB; не считайте, что приём открыт.",
+      "source": "https://www.turkiye.gov.tr/gsb-yurt-basvurusu",
+      "source_text": "There is an e-Devlet GSB dorm application service; do not assume applications are open."
+    },
+    "gsb-dorm-registration": {
+      "text": "Если вам предоставлено место в общежитии, проверьте сервис регистрации и её сроки.",
+      "source": "https://www.turkiye.gov.tr/kyk-yurt-kayit-islemleri",
+      "source_text": "If assigned a dorm place, check the official registration service and deadline."
+    },
+    "gsb-dorm-certificate": {
+      "text": "Проверьте справку о проживании в общежитии через e-Devlet; уточните её приём у запрашивающей организации.",
+      "source": "https://www.turkiye.gov.tr/genclik-ve-spor-yurtta-barinma-belgesi-sorgulama",
+      "source_text": "Check the dorm accommodation certificate through e-Devlet; confirm acceptance with the requesting institution."
+    },
+    "gsb-scholarship-apply": {
+      "text": "Проверьте сервис подачи заявки на стипендию и учебный кредит в e-Devlet; отдельно уточните условия и сроки.",
+      "source": "https://www.turkiye.gov.tr/kyk-krediburs-basvurusu",
+      "source_text": "Check the scholarship and student loan application service on e-Devlet; confirm eligibility and dates separately."
+    },
+    "gsb-scholarship-result": {
+      "text": "Проверьте результат заявки на стипендию или учебный кредит через официальный сервис GSB.",
+      "source": "https://www.turkiye.gov.tr/genclik-ve-spor-burs-ogrenim-kredisi-basvuru-sonucu-sorgulama",
+      "source_text": "Check your scholarship or student loan application result through GSB's official service."
+    },
+    "gsb-scholarship-undertaking": {
+      "text": "Перед подтверждением обязательства по стипендии или кредиту прочитайте условия и возможные требования возврата.",
+      "source": "https://www.turkiye.gov.tr/kyk-burs-kredi-onay-islemleri",
+      "source_text": "Before confirming a scholarship or loan undertaking, read all terms and any repayment obligations."
+    },
+    "gsb-scholarship-certificate": {
+      "text": "Проверьте справку о статусе кредита или стипендии через сервис GSB в e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/genclik-ve-spor-kredi-burs-durum-belgesi-sorgulama",
+      "source_text": "Check your loan or scholarship status certificate via GSB's e-Devlet service."
+    },
+    "gsb-scholarship-cancel": {
+      "text": "Есть официальный сервис отмены стипендии или кредита; заранее уточните последствия в GSB.",
+      "source": "https://www.turkiye.gov.tr/kyk-kredi-burs-iptal-basvurusu",
+      "source_text": "An official cancellation service exists for scholarships and loans; ask GSB about consequences first."
+    },
+    "gsb-loan-deferral": {
+      "text": "Изучите официальный сервис заявления об отсрочке выплаты учебного кредита; отсрочка не автоматическая.",
+      "source": "https://www.turkiye.gov.tr/kyk-geri-odeme-erteleme-basvuru",
+      "source_text": "Explore the official student loan repayment deferral service; deferral is not automatic."
+    },
+    "yok-online-enrollment": {
+      "text": "Проверьте сервис онлайн-зачисления в университет; уточните право на его использование в вузе.",
+      "source": "https://www.turkiye.gov.tr/yok-universite-ekayit",
+      "source_text": "Check the university online enrollment service; verify eligibility with your university."
+    },
+    "yok-equivalence-status": {
+      "text": "Отслеживайте заявку на признание эквивалентности диплома через сервис YÖK в e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/yok-denklik-basvurusu-sorgulama",
+      "source_text": "Track your diploma equivalence application through YÖK's e-Devlet service."
+    },
+    "yok-school-recognition": {
+      "text": "Проверьте сервис признания иностранного учебного заведения YÖK; признание вуза и эквивалентность диплома — разные процедуры.",
+      "source": "https://www.turkiye.gov.tr/yok-okul-tanima-belgesi-sorgulama",
+      "source_text": "Check YÖK's foreign institution recognition service; institutional recognition and diploma equivalence are distinct."
+    },
+    "yok-equivalence-application": {
+      "text": "Проверьте официальный сервис предварительной заявки на эквивалентность иностранного диплома и актуальные требования к документам.",
+      "source": "https://www.turkiye.gov.tr/yok-denklik-basvurusu",
+      "source_text": "Check the official preliminary application for foreign diploma equivalence and current document requirements."
+    },
+    "yok-enrollment-certificate": {
+      "text": "Проверьте справку об электронном зачислении в университет через YÖK.",
+      "source": "https://www.turkiye.gov.tr/yuksekogretim-kurulu-universite-e-kayit-belge-sorgulama",
+      "source_text": "Check your university electronic enrollment certificate through YÖK."
+    },
+    "yok-equivalence-certificate": {
+      "text": "Проверьте документ о статусе эквивалентности через YÖK и уточните его назначение.",
+      "source": "https://www.turkiye.gov.tr/yuksekogretim-denklik-belgesi-sorgulama",
+      "source_text": "Check the equivalence status document through YÖK and review its scope."
+    },
+    "yok-thesis-entry": {
+      "text": "Для аспирантов и магистрантов есть сервис ввода данных диссертации; уточните порядок в своём институте.",
+      "source": "https://www.turkiye.gov.tr/yok-lisansustu-ogrencilerinin-tez-veri-girisi-4593",
+      "source_text": "There is a thesis data entry service for postgraduate students; confirm procedures with your institute."
+    },
+    "btk-subscription-cancel": {
+      "text": "Перед расторжением договора связи проверьте сервис BTK и предусмотренные договором платежи.",
+      "source": "https://www.turkiye.gov.tr/btk-abonelik-fesih-basvurusu",
+      "source_text": "Before cancelling a telecom subscription, check BTK's official service and contractual fees."
+    },
+    "btk-subscription-transfer": {
+      "text": "При переезде проверьте сервис переноса абонентского договора BTK и инфраструктуру по новому адресу.",
+      "source": "https://www.turkiye.gov.tr/btk-abonelik-nakil-basvurusu",
+      "source_text": "When moving, check BTK's subscription relocation service and confirm infrastructure at the new address."
+    },
+    "btk-number-porting": {
+      "text": "Проверьте статус переноса номера через официальный сервис BTK.",
+      "source": "https://www.turkiye.gov.tr/btk-numara-tasima",
+      "source_text": "Check number portability status through BTK's official inquiry service."
+    },
+    "btk-tariff-compare": {
+      "text": "Перед выбором тарифа телефона или интернета проверьте сервис сравнения тарифов BTK.",
+      "source": "https://www.turkiye.gov.tr/btk-tarife-karsilastirma",
+      "source_text": "Before selecting a phone or internet plan, check BTK's tariff comparison service."
+    },
+    "btk-foreigner-registration": {
+      "text": "У BTK есть сервис подтверждения электронной регистрации для иностранцев; уточните применимость у оператора.",
+      "source": "https://www.turkiye.gov.tr/btk-yabancilar-icin-e-kayit-basvurusu-onay-islemleri",
+      "source_text": "BTK offers an e-registration confirmation service for foreigners; verify applicability with your operator."
+    },
+    "btk-telecom-balances": {
+      "text": "Проверьте задолженности и причитающиеся суммы у операторов связи через официальный сервис BTK.",
+      "source": "https://www.turkiye.gov.tr/btk-mobil-sabit-internet-kablo-tv-uydu-isletmecilerinden-borc-ve-alacak-sorgulama",
+      "source_text": "Check telecom debts and credits through BTK's official service."
+    },
+    "btk-imei-number-match": {
+      "text": "Используйте официальный сервис BTK для сопоставления IMEI и номера телефона; не раскрывайте личные данные.",
+      "source": "https://www.turkiye.gov.tr/btk-imei-cep-eslestirme",
+      "source_text": "Use BTK's official IMEI and phone number matching service; do not share personal information."
+    },
+    "btk-device-registration-right": {
+      "text": "Прежде чем ввозить телефон из-за границы, проверьте право регистрации устройства через BTK.",
+      "source": "https://www.turkiye.gov.tr/btk-imei-kayit-hakki-sorgulama",
+      "source_text": "Before bringing a phone from abroad, check your device registration entitlement with BTK."
+    },
+    "btk-lost-device-status": {
+      "text": "Проверьте статус заявления о потерянном или украденном устройстве через BTK.",
+      "source": "https://www.turkiye.gov.tr/btk-kayip-calinti-ihbar-sorgulama-iptal",
+      "source_text": "Check the status of a lost or stolen device report through BTK."
+    },
+    "btk-telecom-complaints": {
+      "text": "По жалобам на услуги связи проверьте официальный сервис обращений BTK.",
+      "source": "https://www.turkiye.gov.tr/btk-tuketici-sikayet-bildirim-sistemi-4764",
+      "source_text": "For telecom service complaints, check BTK's official complaint reporting system."
+    },
+    "ptt-nearest-office": {
+      "text": "Найдите ближайшее отделение PTT через официальный сервис; отдельно уточните часы работы.",
+      "source": "https://turkiye.gov.tr/en-yakin-ptt",
+      "source_text": "Find a nearby PTT branch through the official locator; check its opening hours separately."
+    },
+    "ptt-parcel-tracking": {
+      "text": "Отслеживайте зарегистрированное отправление PTT на официальной странице; остерегайтесь подозрительных SMS-ссылок.",
+      "source": "https://turkiye.gov.tr/ptt-gonderi-takip",
+      "source_text": "Track your registered PTT shipment through the official page; beware of suspicious SMS links."
+    },
+    "ptt-postcode": {
+      "text": "Проверьте почтовый индекс вашего адреса через официальный сервис PTT.",
+      "source": "https://turkiye.gov.tr/ptt-posta-kodu-sorgulama",
+      "source_text": "Check your address's postal code through PTT's official service."
+    },
+    "ptt-complaints": {
+      "text": "Подайте и отслеживайте обращение или жалобу на услуги PTT через официальный сервис.",
+      "source": "https://turkiye.gov.tr/ptt-talep-oneri-sikayet-basvurusu-ve-takibi",
+      "source_text": "Use PTT's official request and complaint service to submit and track an issue."
+    },
+    "health-doctor-directory": {
+      "text": "Проверьте официальный справочник врачей Министерства здравоохранения.",
+      "source": "https://turkiye.gov.tr/saglik-bakanligi-doktor-bilgi-bankasi",
+      "source_text": "Check the Ministry of Health's official doctor information service."
+    },
+    "health-duty-pharmacy": {
+      "text": "Найдите дежурную аптеку через официальный сервис; уточните актуальность перед визитом.",
+      "source": "https://turkiye.gov.tr/saglik-titck-nobetci-eczane-sorgulama",
+      "source_text": "Find a duty pharmacy through the official inquiry service; confirm current availability before visiting."
+    },
+    "health-family-doctor-change": {
+      "text": "Изучите официальный сервис смены семейного врача; доступность и варианты зависят от вашей учётной записи.",
+      "source": "https://turkiye.gov.tr/saglik-aile-hekimi-degistirme",
+      "source_text": "Explore the official family doctor change service; eligibility and options depend on your account."
+    },
+    "health-medication-reports": {
+      "text": "Проверьте имеющиеся справки о применении лекарств через официальный сервис; лечение обсудите с врачом.",
+      "source": "https://turkiye.gov.tr/saglik-e-imzali-ilac-kullanim-raporlari-sorgulama",
+      "source_text": "Check existing medication-use reports through the official health service; discuss treatment with your doctor."
+    },
+    "health-single-doctor-report": {
+      "text": "Проверьте справку одного врача через официальный сервис и уточните требования запрашивающей организации.",
+      "source": "https://turkiye.gov.tr/saglik-e-imzali-durum-bildirir-tek-hekim-saglik-raporlari-sorgulama",
+      "source_text": "Check your single-physician health report through the official service; verify the requesting institution's requirements."
+    },
+    "health-athlete-report": {
+      "text": "Проверьте имеющуюся спортивную медицинскую справку в e-Devlet; отдельно уточните требования клуба.",
+      "source": "https://turkiye.gov.tr/saglik-e-imzali-sporcu-raporlari-sorgulama",
+      "source_text": "Check existing athlete health reports on e-Devlet; verify your sports club's requirements separately."
+    },
+    "health-travel-vaccination": {
+      "text": "Проверьте сведения о вакцинации для поездок через официальный сервис; требования уточните у медицинского специалиста.",
+      "source": "https://turkiye.gov.tr/saglik-seyahat-sagligi-asilama-durumu-sorgulama",
+      "source_text": "Check travel vaccination records through the official service; confirm travel requirements with a health professional."
+    },
+    "iskur-occupation-dictionary": {
+      "text": "При изучении названий профессий проверьте турецкий классификатор профессий İŞKUR.",
+      "source": "https://www.turkiye.gov.tr/turk-meslek-sozlugu",
+      "source_text": "When researching occupational titles, explore İŞKUR's Turkish occupational dictionary."
+    },
+    "iskur-job-application-status": {
+      "text": "Отслеживайте статус отклика на вакансию через официальный сервис İŞKUR.",
+      "source": "https://www.turkiye.gov.tr/is-basvuru-sonucu-sorgulama",
+      "source_text": "Track the status of your İŞKUR job application through the official inquiry service."
+    },
+    "iskur-registration-certificate": {
+      "text": "Проверьте сервис справки о регистрации İŞKUR; справка не заменяет разрешение на работу.",
+      "source": "https://www.turkiye.gov.tr/iskur-kayit-belgesi",
+      "source_text": "Check the İŞKUR registration certificate service; this certificate does not replace a work permit."
+    },
+    "nvi-address-number": {
+      "text": "Проверьте номер адреса через официальный сервис NVİ; запрос не изменяет адрес.",
+      "source": "https://turkiye.gov.tr/nvi-adres-bilgilerim",
+      "source_text": "Check your address number through NVİ's official service; this inquiry does not change your address."
+    },
+    "nvi-address-history": {
+      "text": "Проверьте справку с историей адресов через NVİ; уточните, какой документ требуется.",
+      "source": "https://turkiye.gov.tr/nvi-tarihceli-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama",
+      "source_text": "Check the historical address certificate through NVİ; confirm which document is required."
+    },
+    "nvi-household-certificate": {
+      "text": "Проверьте сервис справки о совместно проживающих лицах NVİ; передавайте персональные данные только уполномоченным получателям.",
+      "source": "https://turkiye.gov.tr/nvi-ayni-hanede-ikamet-eden-kisi-belgesi-sorgulama",
+      "source_text": "Check NVİ's household residents certificate service; share personal data only with authorized recipients."
     }
   },
   "opportunities": {
@@ -346,6 +576,216 @@
       "text": "Изучите бесплатное цифровое научно-популярное издание TÜBİTAK Bilim Genç. Используйте его для знакомства с научными темами, а для учебных работ обращайтесь к первичным источникам.",
       "source": "https://bilimgenc.tubitak.gov.tr/bilim-genc-hakkinda",
       "source_text": "Explore TÜBİTAK's free digital popular science publication Bilim Genç. Use it to discover scientific topics, and consult primary sources for academic assignments."
+    },
+    "mit-open-courseware": {
+      "text": "Изучайте бесплатные материалы курсов MIT; это не зачисление в университет и не получение диплома.",
+      "source": "https://ocw.mit.edu/pages/get-started/",
+      "source_text": "Explore free MIT course materials and notes; this is not enrollment or a degree."
+    },
+    "openlearn-free-courses": {
+      "text": "Изучите бесплатные короткие курсы OpenLearn; уточните условия курса и возможное подтверждение его прохождения.",
+      "source": "https://www.open.edu/openlearn/free-courses/full-catalogue",
+      "source_text": "Explore free OpenLearn short courses; check each course's requirements and any completion recognition."
+    },
+    "microsoft-learn-training": {
+      "text": "Развивайте технические навыки на бесплатных курсах Microsoft Learn; сертификационные экзамены рассматриваются отдельно.",
+      "source": "https://learn.microsoft.com/en-us/training/support/faq",
+      "source_text": "Build technical skills with free Microsoft Learn training; certification exams are separate."
+    },
+    "ibm-skillsbuild-students": {
+      "text": "Изучите бесплатное обучение технологиям и карьерным навыкам IBM SkillsBuild для студентов вузов; уточните условия регистрации и получения значков.",
+      "source": "https://skillsbuild.org/tr/university/students",
+      "source_text": "Explore IBM SkillsBuild's free technology and career training for university students; check registration and badge conditions for each course."
+    },
+    "android-compose-learning": {
+      "text": "Изучайте Kotlin и разработку Android-приложений в своём темпе с Android Basics with Compose.",
+      "source": "https://developer.android.com/courses/android-basics-compose/course",
+      "source_text": "Learn Kotlin and Android app development at your own pace with Android Basics with Compose."
+    },
+    "khan-academy-learning": {
+      "text": "Используйте бесплатные уроки и упражнения Khan Academy для укрепления знаний по математике и другим базовым предметам.",
+      "source": "https://support.khanacademy.org/hc/tr/articles/202260114-Does-it-cost-money-to-use-Khan-Academy",
+      "source_text": "Use Khan Academy's free lessons and practice to strengthen mathematics and other foundational subjects."
+    },
+    "doaj-open-journals": {
+      "text": "Ищите журналы и статьи открытого доступа в DOAJ; отдельно оценивайте качество каждого исследования.",
+      "source": "https://doaj.org/",
+      "source_text": "Search DOAJ for open-access journals and articles; evaluate each study's quality independently."
+    },
+    "inkscape-vector-design": {
+      "text": "Создавайте векторные рисунки, схемы и графику для презентаций в бесплатном Inkscape с открытым кодом.",
+      "source": "https://inkscape.org/about/",
+      "source_text": "Create vector drawings, diagrams and presentation graphics with free, open-source Inkscape."
+    },
+    "zotero-research": {
+      "text": "Управляйте источниками и оформляйте ссылки в бесплатном основном приложении Zotero; уточните условия дополнительного хранения файлов.",
+      "source": "https://www.zotero.org/",
+      "source_text": "Organize references and generate citations with Zotero's free core application; check additional file storage terms."
+    },
+    "libreoffice-productivity": {
+      "text": "Готовьте задания, таблицы и презентации в бесплатном LibreOffice с открытым кодом; перед сдачей проверьте совместимость форматов.",
+      "source": "https://www.libreoffice.org/",
+      "source_text": "Prepare assignments, spreadsheets and presentations with free, open-source LibreOffice; check file-format compatibility before submission."
+    },
+    "azure-students-credit": {
+      "text": "Студенты очной формы, соответствующие условиям, могут получить кредит Azure без банковской карты. Проверьте сумму, срок и лимиты; перед переходом на платный тариф оцените расходы.",
+      "source": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
+      "source_text": "Eligible full-time students can apply for Azure student credit without a credit card. Check current credit, duration and usage limits; review costs before moving to a paid plan."
+    },
+    "canva-campus-access": {
+      "text": "Студенты вузов могут пользоваться Canva Free; уточните наличие доступа к Canva Campus в университете. Школьная программа Canva Education не предоставляется студентам вузов автоматически.",
+      "source": "https://www.canva.com/education/students/",
+      "source_text": "University students can use Canva Free; ask whether your institution provides Canva Campus premium access. K–12 Canva Education is not automatically available to university students."
+    },
+    "notion-education-plan": {
+      "text": "Студенты вузов, соответствующие условиям, могут получить бесплатный образовательный тариф для пространства с одним участником. Уточните требования к почте и подтверждению статуса; не считайте ИИ включённым.",
+      "source": "https://www.notion.com/help/notion-for-education",
+      "source_text": "Eligible university students can request a free education plan for a one-member workspace. Check institutional email and verification requirements; do not assume AI is included."
+    },
+    "erasmus-study-mobility": {
+      "text": "Узнайте в отделе Erasmus своего университета об учебной мобильности. Отдельно проверьте участие вуза, критерии отбора, финансирование и местные сроки.",
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+      "source_text": "Ask your university's Erasmus office about study mobility. Institutional participation, selection criteria, grants and local deadlines must be checked separately."
+    },
+    "erasmus-traineeship-mobility": {
+      "text": "Изучите зарубежные стажировки Erasmus+ с международным отделом вуза. Отдельно уточните требования принимающей стороны, финансирование, отбор, визовые и трудовые условия.",
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/traineeships-abroad-for-students",
+      "source_text": "Explore Erasmus+ traineeships abroad with your university's international office. Confirm host requirements, funding, selection, visa and work rules separately."
+    },
+    "erasmus-mundus-masters": {
+      "text": "Изучите совместные магистерские программы Erasmus Mundus. Уточняйте поступление, стипендии и сроки на сайте каждой программы; финансирование не гарантировано.",
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+      "source_text": "Explore Erasmus Mundus joint master's programmes. Check admission, scholarship options and application dates on each programme's website; funding is not guaranteed."
+    },
+    "daad-scholarship-directory": {
+      "text": "Ищите стипендии в базе DAAD по стране, уровню образования и специальности. Уточняйте гражданство, проживание, сроки и финансирование у организатора.",
+      "source": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
+      "source_text": "Search the DAAD scholarship database by country, academic level and field. Confirm citizenship, residence, deadline and funding conditions with the provider."
+    },
+    "metu-open-courseware": {
+      "text": "Изучайте учебные материалы METU OpenCourseWare. Проверьте условия использования; доступ не означает зачисление в университет.",
+      "source": "https://ocw.metu.edu.tr/",
+      "source_text": "Explore course materials published through METU OpenCourseWare. Check usage terms; access is not university enrollment."
+    },
+    "ankara-open-courseware": {
+      "text": "ANKADEM предлагает открытые бесплатные учебные материалы, но не зачётные единицы или диплом. Проверьте лицензию и запрет коммерческого использования.",
+      "source": "https://acikders.ankara.edu.tr/",
+      "source_text": "ANKADEM offers free open learning materials, not course credit or a degree. Check the license and non-commercial-use restriction."
+    },
+    "blender-open-source": {
+      "text": "Используйте бесплатный Blender с открытым кодом для 3D-моделирования, анимации и визуализации. Проверьте требования к компьютеру.",
+      "source": "https://www.blender.org/about/",
+      "source_text": "Use free, open-source Blender for 3D modeling, animation and visualization projects. Check hardware requirements."
+    },
+    "qgis-spatial-analysis": {
+      "text": "Используйте QGIS с открытым кодом для анализа пространственных данных и создания карт. Отдельно проверяйте лицензии наборов данных.",
+      "source": "https://www2.qgis.org/en/site/about/",
+      "source_text": "Use open-source QGIS to analyze spatial data and build maps. Check dataset licenses separately."
+    },
+    "rstudio-open-source": {
+      "text": "Используйте открытую версию RStudio Desktop для статистики и анализа данных на R. Отличайте её от платных продуктов.",
+      "source": "https://docs.posit.co/ide/user/download.html",
+      "source_text": "Use the open-source RStudio Desktop edition for statistics and data analysis in R. Distinguish it from paid products."
+    },
+    "adobe-express-free": {
+      "text": "Создавайте дизайн и иллюстрации для презентаций в Adobe Express Free. Отдельно уточняйте премиум-шаблоны, лимиты ИИ и платные условия.",
+      "source": "https://helpx.adobe.com/in/express/web/adobe-express-subscription/free.html",
+      "source_text": "Create presentation visuals and designs with Adobe Express Free. Check premium templates, AI quotas and paid membership terms separately."
+    },
+    "harvard-cs50x": {
+      "text": "Используйте бесплатные открытые материалы вводного курса Harvard CS50x. Уточняйте требования прохождения и сертификата на сайте курса.",
+      "source": "https://cs50.harvard.edu/x/",
+      "source_text": "Use Harvard CS50x's free introductory computer science materials. Confirm completion and certificate requirements on the course website."
+    },
+    "freecodecamp-learning": {
+      "text": "Изучайте программирование и науку о данных бесплатно на freeCodeCamp. Проверьте проекты и задания для выбранного сертификата.",
+      "source": "https://www.freecodecamp.org/news/free-certificates",
+      "source_text": "Explore free programming and data science learning with freeCodeCamp. Check the projects and assessments required for your chosen certification."
+    },
+    "orcid-researcher-id": {
+      "text": "Создайте бесплатный идентификатор ORCID для различения научных работ. Проверьте настройки видимости профиля; идентификатор не является академической квалификацией.",
+      "source": "https://info.orcid.org/researchers/",
+      "source_text": "Create a free ORCID identifier to distinguish your research contributions. Review profile visibility settings; the identifier is not an academic qualification."
+    },
+    "openstax-textbooks": {
+      "text": "Изучайте бесплатные онлайн-учебники OpenStax для вузов. Проверьте соответствие программе и лицензию выбранной книги.",
+      "source": "https://openstax.org/higher-education",
+      "source_text": "Explore OpenStax's free online college textbooks. Check alignment with your syllabus and the chosen book's license."
+    },
+    "yok-courses-platform": {
+      "text": "Изучайте цифровые учебные материалы университетов на платформе YÖK Dersleri. Доступ не означает зачисление или получение зачётных единиц.",
+      "source": "https://yokdersleri.yok.gov.tr/",
+      "source_text": "Explore digital course materials shared by universities on YÖK Dersleri. Access does not imply enrollment or academic credit."
+    },
+    "yok-national-thesis-center": {
+      "text": "Ищите диссертации и магистерские работы Турции в Национальном центре. Скачивайте только разрешённые полные тексты, указывайте источники и соблюдайте ограничения.",
+      "source": "https://tez.yok.gov.tr/UlusalTezMerkezi/",
+      "source_text": "Search Turkish postgraduate theses at the National Thesis Center. Download only authorized full texts, cite sources and respect access restrictions."
+    },
+    "dergipark-academic-search": {
+      "text": "Ищите научные журналы и статьи через DergiPark. Отдельно оценивайте рецензирование, качество публикации и лицензию.",
+      "source": "https://dergipark.org.tr/tr/",
+      "source_text": "Find academic journals and articles through DergiPark. Evaluate peer-review status, publication quality and reuse licenses separately."
+    },
+    "tr-dizin-research-index": {
+      "text": "Используйте TR Dizin для поиска научных публикаций Турции. Индексация сама по себе не гарантирует достоверность исследования.",
+      "source": "https://trdizin.gov.tr/",
+      "source_text": "Use TR Dizin to discover academic publications in Türkiye. Indexing alone does not guarantee a study's accuracy."
+    },
+    "yunus-emre-turkish-portal": {
+      "text": "Изучите портал турецкого языка Института Юнуса Эмре. Уточните регистрацию, уровни и доступ; не считайте его официальной языковой квалификацией.",
+      "source": "https://turkce.yee.org.tr/",
+      "source_text": "Explore the Yunus Emre Institute Turkish-learning portal. Check registration, levels and current access conditions; do not assume a formal language qualification."
+    },
+    "tuba-open-course-materials": {
+      "text": "Изучайте академические материалы на портале открытых курсов TÜBA. Проверяйте доступность и лицензии каждого курса.",
+      "source": "https://acikders.tuba.gov.tr/",
+      "source_text": "Explore academic resources on TÜBA's open course materials portal. Check availability and licensing for each course."
+    },
+    "turkish-national-agency-opportunities": {
+      "text": "Следите за программами и объявлениями Erasmus+ через Национальное агентство Турции. Уточняйте порядок подачи, отбор в вузе и сроки в соответствующем объявлении.",
+      "source": "https://www.ua.gov.tr/",
+      "source_text": "Follow Erasmus+ programmes and announcements through the Turkish National Agency. Students should confirm application routes, university selection and dates in the relevant notice."
+    },
+    "tubitak-2209a-research": {
+      "text": "Изучите программу 2209-A поддержки студенческих исследовательских проектов. Уточните актуальный конкурс, требования к студенту и руководителю и бюджетные правила; открытый приём и финансирование не гарантированы.",
+      "source": "https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-universite-ogrencileri-arastirma-projeleri-destekleme-programi",
+      "source_text": "Explore the 2209-A university student research project support programme. Verify current calls, student and supervisor criteria and budget rules; no open call or funding is guaranteed."
+    },
+    "tubitak-2209b-industry-research": {
+      "text": "Изучите программу 2209-B поддержки студенческих исследований для промышленности. Уточните требования к руководителю, промышленному партнёру, участникам и подаче в актуальном конкурсе.",
+      "source": "https://tubitak.gov.tr/tr/burslar/lisans-on-lisans/burs-programlari/2209-b-universite-ogrencileri-sanayiye-yonelik-arastirma-projeleri-destegi-programi",
+      "source_text": "Explore 2209-B industry-oriented student research support. Check supervisor, industry partner, eligibility and application requirements in the current call."
+    },
+    "europass-cv": {
+      "text": "Создайте бесплатное резюме в Europass. Адаптируйте язык и формат к требованиям получателя; не раскрывайте лишние персональные данные.",
+      "source": "https://europa.eu/europass/en/create-europass-cv",
+      "source_text": "Create a free CV with Europass. Adapt it to the recipient's language and file-format requirements; avoid sharing unnecessary personal data."
+    },
+    "cern-student-programmes": {
+      "text": "Изучите студенческие программы CERN. Уточняйте специальность, гражданство, уровень образования, сроки и другие требования каждой программы.",
+      "source": "https://careers.cern/students",
+      "source_text": "Explore CERN student programmes. Confirm field of study, nationality, education level, application dates and other requirements for each programme."
+    },
+    "un-online-volunteering": {
+      "text": "Изучите задания онлайн-волонтёрства UNV. Уточняйте возраст, язык, навыки и время для каждого задания; волонтёрство не является оплачиваемой работой.",
+      "source": "https://www.unv.org/become-online-volunteer",
+      "source_text": "Explore UNV online volunteering assignments. Check assignment-specific age, language, skills and time requirements; volunteering is not paid employment."
+    },
+    "british-council-learnenglish": {
+      "text": "Используйте бесплатные онлайн-упражнения и материалы LearnEnglish Британского совета. Отличайте платные занятия и экзаменационные услуги от бесплатных ресурсов.",
+      "source": "https://learnenglish.britishcouncil.org/",
+      "source_text": "Use free online exercises and learning resources from British Council LearnEnglish. Distinguish paid classes and test services from free materials."
+    },
+    "dw-learn-german": {
+      "text": "Изучайте материалы Deutsche Welle по немецкому языку в соответствии с уровнем. Не считайте их заменой официального языкового экзамена или сертификата.",
+      "source": "https://learngerman.dw.com/en/learn-german/s-9528",
+      "source_text": "Explore Deutsche Welle's German-learning resources by level. Do not assume these materials replace an official language exam or certificate."
+    },
+    "louvre-online-collections": {
+      "text": "Изучайте историю искусства и культурное наследие в онлайн-базе коллекций Лувра. Проверяйте права использования изображений; онлайн-доступ не даёт бесплатного посещения музея.",
+      "source": "https://collections.louvre.fr/en/",
+      "source_text": "Explore art history and cultural heritage through the Louvre's online collections database. Check image reuse rights; online access does not grant free physical admission."
     }
   },
   "notices": {
