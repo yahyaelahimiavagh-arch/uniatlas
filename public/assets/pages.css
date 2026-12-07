@@ -202,3 +202,35 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
 .ua-my-panel :focus-visible,.ua-my-profile-choice :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:360px){.ua-my-links,.ua-my-metrics{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1024px){.ua-desktop-browser .ua-my-panel{padding:18px}.ua-desktop-browser .ua-my-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Alpha.71.1: compact, optional dashboard; native details preserve keyboard behavior. */
+details.ua-my-panel{display:block;padding:12px}
+.ua-my-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;min-height:44px}
+.ua-my-summary::-webkit-details-marker{display:none}
+.ua-my-summary .dashboard-heading{font-size:16px}
+.ua-my-chevron{font-size:20px;color:var(--muted);transition:transform .15s}
+.ua-my-panel[open]>.ua-my-summary .ua-my-chevron{transform:rotate(180deg)}
+.ua-my-body{display:grid;gap:10px;min-width:0;padding-top:10px}
+.ua-my-account-options,.ua-my-review{font-size:12px;line-height:1.5;min-width:0;color:var(--muted)}
+.ua-my-account-options summary,.ua-my-review summary{cursor:pointer;color:var(--blue);min-height:32px;line-height:32px}
+.ua-my-account-options p{margin:4px 0}
+.ua-my-privacy{color:var(--blue)}
+.ua-my-review ul{padding-inline-start:20px;margin:6px 0}
+.ua-my-picker select{display:block;width:100%;max-width:100%;box-sizing:border-box}
+.ua-my-identity .ua-uni-visual{width:44px;height:44px;flex:none}
+.ua-my-controls .ua-my-action{font-size:12px;padding:6px 10px}
+.ua-my-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ua-my-link{display:flex;align-items:center;gap:6px;padding:8px;min-height:44px;font-size:12px}
+.ua-my-link>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.ua-my-service-icon{width:18px;height:18px;flex:none}
+.ua-my-service-icon svg,.ua-my-metric svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ua-my-external{flex:none;color:var(--muted)}
+.ua-my-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ua-my-metric{gap:3px;padding:8px;font-size:12px}
+.ua-my-metric strong{font-size:13px;overflow-wrap:anywhere}
+.ua-my-metric svg{color:var(--blue)}
+.ua-my-deadline{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px}
+.ua-my-deadline small{grid-column:1/-1}
+.ua-my-deadline time{grid-column:1/-1}
+@media(max-width:320px){.ua-my-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ua-my-links{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ua-my-chevron{transition:none}}

@@ -180,3 +180,12 @@ for(const a of hostCatalog.files){const m=d.records.find(r=>r.id===a.id).logo;as
  assert.ok(js.includes('myProfileChoice(x)'));
  assert.ok(js.includes('renderHomeToolkit();renderMyUniAtlas()'));
  console.log('My UniAtlas helpers: known IDs, safe listed links, upcoming dates, local storage wiring and five locales');
+
+const compactWords=JSON.parse(js.match(/^const UA_MY_COMPACT=(.+);$/m)[1]);
+for(const l of ['tr','en','fa','ar','ru'])assert.equal(compactWords[l].length,12);
+const compactRender=js.slice(js.indexOf('function renderMyUniAtlas(){'),js.indexOf('function tkIcon('));
+assert.ok(compactRender.includes('make("details",undefined,"ua-my-panel")'));
+assert.ok(compactRender.indexOf('body.append(field)')<compactRender.indexOf('myUniversityLinks(record).forEach'));
+assert.ok(compactRender.includes('universityLinkStatus(item.status,language)'));
+assert.ok(compactRender.includes('privacy.href="privacy.html"'));
+assert.ok(!compactRender.includes('fetch(')&&!compactRender.includes('password'));

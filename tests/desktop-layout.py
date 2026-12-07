@@ -67,3 +67,8 @@ assert '.ua-my-panel{display:grid;' in css
 assert '.ua-my-links,.ua-my-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in css
 assert 'myProfileChoice(x)' in js and 'renderMyUniAtlas()' in js
 print('My UniAtlas placement and scoped responsive controls (static)')
+
+assert 'details.ua-my-panel{display:block;' in css
+assert '.ua-my-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}' in css
+assert '.ua-my-picker select{display:block;width:100%;max-width:100%;box-sizing:border-box}' in css
+print('Compact My UniAtlas: native collapse, full-width select, three-column metrics (static)')
