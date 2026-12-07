@@ -198,3 +198,52 @@ Coverage by link type: {"website":61,"calendar":58,"programs":57,"obs":9,"studen
 - istun / library: https://library.istun.edu.tr/tr — evidence https://library.istun.edu.tr/tr (researched)
 - istun / international: https://www.istun.edu.tr/tr/istun-uluslararasi-ogrenci-ofisi/hakkimizda — evidence https://www.istun.edu.tr/tr/istun-uluslararasi-ogrenci-ofisi/hakkimizda (researched)
 - istun / forms: https://www.istun.edu.tr/tr/ogrenci-belgeleri-ve-formlar — evidence https://www.istun.edu.tr/tr/ogrenci-belgeleri-ve-formlar (researched)
+
+## Alpha.68 batch 6 — university services and logos · 2026-12-07
+
+20 new university service links (356 → 376), eight institutions. Medeniyet OBS redirects to UBYS; MSGSÜ OBS is the official system information page; SBÜ international is the 2026–27 admissions guide, not a general office; Marmara library is the department contact page; Cerrahpaşa library protected by a challenge and GSU library linked by official student page, marked source_listed. No authenticated tests.
+
+- istanbul-medeniyet / obs: https://obs.medeniyet.edu.tr/ — evidence https://bilgiislem.medeniyet.edu.tr/tr/hizmetlerimiz/otomasyon-sistemleri (researched)
+- istanbul-medeniyet / student: https://ogrenciisleri.medeniyet.edu.tr/tr — evidence https://ogrenciisleri.medeniyet.edu.tr/tr (researched)
+- istanbul-medeniyet / library: https://www.medeniyet.edu.tr/tr/kampuste-yasam/sosyal-hizmetler/kutuphane — evidence https://www.medeniyet.edu.tr/tr/kampuste-yasam/sosyal-hizmetler/kutuphane (researched)
+- istanbul-medeniyet / international: https://uluslararasi.medeniyet.edu.tr/tr/iletisim — evidence https://uluslararasi.medeniyet.edu.tr/tr/iletisim (researched)
+- cerrahpasa / obs: https://aksis.iuc.edu.tr/ — evidence https://lisansustuegitim.iuc.edu.tr/tr/content/sikca-sorulan-sorular/basvuru (researched)
+- cerrahpasa / library: https://kutuphane.iuc.edu.tr/tr/ — evidence https://kutuphane.iuc.edu.tr/tr/ (source_listed)
+- msgsu / obs: https://msgsu.edu.tr/ogrenci/ogrenci-bilgi-sistemi/ — evidence https://msgsu.edu.tr/ogrenci/ogrenci-bilgi-sistemi/ (researched)
+- msgsu / student: https://msgsu.edu.tr/universite/daire-baskanliklari/ogrenci-isleri-daire-baskanligi/ — evidence https://msgsu.edu.tr/universite/daire-baskanliklari/ogrenci-isleri-daire-baskanligi/ (researched)
+- msgsu / library: https://msgsu.edu.tr/kutuphane/ — evidence https://msgsu.edu.tr/kutuphane/ (researched)
+- msgsu / international: https://msgsu.edu.tr/international/international-office-ulik/ — evidence https://msgsu.edu.tr/international/international-office-ulik/ (researched)
+- sbu / obs: https://obs.sbu.edu.tr/ — evidence https://obs.sbu.edu.tr/ (researched)
+- sbu / library: https://sbu.edu.tr/e-kutuphane/ — evidence https://sbu.edu.tr/e-kutuphane/ (researched)
+- sbu / international: https://sbu.edu.tr/duyuru/saglik-bilimleri-universitesi-2026-2027-uluslararasi-ogrenci-secme-kilavuzu/ — evidence https://sbu.edu.tr/duyuru/saglik-bilimleri-universitesi-2026-2027-uluslararasi-ogrenci-secme-kilavuzu/ (researched)
+- tau / obs: https://obs.tau.edu.tr/ — evidence https://obs.tau.edu.tr/ (researched)
+- tau / library: https://kutuphane.tau.edu.tr/ — evidence https://kutuphane.tau.edu.tr/ (researched)
+- tau / international: https://int.tau.edu.tr/tr — evidence https://int.tau.edu.tr/tr (researched)
+- galatasaray / student: https://oidb.gsu.edu.tr/tr — evidence https://oidb.gsu.edu.tr/tr (researched)
+- galatasaray / library: https://kutuphane.gsu.edu.tr/ — evidence https://gsu.edu.tr/tr/ogrenci (source_listed)
+- istanbul / library: https://kutuphane.istanbul.edu.tr/tr/ — evidence https://kutuphane.istanbul.edu.tr/tr/ (researched)
+- marmara / library: https://kutuphane.marmara.edu.tr/idari/idari-birim-ve-personel — evidence https://kutuphane.marmara.edu.tr/idari/idari-birim-ve-personel (researched)
+
+### Logo presentation
+
+20 institutional logos configured (19 new; 41 without logo). Commons file pages and dataset per-file license metadata used, not the dataset's blanket CC0 data license. Commons copyright statements are not a legal clearance, marks remain institution property; verify current official identity and permission where necessary. External resized Commons assets, not copied or redrawn, may fail to load; initials fallback. Homepage, directory cards and profile identity use logos only; campus photos no longer rendered, original metadata preserved. Profile shows credit/source/license; independent guide does not imply affiliation. No browser test or image delivery verification. Remaining logos require documented source review.
+
+- adiguzel: https://commons.wikimedia.org/wiki/File:Ata%C5%9Fehir_Ad%C4%B1g%C3%BCzel_Meslek_Y%C3%BCksekokulu_logo.svg (Public domain (Commons label; trademark may apply))
+- atlas: https://commons.wikimedia.org/wiki/File:Atlas_University_logo.svg (Public domain (Commons label; trademark may apply))
+- biruni: https://commons.wikimedia.org/wiki/File:Biruni_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
+- altinbas: https://commons.wikimedia.org/wiki/File:Logo_of_Alt%C4%B1nba%C5%9F_%C3%9Cniversitesi.svg (CC BY-SA 4.0)
+- tju: https://commons.wikimedia.org/wiki/File:Turkish-Japanese_Science_And_Technology_University_logo.svg (Public domain (Commons label; trademark may apply))
+- ibn-haldun: https://commons.wikimedia.org/wiki/File:%C4%B0bn_Haldun_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
+- 29-mayis: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_29_May%C4%B1s_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
+- istanbul-medeniyet: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Medeniyet_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
+- issb: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Sa%C4%9Fl%C4%B1k_ve_Sosyal_Bilimler_MYO_logo.svg (Public domain (Commons label; trademark may apply))
+- topkapi: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Topkap%C4%B1_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
+- istanbul: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C3%9Cniversitesi_Logo.svg (Public domain (Commons label; trademark may apply))
+- cerrahpasa: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C3%9Cniversitesi-Cerrahpa%C5%9Fa_logo.svg (Public domain (Commons label; trademark may apply))
+- ytu: https://commons.wikimedia.org/wiki/File:Y%C4%B1ld%C4%B1z_Technical_University_logo.svg (Public domain (Commons label; trademark may apply))
+- marmara: https://commons.wikimedia.org/wiki/File:Marmara_University_logo.svg (Public domain (Commons label; trademark may apply))
+- koc: https://commons.wikimedia.org/wiki/File:Ko%C3%A7_University_logo.svg (Public domain (Commons label; trademark may apply))
+- ozyegin: https://commons.wikimedia.org/wiki/File:%C3%96zye%C4%9Fin_University_logo.svg (Public domain (Commons label; trademark may apply))
+- istun: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Sa%C4%9Fl%C4%B1k_ve_Teknoloji_%C3%9Cniversitesi_logo.png (Public domain (Commons label; trademark may apply))
+- bilgi: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Bilgi_%C3%9Cniversitesi_logo.svg (Public domain (Commons label; trademark may apply))
+- fenerbahce: https://commons.wikimedia.org/wiki/File:FBU_logo.svg (CC0)
