@@ -52,3 +52,18 @@ assert '.ua-university-link-card .ua-link-status{display:block;min-width:0' in c
 assert '.ua-university-link-date{display:block;' in css and 'unicode-bidi:isolate' in css
 assert '.ua-desktop-browser .ua-university-link-grid{grid-template-columns:repeat(3,minmax(0,1fr))' in css
 print('University link card structure: status-independent rows, isolated LTR dates, desktop/mobile grid (static checks)')
+
+# Alpha.70: responsive directory, separate from homepage cards.
+assert '.ua-directory-grid>.ua-university-card{display:grid;grid-template-columns:64px minmax(0,1fr) auto' in css
+assert '.ua-desktop-browser .ua-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))' in css
+assert '@media(min-width:1440px)' in css
+assert '[dir=rtl] .ua-directory-grid .ua-university-arrow' in css
+assert 'UA_UNI_DIRECTORY_STATE' in js and 'ua-uni-directory-reset' in js
+print('Alpha.70 directory controls and adaptive layout: static checks only')
+
+assert p.ids.count('home-my-uniatlas')==1
+assert html.index('id="home-my-uniatlas"')<html.index('id="home-shortcuts"')
+assert '.ua-my-panel{display:grid;' in css
+assert '.ua-my-links,.ua-my-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in css
+assert 'myProfileChoice(x)' in js and 'renderMyUniAtlas()' in js
+print('My UniAtlas placement and scoped responsive controls (static)')
