@@ -469,3 +469,8 @@ Additional cross-checks: https://bau.edu.tr/ (UMIS GİRİŞ); https://issb.edu.t
 | adiguzel | https://www.adiguzel.edu.tr/ | https://www.adiguzel.edu.tr/ | https://www.adiguzel.edu.tr/ | researched | readable public homepage |
 | issb | https://www.issb.edu.tr/ | https://www.issb.edu.tr/ | https://www.issb.edu.tr/ | researched | readable public homepage |
 | sisli | https://www.sisli.edu.tr/ | https://www.sisli.edu.tr/ | https://www.sisli.edu.tr/ | researched | readable public homepage |
+
+### Koç academic calendar — owner-browser evidence, 2026-12-07
+- Prior URL: https://registrar.ku.edu.tr/en/academic-calendar/
+- Replacement and source: https://ku.edu.tr/akademik/akademik-takvim-ve-dersler/akademik-takvim/
+- Status: owner_browser_reviewed; owner screenshot showed official browser address and calendar entries for Dec 2026–Jan 2027. Automated retrieval unavailable; no entire-year or authenticated verification.
