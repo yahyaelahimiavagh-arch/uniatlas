@@ -68,3 +68,16 @@ function uaProductionDiscussion(array $item,string $locale,bool $opportunity): s
     }
     return ['tr'=>'💬 Bu konuda deneyim veya öneriniz var mı? Kişisel bilgi paylaşmadan yazın.','en'=>'💬 Have a useful tip or experience? Share it without posting personal information.','ar'=>'💬 هل لديكم تجربة أو نصيحة مفيدة؟ شاركوها دون نشر معلومات شخصية.'][$locale]??'';
 }
+
+function uaProductionIntroAllowed(array $c,int $chat,?int $topic): bool {
+    return ($c['mode']??null)==='production'&&($c['chat_id']??null)===$chat&&$topic!==null&&($c['topics']['social']??null)===$topic;
+}
+function uaProductionIntro(string $locale): array {
+    return match($locale){
+        'fa'=>['text'=>"👋 سلام دوستان! من <b>UniAtlas</b> هستم.\n\nدستیار دانشجویی شما در استانبول؛ برای اینکه پیدا کردن اطلاعات ضروری و منابع رسمی، ساده‌تر باشد.\n\n🎓 راهنمای دانشگاه‌ها و امور دانشجویی\n📚 راهنماهای تحصیل، اقامت، بیمه و زندگی\n📢 اطلاعیه‌های رسمی و مهلت‌های مهم\n💼 فرصت‌های آموزشی و دانشجویی\n🗺 نقشه مترو، فرم‌ها و ابزارهای کاربردی\n\nمطالب را در تاپیک مرتبط منتشر می‌کنم تا بتوانیم درباره آن‌ها گفتگو کنیم. استفاده از UniAtlas رایگان است.\n\n💬 به نظرتان کدام مشکل زندگی دانشجویی در استانبول بیشتر نیاز به راهنما دارد؟ پیشنهادتان را همین‌جا بنویسید.\n\nخوشحالم که در کنار شما هستم! 💙\n#UniAtlas",'buttons'=>['✨ ورود به UniAtlas','📚 راهنماها','🎓 دانشگاه‌ها','🗺 نقشه مترو','📑 فرم‌ها و مدارک']],
+        'tr'=>['text'=>"👋 Merhaba! Ben <b>UniAtlas</b>, İstanbul öğrenci rehberinizim.\n\nÜniversiteler, öğrenci işlemleri, resmî duyurular, eğitim fırsatları, metro haritası ve belgeler tek yerde. İlgili konularda paylaşımlar yapacağım. UniAtlas ücretsizdir.\n\n💬 İstanbul’da öğrenciler için hangi konuda rehber hazırlayalım?\n#UniAtlas",'buttons'=>['✨ UniAtlas','📚 Rehberler','🎓 Üniversiteler','🗺 Metro','📑 Formlar']],
+        'en'=>['text'=>"👋 Hi everyone! I'm <b>UniAtlas</b>, your student guide to Istanbul.\n\nFind university information, student guides, official notices, learning opportunities, metro maps and forms in one place. I'll share relevant posts in their own topics. UniAtlas is free.\n\n💬 What should we cover next to make student life easier?\n#UniAtlas",'buttons'=>['✨ Open UniAtlas','📚 Guides','🎓 Universities','🗺 Metro map','📑 Forms']],
+        'ar'=>['text'=>"👋 أهلاً بالجميع! أنا <b>UniAtlas</b>، دليلكم الطلابي في إسطنبول.\n\nمعلومات الجامعات والأدلة الطلابية والإعلانات الرسمية والفرص التعليمية وخريطة المترو والنماذج في مكان واحد. سأشارك المنشورات في المواضيع المناسبة. استخدام UniAtlas مجاني.\n\n💬 ما الموضوع الذي ترغبون في أن نغطيه لتسهيل الحياة الطلابية؟\n#UniAtlas",'buttons'=>['✨ افتح UniAtlas','📚 الأدلة','🎓 الجامعات','🗺 المترو','📑 النماذج']],
+        default=>throw new InvalidArgumentException('Invalid introduction locale')
+    };
+}
