@@ -27,6 +27,6 @@ Use HTTPS, PHP 8.1+, and set the web document root to `public/`. Do not expose `
 2. Review and publish core content through a secure GitHub-first workflow; verify university and official date coverage.
 3. Run consolidated release acceptance, pilot, then web/Telegram launch.
 
-Dedicated Studio UI is not required; existing implementation remains optional until equivalent secure publication workflow is validated. See [Master plan 1.4](docs/master-plan.md) for the authoritative checklist.
+Dedicated Studio UI is not required; existing implementation remains optional until equivalent secure publication workflow is validated. See [Master plan 1.7](docs/master-plan.md) for the authoritative checklist.
 
 See `docs/architecture.md` and `docs/backlog.md`. No brand/domain clearance has been performed.

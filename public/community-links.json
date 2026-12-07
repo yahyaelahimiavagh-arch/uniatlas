@@ -1,0 +1,36 @@
+{
+  "group": "https://t.me/IstanbulStudents",
+  "bot": "https://t.me/UniAtlasBot",
+  "website": "https://uniatlas.elahimiavagh.com/",
+  "channel": null,
+  "labels": {
+    "tr": [
+      "Telegram topluluğu",
+      "İstanbul'da öğrenci yaşamı için diğer öğrencilerle tanışın ve UniAtlas rehberlerine ulaşın.",
+      "Öğrenci grubuna katıl",
+      "UniAtlas botunu aç",
+      "Telegram hakkında"
+    ],
+    "en": [
+      "Telegram community",
+      "Connect with students in Istanbul and explore UniAtlas guides.",
+      "Join the student group",
+      "Open UniAtlas bot",
+      "About Telegram"
+    ],
+    "fa": [
+      "جامعه تلگرامی دانشجویان",
+      "با دانشجویان استانبول در ارتباط باشید و به راهنماهای UniAtlas دسترسی پیدا کنید.",
+      "عضویت در گروه دانشجویان",
+      "ورود به ربات UniAtlas",
+      "درباره تلگرام"
+    ],
+    "ar": [
+      "مجتمع الطلاب على تيليجرام",
+      "تواصل مع طلاب إسطنبول واستكشف أدلة UniAtlas.",
+      "انضم إلى مجموعة الطلاب",
+      "افتح بوت UniAtlas",
+      "عن تيليجرام"
+    ]
+  }
+}

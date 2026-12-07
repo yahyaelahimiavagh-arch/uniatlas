@@ -1,6 +1,6 @@
 # Product backlog
 
-**Execution order:** use [Master plan 1.4 — single launch checklist](master-plan.md#0-single-launch-checklist--scope-frozen). GitHub-first content review; no further Studio UI development or scheduler dashboard requirement. Existing secure publication gates and data are preserved. Web + Telegram pilot first; other expansion deferred.
+**Execution order:** use [Master plan 1.7 — single launch checklist](master-plan.md#0-single-launch-checklist--scope-frozen). GitHub-first content review; no further Studio UI development or scheduler dashboard requirement. Existing secure publication gates and data are preserved. Web + Telegram pilot first; other expansion deferred.
 - Residence permit and documents; post-graduation short-term residence eligibility; address registration and Göç mobile service locations; student insurance; work/internship rules; official sources and date stamps.
 - Student Istanbulkart, current fares/abonman, card misuse rules, metro/metrobus/rail maps; airport transport.
 - Student MüzeKart eligibility for foreign students, in-person application and participating museums; free sightseeing, libraries, municipal sports and canteens.
@@ -18,6 +18,12 @@
 - Telegram: scheduled approved music link in free-chat/social forum topic, one per day with dedupe, rights-aware curation and admin controls; no unsolicited production posting.
 - Telegram learning library: Turkish learning books A1–C1 including İstanbul/Yeni İstanbul, audio and exercises; use official links or files with explicit redistribution permission, metadata and level filters; open alternatives.
 - Shared data/API and editorial gates for deadlines, university notices, playlists and learning materials; owner-configured topics, test group and Istanbul timezone.
+
+## Launch additions approved 2026-12-07 (Master plan 1.7)
+- P0 discovery/community: verified official Telegram bot, public main group and optional announcement channel cross-links; localized homepage/footer and crawlable Telegram landing page; owner-approved group description and pinned message. Public links and visibility require owner confirmation; test and production broadcast settings unchanged.
+- P0 Russian: fifth locale (ru) across web, Mini App, API, bot, search, source-reviewed content and cover typography, with five-locale regression checks. Keep official printable forms Turkish.
+- P0 SEO: stable locale URLs, meaningful crawlable HTML, titles/descriptions, canonical/hreflang, sitemap/robots, internal links, truthful structured data, Search Console verification and indexing checks. No ranking or indexing guarantees and no paid services. See master-plan section 0E for acceptance criteria.
+- Suggested release order: community links, Russian localization, SEO; numbering provisional. Existing launch gates and no-admin-panel decision unchanged.
 
 ## Historical progress reconciliation (Master plan 1.2; superseded)
 Status: implemented = repository code, not independently accepted on host.
