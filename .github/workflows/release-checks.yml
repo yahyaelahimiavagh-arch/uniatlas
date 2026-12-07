@@ -2,6 +2,7 @@ name: Release checks
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +26,7 @@ jobs:
           php tests/opportunities.php
           php tests/calendar.php
           php tests/public-guides.php
+          php tests/russian-staging.php
           php tests/archive-pagination.php
           php tests/bot-cover.php
           php tools/ua-build-covers.php --check
@@ -37,6 +39,9 @@ jobs:
           node --version
           node --check public/assets/app.js
           node --check public/assets/native-mini.js
+          node --check public/assets/metro.js
+          node --check public/assets/official-map.js
+          node --check public/assets/visuals.js
           node tests/native-mini.mjs
           node tools/ua-native-mini-integrate.mjs --check
           node tools/ua-web-assets.mjs --check

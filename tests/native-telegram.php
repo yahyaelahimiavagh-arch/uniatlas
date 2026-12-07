@@ -4,7 +4,7 @@ require __DIR__.'/../public/guide-feed.php';
 require __DIR__.'/../src/native-telegram.php';
 function ok($v,$label){if(!$v)throw new RuntimeException($label);echo "PASS $label\n";}
 $day='2026-12-07';
-foreach(['fa','en','tr','ar'] as $l){
+foreach(['fa','en','tr','ar','ru'] as $l){
     $guides=uaNativeSearch('',$l,$day);ok(count($guides)===8,'bounded results '.$l);
     $g=$guides[0];$r=uaNativeGuideResult($g,$l,'https://example.org/guide');
     ok($r['id']===$g['slug']&&isset($r['reply_markup'])&&str_contains($r['input_message_content']['message_text'],$g['sources'][0]['url']),'source in result '.$l);
@@ -23,7 +23,7 @@ try{ok(uaNativePollReserve($dir,-1000000000001,$day),'reserve');ok(!uaNativePoll
 ok(uaNativeApiReason('Bad Request: INPUT_MEDIA_WIDGET_HTML_INVALID')==='INPUT_MEDIA_WIDGET_HTML_INVALID','safe widget error classification');
 ok(uaNativeApiReason('Not Found')==='OTHER_API_ERROR','no unsupported inference');
 ok(uaNativeApiReason('secret token 1234')==='OTHER_API_ERROR','never expose raw error');
-foreach(['fa','tr','en','ar'] as $l){
+foreach(['fa','tr','en','ar','ru'] as $l){
     $v=uaNativeBudgetKeyboard($l,[1,2,3,4],'https://example.org/budget');
     ok(str_contains($v['text'],'5,000')&&count($v['reply_markup']['inline_keyboard'])===6,'button budget '.$l);
     foreach($v['reply_markup']['inline_keyboard'] as $row)foreach($row as $b)if(isset($b['callback_data']))ok(strlen($b['callback_data'])<=64,'callback limit');
@@ -33,3 +33,7 @@ ok(uaNativeBudgetCallback('uab:fa:200:2:3:4:0:p')===['fa',[200,2,3,4]],'upper bo
 ok(uaNativeBudgetCallback('uab:fa:0:2:3:4:0:p')===['fa',[1,2,3,4]],'increment');
 ok(uaNativeBudgetCallback('uab:fa:1:2:3:4:0:r')===['fa',[0,0,0,0]],'reset');
 ok(uaNativeBudgetCallback('uab:fa:201:2:3:4:0:p')===null,'invalid state denied');
+
+ok(uaNativeLocale('ru-RU')==='ru','Russian Telegram locale');
+ok(count(uaNativeSearch('УНИВЕРСИТЕТ','ru',$day))>0,'Cyrillic native search');
+ok(uaNativeBudgetCallback('uab:ru:0:2:3:4:0:p')===['ru',[1,2,3,4]],'Russian budget callback');

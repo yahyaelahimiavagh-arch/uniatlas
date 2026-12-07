@@ -6,8 +6,8 @@ const words={
  en:['Telegram features','Add to home screen','Enter fullscreen','Exit fullscreen','Share guide','Download map in Telegram','Save language and audience to Telegram','Restore device preferences','Clear Telegram preferences','Request opened; check Telegram for the result.','Unavailable on this device.','Preferences saved.','Preferences restored.','Preferences cleared.','Only language and audience; no budget, documents or location.','No saved preferences.'],
  tr:['Telegram özellikleri','Ana ekrana ekle','Tam ekran','Tam ekrandan çık','Rehberi paylaş','Haritayı Telegram’da indir','Dil ve öğrenci türünü Telegram’a kaydet','Cihaz tercihlerini geri yükle','Telegram tercihlerini sil','İstek açıldı; sonucu Telegram’da kontrol edin.','Bu cihazda kullanılamıyor.','Tercihler kaydedildi.','Tercihler geri yüklendi.','Tercihler silindi.','Yalnızca dil ve öğrenci türü; bütçe, belge veya konum yok.','Kayıtlı tercih yok.'],
  ar:['ميزات تيليغرام','أضف إلى الشاشة الرئيسية','ملء الشاشة','الخروج من ملء الشاشة','شارك الدليل','نزّل الخريطة في تيليغرام','احفظ اللغة ونوع الطالب في تيليغرام','استعد تفضيلات الجهاز','امسح تفضيلات تيليغرام','تم فتح الطلب؛ تحقق من النتيجة في تيليغرام.','غير متاح على هذا الجهاز.','تم حفظ التفضيلات.','تمت استعادة التفضيلات.','تم مسح التفضيلات.','اللغة ونوع الطالب فقط؛ لا ميزانية أو وثائق أو موقع.','لا توجد تفضيلات محفوظة.']
-};
-const langs=['fa','en','tr','ar'],audiences=['all','local','international'],key='ua-mini-preferences-v1';
+,ru:["Возможности Telegram","Добавить на главный экран","Полноэкранный режим","Выйти из полноэкранного режима","Поделиться руководством","Скачать карту в Telegram","Сохранить язык и тип студента в Telegram","Восстановить настройки устройства","Очистить настройки Telegram","Запрос открыт; проверьте результат в Telegram.","Недоступно на этом устройстве.","Настройки сохранены.","Настройки восстановлены.","Настройки очищены.","Только язык и тип студента; без бюджета, документов или местоположения.","Нет сохранённых настроек."]};
+const langs=['fa','en','tr','ar','ru'],audiences=['all','local','international'],key='ua-mini-preferences-v1';
 const web=()=>root.Telegram?.WebApp;
 function supports(method,version,app=web()){
  return !!(app?.initData&&typeof app.isVersionAtLeast==='function'&&app.isVersionAtLeast(version)&&typeof app[method]==='function');
@@ -18,9 +18,9 @@ function device(app=web()){
 function prefs(raw){
  try{const x=JSON.parse(raw);return langs.includes(x?.language)&&audiences.includes(x?.audience)?{language:x.language,audience:x.audience}:null}catch{return null}
 }
-function publicArticle(slug,base=root.location.href){
+function publicArticle(slug,base=root.location.href,locale){
  if(typeof slug!=='string'||!/^[a-z0-9-]{1,100}$/.test(slug))return null;
- const u=new URL(base);u.search='';u.hash='';u.searchParams.set('ua_route','article/'+slug);return u.href;
+ const u=new URL(base);u.search='';u.hash='';u.searchParams.set('ua_route','article/'+slug);if(langs.includes(locale))u.searchParams.set('lang',locale);return u.href;
 }
 function shareUrl(url,title){return 'https://t.me/share/url?'+new URLSearchParams({url,text:title});}
 function mapDownloadUrl(href,base=root.location.href){
@@ -39,9 +39,9 @@ function text(locale){return words[locale]||words.en}
 function node(tag,value,cls){const n=root.document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n}
 function button(label,fn){const b=node('button',label,'tx-button');b.type='button';b.addEventListener('click',()=>{haptic();fn()});return b}
 function article(target,slug,title,locale){
- const url=publicArticle(slug);if(!url)return;
+ const url=publicArticle(slug,root.location.href,locale);if(!url)return;
  const w=text(locale);
- const labels={fa:['اشتراک در استوری','اشتراک پیام بومی'],en:['Share to Story','Share native message'],tr:['Hikâyede paylaş','Yerel mesajı paylaş'],ar:['شارك في القصة','شارك رسالة أصلية']}[locale]||['Share to Story','Share native message'];
+ const labels={fa:['اشتراک در استوری','اشتراک پیام بومی'],en:['Share to Story','Share native message'],tr:['Hikâyede paylaş','Yerel mesajı paylaş'],ar:['شارك في القصة','شارك رسالة أصلية'],ru:['Поделиться в истории','Поделиться сообщением']}[locale]||['Share to Story','Share native message'];
  const fallback=()=>{const link=shareUrl(url,title);if(supports('openTelegramLink','6.1')){try{web().openTelegramLink(link);return}catch{}}root.open(link,'_blank','noopener,noreferrer')};
  target.append(button('↗ '+w[4],fallback));
  if(supports('shareMessage','8.0')){
@@ -98,7 +98,7 @@ function route(page,locale,aud,restore){
    }));
  }
  if(page==='settings'){
-   const labels={fa:['حریم خصوصی','پیشنهاد و پشتیبانی'],en:['Privacy','Feedback & support'],tr:['Gizlilik','Geri bildirim ve destek'],ar:['الخصوصية','الاقتراحات والدعم']}[locale]||['Privacy','Feedback'];
+   const labels={fa:['حریم خصوصی','پیشنهاد و پشتیبانی'],en:['Privacy','Feedback & support'],tr:['Gizlilik','Geri bildirim ve destek'],ar:['الخصوصية','الاقتراحات والدعم'],ru:['Конфиденциальность','Отзывы и поддержка']}[locale]||['Privacy','Feedback'];
    block.append(button(labels[0],()=>root.open(new URL('privacy.html',root.location.href).href,'_blank','noopener,noreferrer')),
     button(labels[1],()=>{const u='https://t.me/YahyaElahi';if(supports('openTelegramLink','6.1'))web().openTelegramLink(u);else root.open(u,'_blank','noopener,noreferrer')}));
  }

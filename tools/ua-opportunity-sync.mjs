@@ -7,7 +7,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const source=resolve(root,'data/student-opportunities.json');
 const target=resolve(root,'public/assets/app.js');
 const manifest=resolve(root,'deploy/manifest.json');
-const locales=['tr','en','fa','ar'];
+const locales=['tr','en','fa','ar','ru'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const fail=msg=>{throw new Error(msg)};
@@ -25,6 +25,7 @@ for(const x of bundle){
   if(urls.has(x.url)||!date(x.checked)||!date(x.until)||x.checked>today||x.until<x.checked)fail('Invalid dates or duplicate link: '+x.id);
   if(!['all','local','international'].includes(x.audience)||!['courses','benefits','career','scholarships','museums'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=2400))fail('Missing translation: '+x.id);
+  if(x.ru_review!=='approved'||typeof x.ru_review_method!=='string'||!x.ru_review_method.trim()||!date(x.ru_review_date)||x.ru_review_date>today)fail('Russian translation review missing: '+x.id);
   ids.add(x.id);urls.add(x.url);
 }
 const old=readFileSync(target,'utf8'),pattern=/^const UA_STUDENT_OPPORTUNITIES=(.+);$/gm;

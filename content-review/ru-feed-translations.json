@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "locale": "ru",
+  "review_status": "approved",
+  "facts": {
+    "renew": {
+      "text": "Подать заявление на продление ВНЖ можно в последние 60 дней до окончания его срока действия.",
+      "source": "https://www.goc.gov.tr/ikamet-genel-bilgiler/",
+      "source_text": "You can apply to renew your residence permit during the final 60 days, before it expires."
+    },
+    "address": {
+      "text": "При переезде в период действия ВНЖ сообщите о смене адреса с необходимыми документами в течение 20 рабочих дней.",
+      "source": "https://www.goc.gov.tr/ikamet-genel-bilgiler/",
+      "source_text": "If you move while holding a residence permit, report the change with the required documents within 20 working days."
+    },
+    "deposit": {
+      "text": "При аренде жилья согласованный залог не может превышать трёхмесячную арендную плату.",
+      "source": "https://mevzuat.adalet.gov.tr/mevzuat/103273?query=6098",
+      "source_text": "When renting a home, an agreed security deposit cannot exceed three months' rent."
+    },
+    "certificate": {
+      "text": "Справку об обучении можно проверить через e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/yok-ogrenci-belgesi-sorgulama",
+      "source_text": "You can access your student certificate through e-Devlet.",
+      "details": "Воспользуйтесь услугой получения справки об обучении YÖK на портале e-Devlet. Если запись отсутствует, обратитесь в студенческий отдел университета."
+    },
+    "mhrs": {
+      "text": "Записаться в больницу можно через MHRS или по телефону 182.",
+      "source": "https://mhrs.gov.tr/",
+      "source_text": "You can use MHRS or call 182 to request a hospital appointment."
+    },
+    "emergency": {
+      "text": "При чрезвычайной ситуации в Турции звоните по единому номеру 112.",
+      "source": "https://www.112.gov.tr/112-acm-projesi",
+      "source_text": "In an emergency in Türkiye, you can call the single emergency number 112."
+    },
+    "transcript": {
+      "text": "Проверить сведения об успеваемости можно через e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/yuksekogretim-kurulu-transkript-belgesi-sorgulama",
+      "source_text": "You can check your transcript through e-Devlet.",
+      "details": "Проверьте сведения об успеваемости через официальный сервис YÖK на e-Devlet.\n\nВойдите в систему для просмотра записи. При отсутствии или ошибке данных обратитесь в студенческий отдел университета. Уточните, принимает ли получатель такой документ."
+    },
+    "address-certificate": {
+      "text": "Проверить справку о зарегистрированном адресе можно на e-Devlet. Эта услуга не является заявлением о смене адреса.",
+      "source": "https://www.turkiye.gov.tr/nvi-yerlesim-yeri-ve-diger-adres-belgesi-sorgulama",
+      "source_text": "You can check your registered address certificate on e-Devlet. This service does not change your address.",
+      "details": "Откройте сервис Yerleşim Yeri (İkametgâh) ve Diğer Adres Belgesi Sorgulama на e-Devlet и войдите в свой аккаунт. Проверьте документ о зарегистрированном адресе; уточните у получателя требуемый тип и срок давности документа. Этот запрос не является заявлением о регистрации или изменении адреса."
+    },
+    "graduate-certificate": {
+      "text": "Проверить справку об окончании высшего образования можно через услугу YÖK на e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/yuksekogretim-mezun-belgesi-sorgulama",
+      "source_text": "You can check your higher-education graduation certificate via YÖK's e-Devlet service.",
+      "details": "Войдите в сервис запроса справки об окончании высшего образования YÖK на e-Devlet. Проверьте свои записи. Если сведения отсутствуют или неверны, обратитесь в студенческий отдел университета. Уточните, требуется ли получателю диплом или иной документ."
+    },
+    "criminal-record": {
+      "text": "Если для стажировки или работы требуется справка о судимости, воспользуйтесь официальным сервисом e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/adli-sicil-kaydi",
+      "source_text": "If an internship or job application requires a criminal record document, you can access the official e-Devlet service.",
+      "details": "Если работодатель или организация, принимающая на стажировку, запрашивает справку о судимости, откройте сервис запроса сведений о судимости на e-Devlet и войдите в свой аккаунт. Уточните требуемую цель и язык документа. Передавайте документ только необходимому уполномоченному получателю."
+    },
+    "mobile-lines": {
+      "text": "Воспользуйтесь услугой проверки мобильных линий на e-Devlet, чтобы проверить номера на своё имя.",
+      "source": "https://www.turkiye.gov.tr/mobil-hat-sorgulama",
+      "source_text": "Use the Mobile Line Inquiry service on e-Devlet to check lines registered in your name.",
+      "details": "Войдите в сервис проверки мобильных линий на e-Devlet со своего аккаунта. Просмотрите номера, зарегистрированные на ваше имя. Если обнаружите незнакомый номер, обратитесь в официальную службу поддержки оператора. Никогда не передавайте пароли и коды подтверждения из SMS."
+    },
+    "consumer-application": {
+      "text": "Подать заявление в комиссию по рассмотрению потребительских споров можно через e-Devlet; уточните актуальную компетенцию и условия подачи.",
+      "source": "https://www.turkiye.gov.tr/tuketici-sikayeti-uygulamasi",
+      "source_text": "You can apply to a consumer arbitration committee through e-Devlet; check the current jurisdiction and application requirements."
+    },
+    "student-work-permit": {
+      "text": "Студенты очных программ ön lisans и бакалавриата могут работать неполный день после первого года обучения при наличии разрешения на работу.",
+      "source": "https://csgb.gov.tr/uigm/calisma-izni/calisma-izni-degerlendirme-kriterleri/",
+      "source_text": "Full-time-enrolled associate and bachelor students may work part-time after their first year.",
+      "details": "После окончания первого учебного года студенты очных программ короткого цикла высшего образования (ön lisans) и бакалавриата могут работать неполный день при наличии разрешения на работу. Эти два ограничения не распространяются на студентов очных программ магистратуры и докторантуры. Статус студента определяется по данным YÖK. Заявления на работу в сфере домашних услуг и в сфере развлечений, не соответствующей статусу студента оцениваются отрицательно. Не приступайте к работе без необходимого разрешения.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "work-permit-residence-criteria-2026": {
+      "text": "С 3 августа 2026 года действует исключение для иностранцев, законно пребывавших в Турции не менее года за предыдущие три года; применяются дополнительные условия.",
+      "source": "https://www.csgb.gov.tr/uigm/tr/calisma-izni/calisma-izni-degerlendirme-kriterleri/",
+      "source_text": "From 3 August 2026, at least one year of lawful stay within the preceding three years may qualify.",
+      "details": "При подаче заявления внутри страны лица, законно находившиеся в Турции не менее года за последние три года на основании разрешения на работу, ВНЖ или международной защиты, как правило, освобождаются от критериев численности работников и финансовой достаточности в отношении не более трёх соответствующих требованиям иностранцев на одном предприятии. Как правило, число иностранных работников не должно превышать число турецких; к четвёртому и последующим заявителям применяются соответствующие критерии. Правило не ограничено гражданами Ирана. Требования к зарплате, статусу студента и другие условия сохраняются; одобрение не гарантируется.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "employer-work-permit-application": {
+      "text": "Уполномоченный представитель работодателя использует e-İzin.",
+      "source": "https://calismaizni.csgb.gov.tr/tr/",
+      "source_text": "An authorized employer representative uses e-İzin for employer-linked permits.",
+      "details": "Для заявлений внутри страны общее правило министерства — наличие действующего ВНЖ, выданного не менее чем на шесть месяцев. Уполномоченный представитель работодателя подаёт заявление через e-İzin. Не начинайте работу без необходимого разрешения или освобождения от него. Если условия внутренней подачи не соблюдены, ознакомьтесь с процедурой подачи из-за рубежа.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "work-exemption-portal-2026": {
+      "text": "С 17 сентября 2026 года новые заявления подаются через новый портал.",
+      "source": "https://www.csgb.gov.tr/uigm/tr/duyurular/17092026/",
+      "source_text": "New exemption applications use the new portal from 17 September 2026.",
+      "details": "Подавайте новые заявления на calismaizni.csgb.gov.tr. Заявления, поданные до 17 сентября 2026 года, продолжают отслеживаться в прежней системе e-Muafiyet. Перед подачей уточните, соответствует ли ваша стажировка или иная деятельность условиям освобождения, и проверьте актуальные документы. Само заявление не даёт права работать.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "student-istanbulkart-online": {
+      "text": "С 1 сентября 2026 года заявления на студенческую карту подаются онлайн.",
+      "source": "https://www.istanbulkart.istanbul/kartlarimiz/ogrenci",
+      "source_text": "Since 1 September 2026 student card applications are online.",
+      "details": "С 1 сентября 2026 года заявления на студенческую карту подаются онлайн. Выберите студенческую карту в разделе индивидуальных услуг и проверьте доставку, стоимость и условия получения на официальном сайте."
+    },
+    "discounted-museum-card-international": {
+      "text": "Иностранные студенты программ ön lisans, бакалавриата и магистратуры в Турции могут подать заявку на льготную карту при наличии действующего подтверждающего документа.",
+      "source": "https://muze.gov.tr/urun-detay?CatalogNo=KRT-MZK01-02-008",
+      "source_text": "International associate, bachelor and master's students studying in Türkiye may qualify with valid proof.",
+      "details": "Иностранные студенты программ ön lisans, бакалавриата и магистратуры в Турции могут подать заявку на льготную карту при наличии действующего подтверждающего документа. Проверьте способы приобретения, стоимость и список доступных музеев на официальной странице продукта."
+    },
+    "post-graduation-residence": {
+      "text": "Иностранные выпускники вузов Турции могут в течение шести месяцев после выпуска обратиться за однократным краткосрочным ВНЖ на срок до одного года.",
+      "source": "https://en.goc.gov.tr/residence-permit-types",
+      "source_text": "Foreign graduates of higher education in Türkiye may apply within six months of graduation for a one-time short-term residence permit of up to one year.",
+      "details": "Иностранные выпускники вузов Турции могут в течение шести месяцев после выпуска обратиться за однократным краткосрочным ВНЖ на срок до одного года.\n\nШестимесячный срок подачи заявления не означает автоматического права оставаться в стране. До окончания текущего статуса уточните порядок перехода, документы и требования статьи 32 через e-İkamet и миграционную службу. Разрешение на работу оформляется отдельно.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "foreign-tax-number": {
+      "text": "В цифровом отделении Налоговой службы доступна онлайн-подача заявления на получение потенциального налогового номера для иностранцев.",
+      "source": "https://dijital.gib.gov.tr/foreigners/kimlikNoBasvuru",
+      "source_text": "The Revenue Administration provides an online application for a potential tax identification number for foreigners.",
+      "details": "В цифровом отделении Налоговой службы доступна онлайн-подача заявления на получение потенциального налогового номера для иностранцев.\n\nПроверьте поля официальной формы, касающиеся удостоверения личности и паспорта. Передавайте персональные данные только через официальный сервис. Налоговый номер не является ВНЖ или разрешением на работу."
+    },
+    "foreign-student-gss": {
+      "text": "По информации SGK, иностранные студенты могут письменно обратиться за регистрацией в системе общего медицинского страхования в течение трёх месяцев после первичного зачисления.",
+      "source": "https://sgd.sgk.gov.tr/Duyuru/Detay/Yabanci-Uyruklu-Ogrencilerin-Genel-Saglik-Sigortaliligi-Hakkinda-Onemli-Duyuru-2023-01-03-11-14-36",
+      "source_text": "SGK states that foreign students may request general health insurance registration in writing within three months of their initial school enrollment.",
+      "details": "По информации SGK, иностранные студенты могут письменно обратиться за регистрацией в системе общего медицинского страхования в течение трёх месяцев после первичного зачисления.\n\nПроверьте дату первого зачисления и уточните в SGK взносы, покрытие и особые случаи. Одобрение заявления и бесплатное медицинское обслуживание не гарантированы автоматически.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "sgk-health-entitlement": {
+      "text": "Воспользуйтесь запросом SPAS на e-Devlet, чтобы проверить право на медицинские услуги SGK.",
+      "source": "https://sgk.gov.tr/Content/Post/4d85599f-e810-4755-a81b-02be5c253d60/Yurtici-2022-08-23-04-08-30",
+      "source_text": "Use the SPAS entitlement inquiry on e-Devlet to check whether you qualify for SGK healthcare services.",
+      "details": "Воспользуйтесь запросом SPAS на e-Devlet, чтобы проверить право на медицинские услуги SGK.\n\nПраво зависит от страхования и соответствующих условий уплаты взносов. Уточните это перед записью в больницу; покрытие частной страховки проверяется отдельно по полису.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "mandatory-internship-exemption": {
+      "text": "Иностранные студенты очных программ в Турции, обязанные проходить стажировку у работодателя в рамках профессионального обучения, могут подать заявление по статье 48/n.",
+      "source": "https://www.csgb.gov.tr/uigm/tr/muafiyetler/muafiyet-turleri/",
+      "source_text": "International students enrolled in formal education in Türkiye who must intern with an employer for vocational education may apply under Article 48/n.",
+      "details": "Иностранные студенты очных программ в Турции, обязанные проходить стажировку у работодателя в рамках профессионального обучения, могут подать заявление по статье 48/n.\n\nМаксимальная продолжительность равна обязательному периоду стажировки. Получите подтверждение обязательной стажировки от университета и проверьте актуальный порядок министерства. Добровольная стажировка не относится к этой категории; освобождение и страхование — разные вопросы.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "kent-lokantalari": {
+      "text": "Муниципальные столовые Стамбула Kent Lokantaları предлагают бюджетное питание, в том числе студентам.",
+      "source": "https://destekhizmetleri.ibb.istanbul/hizmetler/kent-lokantalari/",
+      "source_text": "Istanbul's municipal Kent Lokantaları offer economical meal options, including for students.",
+      "details": "Муниципальные столовые Стамбула Kent Lokantaları предлагают бюджетное питание, в том числе студентам.\n\nУточните адреса и актуальную информацию на официальной странице муниципалитета. Меню, цены и часы работы могут меняться; проверьте их перед посещением."
+    },
+    "imei-device-check": {
+      "text": "Проверьте законность ввоза устройства и статус утраты или кражи.",
+      "source": "https://www.turkiye.gov.tr/imei-sorgulama",
+      "source_text": "Check a device's import and lost/stolen status.",
+      "details": "Введите 15-значный IMEI телефона в официальный сервис BTK на e-Devlet. Он показывает статус законности ввоза, утраты или кражи. Не публикуйте идентификатор устройства."
+    },
+    "sgk-employment-entry": {
+      "text": "Получите сведения о начале и прекращении трудовых отношений.",
+      "source": "https://www.turkiye.gov.tr/sosyal-guvenlik-4a-ise-giris-cikis-bildirgesi",
+      "source_text": "Access your employment entry and exit records.",
+      "details": "Войдите в сервис SGK для просмотра деклараций о начале и прекращении трудовых отношений 4A со своего аккаунта. Проверьте записи и обратитесь к работодателю или в SGK, если обнаружите расхождения. Это не разрешение на работу."
+    },
+    "sgk-insurance-records": {
+      "text": "Проверьте регистрацию в системе социального страхования и страховой стаж.",
+      "source": "https://www.turkiye.gov.tr/sgk-tescil-ve-hizmet-dokumu",
+      "source_text": "Review your social security registration and service history.",
+      "details": "Войдите в официальный сервис SGK на e-Devlet для просмотра регистрации и страхового стажа. Проверьте свои записи и обратитесь в SGK при отсутствии сведений или расхождениях."
+    },
+    "emergency-assembly-areas": {
+      "text": "Заранее найдите официальные места сбора.",
+      "source": "https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama",
+      "source_text": "Find official assembly areas in advance.",
+      "details": "Воспользуйтесь сервисом AFAD для поиска мест сбора и выберите точку на карте, чтобы посмотреть ближайшие места. Заранее проверьте район дома и университета, а в чрезвычайной ситуации следуйте официальным указаниям."
+    },
+    "tax-debt-inquiry": {
+      "text": "Найдите официальный сервис проверки и оплаты налоговой задолженности.",
+      "source": "https://www.turkiye.gov.tr/gib-vergi-borcu-sorgu",
+      "source_text": "Find the official tax debt inquiry and payment service.",
+      "details": "Войдите в сервис Налоговой службы на e-Devlet для проверки и оплаты налоговой задолженности. Просмотрите отображаемую задолженность и сведения об оплате; при неясных записях обратитесь в GİB."
+    },
+    "verify-barcode-document": {
+      "text": "Проверьте подлинность документов e-Devlet.",
+      "source": "https://www.turkiye.gov.tr/belge-dogrulama",
+      "source_text": "Check the authenticity of e-Devlet documents.",
+      "details": "Введите штрихкод документа в официальном сервисе проверки или отсканируйте QR-код в мобильном приложении e-Devlet. Изучите результат. Избегайте ненужной передачи личных документов и штрихкодов."
+    },
+    "university-edevlet-services": {
+      "text": "Найдите официальные цифровые услуги своего учебного заведения.",
+      "source": "https://www.turkiye.gov.tr/universite-hizmet-listesi",
+      "source_text": "Find your institution's official digital services.",
+      "details": "Выберите своё учебное заведение в каталоге университетов e-Devlet и ознакомьтесь с доступными услугами. Набор услуг различается в зависимости от учреждения. Перед принятием решения также проверьте актуальные объявления университета."
+    },
+    "yok-program-atlas": {
+      "text": "Найдите официальную информацию для сравнения учебных программ.",
+      "source": "https://www.osym.gov.tr/yuksekogretim-program-atlasi",
+      "source_text": "Find official information for comparing programs.",
+      "details": "Перейдите со страницы Атласа программ высшего образования ÖSYM к информационной системе программ YÖK. Изучите данные о выборе программ и отдельно проверьте условия приёма иностранных студентов на официальном сайте университета."
+    },
+    "family-doctor-lookup": {
+      "text": "Проверьте сведения о своём семейном враче через e-Devlet. Если врач не указан, уточните свою ситуацию в соответствующем органе здравоохранения.",
+      "source": "https://turkiye.gov.tr/aile-hekim-bilgisi",
+      "source_text": "Use the family doctor inquiry on e-Devlet to check your record. If none is listed, ask the relevant health authority about your situation."
+    },
+    "enabiz-personal-records": {
+      "text": "Войдите в личную систему медицинских данных через e-Nabız на e-Devlet. Не публикуйте медицинские записи и снимки экрана.",
+      "source": "https://turkiye.gov.tr/saglik-bakanligi-e-nabiz-kisisel-saglik-sistemi",
+      "source_text": "Access the personal health system through e-Devlet's e-Nabız service. Keep health records and screenshots private."
+    },
+    "medical-rest-report": {
+      "text": "Проверьте выданные медицинские справки об освобождении от занятий или работы через e-Devlet. Уточните у университета документы и сроки подачи заявления об отсутствии; справка не гарантирует одобрение.",
+      "source": "https://turkiye.gov.tr/saglik-e-imzali-istirahat-raporlari-sorgulama",
+      "source_text": "Check issued medical rest reports through e-Devlet. Ask your university which documents and deadlines apply to an absence request; a report does not guarantee approval."
+    },
+    "residence-personal-record": {
+      "text": "Воспользуйтесь сервисом миграционного ведомства для просмотра персональных сведений о ВНЖ. При ошибках обратитесь в ведомство; этот запрос не является заявлением на продление.",
+      "source": "https://www.turkiye.gov.tr/goc-idaresi-ikamet-izni-kisisel-bilgi-sorgulama-sonuclari",
+      "source_text": "Use the migration authority's residence-permit personal information service. Contact the authority if records are incorrect; this inquiry is not a renewal application."
+    },
+    "residence-application-document-check": {
+      "text": "Воспользуйтесь официальным сервисом проверки документа заявления e-İkamet. Проверка не означает одобрения заявления. Не раскрывайте персональные сведения из документов.",
+      "source": "https://www.turkiye.gov.tr/goc-idaresi-e-ikamet-basvuru-belge-dogrulama",
+      "source_text": "Use the official service to verify an e-İkamet application document. Verification does not mean the permit was approved. Keep document identifiers private."
+    },
+    "ibb-library-catalog": {
+      "text": "Ищите книги в каталоге муниципальных библиотек İBB через e-Devlet. Перед посещением уточните правила доступа и выдачи книг в библиотеке.",
+      "source": "https://www.turkiye.gov.tr/istanbul-buyuksehir-belediyesi-kutuphane-katalog-tarama",
+      "source_text": "Search for books in the İBB municipal library catalogue through e-Devlet. Check access and borrowing rules with the library before visiting."
+    },
+    "ibb-library-membership": {
+      "text": "Через e-Devlet проверьте членство в муниципальной библиотеке и подайте заявку при соответствии условиям. Уточните требования к удостоверению личности и членству в библиотеке.",
+      "source": "https://www.turkiye.gov.tr/istanbul-buyuksehir-belediyesi-kutuphane-uyelik-basvurusu",
+      "source_text": "Use e-Devlet to check municipal library membership and apply if eligible. Confirm identity and membership requirements with the library."
+    },
+    "igdas-gas-contract": {
+      "text": "При переезде изучите услугу подключения газа İGDAŞ. Уточните адрес, установку и документы у İGDAŞ; стоимость и требования могут меняться.",
+      "source": "https://www.turkiye.gov.tr/igdas-abonelik-sozlesmesi-basvurusu",
+      "source_text": "When moving, check the İGDAŞ subscription application. Confirm the address, installation and documents with İGDAŞ; fees and requirements may change."
+    },
+    "igdas-gas-cancellation": {
+      "text": "При выезде из жилья проверьте услугу прекращения договора и отслеживания абонентских договоров İGDAŞ на ваше имя. Уточните окончательный счёт и возможный возврат средств.",
+      "source": "https://www.turkiye.gov.tr/igdas-abonelik-sozlesme-feshi-basvurusu-ve-takibi",
+      "source_text": "When leaving a home, check İGDAŞ's contract termination and tracking service for subscriptions in your name. Ask about the final bill and any refund."
+    },
+    "iski-water-contract": {
+      "text": "Найдите на e-Devlet услугу İSKİ для нового договора, переноса или смены имени абонента. До подачи уточните документы, стоимость и условия для вашего адреса.",
+      "source": "https://www.turkiye.gov.tr/iski-yeni-abonelik-basvurusu",
+      "source_text": "Find İSKİ's new subscription, transfer or name-change service on e-Devlet. Confirm the documents, fees and terms applicable to your address before applying."
+    },
+    "iski-water-bill-dispute": {
+      "text": "Если подозреваете ошибку в счёте İSKİ, изучите официальный сервис оспаривания счёта. Сохраните счёт и уточните, влияет ли спор на обязательство по оплате.",
+      "source": "https://www.turkiye.gov.tr/svk-fatura-itiraz-basvurusu",
+      "source_text": "If you suspect an error in your İSKİ bill, check its official bill-dispute service. Keep the bill and ask İSKİ whether the dispute affects your payment obligations."
+    },
+    "iski-service-interruptions": {
+      "text": "При отключении воды проверьте официальный сервис İSKİ об авариях и ремонтных работах. Используйте последнее обновление: продолжительность отключения может меняться.",
+      "source": "https://www.turkiye.gov.tr/istanbul-su-ve-kanalizasyon-idaresi-ariza-bakim-bilgisi-sorgulama",
+      "source_text": "During a water interruption, check İSKİ's official fault and maintenance information service. Use the latest update because outage duration can change."
+    }
+  },
+  "opportunities": {
+    "ismek-courses": {
+      "text": "Изучите бесплатные очные и онлайн-курсы İSMEK. Перед подачей проверьте условия участия и наличие мест на каждом курсе.",
+      "source": "https://enstitu.ibb.istanbul/portal/haber_detay.aspx?RegID=20360",
+      "source_text": "Explore İSMEK’s free in-person and online courses. Check each course’s eligibility and available places before applying."
+    },
+    "github-education": {
+      "text": "Подайте заявку на GitHub Student Developer Pack, если вам не менее 13 лет, вы обучаетесь по подходящей программе с получением степени или диплома и можете подтвердить статус студента.",
+      "source": "https://github.com/education/students",
+      "source_text": "Apply for the GitHub Student Developer Pack if you are at least 13, enrolled in an eligible degree or diploma program and can prove your student status."
+    },
+    "btk-learning": {
+      "text": "Изучите бесплатные технологические курсы BTK Akademi. Для очных программ проверьте город, даты и требования регистрации через e-Devlet.",
+      "source": "https://www.btkakademi.gov.tr/portal/news/btk-akademi-den-10-farkli-ilde-15-yeni-egitim-4002",
+      "source_text": "Explore BTK Akademi’s free technology training. For in-person programs, check city, dates and e-Devlet registration requirements."
+    },
+    "ipa-library": {
+      "text": "Библиотека İPA Istanbul Library во Флорье предлагает бесплатное пространство для учёбы. Перед посещением проверьте актуальные правила доступа и бронирования.",
+      "source": "https://istanbulseninhaber.ibb.istanbul/haber-detay/istanbulda-disaridan-calisabileceginiz-yerler",
+      "source_text": "İPA Istanbul Library in Florya offers free study space. Check current reservation and access rules before visiting."
+    },
+    "national-internship-portal": {
+      "text": "Следите за объявлениями Национальной программы стажировок через официальный канал. Это не объявление об открытом приёме заявок; уточняйте гражданство, статус студента и требования конкретного предложения.",
+      "source": "https://ab.gov.tr/_49773.html",
+      "source_text": "Follow National Internship Program announcements through the official channel. This is not an open-call announcement; check nationality, student status and listing requirements."
+    },
+    "jetbrains-education": {
+      "text": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию.",
+      "source": "https://sales.jetbrains.com/hc/en-gb/articles/11557849416594-Who-is-eligible-for-free-individual-educational-licenses",
+      "source_text": "Students of accredited institutions can apply for free educational licenses.",
+      "details": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию. Проверьте процедуру подтверждения и условия использования; не предполагайте наличие права на коммерческое использование."
+    },
+    "autodesk-education": {
+      "text": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год.",
+      "source": "https://www.autodesk.com/support/account/education/students-educators/overview",
+      "source_text": "Verified eligible students can receive one year of free educational access.",
+      "details": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год. Уточните доступные продукты, условия продления и использования."
+    },
+    "microsoft-education-a1": {
+      "text": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1.",
+      "source": "https://www.microsoft.com/en/education/products/office",
+      "source_text": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.",
+      "details": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1.\n\nПроверьте соответствие учебного заведения условиям Microsoft. A1 включает веб-приложения; не предполагайте, что в него входят настольные лицензии Office или платные функции ИИ."
+    },
+    "unity-student-plan": {
+      "text": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student.",
+      "source": "https://unity.com/products/unity-student",
+      "source_text": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.",
+      "details": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student.\n\nПройдите официальную проверку и ознакомьтесь с актуальными условиями лицензии для обучения и создания проектов на личных устройствах."
+    },
+    "figma-education": {
+      "text": "Студенты подходящих образовательных программ могут подать заявку на план Figma Education.",
+      "source": "https://help.figma.com/hc/en-us/articles/360041061214-Figma-for-Education-eligibility-application-and-verification",
+      "source_text": "Students in eligible educational programs can apply for the Figma Education plan.",
+      "details": "Студенты подходящих образовательных программ могут подать заявку на план Figma Education.\n\nПроверьте официальные критерии, процедуру подтверждения и доступные функции. Одного учебного адреса электронной почты недостаточно для гарантированного одобрения."
+    },
+    "turkiye-scholarships-eligibility": {
+      "text": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования.",
+      "source": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms",
+      "source_text": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.",
+      "details": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования.\n\nОбщий перечень критериев исключает граждан Турции, бывших граждан Турции и студентов, уже обучающихся в турецком вузе на том уровне, на который они хотят подать заявку. Проверьте действующую программу и календарь подачи заявлений на официальном сайте.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "ytb-eakademi": {
+      "text": "Изучите бесплатные онлайн-курсы YTB E-Academy. Выберите курс языка, профессионального или личного развития и проверьте условия регистрации и получения подтверждения участия.",
+      "source": "https://akademi.ytb.gov.tr/",
+      "source_text": "Explore free online courses on YTB E-Academy. Choose a language, career or personal development course and check enrollment and certificate conditions."
+    },
+    "tubitak-open-course-books": {
+      "text": "Изучите страницу TÜBİTAK с бесплатными академическими электронными книгами и учебными материалами. Проверьте доступность и соответствие вашему курсу.",
+      "source": "https://tubitak.gov.tr/tr/duyuru/akademik-e-kitap-ve-akademik-e-ders-iceriklerine-ucretsiz-erisim",
+      "source_text": "Explore TÜBİTAK's page introducing free academic e-books and course content. Check availability and suitability for your course."
+    },
+    "iskur-career-counseling": {
+      "text": "Изучите услугу записи на консультацию по трудоустройству и профессии İŞKUR и проверьте соответствие условиям. Для иностранных студентов консультация не заменяет разрешение на работу.",
+      "source": "https://www.turkiye.gov.tr/iskur-is-arayanlar-icin-danismanlik-hizmeti-randevusu-alma",
+      "source_text": "Check İŞKUR's job and vocational counseling appointment service and your eligibility. For international students, counseling does not replace a work permit."
+    },
+    "iskur-training-directory": {
+      "text": "Изучите список курсов и программ İŞKUR и сервис предварительной подачи. Отдельно проверьте доступность, условия участия и сроки каждого предложения.",
+      "source": "https://www.turkiye.gov.tr/meslek-kursu-sorgulama",
+      "source_text": "Explore İŞKUR's course and program listing and pre-application service. Check each listing's current availability, eligibility and deadline separately."
+    },
+    "iskur-vacancy-directory": {
+      "text": "Изучите вакансии через официальный сервис İŞKUR. Проверьте требования каждой вакансии и совместимость со статусом студента. Не начинайте работу без необходимого разрешения.",
+      "source": "https://www.turkiye.gov.tr/kriterlere-gore-acik-is-sorgulama",
+      "source_text": "Explore job listings through İŞKUR's official service. Check each vacancy's requirements and compatibility with student status. Do not start work without any required permit."
+    },
+    "ulakbim-academic-journals": {
+      "text": "Изучите сервис DergiPark от ULAKBİM для исследований и учебных заданий. Проверяйте доступ к статьям и академический статус каждого журнала: размещение на DergiPark само по себе не доказывает индексацию.",
+      "source": "https://veri.ulakbim.gov.tr/hizmet/7",
+      "source_text": "Explore ULAKBİM's DergiPark service for research and assignments. Check each journal's article access and academic standing; being hosted on DergiPark is not itself proof of indexing."
+    },
+    "tubitak-bilim-genc": {
+      "text": "Изучите бесплатное цифровое научно-популярное издание TÜBİTAK Bilim Genç. Используйте его для знакомства с научными темами, а для учебных работ обращайтесь к первичным источникам.",
+      "source": "https://bilimgenc.tubitak.gov.tr/bilim-genc-hakkinda",
+      "source_text": "Explore TÜBİTAK's free digital popular science publication Bilim Genç. Use it to discover scientific topics, and consult primary sources for academic assignments."
+    }
+  },
+  "notices": {
+    "eyds-2026-12": {
+      "text": "Приём заявлений на английский e-YDS до 10 декабря, при наличии свободных мест.",
+      "source": "https://www.osym.gov.tr/e-yds-202612-ingilizce-basvurularin-alinmasi",
+      "source_text": "English e-YDS applications run through 10 December, subject to capacity."
+    },
+    "prep-placement-2026": {
+      "text": "Опубликованы результаты распределения на программы на турецком языке после неуспешного прохождения обязательной языковой подготовки. Кандидаты, получившие право на зачисление, должны обратиться для регистрации в соответствующем университете с 2 по 8 декабря 2026 года.",
+      "source": "https://www.osym.gov.tr/2026-zorunlu-yabanci-dil-hazirlik-siniflarinda-basarisiz-olan-ogrencilerin-turkce-ogretim-yapan-yuksekogretim-programlarina-yerlestirme-sonuclari-aciklandi",
+      "source_text": "Placement results after unsuccessful compulsory language preparation are available. Eligible placed candidates must register with the assigned university from 2 to 8 December 2026."
+    }
+  },
+  "calendar": {
+    "eyds-registration-2026-12": {
+      "text": "Последний день подачи заявлений на английский e-YDS (места могут закончиться раньше).",
+      "source": "https://www.osym.gov.tr/e-yds-202612-ingilizce-basvurularin-alinmasi",
+      "source_text": "English e-YDS application deadline (capacity may fill earlier)."
+    },
+    "eyds-exam-2026-12": {
+      "text": "День экзамена по английскому e-YDS; только для зарегистрированных кандидатов. Вход после 13:30 запрещён.",
+      "source": "https://www.osym.gov.tr/e-yds-202612-ingilizce-basvurularin-alinmasi",
+      "source_text": "English e-YDS exam day; registered candidates only. No admission after 13:30."
+    },
+    "war-peace-harbiye-2026-12": {
+      "text": "«Война и мир» (16+), сцена Harbiye Muhsin Ertuğrul. Проверьте расписание спектаклей и наличие билетов.",
+      "source": "https://sehirtiyatrolari.ibb.istanbul/haber/ibb-sehir-tiyatrolari-aralik-ayinda-34-oyunu-seyirciyle-bulusturuyor",
+      "source_text": "War and Peace (16+), Harbiye Muhsin Ertuğrul Stage. Check performance times and ticket availability."
+    }
+  },
+  "review_method": "ai-second-pass-against-tr-en",
+  "review_date": "2026-12-07"
+}

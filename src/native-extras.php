@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 function uaExtraState(string $root,string $kind,callable $fn): mixed {
-    if(!in_array($kind,['reminders','topics','metrics','share-rate'],true))throw new InvalidArgumentException('Invalid state');
+    if(!in_array($kind,['reminders','topics','metrics','share-rate','locale'],true))throw new InvalidArgumentException('Invalid state');
     $path=$root.'/telegram-extra-'.$kind.'.json';
     $lock=fopen($path.'.lock','c+');if(!$lock)throw new RuntimeException('State lock unavailable');
     try{
@@ -51,7 +51,7 @@ function uaExtraReminderTake(string $root,DateTimeImmutable $now): ?array {
         foreach($d as $chat=>$items){
             if(!is_int($chat)||$chat<=0||!is_array($items))throw new RuntimeException('Invalid reminder state');
             foreach($items as $date=>$locale){
-                if(!is_string($date)||!uaExtraDate($date)||!in_array($locale,['fa','tr','en','ar'],true))throw new RuntimeException('Invalid reminder record');
+                if(!is_string($date)||!uaExtraDate($date)||!in_array($locale,['fa','tr','en','ar','ru'],true))throw new RuntimeException('Invalid reminder record');
                 if($date<$day)unset($d[$chat][$date]);
                 elseif($date===$day&&$due===null){$due=[$chat,$date,$locale];unset($d[$chat][$date]);}
             }
@@ -61,7 +61,7 @@ function uaExtraReminderTake(string $root,DateTimeImmutable $now): ?array {
     });
 }
 function uaExtraReminderText(string $locale,string $day): string {
-    return ['fa'=>'🔔 یادآوری شخصی UniAtlas برای امروز: ','tr'=>'🔔 UniAtlas kişisel hatırlatmanız: ','en'=>'🔔 Your UniAtlas personal reminder: ','ar'=>'🔔 تذكير UniAtlas الشخصي: '][uaNativeLocale($locale)].$day;
+    return ['fa'=>'🔔 یادآوری شخصی UniAtlas برای امروز: ','tr'=>'🔔 UniAtlas kişisel hatırlatmanız: ','en'=>'🔔 Your UniAtlas personal reminder: ','ru'=>'🔔 Ваше личное напоминание UniAtlas: ','ar'=>'🔔 تذكير UniAtlas الشخصي: '][uaNativeLocale($locale)].$day;
 }
 function uaExtraTopics(): array {return ['study'=>'🎓 Study · دانشگاه','living'=>'🏙 Istanbul · زندگی','notices'=>'📢 Notices · اطلاعیه‌ها','tools'=>'🧰 Tools · ابزارها','support'=>'💬 Support · پشتیبانی'];}
 function uaExtraTopic(string $root,int $chat,string $kind,callable $create): ?int {
@@ -126,4 +126,22 @@ function uaExtraShareRate(string $root,int $user,string $token,int $now): bool {
         if(count($d)>=2000&&!isset($d[$key]))return false;
         $d[$key]=$now;return true;
     });
+}
+
+/** User-selected language only, private chat, bounded storage. No automatic collection. */
+function uaExtraLocale(string $root,int $chat,string $fallback,?string $selected=null): string {
+    $fallback=uaNativeLocale($fallback);
+    if($chat<=0)return $fallback;
+    try{return uaExtraState($root,'locale',static function(array &$d)use($chat,$fallback,$selected){
+        if($selected!==null&&in_array($selected,['tr','en','fa','ar','ru'],true)){
+            if(isset($d[$chat])||count($d)<2000)$d[$chat]=$selected;
+            return $selected;
+        }
+        return is_string($d[$chat]??null)&&in_array($d[$chat],['tr','en','fa','ar','ru'],true)?$d[$chat]:$fallback;
+    });}catch(Throwable $e){return $selected===null?$fallback:uaNativeLocale($selected);}
+}
+
+function uaExtraLocaleReset(string $root,int $chat): bool {
+    if($chat<=0)return false;
+    try{uaExtraState($root,'locale',static function(array &$d)use($chat){unset($d[$chat]);});return true;}catch(Throwable $e){return false;}
 }
