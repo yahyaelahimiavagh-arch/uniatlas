@@ -338,3 +338,26 @@ Coverage: {"website":61,"calendar":58,"programs":57,"obs":53,"student":55,"campu
 - yeni-yuzyil / library: https://www.yeniyuzyil.edu.tr/kutuphane — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (researched)
 - yeni-yuzyil / international: https://international.yeniyuzyil.edu.tr/en/ — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (researched)
 - yeni-yuzyil / forms: https://www.yeniyuzyil.edu.tr/ogrenci-2/formlar-1 — evidence https://www.yeniyuzyil.edu.tr/ogrenci-2 (researched)
+
+## Alpha.68 batch 11 — vocational school services · 2026-12-07
+
+17 new service links across Ataşehir Adıgüzel, İstanbul Şişli, İstanbul Sağlık ve Sosyal Bilimler vocational schools and Piri Reis; 438 total. Official pages opened 2026-12-07 except Adıgüzel administrative staff directory (indexed) and Şişli UMIS (empty retrieved shell, officially linked); these are source_listed. Adıgüzel student link is staff directory including student affairs, international link is admissions portal. İSSB OBS URL not established, left absent. Piri Reis international office contact page is separate from its legacy student login link. Koç ICO/OIP inaccessible, not added. No authenticated tests or new logos, routing or deployment changes. CI and live acceptance pending.
+Coverage: {"website":61,"calendar":58,"programs":57,"obs":55,"student":58,"campuses":8,"library":57,"international":56,"announcements":14,"forms":14}.
+
+- adiguzel / obs: https://obs.adiguzel.edu.tr/oibs/std/ — evidence https://www.adiguzel.edu.tr/ (researched)
+- adiguzel / student: https://www.adiguzel.edu.tr/idari-kadro/ — evidence https://www.adiguzel.edu.tr/idari-kadro/ (source_listed)
+- adiguzel / library: https://www.adiguzel.edu.tr/kutuphane/ — evidence https://www.adiguzel.edu.tr/kutuphane/ (researched)
+- adiguzel / international: https://uluslararasi.adiguzel.edu.tr/ — evidence https://www.adiguzel.edu.tr/ (researched)
+- adiguzel / forms: https://www.adiguzel.edu.tr/ogrenci-formlari/ — evidence https://www.adiguzel.edu.tr/ogrenci-formlari/ (researched)
+- adiguzel / announcements: https://www.adiguzel.edu.tr/category/duyurular/ — evidence https://www.adiguzel.edu.tr/category/duyurular/ (researched)
+- sisli / obs: https://umis.sisli.edu.tr/ — evidence https://www.sisli.edu.tr/ (source_listed)
+- sisli / student: https://www.sisli.edu.tr/ogrenci-isleri/ — evidence https://www.sisli.edu.tr/ogrenci-isleri/ (researched)
+- sisli / library: https://www.sisli.edu.tr/kutuphane-ve-dokumantasyon-birimi/ — evidence https://www.sisli.edu.tr/kutuphane-ve-dokumantasyon-birimi/ (researched)
+- sisli / international: https://www.sisli.edu.tr/uluslararasi-ofis-koordinatorlugu/ — evidence https://www.sisli.edu.tr/uluslararasi-ofis-koordinatorlugu/ (researched)
+- sisli / announcements: https://www.sisli.edu.tr/kategori/duyurular/ — evidence https://www.sisli.edu.tr/kategori/duyurular/ (researched)
+- issb / student: https://issb.edu.tr/ogrenci/ogrenci-isleri-mudurlugu — evidence https://issb.edu.tr/ogrenci/ogrenci-isleri-mudurlugu (researched)
+- issb / library: https://issb.edu.tr/kampustehayat/kutuphane — evidence https://issb.edu.tr/kampustehayat/kutuphane (researched)
+- issb / international: https://www.issb.edu.tr/uluslararasi-ofis/uluslararasi-ofis-koordinatorlugu — evidence https://www.issb.edu.tr/uluslararasi-ofis/uluslararasi-ofis-koordinatorlugu (researched)
+- issb / forms: https://www.issb.edu.tr/ogrenci/dilekce-ve-formlar — evidence https://www.issb.edu.tr/ogrenci/dilekce-ve-formlar (researched)
+- issb / announcements: https://www.issb.edu.tr/duyurular — evidence https://www.issb.edu.tr/duyurular (researched)
+- piri-reis / international: https://international.pirireis.edu.tr/contact/ — evidence https://international.pirireis.edu.tr/contact/ (researched)
