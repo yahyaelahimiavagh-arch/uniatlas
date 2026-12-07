@@ -321,3 +321,5 @@ Alpha.68 batch 6: 20 new service links, 376 total. Logo-first university cards a
 Alpha.68 additional logo audit: eight Commons files with institutional source and PD-textlogo designation; 28/61 logos configured, 33 initials fallbacks. Remote loading/current brand verification remains pending.
 
 Alpha.68 batch 7: 10 new service links, 386 total. 29 logo references, plus nine institutional brand-source records displayed in profiles (some overlap). Direct logo assets located for Boğaziçi and Galatasaray but not embedded pending usage review. Turkish-German Commons PD-textlogo reference is historical and current branding remains unverified. Previous CI 47863983061 passed. No deployment changes.
+
+Alpha.68 batch 8: 11 official service links across Beykoz, Maltepe, Istanbul Aydın and Istanbul Topkapı; 397 total. All public destinations retrieved, including two unauthenticated login entry points; no account access tested. No logo, deployment, or Telegram changes. CI and live acceptance pending.

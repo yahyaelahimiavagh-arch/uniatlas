@@ -287,3 +287,19 @@ Eight additional institutional marks, 28 total. Source file pages identify insti
 - sbu: https://sbu.edu.tr/universitemiz/kurumsal-bilgilerimiz/kurumsal-kimlik-kilavuzumuz/
 - msgsu: https://msgsu.edu.tr/universite/kurumsal-kimlik/
 - galatasaray: https://gsu.edu.tr/tr — direct asset (not rendered): https://dosya2.gsu.edu.tr/gsu/gsu-logo-alt-96.png
+
+## Alpha.68 batch 8 — student service audit · 2026-12-07
+
+11 new links (386 → 397). All public destination pages retrieved. Beykoz and Maltepe login entry points redirected to public login pages; no credentials or authenticated tests. Beykoz international link is the student support/integration unit, Aydın international link is ISSA support, and library links may be institutional information pages. Coverage: {"website":61,"calendar":58,"programs":57,"obs":47,"student":50,"campuses":8,"library":48,"international":49,"announcements":9,"forms":10}. No changes to logo permissions or rendering.
+
+- beykoz / obs: https://ois.beykoz.edu.tr/ — evidence https://ogrenci.beykoz.edu.tr/konu/ois (researched)
+- beykoz / student: https://ogrenci.beykoz.edu.tr/konu/ogrenci-isleri — evidence https://ogrenci.beykoz.edu.tr/konu/ogrenci-isleri (researched)
+- beykoz / library: https://ogrenci.beykoz.edu.tr/konu/kutuphane — evidence https://ogrenci.beykoz.edu.tr/konu/kutuphane (researched)
+- beykoz / international: https://ogrenci.beykoz.edu.tr/konu/uluslararasi-ogrenciler-destek-ve-uyum-birimi — evidence https://ogrenci.beykoz.edu.tr/konu/uluslararasi-ogrenciler-destek-ve-uyum-birimi (researched)
+- maltepe / obs: https://mubis.maltepe.edu.tr/ — evidence https://maltepe.edu.tr/tr/ogrenci-hizli-menu (researched)
+- maltepe / student: https://maltepe.edu.tr/tr/ogrenci-i%CC%87sleri-daire-baskanlik — evidence https://maltepe.edu.tr/tr/ogrenci-i%CC%87sleri-daire-baskanlik (researched)
+- maltepe / library: https://kutuphane.maltepe.edu.tr/ — evidence https://maltepe.edu.tr/tr/ogrenci-hizli-menu (researched)
+- maltepe / international: https://www.maltepe.edu.tr/internationaloffice — evidence https://maltepe.edu.tr/tr/ogrenci-hizli-menu (researched)
+- aydin / library: https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/kutuphane/Pages/Hakk%C4%B1m%C4%B1zda.aspx — evidence https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/kutuphane/Pages/Hakk%C4%B1m%C4%B1zda.aspx (researched)
+- aydin / international: https://issa.aydin.edu.tr/ — evidence https://issa.aydin.edu.tr/ (researched)
+- topkapi / library: https://www.topkapi.edu.tr/tr-tr/kutuphane-hakkinda/13202 — evidence https://www.topkapi.edu.tr/tr-tr/kutuphane-hakkinda/13202 (researched)
