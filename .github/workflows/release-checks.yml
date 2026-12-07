@@ -16,6 +16,7 @@ jobs:
           php --version
           find public src tools tests -name '*.php' -print0 | xargs -0 -n1 php -l
           php tests/smoke.php
+          php tests/scheduler-receipt.php
           php tests/notice-priority.php
           php tests/opportunities.php
           php tests/calendar.php
