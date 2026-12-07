@@ -1,0 +1,13 @@
+# Alpha.63 — international SEO
+Canonical public pages use flat PHP query URLs (no server rewrite or nested-directory dependency), for example:
+- https://uniatlas.elahimiavagh.com/seo.php?lang=ru
+- https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=telegram
+- https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=student-work-permit
+
+The existing app root, Mini App, bot links, deep links and group configuration remain intact. SEO pages render real HTML, localized titles/descriptions, canonicals, reciprocal hreflang and x-default (Turkish), social metadata and truthful Organization/WebSite/Article JSON-LD. No Google indexing guarantee. Only confirmed group and bot are included; no separate channel supplied. Directory labels retain original names and source dates; not a complete YÖK census. Individual university pages require at least two sourced links; other records remain in the directory. Topic pages require active published guides; remaining topics are accessible from the homepage/app. Existing repository publication gate controls guide pages; expired or unapproved records return 404 and disappear from the dynamic sitemap. Database-only Studio articles are not indexed by this release. No artificial lastmod dates. Sitemap.xml is a sitemap index pointing to sitemap.php. Robots rules are not an access-control substitute.
+
+Deployment: ensure public/seo.php, seo-content.php, sitemap.php, sitemap.xml and robots.txt are uploaded to the real document root. Existing private src and data must stay private. Verify all five landing pages return 200 and meaningful HTML, sitemap index and child return XML and the source, expiry and hreflang tests pass. Local CI does not prove host behavior. Old /ru/ directory may remain inaccessible on host; canonical Russian discovery URL is seo.php?lang=ru.
+
+After deploy: owner creates URL-prefix property https://uniatlas.elahimiavagh.com/ in Google Search Console and verifies using its official HTML file or DNS record. Do not commit account credentials. Submit sitemap.xml and inspect representative pages in all five languages; request indexing of key pages. No paid indexing or SEO service needed. Track indexed pages, impressions and search terms. Direct Telegram indexing and rankings are Google's decisions. Keep private Threaded Mode off pending resolution of keyboard compatibility. No Cron, webhook configuration, group routing or database migration changes.
+
+Official references: https://developers.google.com/search/docs/specialty/international/localized-versions ; https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap ; https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl .

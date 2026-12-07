@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin.php
+Disallow: /webhook.php
+Disallow: /prepare-share.php
+Disallow: /seo-content.php
+Disallow: /api/
+Sitemap: https://uniatlas.elahimiavagh.com/sitemap.xml
