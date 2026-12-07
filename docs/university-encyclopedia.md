@@ -3,3 +3,18 @@ Research date 2026-12-06. 61 institution records: {"public":13,"foundation":44,"
 
 ## Photo and home navigation update (2026-12-06)
 University category and legacy topic route now go directly to directory. Home has a compact horizontal eight-institution strip and a full directory link. 15 institution photographs and 1 logo sourced from Commons, with file page, author, license and caption. 3 existing campus records matched exactly to photos. Historical photos identified where known; no implication of current appearance. Remaining institutions use their own monogram rather than unrelated imagery. For İstinye official campus gallery linked instead of copying copyrighted photos without rights confirmation. Images are external Commons resized URLs, lazy-loaded; image availability, live host CSP and browser layout not independently tested. Credit shown in cards/profile; full license and source on figures. Remaining image research: 46 institutions lack a campus photo; individual campus photos remain incomplete.
+
+## Partial launch audit — 2026-12-07
+
+Ten missing service links added across eight institutions. {"website":61,"calendar":58,"programs":57,"obs":9,"student":10,"announcements":5,"international":6}. Total records unchanged (61); field-level research dates retained. The links marked `source_listed` were listed by official institution pages or indexed but direct access was not independently verified. No authenticated login was attempted. The directory heading no longer claims universal verification. Full YÖK reconciliation, all campuses and historical link checks remain incomplete.
+
+- bogazici / obs: https://registration.bogazici.edu.tr/ — evidence https://oidb.bogazici.edu.tr/tr/pages/hizmet-envanter-tablosu/5160 (source_listed)
+- bogazici / student: https://oidb.bogazici.edu.tr/tr/pages/hizmet-envanter-tablosu/5160 — evidence https://oidb.bogazici.edu.tr/tr/pages/hizmet-envanter-tablosu/5160 (researched)
+- itu / obs: https://www.sis.itu.edu.tr/TR/obs-giris/obs-giris.php — evidence https://www.sis.itu.edu.tr/TR/obs-hakkinda/ogrenci-icin-aciklamalar.php (source_listed)
+- istanbul / calendar: https://ebs.istanbul.edu.tr/home/universite/?id=takvim — evidence https://ebs.istanbul.edu.tr/home/universite/?id=takvim (researched)
+- cerrahpasa / student: https://ogrenci.iuc.edu.tr/tr/ — evidence https://ormancilikmyo.iuc.edu.tr/tr/content/aday-ogrenci/mudur-mesaji (source_listed)
+- cerrahpasa / calendar: https://ogrenci.iuc.edu.tr/tr/content/akademik-takvim/ — evidence https://ogrenci.iuc.edu.tr/tr/content/akademik-takvim/ (source_listed)
+- marmara / obs: https://bys.marmara.edu.tr/ — evidence https://bidb.marmara.edu.tr/hizmetler/e-posta-hizmeti/ogrenci-e-posta-alma-islemleri (source_listed)
+- ytu / obs: https://obs.yildiz.edu.tr/ — evidence https://obs.yildiz.edu.tr/ (researched)
+- istinye / announcements: https://www.istinye.edu.tr/tr/ogrenci-isleri/duyurular — evidence https://www.istinye.edu.tr/tr/ogrenci-isleri/duyurular (researched)
+- topkapi / student: https://www.topkapi.edu.tr/tr-TR/ogrenci-isleri/13324 — evidence https://www.topkapi.edu.tr/tr-TR/ogrenci-isleri/13324 (researched)
