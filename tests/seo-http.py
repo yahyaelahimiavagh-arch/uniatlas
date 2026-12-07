@@ -1,5 +1,5 @@
 """Local SEO acceptance, independent of JavaScript and live Google indexing."""
-import os, socket, subprocess, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
+import os, json, re, socket, subprocess, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -10,9 +10,9 @@ with socket.socket() as sock:
     sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
 base=f'http://127.0.0.1:{port}'
 p=subprocess.Popen(['php','-S',f'127.0.0.1:{port}','-t',str(ROOT/'public')],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-def get(path,method='GET'):
+def get(path,method='GET',headers=None):
     try:
-        with urllib.request.urlopen(urllib.request.Request(base+path,method=method),timeout=10) as x:return x.status,x.headers,x.read()
+        with urllib.request.urlopen(urllib.request.Request(base+path,method=method,headers=headers or {}),timeout=10) as x:return x.status,x.headers,x.read()
     except urllib.error.HTTPError as x:return x.code,x.headers,x.read()
 def local(url):
     u=urlsplit(url);assert u.scheme=='https' and u.netloc=='uniatlas.elahimiavagh.com',url
@@ -42,6 +42,18 @@ def check(u,listed):
     assert 'https://t.me/IstanbulStudents' in page.href
     assert 'https://t.me/UniAtlasBot?start='+lang in page.href
     assert not any(a.get('name')=='robots' and 'noindex' in a.get('content','') for a in page.meta)
+    q=parse_qs(urlsplit(u).query)
+    if q.get('page',['home'])[0]!='home':
+        schemas=[json.loads(x) for x in re.findall(rb'<script type="application/ld\+json">(.*?)</script>',b,re.S)]
+        crumbs=next(x for x in schemas if x.get('@type')=='BreadcrumbList')['itemListElement']
+        assert crumbs[-1]['item']==u and len(crumbs)>=2
+        for i,c in enumerate(crumbs):
+            assert c['position']==i+1 and c['item'] in listed
+            if i<len(crumbs)-1:assert c['item'] in page.href
+        assert b'class="breadcrumbs"' in b
+    for href in page.href:
+        if href and href.startswith(HOST+'seo.php?'):assert href in listed,(u,href)
+    assert any(a.get('name')=='twitter:card' and a.get('content')=='summary' for a in page.meta)
     return alt
 try:
     for _ in range(40):
@@ -67,6 +79,17 @@ try:
                     if v!='x-default':assert check(u,listed)[l]==samples[0]
     for path in ('/seo.php?lang=xx','/seo.php?lang[]=ru','/seo.php?lang=ru&page=guide&id=not-found','/seo.php?lang=ru&page=home&id=wrong','/seo-content.php'):
         status,h,_=get(path);assert status==404 and 'noindex' in h.get('X-Robots-Tag',''),path
+    path='/seo.php?lang=fa'
+    status,h,body=get(path);assert status==200 and body
+    tag=h.get('ETag');assert tag and 'must-revalidate' in h.get('Cache-Control','')
+    status,h,b=get(path,headers={'If-None-Match':tag});assert status==304 and not b
+    status,h,b=get(path,headers={'If-None-Match':'"old"'});assert status==200 and b==body
+    status,h,b=get('/seo.php?lang=en',headers={'If-None-Match':tag});assert status==200 and h.get('ETag')!=tag
+    status,h,b=get(path,'HEAD');assert status==200 and not b and h.get('ETag')==tag
+    status,h,b=get('/seo.php?lang=fa&page=guide&id=not-found',headers={'If-None-Match':tag});assert status==404 and 'no-store' in h.get('Cache-Control','')
+    status,h,b=get('/seo.php?lang=en&page=university&id=bogazici');assert status==200 and b'City' in b and b'Public university' in b
+    assert len(body)<200000
+    print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
     assert get('/sitemap.php','POST')[0]==405
     print('SEO HTTP acceptance:',len(urls),'canonical URLs; five locales, reciprocal alternates, sitemap, invalid paths')
