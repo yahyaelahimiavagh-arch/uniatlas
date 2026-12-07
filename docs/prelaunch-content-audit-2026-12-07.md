@@ -150,3 +150,34 @@ Scope: 16 existing calendar destinations (six directly retrieved public-universi
 | demiroglu | https://demiroglu.bilim.edu.tr/ogrenci/akademik-takvim | Direct retrieval unavailable; no exact relevant landing-page evidence established in this batch. Recheck before launch. |
 
 Audit-only checkpoint: the 443-link public dataset and historical per-link research dates are unchanged; this evidence is additional to, not a replacement for, the field-level provenance. Do not count the four unresolved destinations as newly verified. Next: resolve held calendar targets, continue remaining institutions' calendar pages, then OBS, forms, announcements, campus and logo audits.
+
+## Alpha.69 batch 5D — calendar provenance continuation, 2026-12-07
+
+22 existing calendar destinations attempted: 16 direct official pages with 2026–2027 calendar content/headings or links; one readable dynamic interface (Gelişim) without verified year-specific events; five direct retrieval failures (Işık, BİLGİ, Kültür, Nişantaşı, Rumeli). Indexed evidence is not equivalent to direct verification. No calendar PDF inspected, no individual deadline copied, no login or interactive filter tested. Preserve historical metadata and 443-link count; this is an audit-only checkpoint. Six outstanding items are not newly verified. Prior CI 47898827784 passed.
+
+| Institution | Existing destination | Evidence and limitation |
+|---|---|---|
+| fsm | https://ogrenci.fsm.edu.tr/Ogrenci-Isleri-Direktorlugu-Akademik-Takvim--2026-2027-Akademik-Takvim | Direct: current academic calendar; senate decision displayed. |
+| fenerbahce | https://www.fbu.edu.tr/akademik-takvim | Direct: current and prior year links. |
+| halic | https://halic.edu.tr/tr/ogrencimiz/akademik-takvim/2026-2027-akademik-takvim | Direct: current year; degree-specific sections. |
+| isik | https://e-campus.isikun.edu.tr/academiccalendar/getpublic?languageid=2 | Direct retrieval failed. Exact URL indexed; general /akademik-takvim redirect is TÖMER-specific, not a general replacement. Degree-specific alternatives https://www.isikun.edu.tr/ogrenci/linsans-onlisans-akademik-takvim and https://www.isikun.edu.tr/ogrenci/lisansustu-akademik-takvim indexed only. |
+| ibn-haldun | https://oidb.ihu.edu.tr/tr/akademik-takvim | Direct: current undergraduate, postgraduate and preparatory links. |
+| 29-mayis | https://www.29mayis.edu.tr/tr/akademik-takvim | Direct: current calendar table. |
+| arel | https://arel.edu.tr/2026-2027-akademik-takvim-llisans-onlisans/ | Direct: current undergraduate/associate calendar content. |
+| atlas | https://www.atlas.edu.tr/akademik-takvim | Direct: current calendar file links. |
+| aydin | https://www.aydin.edu.tr/tr-tr/ogrenciler/kayit-kabul/Pages/akademik-takvim.aspx | Direct: current degree/faculty-specific links. |
+| bilgi | https://www.bilgi.edu.tr/tr/yasam/ogrenci/akademik-takvim/ | Direct retrieval failed; https://www.bilgi.edu.tr/tr/yasam/ogrenci/akademik-takvim/?t=ug indexed with current year but direct access also failed. |
+| esenyurt | https://www.esenyurt.edu.tr/icerik/1031-akademik-takvim | Direct: current undergraduate/associate table and postgraduate/preparatory links. |
+| galata | https://galata.edu.tr/tr/akademik-takvim | Direct: current degree, dentistry, postgraduate, preparatory and TÖMER links. |
+| gedik | https://www.gedik.edu.tr/ogrenciler/kayitli-ogrenciler/akademik-takvim | Direct: current degree and postgraduate links. |
+| gelisim | https://oidb.gelisim.edu.tr/tr/idari-akademik-takvim | Direct calendar interface; dynamic filters show no data before selection. Current-year events not verified. |
+| kent | https://www.kent.edu.tr/akademik-takvim-001711 | Direct: current general and programme-specific headings. |
+| kultur | https://www.iku.edu.tr/sites/default/akademik-takvim/index.html | Direct retrieval failed; exact URL indexed with current year. Alternative https://www.iku.edu.tr/index.php/tr/akademik-takvim indexed; not directly opened in this batch. |
+| medipol | https://www.medipol.edu.tr/ogrenci/akademik-takvim | Direct: current undergraduate/associate calendar link. |
+| nisantasi | https://www.nisantasi.edu.tr/Sayfalar/akademik-takvim.html | Direct retrieval failed; no exact current-year landing-page evidence established in this batch. |
+| okan | https://www.okan.edu.tr/sayfa/9911/2026-2027-akademik-takvim/ | Direct: current calendar tables. |
+| rumeli | https://rumeli.edu.tr/tr/akademik-takvim | Direct retrieval failed; exact URL indexed with current-year content, official announcement indexed at https://rumeli.edu.tr/tr/ogrenci-isleri-daire-baskanligi/duyurular/2026-2027-egitim-ogretim-yili-akademik-takvimleri-yayinlandi. |
+| izu | https://www.izu.edu.tr/ogrenci/kayit-kabul/akademik-takvim | Direct: current degree, postgraduate and preparatory headings; archive heading also contains current-year labels; no linked files checked. |
+| istun | https://www.istun.edu.tr/tr/ogrenci-isleri/akademik-takvim | Direct: current programme-specific calendar links. |
+
+Next: remaining calendar links (Ticaret through Şişli, except Topkapı and İstinye already rechecked in 5A), then unresolved links and remaining service/campus/logo audits. No deployment, new post, or paid service.
