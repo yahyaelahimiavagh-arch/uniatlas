@@ -1,0 +1,41 @@
+name: Verify university launch directory
+on:
+  push:
+    branches: [feature/university-launch-audit-051]
+    paths: [.github/workflows/build-university-launch.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/university-launch-audit-051'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/university-launch-audit-051
+      - name: Verify directory and deployment
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['public/assets/app.js','public/webhook.php','public/version.json']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          node --check public/assets/app.js
+          node tests/university-directory.mjs
+          node tools/ua-notice-sync.mjs --check
+          php -l public/webhook.php
+          php tests/public-guides.php
+          php tests/scheduler-receipt.php
+          php tools/ua-build-covers.php --check
+      - name: Commit deployment hashes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh university audit deployment hashes"
+          git push origin HEAD:refs/heads/feature/university-launch-audit-051
