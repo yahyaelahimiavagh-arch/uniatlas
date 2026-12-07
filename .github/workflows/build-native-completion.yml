@@ -1,0 +1,47 @@
+name: Verify complete native bundle
+on:
+  push:
+    branches: [feature/mini-app-native-059]
+    paths: [.github/workflows/build-native-completion.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/mini-app-native-059
+      - name: Validate and refresh manifest
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['src/native-extras.php','public/prepare-share.php','public/story-cover.php','public/privacy.html','public/webhook.php','public/version.json','public/assets/native-mini.js']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          node tools/ua-web-assets.mjs --write
+          node tools/ua-native-mini-integrate.mjs --check
+          node tools/ua-web-assets.mjs --check
+          node --check public/assets/native-mini.js
+          node tests/native-mini.mjs
+          find public src tools tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/native-extras.php
+          php tests/native-telegram.php
+          php tests/content-history.php
+          php tests/production-routing.php
+          php tests/scheduler-receipt.php
+          php tests/opportunities.php
+          php tests/notice-priority.php
+          python3 tests/http-acceptance.py
+      - name: Commit verified manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/manifest.json public/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Verify consolidated native Telegram bundle"
+          git push origin HEAD:refs/heads/feature/mini-app-native-059

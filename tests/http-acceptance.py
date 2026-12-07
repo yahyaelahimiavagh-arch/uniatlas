@@ -50,6 +50,10 @@ try:
     assert req('/api/v1/articles.php?slug=missing-article-test')[0]==404
     for path in ('/api/v1/articles.php','/api/v1/catalog.php'):
         assert req(path,'POST',b'{}')[0]==405,path
+    assert req('/prepare-share.php')[0]==405
+    assert req('/prepare-share.php','POST',b'{}')[0]==400
+    assert req('/story-cover.php')[0]==400
+    assert req('/privacy.html')[0]==200
     assert req('/webhook.php')[0]==405
     assert req('/webhook.php','POST',b'{}')[0] in (403,503)
     assert req('/admin.php')[0]==403 # HTTP only; real host HTTPS auth checked separately

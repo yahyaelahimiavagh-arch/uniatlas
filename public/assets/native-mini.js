@@ -41,11 +41,25 @@ function button(label,fn){const b=node('button',label,'tx-button');b.type='butto
 function article(target,slug,title,locale){
  const url=publicArticle(slug);if(!url)return;
  const w=text(locale);
- target.append(button('↗ '+w[4],()=>{
-  const link=shareUrl(url,title);
-  if(supports('openTelegramLink','6.1')){try{web().openTelegramLink(link);return}catch{}}
-  root.open(link,'_blank','noopener,noreferrer');
- }));
+ const labels={fa:['اشتراک در استوری','اشتراک پیام بومی'],en:['Share to Story','Share native message'],tr:['Hikâyede paylaş','Yerel mesajı paylaş'],ar:['شارك في القصة','شارك رسالة أصلية']}[locale]||['Share to Story','Share native message'];
+ const fallback=()=>{const link=shareUrl(url,title);if(supports('openTelegramLink','6.1')){try{web().openTelegramLink(link);return}catch{}}root.open(link,'_blank','noopener,noreferrer')};
+ target.append(button('↗ '+w[4],fallback));
+ if(supports('shareMessage','8.0')){
+   const b=button(labels[1],async()=>{
+     b.disabled=true;
+     try{
+       const r=await root.fetch('prepare-share.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:web().initData,slug,locale})});
+       const x=await r.json();if(!r.ok||typeof x.id!=='string')throw Error();
+       web().shareMessage(x.id);
+     }catch{fallback()}finally{b.disabled=false}
+   });target.append(b);
+ }
+ if(supports('shareToStory','7.8')){
+   const media=new URL('story-cover.php',url);media.searchParams.set('slug',slug);media.searchParams.set('lang',locale);
+   const b=button(labels[0],()=>{try{web().shareToStory(media.href,{text:Array.from(title+' · UniAtlas').slice(0,180).join('')})}catch{fallback()}});
+   root.fetch(media.href,{method:'HEAD'}).then(r=>{if(r.ok&&r.headers.get('Content-Type')?.startsWith('image/jpeg')&&target.isConnected&&target.contains(b))b.hidden=false}).catch(()=>{});
+   b.hidden=true;target.append(b);
+ }
 }
 function route(page,locale,aud,restore){
  const d=root.document,w=text(locale),app=web();
@@ -82,6 +96,11 @@ function route(page,locale,aud,restore){
     if(!url){status.textContent=w[10];return}
     try{app.downloadFile({url,file_name:'Istanbul-official-map.jpg'},()=>{});status.textContent=w[9]}catch{status.textContent=w[10]}
    }));
+ }
+ if(page==='settings'){
+   const labels={fa:['حریم خصوصی','پیشنهاد و پشتیبانی'],en:['Privacy','Feedback & support'],tr:['Gizlilik','Geri bildirim ve destek'],ar:['الخصوصية','الاقتراحات والدعم']}[locale]||['Privacy','Feedback'];
+   block.append(button(labels[0],()=>root.open(new URL('privacy.html',root.location.href).href,'_blank','noopener,noreferrer')),
+    button(labels[1],()=>{const u='https://t.me/YahyaElahi';if(supports('openTelegramLink','6.1'))web().openTelegramLink(u);else root.open(u,'_blank','noopener,noreferrer')}));
  }
  if(block.children.length===1)return;
  block.append(status);host.append(block);

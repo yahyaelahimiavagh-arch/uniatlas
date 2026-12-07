@@ -20,6 +20,7 @@ jobs:
           php tests/production-routing.php
           php tests/content-history.php
           php tests/native-telegram.php
+          php tests/native-extras.php
           php tests/notice-priority.php
           php tests/opportunities.php
           php tests/calendar.php
