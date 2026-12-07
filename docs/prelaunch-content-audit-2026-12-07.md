@@ -125,3 +125,28 @@ Scope: candidate based on PR #78 head 5a53f64681e140fb8bb4f4f21f30e9707f4810e4. 
 | adiguzel | https://www.adiguzel.edu.tr/ | https://www.adiguzel.edu.tr/ | https://www.adiguzel.edu.tr/ | researched | readable public homepage |
 | issb | https://www.issb.edu.tr/ | https://www.issb.edu.tr/ | https://www.issb.edu.tr/ | researched | readable public homepage |
 | sisli | https://www.sisli.edu.tr/ | https://www.sisli.edu.tr/ | https://www.sisli.edu.tr/ | researched | readable public homepage |
+
+## Alpha.69 batch 5C — academic calendar destination recheck, 2026-12-07
+
+Scope: 16 existing calendar destinations (six directly retrieved public-university pages and six directly retrieved foundation-university pages, plus four inaccessible destinations). All 12 readable pages show or link to 2026–2027 calendars; this checks landing-page relevance only, not every linked document, faculty-specific deadline or authenticated service. Retain exact URL; no dates transcribed into student guidance. Four direct retrieval failures do not establish broken links or institutional closure. Preserve existing public metadata pending follow-up for those four; treat as outstanding launch-review items. No new link, institution, production asset, deployment or Telegram change. Previous candidate CI 47897735603 succeeded on 75247603b927c98131d1027aaf7fd3c53538adc8.
+
+| Institution | Existing official destination | Recheck result / limitation |
+|---|---|---|
+| bogazici | https://akademiktakvim.bogazici.edu.tr/tr/ | Direct; current academic-year calendar and education events |
+| galatasaray | https://akademiktakvim.gsu.edu.tr/ | Direct; 2026–2027 calendar |
+| istanbul-medeniyet | https://www.medeniyet.edu.tr/tr/ogrenci/genel/akademik-takvim | Direct; current year and archive links |
+| msgsu | https://msgsu.edu.tr/akademik-takvim/ | Direct; current associate/undergraduate, postgraduate and part-time calendars |
+| sbu | https://oidb.sbu.edu.tr/akademik-takvim1/2026-2027-akademik-takvimi/ | Direct; Istanbul heading and faculty-specific calendars; not universal across locations |
+| ytu | https://ogi.yildiz.edu.tr/akademik-takvim | Direct; current undergraduate and postgraduate calendars |
+| acibadem | https://www.acibadem.edu.tr/ogrenci/ogrenci-isleri/akademik-takvim | Direct; current programme-specific calendar links |
+| altinbas | https://www.altinbas.edu.tr/ogrenci/akademik-takvim.web | Direct; current term and medicine-specific calendars |
+| bahcesehir | https://bau.edu.tr/icerik/18785-2026-2027-akademik-yili-onlisans-ve-lisans-egitim-ogretimi-akademik-takvimi | Direct; 2026–2027 associate/undergraduate scope only |
+| beykoz | https://www.beykoz.edu.tr/icerik/107-akademik-takvim | Direct; current degree and preparatory calendars |
+| bezmialem | https://bezmialem.edu.tr/ogrenci-isleri/tr/Sayfalar/akademik-takvim.aspx | Direct; current year linked in navigation |
+| dogus | https://www.dogus.edu.tr/akademik/akademik-takvim | Direct; current degree and preparatory calendar links |
+| tau | https://oidb.tau.edu.tr/tr/akademik-takvim | Direct retrieval unavailable; indexed https://oidb.tau.edu.tr/tr/lisans mentions revised 2026–2027 undergraduate calendar, but alternative also inaccessible directly. Exact destination not revalidated. |
+| beykent | https://www.beykent.edu.tr/ogrenci/kayit-ve-kabul/akademik-takvim | Direct retrieval unavailable; same URL indexed with current calendar content. Recheck in browser. |
+| biruni | https://www.biruni.edu.tr/ogrenci/akademik-takvim | Direct retrieval unavailable; same URL indexed with current year heading. Recheck in browser. |
+| demiroglu | https://demiroglu.bilim.edu.tr/ogrenci/akademik-takvim | Direct retrieval unavailable; no exact relevant landing-page evidence established in this batch. Recheck before launch. |
+
+Audit-only checkpoint: the 443-link public dataset and historical per-link research dates are unchanged; this evidence is additional to, not a replacement for, the field-level provenance. Do not count the four unresolved destinations as newly verified. Next: resolve held calendar targets, continue remaining institutions' calendar pages, then OBS, forms, announcements, campus and logo audits.
