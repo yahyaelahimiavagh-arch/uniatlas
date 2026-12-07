@@ -1,0 +1,7 @@
+# Alpha.57 — native Telegram interactions
+- /budget in private chat: local interactive widget, no personal data submitted; legacy Mini App fallback on explicit 400/404 only.
+- /rich [keyword] in private chat: published and unexpired guide in rich format, with official source and review date. Existing guide fallback on explicit rejection.
+- /uapoll and /uaquiz: anonymous native poll/quiz, private preview or explicit human administrator command in configured production social topic. At most one group poll attempt per Istanbul day; no automatic poll schedule. No participant data stored by UniAtlas.
+- Inline search and Guest Mode use only current curated guides, no AI or external user data. No-match is explicit. Enable Inline/Guest in BotFather if offered; webhook allowed_updates must include inline_query and guest_message, preserve all existing required updates and secret. No automatic webhook changes made. Test live separately.
+- Private chat topics, ephemeral replies, reminder scheduler, usage analytics, welcome settings, share-to-story, native download, geolocation, home-screen shortcut and other Mini App integrations remain subsequent work. No existing production schedule, group routing, content or history changes.
+- APIs: https://core.telegram.org/bots/api and https://core.telegram.org/bots/widgets . Local tests validate payloads and data; do not claim Telegram accepted live messages.
