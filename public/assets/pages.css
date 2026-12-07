@@ -135,3 +135,6 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
   .ua-desktop-browser .ua-home-uni-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ua-desktop-browser #home-shortcuts{--cols:4}
 }
+
+/* Alpha.68 institutional identity: preserve logo aspect ratio, never crop marks. */
+.ua-university-card .ua-uni-visual,.ua-home-uni-card .ua-uni-visual{background:#fff;border:1px solid var(--outline);box-sizing:border-box}.ua-university-card .ua-uni-visual .ua-uni-logo{object-fit:contain;padding:7px}.ua-home-uni-card .ua-uni-visual .ua-uni-logo{padding:12px 14px}.ua-university-identity{display:flex;align-items:center;gap:16px;padding:16px;margin:12px 0;border:1px solid var(--outline);border-radius:14px;background:var(--surface)}.ua-university-identity .ua-uni-visual{width:132px;height:100px;background:#fff;border:1px solid var(--outline);box-sizing:border-box}.ua-university-identity .ua-uni-logo{padding:10px}.ua-university-identity-text{display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere}.ua-university-identity-text small{color:var(--muted)}.ua-university-identity-text a{font-size:11px;align-self:flex-start}@media(max-width:420px){.ua-university-identity{gap:10px;padding:10px}.ua-university-identity .ua-uni-visual{width:94px;height:80px}}

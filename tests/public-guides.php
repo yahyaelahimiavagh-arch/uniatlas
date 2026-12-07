@@ -20,3 +20,15 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
     $rows=uaPublicGuides($locale,'','','all','2026-12-07');check(count($rows)===60,'60 launch guides '.$locale);
     foreach($rows as $x){check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'launch callback bounds');check(count($x['sources'])>0&&strlen($x['body'])<3200,'launch article complete');}
 }
+
+// Alpha.69: explicit work permit requirement in every localized summary.
+$permitWords=['tr'=>'çalışma izni','en'=>'work permit','fa'=>'اجازه کار','ar'=>'تصريح عمل','ru'=>'разрешения на работу'];
+foreach($permitWords as $locale=>$term){$rows=uaPublicGuides($locale,'','student-work-permit','all','2026-12-07');check(count($rows)===1&&strpos($rows[0]['summary'],$term)!==false,'work permit summary '.$locale);check(in_array('https://mevzuat.adalet.gov.tr/mevzuat/104422',array_column($rows[0]['sources'],'url'),true),'primary legal source '.$locale);}
+
+// Alpha.69 batch 2: changed GSS rule and distinct graduation deadlines.
+$gssWords=['tr'=>'her eğitim öğretim yılı','en'=>'each academic year','fa'=>'هر سال تحصیلی','ar'=>'كل عام دراسي','ru'=>'каждого учебного года'];
+$gradWords=['tr'=>'10 gün','en'=>'10 days','fa'=>'۱۰ روز','ar'=>'10 أيام','ru'=>'10 дней'];
+foreach($gssWords as $locale=>$term){$rows=uaPublicGuides($locale,'','foreign-student-gss','all','2026-12-07');check(count($rows)===1&&strpos($rows[0]['summary'],$term)!==false,'GSS annual window '.$locale);check(in_array('https://www.resmigazete.gov.tr/eskiler/2025/01/20250115-1.htm',array_column($rows[0]['sources'],'url'),true),'GSS enacted source '.$locale);$rows=uaPublicGuides($locale,'','post-graduation-residence','all','2026-12-07');check(count($rows)===1&&strpos($rows[0]['summary'],$gradWords[$locale])!==false,'graduation transition '.$locale);}
+
+// Alpha.69 batch 3: transport exceptions and museum limits remain visible.
+foreach(['tr','en','fa','ar','ru'] as $locale){$rows=uaPublicGuides($locale,'','student-istanbulkart-online','all','2026-12-07');check(count($rows)===1&&strpos($rows[0]['body'],$locale==='fa'?'۹۷':'97')!==false,'temporary YOK exception '.$locale);$rows=uaPublicGuides($locale,'','discounted-museum-card-international','all','2026-12-07');$terms=['tr'=>'iki giriş','en'=>'two visits','fa'=>'دو بار','ar'=>'زيارتان','ru'=>'два посещения'];check(count($rows)===1&&strpos($rows[0]['summary'],$terms[$locale])!==false,'museum visit limit '.$locale);}

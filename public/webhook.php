@@ -387,13 +387,17 @@ function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool 
     $h=static fn(string $s):string=>htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
     [$summary,$body]=uaFactCaptionParts($x,$locale);
     $detail=$body!==''?"\n\n".$h($body):'';
-    $caption=$h($summary).$detail."\n\n".'<b>'.$h($t[0]).':</b> '.$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['checked']).'</code>'."\n\n#UniAtlas";
+    $kindLabels=['tr'=>['Koşullu öğrenci avantajı','Program rehberi · Açık başvuru doğrulanmadı','Genel kaynak'],'en'=>['Conditional student benefit','Program directory · Open applications not verified','General resource'],'fa'=>['مزیت مشروط دانشجویی','معرفی برنامه؛ باز بودن ثبت‌نام تأیید نشده','منبع عمومی'],'ar'=>['ميزة طلابية مشروطة','دليل برنامج؛ فتح الطلبات غير مؤكد','مورد عام'],'ru'=>['Условная льгота для студентов','Каталог программ · Приём заявок не подтверждён','Общий ресурс']];$kindIndex=['student_benefit'=>0,'program_directory'=>1,'general_resource'=>2];$prefix=$opportunity?$h($kindLabels[$locale][$kindIndex[$x['opportunity_type']??'']??1])."\n\n":'';
+    $caption=$prefix.$h($summary).$detail."\n\n".'<b>'.$h($t[0]).':</b> '.$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['checked']).'</code>'."\n\n#UniAtlas";
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
 function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send,bool $opportunity=false,bool $discussion=false): void {
     $p=uaFactPayload($x,$locale,$chat,$thread,$opportunity);
     if($discussion){$q=uaProductionDiscussion($x,$locale,$opportunity);if($q!=='')$p['text'].="\n\n".htmlspecialchars($q,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+    // Corrected legal summary: avoid stale bundled cover text until cover assets are reviewed.
+    if(!$opportunity&&in_array($x['id']??'',['student-work-permit','foreign-student-gss','post-graduation-residence','work-permit-residence-criteria-2026','employer-work-permit-application','student-istanbulkart-online','discounted-museum-card-international'],true)){$send('sendMessage',$p);return;}
+    if($opportunity&&in_array($x['id']??'',['jetbrains-education','autodesk-education','microsoft-education-a1','unity-student-plan','turkiye-scholarships-eligibility','national-internship-portal','azure-students-credit'],true)){$send('sendMessage',$p);return;}
     uaCoverSend($p,[$x],$locale,$opportunity?'opportunity':'fact',$send);
 }
 function uaGroupLaunch(array $m,string $locale): void {

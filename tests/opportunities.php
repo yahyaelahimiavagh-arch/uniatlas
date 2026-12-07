@@ -10,6 +10,8 @@ try{
     file_put_contents($tmp,"<?php\n".substr($src,$start,$end-$start));require $tmp;
     $items=json_decode(file_get_contents(__DIR__.'/../data/student-opportunities.json'),true,512,JSON_THROW_ON_ERROR);
     expect(count($items)===60,'60 opportunities');
+    foreach($items as $x)expect(in_array($x['opportunity_type']??null,['student_benefit','program_directory','general_resource'],true),'explicit opportunity kind '.$x['id']);
+    $byId=array_column($items,null,'id');expect($byId['national-internship-portal']['url']==='https://staj.iskur.gov.tr/','current official internship portal');expect($byId['blender-open-source']['opportunity_type']==='general_resource','general resource not a student-only benefit');
     $day='2026-12-06';
     foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose($items,$locale,'all',$day,true)!==null,'valid '.$locale);
     expect(uaFactChoose([$items[1]],'fa','all',$day,true)['id']==='github-education','approved provider URL');
