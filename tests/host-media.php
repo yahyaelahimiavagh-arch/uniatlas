@@ -9,6 +9,7 @@ $dir=sys_get_temp_dir().'/ua-media-test-'.bin2hex(random_bytes(8));
 mkdir($dir,0700);
 $path=$dir.'/fixture.png';
 try{
+  verify(!function_exists('link'),'run with php -d disable_functions=link to mirror host');
   ua_logo_install($path,$bytes,$m);
   verify(file_get_contents($path)===$bytes,'first import');
   ua_logo_install($path,$bytes,$m);
@@ -18,6 +19,8 @@ try{
   verify($rejected,'bad hash accepted');
   $rejected=false;try{ua_logo_install($path,$bytes,$bad);}catch(RuntimeException $e){$rejected=true;}
   verify($rejected&&file_get_contents($path)===$bytes,'immutable existing file overwritten');
+  $rejected=false;try{ua_logo_install($dir.'/bad.png','not a PNG',$m);}catch(RuntimeException $e){$rejected=true;}
+  verify($rejected&&!file_exists($dir.'/bad.png'),'invalid input published');
   $rejected=false;try{ua_logo_validate('not a PNG',$m);}catch(RuntimeException $e){$rejected=true;}
   verify($rejected,'bad image accepted');
   echo "Host media fixture: import, idempotence, hash mismatch and no-overwrite passed\n";
