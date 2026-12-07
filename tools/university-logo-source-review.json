@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-07",
+  "entries": [
+    {
+      "id": "bogazici",
+      "name": "Boğaziçi Üniversitesi",
+      "page": "https://bogazici.edu.tr/tr/pages/bogazici-universitesi-kurumsal-logolari/8",
+      "asset": "https://mediastore.cc.bogazici.edu.tr/web/upload/kurumsalkimlik/1-image-20250319-001102.png",
+      "evidence": "Official PNG opened visually 2026-12-07; institutional seal and name visible.",
+      "review": "private_review_only",
+      "rights": "Existing display hold retained; usage review pending."
+    },
+    {
+      "id": "galatasaray",
+      "name": "Galatasaray Üniversitesi",
+      "page": "https://gsu.edu.tr/tr",
+      "asset": "https://dosya2.gsu.edu.tr/gsu/gsu-logo-alt-96.png",
+      "evidence": "Official-host PNG opened visually 2026-12-07; institution name visible, low-resolution candidate.",
+      "review": "private_review_only",
+      "rights": "Usage and quality review pending."
+    },
+    {
+      "id": "kadir-has",
+      "name": "Kadir Has Üniversitesi",
+      "page": "https://www.khas.edu.tr/kurumsal-iletisim-ve-tanitim-direktorlugu/",
+      "asset": "https://www.khas.edu.tr/wp-content/uploads/2024/11/KHAS-Logo-PNG.png",
+      "evidence": "Official communications page links PNG; linked circular emblem opened visually.",
+      "review": "private_review_only",
+      "rights": "Official download and usage guide; third-party directory use to be reviewed."
+    },
+    {
+      "id": "maltepe",
+      "name": "Maltepe Üniversitesi",
+      "page": "https://www.maltepe.edu.tr/en/university-logos",
+      "asset": "https://www.maltepe.edu.tr/Content/Media/CkEditor/28062024011706548-0608201809265533-Maltepe_Universitesi_Tekli_Pozitif_1.png",
+      "evidence": "Official logo page TR positive PNG opened; transparent horizontal logo.",
+      "review": "private_review_only",
+      "rights": "Usage review pending."
+    },
+    {
+      "id": "uskudar",
+      "name": "Üsküdar Üniversitesi",
+      "page": "https://uskudar.edu.tr/basin-odasi",
+      "asset": "https://uskudar.edu.tr/assets/kurumsal/logo/png/uskudar-universitesi-logo.png",
+      "evidence": "Official press-room Turkish PNG opened; institutional name and seal visible.",
+      "review": "private_review_only",
+      "rights": "Press download available; directory-use review pending."
+    },
+    {
+      "id": "mef",
+      "name": "MEF Üniversitesi",
+      "page": "https://www.mef.edu.tr/tr/kurumsal-iliskiler/kurumsal-kimlik",
+      "reference": "https://www.datocms-assets.com/99182/1697555062-logopaketi.zip",
+      "evidence": "Official identity page lists guide and logo package; ZIP retrieval not confirmed.",
+      "review": "source_only",
+      "rights": "Package inspection and use review pending."
+    },
+    {
+      "id": "medipol",
+      "name": "İstanbul Medipol Üniversitesi",
+      "page": "https://www.medipol.edu.tr/universite/genel-sekreterlik/basin-yayin-ofisi/logo-arma-ve-amblem",
+      "evidence": "Official page lists Turkish/English vectors and specifies unchanged horizontal mark.",
+      "review": "source_only",
+      "rights": "Preserve original mark; exact asset and directory-use review pending."
+    },
+    {
+      "id": "gelisim",
+      "name": "İstanbul Gelişim Üniversitesi",
+      "page": "https://hitdb.gelisim.edu.tr/tr/idari-icerik-logolar",
+      "evidence": "Official logo page explicitly disclaims grant of license or other rights and reserves permission conditions.",
+      "review": "hold",
+      "rights": "Obtain appropriate usage basis; no staging or publication."
+    },
+    {
+      "id": "kultur",
+      "name": "İstanbul Kültür Üniversitesi",
+      "page": "https://www.iku.edu.tr/tr/gorsel-kimlik-rehberi",
+      "reference": "https://kidb.iku.edu.tr/index.php/tr/basin/iku-kurumsal-kimlik-rehberi-ve-logo",
+      "evidence": "Search index shows visual identity and JPEG logo; both pages failed direct retrieval in this session.",
+      "review": "indexed_only",
+      "rights": "Direct source and exact asset review pending."
+    },
+    {
+      "id": "fenerbahce",
+      "name": "Fenerbahçe Üniversitesi",
+      "page": "https://www.fbu.edu.tr/duyurular/hatirlamanin-rengi-var-afis-tasarim-yarismasi-121",
+      "evidence": "Official contest page links brand guide; contest-specific use is not general directory permission.",
+      "review": "hold",
+      "rights": "Existing Commons logo hold retained; exact brand guide review pending."
+    }
+  ]
+}

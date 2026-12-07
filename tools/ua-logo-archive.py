@@ -122,6 +122,8 @@ def prepare(js,data,manifest):
             result.append(dict(item,status="missing_source_review")); continue
         if m.get("display_review")=="hold":
             result.append(dict(item,status="held")); continue
+        if m.get("host"):
+            result.append(dict(item,status="host_catalogued",path=m["host"]["path"])); continue
         if m.get("local"):
             result.append(dict(item,status="already_archived",path=m["local"]["path"])); continue
         try:
