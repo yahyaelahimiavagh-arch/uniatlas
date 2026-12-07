@@ -11,8 +11,10 @@
       "tr": "İSMEK’in ücretsiz yüz yüze ve uzaktan eğitimlerini keşfet. Her kursun başvuru şartlarını ve açık kontenjanını kontrol et.",
       "en": "Explore İSMEK’s free in-person and online courses. Check each course’s eligibility and available places before applying.",
       "fa": "دوره‌های رایگان حضوری و آنلاین İSMEK را بررسی کن. پیش از ثبت‌نام، شرایط و ظرفیت هر دوره را ببین.",
-      "ar": "استكشف دورات İSMEK المجانية الحضورية وعن بُعد، وتحقق من شروط التسجيل والمقاعد المتاحة لكل دورة."
-    }
+      "ar": "استكشف دورات İSMEK المجانية الحضورية وعن بُعد، وتحقق من شروط التسجيل والمقاعد المتاحة لكل دورة.",
+      "ru": "Изучите бесплатные очные и онлайн-курсы İSMEK. Перед подачей проверьте условия участия и наличие мест на каждом курсе."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "github-education",
@@ -26,8 +28,10 @@
       "tr": "GitHub Student Developer Pack için öğrenci olarak başvurabilirsin. 13 yaş ve üzeri olman, uygun bir programa kayıtlı olman ve öğrenci durumunu belgelemen gerekir.",
       "en": "Apply for the GitHub Student Developer Pack if you are at least 13, enrolled in an eligible degree or diploma program and can prove your student status.",
       "fa": "برای GitHub Student Developer Pack اقدام کن؛ باید حداقل ۱۳ سال داشته باشی، در دوره تحصیلی واجد شرایط ثبت‌نام کرده باشی و وضعیت دانشجویی خود را اثبات کنی.",
-      "ar": "يمكنك التقدم لحزمة GitHub للطلاب إذا كنت في سن 13 عامًا فأكثر، ومسجلاً في برنامج دراسي مؤهل، وقادراً على إثبات صفتك الطلابية."
-    }
+      "ar": "يمكنك التقدم لحزمة GitHub للطلاب إذا كنت في سن 13 عامًا فأكثر، ومسجلاً في برنامج دراسي مؤهل، وقادراً على إثبات صفتك الطلابية.",
+      "ru": "Подайте заявку на GitHub Student Developer Pack, если вам не менее 13 лет, вы обучаетесь по подходящей программе с получением степени или диплома и можете подтвердить статус студента."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "btk-learning",
@@ -41,8 +45,10 @@
       "tr": "BTK Akademi'nin ücretsiz teknoloji eğitimlerini incele; yüz yüze programlar için şehir, tarih ve e-Devlet kayıt koşullarını kontrol et.",
       "en": "Explore BTK Akademi’s free technology training. For in-person programs, check city, dates and e-Devlet registration requirements.",
       "fa": "آموزش‌های رایگان فناوری BTK Akademi را بررسی کن. برای دوره‌های حضوری، شهر، تاریخ و شرایط ثبت‌نام با e-Devlet را ببین.",
-      "ar": "استكشف تدريبات BTK Akademi التقنية المجانية، وتحقق من المدينة والمواعيد ومتطلبات التسجيل عبر e-Devlet للدورات الحضورية."
-    }
+      "ar": "استكشف تدريبات BTK Akademi التقنية المجانية، وتحقق من المدينة والمواعيد ومتطلبات التسجيل عبر e-Devlet للدورات الحضورية.",
+      "ru": "Изучите бесплатные технологические курсы BTK Akademi. Для очных программ проверьте город, даты и требования регистрации через e-Devlet."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "ipa-library",
@@ -56,8 +62,10 @@
       "tr": "Florya'daki İPA İstanbul Kitaplığı ücretsiz çalışma alanı sunuyor. Gitmeden önce güncel rezervasyon ve erişim şartlarını kontrol et.",
       "en": "İPA Istanbul Library in Florya offers free study space. Check current reservation and access rules before visiting.",
       "fa": "کتابخانه İPA در فلوریا فضای مطالعه رایگان ارائه می‌دهد؛ پیش از مراجعه شرایط رزرو و ورود را بررسی کن.",
-      "ar": "توفر مكتبة İPA في فلوريا مساحة مجانية للدراسة؛ تحقق من شروط الحجز والدخول قبل الزيارة."
-    }
+      "ar": "توفر مكتبة İPA في فلوريا مساحة مجانية للدراسة؛ تحقق من شروط الحجز والدخول قبل الزيارة.",
+      "ru": "Библиотека İPA Istanbul Library во Флорье предлагает бесплатное пространство для учёбы. Перед посещением проверьте актуальные правила доступа и бронирования."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "national-internship-portal",
@@ -71,8 +79,10 @@
       "tr": "Ulusal Staj Programı ilanlarını resmi kanaldan takip et. Yeni başvuruların açık olduğu anlamına gelmez; vatandaşlık, öğrenci statüsü ve ilan koşullarını kontrol et.",
       "en": "Follow National Internship Program announcements through the official channel. This is not an open-call announcement; check nationality, student status and listing requirements.",
       "fa": "اطلاعیه‌های برنامه ملی کارآموزی را از مسیر رسمی دنبال کن. این مطلب به معنی باز بودن ثبت‌نام نیست؛ شرایط تابعیت، دانشجویی و هر فراخوان را بررسی کن.",
-      "ar": "تابع إعلانات البرنامج الوطني للتدريب عبر القناة الرسمية. هذا ليس إعلاناً عن فتح التسجيل؛ تحقق من شروط الجنسية والصفة الطلابية والإعلان."
-    }
+      "ar": "تابع إعلانات البرنامج الوطني للتدريب عبر القناة الرسمية. هذا ليس إعلاناً عن فتح التسجيل؛ تحقق من شروط الجنسية والصفة الطلابية والإعلان.",
+      "ru": "Следите за объявлениями Национальной программы стажировок через официальный канал. Это не объявление об открытом приёме заявок; уточняйте гражданство, статус студента и требования конкретного предложения."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "jetbrains-education",
@@ -93,14 +103,17 @@
       "tr": "Akredite kurumların öğrencileri ücretsiz eğitim lisansına başvurabilir.",
       "en": "Students of accredited institutions can apply for free educational licenses.",
       "fa": "دانشجویان مراکز آموزشی معتبر می‌توانند برای مجوز آموزشی رایگان درخواست دهند.",
-      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني."
+      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني.",
+      "ru": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию."
     },
     "details": {
       "tr": "Akredite kurumların öğrencileri ücretsiz eğitim lisansına başvurabilir. Doğrulama ve kullanım şartlarını kontrol edin; ticari kullanım hakkı varsaymayın.",
       "en": "Students of accredited institutions can apply for free educational licenses. Check verification and use terms; do not assume commercial rights.",
       "fa": "دانشجویان مراکز آموزشی معتبر می‌توانند برای مجوز آموزشی رایگان درخواست دهند. شرایط احراز و استفاده را بررسی کنید؛ مجوز تجاری فرض نکنید.",
-      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني. تحقق من شروط التحقق والاستخدام ولا تفترض حق الاستخدام التجاري."
-    }
+      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني. تحقق من شروط التحقق والاستخدام ولا تفترض حق الاستخدام التجاري.",
+      "ru": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию. Проверьте процедуру подтверждения и условия использования; не предполагайте наличие права на коммерческое использование."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "autodesk-education",
@@ -121,14 +134,17 @@
       "tr": "Uygunluğu doğrulanan öğrenciler bir yıllık ücretsiz eğitim erişimi alabilir.",
       "en": "Verified eligible students can receive one year of free educational access.",
       "fa": "دانشجویان واجد شرایط پس از احراز می‌توانند یک سال دسترسی آموزشی رایگان دریافت کنند.",
-      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة."
+      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة.",
+      "ru": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год."
     },
     "details": {
       "tr": "Uygunluğu doğrulanan öğrenciler bir yıllık ücretsiz eğitim erişimi alabilir. Ürün, yenileme ve kullanım koşullarını kontrol edin.",
       "en": "Verified eligible students can receive one year of free educational access. Check product, renewal and use conditions.",
       "fa": "دانشجویان واجد شرایط پس از احراز می‌توانند یک سال دسترسی آموزشی رایگان دریافت کنند. شرایط محصولات، تمدید و استفاده را بررسی کنید.",
-      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة. تحقق من شروط المنتجات والتجديد والاستخدام."
-    }
+      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة. تحقق من شروط المنتجات والتجديد والاستخدام.",
+      "ru": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год. Уточните доступные продукты, условия продления и использования."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "microsoft-education-a1",
@@ -149,14 +165,17 @@
       "tr": "Uygun okul e-posta adresine sahip öğrenciler ücretsiz Office 365 A1 eğitim planından yararlanabilir.",
       "en": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.",
       "fa": "دانشجویان دارای ایمیل آموزشی واجد شرایط می‌توانند از طرح رایگان Office 365 A1 استفاده کنند.",
-      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية."
+      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية.",
+      "ru": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1."
     },
     "details": {
       "tr": "Uygun okul e-posta adresine sahip öğrenciler ücretsiz Office 365 A1 eğitim planından yararlanabilir.\n\nMicrosoft'ta okul uygunluğunu doğrulayın. A1 web uygulamaları sunar; masaüstü Office lisansı veya ücretli AI özelliklerinin dahil olduğunu varsaymayın.",
       "en": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.\n\nVerify school eligibility with Microsoft. A1 includes web apps; do not assume desktop Office licenses or paid AI features are included.",
       "fa": "دانشجویان دارای ایمیل آموزشی واجد شرایط می‌توانند از طرح رایگان Office 365 A1 استفاده کنند.\n\nواجد شرایط بودن دانشگاه را در Microsoft بررسی کنید. A1 شامل برنامه‌های تحت وب است؛ نسخه کامل دسکتاپ یا امکانات پولی هوش مصنوعی را تضمین‌شده ندانید.",
-      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية.\n\nتحقق من أهلية المؤسسة لدى Microsoft. تتضمن A1 تطبيقات الويب؛ لا تفترض شمول ترخيص سطح المكتب أو مزايا الذكاء الاصطناعي المدفوعة."
-    }
+      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية.\n\nتحقق من أهلية المؤسسة لدى Microsoft. تتضمن A1 تطبيقات الويب؛ لا تفترض شمول ترخيص سطح المكتب أو مزايا الذكاء الاصطناعي المدفوعة.",
+      "ru": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1.\n\nПроверьте соответствие учебного заведения условиям Microsoft. A1 включает веб-приложения; не предполагайте, что в него входят настольные лицензии Office или платные функции ИИ."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "unity-student-plan",
@@ -177,14 +196,17 @@
       "tr": "Akredite eğitim kurumlarındaki uygun yaştaki öğrenciler ücretsiz Unity Student planına başvurabilir.",
       "en": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.",
       "fa": "دانشجویان مراکز آموزشی معتبر با رعایت شرایط سنی می‌توانند برای طرح رایگان Unity Student درخواست دهند.",
-      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن."
+      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن.",
+      "ru": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student."
     },
     "details": {
       "tr": "Akredite eğitim kurumlarındaki uygun yaştaki öğrenciler ücretsiz Unity Student planına başvurabilir.\n\nResmî doğrulama sürecini tamamlayın; kişisel cihazlarda öğrenme ve geliştirme için sunulan planın güncel kullanım koşullarını inceleyin.",
       "en": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.\n\nComplete the official verification and check the current license terms for learning and creating on personal devices.",
       "fa": "دانشجویان مراکز آموزشی معتبر با رعایت شرایط سنی می‌توانند برای طرح رایگان Unity Student درخواست دهند.\n\nاحراز رسمی دانشجویی را انجام دهید و شرایط جاری استفاده از مجوز برای یادگیری و ساخت پروژه روی دستگاه شخصی را بررسی کنید.",
-      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن.\n\nأكمل التحقق الرسمي وراجع شروط الترخيص الحالية للتعلم والإنشاء على الأجهزة الشخصية."
-    }
+      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن.\n\nأكمل التحقق الرسمي وراجع شروط الترخيص الحالية للتعلم والإنشاء على الأجهزة الشخصية.",
+      "ru": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student.\n\nПройдите официальную проверку и ознакомьтесь с актуальными условиями лицензии для обучения и создания проектов на личных устройствах."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "figma-education",
@@ -205,14 +227,17 @@
       "tr": "Uygun eğitim programlarına katılan öğrenciler Figma Education planına başvurabilir.",
       "en": "Students in eligible educational programs can apply for the Figma Education plan.",
       "fa": "دانشجویان برنامه‌های آموزشی واجد شرایط می‌توانند برای طرح آموزشی Figma درخواست دهند.",
-      "ar": "يمكن للطلاب في البرامج التعليمية المؤهلة التقدم لخطة Figma التعليمية."
+      "ar": "يمكن للطلاب في البرامج التعليمية المؤهلة التقدم لخطة Figma التعليمية.",
+      "ru": "Студенты подходящих образовательных программ могут подать заявку на план Figma Education."
     },
     "details": {
       "tr": "Uygun eğitim programlarına katılan öğrenciler Figma Education planına başvurabilir.\n\nResmî uygunluk ve doğrulama adımlarını kontrol edin. Eğitim planı koşullarını ve kullanılabilir özellikleri inceleyin; okul e-postası tek başına otomatik kabul değildir.",
       "en": "Students in eligible educational programs can apply for the Figma Education plan.\n\nCheck the official eligibility and verification process and available features. A school email alone does not guarantee approval.",
       "fa": "دانشجویان برنامه‌های آموزشی واجد شرایط می‌توانند برای طرح آموزشی Figma درخواست دهند.\n\nشرایط احراز رسمی و امکانات طرح را بررسی کنید. داشتن ایمیل دانشگاهی به‌تنهایی پذیرش را تضمین نمی‌کند.",
-      "ar": "يمكن للطلاب في البرامج التعليمية المؤهلة التقدم لخطة Figma التعليمية.\n\nراجع شروط الأهلية والتحقق والمزايا المتاحة. البريد الجامعي وحده لا يضمن القبول."
-    }
+      "ar": "يمكن للطلاب في البرامج التعليمية المؤهلة التقدم لخطة Figma التعليمية.\n\nراجع شروط الأهلية والتحقق والمزايا المتاحة. البريد الجامعي وحده لا يضمن القبول.",
+      "ru": "Студенты подходящих образовательных программ могут подать заявку на план Figma Education.\n\nПроверьте официальные критерии, процедуру подтверждения и доступные функции. Одного учебного адреса электронной почты недостаточно для гарантированного одобрения."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "turkiye-scholarships-eligibility",
@@ -233,14 +258,17 @@
       "tr": "Türkiye Bursları farklı eğitim seviyeleri için yaş, başarı ve uygunluk koşulları belirler.",
       "en": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.",
       "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.",
-      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي."
+      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.",
+      "ru": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования."
     },
     "details": {
       "tr": "Türkiye Bursları farklı eğitim seviyeleri için yaş, başarı ve uygunluk koşulları belirler.\n\nTürk vatandaşları, vatandaşlığını kaybedenler ve Türkiye'de başvuracağı eğitim düzeyinde hâlen kayıtlı kişiler genel uygunluk listesinde kapsam dışıdır. Programın güncel koşullarını ve takvimini resmî siteden kontrol edin.\n\nBu genel bilgilendirmedir. Kişisel durumuna uygulanacak güncel şartları işlemden önce ilgili resmi kurumdan doğrula.",
       "en": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.\n\nThe general eligibility list excludes Turkish citizens, former Turkish citizens, and students already enrolled at a Turkish university at the level they wish to apply for. Check the current program and application calendar on the official website.\n\nGeneral information only. Confirm the current requirements for your individual circumstances with the responsible authority before acting.",
       "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.\n\nطبق فهرست عمومی، شهروندان ترکیه، افراد دارای تابعیت سابق ترکیه و دانشجویانی که اکنون در دانشگاه ترکیه در همان مقطع مورد درخواست ثبت‌نام هستند واجد شرایط نیستند. شرایط و تقویم جاری برنامه را در سایت رسمی بررسی کنید.\n\nاین راهنما اطلاعات عمومی است؛ پیش از اقدام، شرایط به‌روز متناسب با وضعیت خود را از مرجع رسمی مربوط بررسی کن.",
-      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.\n\nتستثني قائمة الأهلية العامة المواطنين الأتراك ومن فقدوا الجنسية التركية والطلاب المسجلين حالياً في جامعة تركية في المستوى نفسه الذي يريدون التقدم إليه. تحقق من شروط البرنامج والتقويم الرسمي.\n\nهذه معلومات عامة؛ تحقق من الشروط الحالية التي تنطبق على وضعك لدى الجهة الرسمية المختصة قبل اتخاذ إجراء."
-    }
+      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.\n\nتستثني قائمة الأهلية العامة المواطنين الأتراك ومن فقدوا الجنسية التركية والطلاب المسجلين حالياً في جامعة تركية في المستوى نفسه الذي يريدون التقدم إليه. تحقق من شروط البرنامج والتقويم الرسمي.\n\nهذه معلومات عامة؛ تحقق من الشروط الحالية التي تنطبق على وضعك لدى الجهة الرسمية المختصة قبل اتخاذ إجراء.",
+      "ru": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования.\n\nОбщий перечень критериев исключает граждан Турции, бывших граждан Турции и студентов, уже обучающихся в турецком вузе на том уровне, на который они хотят подать заявку. Проверьте действующую программу и календарь подачи заявлений на официальном сайте.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "ytb-eakademi",
@@ -260,8 +288,10 @@
       "tr": "YTB E-Akademi'deki ücretsiz çevrim içi kursları incele. Dil, kariyer ve kişisel gelişim alanlarından kendine uygun dersi seç; kayıt ve katılım belgesi şartlarını platformda kontrol et.",
       "en": "Explore free online courses on YTB E-Academy. Choose a language, career or personal development course and check enrollment and certificate conditions.",
       "fa": "دوره‌های آنلاین رایگان YTB E-Akademi را در حوزه زبان، مسیر شغلی و توسعه فردی بررسی کن. پیش از شروع، شرایط ثبت‌نام و دریافت گواهی شرکت را در سامانه ببین.",
-      "ar": "استكشف الدورات المجانية عبر الإنترنت في YTB E-Akademi في اللغة والمهنة والتطوير الشخصي. تحقق من شروط التسجيل وشهادة المشاركة."
-    }
+      "ar": "استكشف الدورات المجانية عبر الإنترنت في YTB E-Akademi في اللغة والمهنة والتطوير الشخصي. تحقق من شروط التسجيل وشهادة المشاركة.",
+      "ru": "Изучите бесплатные онлайн-курсы YTB E-Academy. Выберите курс языка, профессионального или личного развития и проверьте условия регистрации и получения сертификата."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "tubitak-open-course-books",
@@ -281,8 +311,10 @@
       "tr": "TÜBİTAK'ın ücretsiz akademik e-kitap ve e-ders içeriklerini tanıtan sayfasını incele. Kullanacağın kaynağın erişim durumunu ve dersine uygunluğunu kontrol et.",
       "en": "Explore TÜBİTAK's page introducing free academic e-books and course content. Check availability and suitability for your course.",
       "fa": "صفحه معرفی کتاب‌های الکترونیکی و محتوای دانشگاهی رایگان TÜBİTAK را بررسی کن. دسترسی به منبع و تناسب آن با درس خود را تأیید کن.",
-      "ar": "اطلع على صفحة TÜBİTAK التي تعرض الكتب الإلكترونية والمواد الأكاديمية المجانية. تحقق من إتاحة المصدر وملاءمته لمقررك."
-    }
+      "ar": "اطلع على صفحة TÜBİTAK التي تعرض الكتب الإلكترونية والمواد الأكاديمية المجانية. تحقق من إتاحة المصدر وملاءمته لمقررك.",
+      "ru": "Изучите страницу TÜBİTAK с бесплатными академическими электронными книгами и учебными материалами. Проверьте доступность и соответствие вашему курсу."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "iskur-career-counseling",
@@ -302,8 +334,10 @@
       "tr": "İŞKUR'un iş ve meslek danışmanı randevu hizmetini incele. Kendi durumuna göre hizmete erişim şartlarını doğrula. Yabancı öğrenciler için danışmanlık çalışma izni yerine geçmez.",
       "en": "Check İŞKUR's job and vocational counseling appointment service and your eligibility. For international students, counseling does not replace a work permit.",
       "fa": "خدمت نوبت‌گیری مشاور کار و حرفه İŞKUR را بررسی کن. شرایط استفاده را با توجه به وضعیت خود تأیید کن. مشاوره جایگزین اجازه کار دانشجویان خارجی نیست.",
-      "ar": "راجع خدمة حجز موعد مع مستشار العمل والمهنة لدى İŞKUR وتحقق من أهليتك. لا تحل الاستشارة محل تصريح العمل للطلاب الأجانب."
-    }
+      "ar": "راجع خدمة حجز موعد مع مستشار العمل والمهنة لدى İŞKUR وتحقق من أهليتك. لا تحل الاستشارة محل تصريح العمل للطلاب الأجانب.",
+      "ru": "Изучите услугу записи на консультацию по трудоустройству и профессии İŞKUR и проверьте соответствие условиям. Для иностранных студентов консультация не заменяет разрешение на работу."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "iskur-training-directory",
@@ -323,8 +357,10 @@
       "tr": "Kurs/Program İlanları ve Ön Başvurusu hizmetinden İŞKUR programlarını araştır. Her ilanın açık olup olmadığını, koşullarını ve son başvuru tarihini ayrı ayrı kontrol et.",
       "en": "Explore İŞKUR's course and program listing and pre-application service. Check each listing's current availability, eligibility and deadline separately.",
       "fa": "از خدمت Kurs/Program İlanları ve Ön Başvurusu برنامه‌های İŞKUR را جستجو کن. باز بودن ثبت‌نام، شرایط و آخرین مهلت هر برنامه را جداگانه بررسی کن.",
-      "ar": "استكشف خدمة إعلانات الدورات والبرامج والتقديم الأولي لدى İŞKUR. تحقق من إتاحة كل برنامج وشروطه وآخر موعد للتقديم بشكل مستقل."
-    }
+      "ar": "استكشف خدمة إعلانات الدورات والبرامج والتقديم الأولي لدى İŞKUR. تحقق من إتاحة كل برنامج وشروطه وآخر موعد للتقديم بشكل مستقل.",
+      "ru": "Изучите список курсов и программ İŞKUR и сервис предварительной подачи. Отдельно проверьте доступность, условия участия и сроки каждого предложения."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "iskur-vacancy-directory",
@@ -344,8 +380,10 @@
       "tr": "İŞKUR İş İlanları ve Başvuru hizmetinde ilanları inceleyebilirsin. Her işin başvuru şartlarını ve öğrencilik durumuna uygunluğunu kontrol et. Gerekli çalışma izni olmadan işe başlama.",
       "en": "Explore job listings through İŞKUR's official service. Check each vacancy's requirements and compatibility with student status. Do not start work without any required permit.",
       "fa": "فرصت‌های شغلی را از خدمت رسمی İş İlanları ve Başvuru بررسی کن. شرایط هر آگهی و سازگاری آن با وضعیت دانشجویی خود را بسنج؛ بدون مجوز لازم کار را آغاز نکن.",
-      "ar": "استكشف الوظائف عبر الخدمة الرسمية لدى İŞKUR. تحقق من شروط كل إعلان وملاءمته لوضعك الدراسي. لا تبدأ العمل دون التصريح المطلوب."
-    }
+      "ar": "استكشف الوظائف عبر الخدمة الرسمية لدى İŞKUR. تحقق من شروط كل إعلان وملاءمته لوضعك الدراسي. لا تبدأ العمل دون التصريح المطلوب.",
+      "ru": "Изучите вакансии через официальный сервис İŞKUR. Проверьте требования каждой вакансии и совместимость со статусом студента. Не начинайте работу без необходимого разрешения."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "ulakbim-academic-journals",
@@ -365,8 +403,10 @@
       "tr": "Araştırma ve ödevlerin için ULAKBİM'in DergiPark hizmetini incele. İlgili derginin makale erişimini ve akademik niteliğini ayrı ayrı kontrol et; platformda bulunmak tek başına bir dizinde taranma anlamına gelmez.",
       "en": "Explore ULAKBİM's DergiPark service for research and assignments. Check each journal's article access and academic standing; being hosted on DergiPark is not itself proof of indexing.",
       "fa": "برای پژوهش و تکالیف دانشگاهی، خدمت DergiPark را بررسی کن. دسترسی به مقاله و اعتبار علمی هر مجله را جداگانه بسنج؛ حضور در DergiPark به معنی نمایه‌شدن در یک پایگاه علمی نیست.",
-      "ar": "استكشف خدمة DergiPark للأبحاث والواجبات. تحقق من إتاحة المقالات والمكانة العلمية لكل مجلة؛ فالاستضافة في المنصة لا تعني أنها مفهرسة."
-    }
+      "ar": "استكشف خدمة DergiPark للأبحاث والواجبات. تحقق من إتاحة المقالات والمكانة العلمية لكل مجلة؛ فالاستضافة في المنصة لا تعني أنها مفهرسة.",
+      "ru": "Изучите сервис DergiPark от ULAKBİM для исследований и учебных заданий. Проверяйте доступ к статьям и академический статус каждого журнала: размещение на DergiPark само по себе не доказывает индексацию."
+    },
+    "ru_review": "pending"
   },
   {
     "id": "tubitak-bilim-genc",
@@ -386,7 +426,9 @@
       "tr": "TÜBİTAK'ın ücretsiz dijital popüler bilim yayını Bilim Genç'i incele. Bilimsel konulara giriş için kullanabilir, akademik ödevlerde birincil kaynakları ayrıca kontrol edebilirsin.",
       "en": "Explore TÜBİTAK's free digital popular science publication Bilim Genç. Use it to discover scientific topics, and consult primary sources for academic assignments.",
       "fa": "نشریه دیجیتال رایگان Bilim Genç از TÜBİTAK را بررسی کن. برای آشنایی با موضوعات علمی مفید است؛ در تکالیف دانشگاهی منابع اصلی را نیز بررسی کن.",
-      "ar": "استكشف مجلة العلوم المبسطة الرقمية المجانية Bilim Genç التابعة لـ TÜBİTAK. استخدمها للتعرف على الموضوعات العلمية وراجع المصادر الأولية في الواجبات الأكاديمية."
-    }
+      "ar": "استكشف مجلة العلوم المبسطة الرقمية المجانية Bilim Genç التابعة لـ TÜBİTAK. استخدمها للتعرف على الموضوعات العلمية وراجع المصادر الأولية في الواجبات الأكاديمية.",
+      "ru": "Изучите бесплатное цифровое научно-популярное издание TÜBİTAK Bilim Genç. Используйте его для знакомства с научными темами, а для учебных работ обращайтесь к первичным источникам."
+    },
+    "ru_review": "pending"
   }
 ]
