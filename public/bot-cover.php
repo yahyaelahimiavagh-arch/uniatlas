@@ -100,16 +100,17 @@ function uaCoverMeta(array $items,string $locale,string $type): array {
       'mobile-lines-edevlet'=>['sim','سیم‌کارت‌های ثبت‌شده به نام شما']
     ];
     $idx=array_search($locale,['tr','en','fa','ar'],true);if($idx===false)$idx=1;
+    $ruLabels=['fact'=>'Полезно знать','opportunity'=>'Студенческие возможности','notice'=>'Официальное объявление','urgent'=>'СРОЧНО','important'=>'Важное объявление','calendar'=>'Студенческий календарь','guide'=>'Студенческий гид'];
     $x=$items[0]??[];$id=$x['id']??$x['slug']??'';
     $variant=$type==='notice'&&in_array($x['priority']??'',['urgent','important'],true)?$x['priority']:$type;
     $category=$x['category']??$x['category_id']??($type==='calendar'&&($x['kind']??'')==='event'?'museums':'universities');
     $topic=$topics[$id]??null;
     $title=$locale==='fa'&&$topic?$topic[1]:uaCoverTitles($x,$locale);
-    if($id==='mobile-lines'||$id==='mobile-lines-edevlet')$title=['tr'=>'Adınıza kayıtlı hatlar','en'=>'Which SIM cards are in your name?','fa'=>'سیم‌کارت‌های ثبت‌شده به نام شما','ar'=>'ما الشرائح المسجلة باسمك؟'][$locale];
+    if($id==='mobile-lines'||$id==='mobile-lines-edevlet')$title=['tr'=>'Adınıza kayıtlı hatlar','en'=>'Which SIM cards are in your name?','fa'=>'سیم‌کارت‌های ثبت‌شده به نام شما','ar'=>'ما الشرائح المسجلة باسمك؟','ru'=>'Какие номера зарегистрированы на ваше имя?'][$locale];
     $source=$x['source']??($x['sources'][0]['name']??'');
     $source=preg_replace('/\s+/u',' ',trim((string)$source))??'';
     if(preg_match('/^.{1,60}/us',$source,$m))$source=$m[0].($m[0]===$source?'':'…');
-    return ['title'=>$title,'label'=>($labels[$variant]??$labels['guide'])[$idx],'more'=>'','category'=>$category,'variant'=>$variant,'locale'=>$locale,'motif'=>$topic[0]??'document','source'=>$source,'id'=>$id];
+    return ['title'=>$title,'label'=>$locale==='ru'?($ruLabels[$variant]??$ruLabels['guide']):($labels[$variant]??$labels['guide'])[$idx],'more'=>'','category'=>$category,'variant'=>$variant,'locale'=>$locale,'motif'=>$topic[0]??'document','source'=>$source,'id'=>$id];
 }
 function uaCoverPhotoId(string $category): int {
     return ['residence'=>33497885,'career'=>5439152,'transport'=>30765105,'museums'=>13098032,'health'=>5407238,'benefits'=>34804003,'courses'=>8197511,'universities'=>13167195,'rights'=>5668882,'living'=>27505120,'scholarships'=>27638188][$category]??13167195;
