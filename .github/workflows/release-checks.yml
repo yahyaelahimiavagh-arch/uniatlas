@@ -25,6 +25,7 @@ jobs:
           php tests/opportunities.php
           php tests/calendar.php
           php tests/public-guides.php
+          php tests/russian-staging.php
           php tests/archive-pagination.php
           php tests/bot-cover.php
           php tools/ua-build-covers.php --check
