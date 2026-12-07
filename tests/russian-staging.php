@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../public/guide-feed.php';
+$root=dirname(__DIR__);
+function checkRu(bool $ok,string $message): void { if(!$ok)throw new RuntimeException($message); }
+$guides=uaPublicGuideBundle();
+checkRu(count($guides)===40,'Expected 40 source guides');
+foreach($guides as $g){
+    $t=$g['translations']['ru']??[];
+    foreach(['title','summary','body'] as $key)checkRu(is_string($t[$key]??null)&&trim($t[$key])!==''&&preg_match('/\\p{Cyrillic}/u',$t[$key])===1,'Missing Russian guide '.$g['slug'].' '.$key);
+    checkRu(($g['translation_review_ru']??'')==='pending','Translation must remain pending until reviewed');
+    checkRu(count($g['sources']??[])>0,'Missing source');
+}
+checkRu(count(uaPublicGuides('ru','','','all','2026-12-07'))===0,'Pending Russian translations must not be published');
+$draft=json_decode(file_get_contents($root.'/content-review/ru-feed-translations.json'),true,512,JSON_THROW_ON_ERROR);
+checkRu(($draft['review_status']??null)==='pending','Feed review gate');
+foreach(['facts'=>'student-facts.json','opportunities'=>'student-opportunities.json','notices'=>'official-notices.json','calendar'=>'student-calendar.json'] as $kind=>$file){
+    $rows=json_decode(file_get_contents($root.'/data/'.$file),true,512,JSON_THROW_ON_ERROR);
+    if($kind==='notices')$rows=$rows['items'];
+    checkRu(count($rows)===count($draft[$kind]),'Coverage mismatch '.$kind);
+    foreach($rows as $x){
+        $d=$draft[$kind][$x['id']]??null;
+        checkRu(is_array($d)&&$d['source']===$x['url']&&$d['source_text']===$x['translations']['en']&&preg_match('/\\p{Cyrillic}/u',$d['text'])===1,'Stale or missing translation '.$x['id']);
+        if(isset($x['details']))checkRu(!empty($d['details']),'Missing details '.$x['id']);
+    }
+}
+$ui=json_decode(file_get_contents($root.'/content-review/ru-core-ui.json'),true,512,JSON_THROW_ON_ERROR);
+checkRu(count($ui['dictionaries'])===10&&$ui['status']==='staged','Core UI draft');
+echo "Russian staging coverage: 40 guides, 67 discovery records, 10 UI dictionaries; publication remains gated.\n";
