@@ -1,0 +1,70 @@
+<?php
+declare(strict_types=1);
+// Production is a separate, owner-approved configuration. Missing = legacy test mode;
+// invalid = fail closed. Never accept destinations from an incoming Telegram command.
+function uaProductionValidate(array $c): array {
+    $mode=$c['mode']??null;
+    if(($c['version']??null)!==1||!in_array($mode,['test','paused','production'],true))throw new InvalidArgumentException('Invalid publication mode');
+    if($mode==='test')return ['version'=>1,'mode'=>'test'];
+    if(!is_int($c['chat_id']??null)||!preg_match('/^-100[0-9]{6,12}$/D',(string)$c['chat_id']))throw new InvalidArgumentException('Enter the main supergroup Chat ID');
+    if(!in_array($c['locale']??null,['fa','tr','en','ar'],true)||!in_array($c['audience']??null,['all','international','local'],true))throw new InvalidArgumentException('Invalid language or audience');
+    $topics=[];foreach(['study','living','housing','social','notices'] as $key){
+        $v=$c['topics'][$key]??null;
+        if(!is_int($v)||$v<1||$v>2147483647)throw new InvalidArgumentException('Every topic requires its actual numeric ID');
+        $topics[$key]=$v;
+    }
+    if(count(array_unique($topics))!==count($topics))throw new InvalidArgumentException('Use five distinct topics');
+    return ['version'=>1,'mode'=>$mode,'chat_id'=>$c['chat_id'],'locale'=>$c['locale'],'audience'=>$c['audience'],'topics'=>$topics];
+}
+function uaProductionRead(string $root): array {
+    $file=$root.'/telegram-production-routing.json';
+    if(!file_exists($file))return ['version'=>1,'mode'=>'test'];
+    $raw=file_get_contents($file,false,null,0,4097);
+    if(!is_string($raw)||strlen($raw)>4096)throw new RuntimeException('Invalid production configuration');
+    $c=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
+    if(!is_array($c))throw new RuntimeException('Invalid production configuration');
+    return uaProductionValidate($c);
+}
+function uaProductionSave(string $root,array $c): void {
+    $c=uaProductionValidate($c);
+    $lock=fopen($root.'/scheduler-run.lock','c+');if(!$lock)throw new RuntimeException('Scheduler lock unavailable');
+    $tmp=null;
+    try{
+        if(!flock($lock,LOCK_EX|LOCK_NB))throw new RuntimeException('Scheduler busy; save again later');
+        $body=json_encode($c,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT);
+        $tmp=tempnam($root,'.ua-production-');if($tmp===false||!chmod($tmp,0600)||file_put_contents($tmp,$body,LOCK_EX)!==strlen($body)||!rename($tmp,$root.'/telegram-production-routing.json'))throw new RuntimeException('Cannot save publication settings');
+    }finally{if(is_string($tmp)&&is_file($tmp))@unlink($tmp);flock($lock,LOCK_UN);fclose($lock);}
+}
+function uaProductionTopic(array $item,bool $opportunity=false): string {
+    if($opportunity)return 'study';
+    if(in_array($item['id']??'',['deposit','rental-deposit-limit'],true))return 'housing';
+    return match($item['category']??$item['category_id']??''){
+        'universities','career','courses','scholarships','benefits'=>'study',
+        'housing','rent'=>'housing',
+        'community','events','museums'=>'social',
+        default=>'living'
+    };
+}
+function uaProductionCronConfig(string $root,string $kind,callable $legacy): ?array {
+    $c=uaProductionRead($root);
+    if($c['mode']==='test')return $legacy();
+    if($c['mode']==='paused')return null;
+    if(!in_array($kind,['fact','notice','opportunity'],true))throw new InvalidArgumentException('Invalid scheduled job');
+    return ['chat_id'=>$c['chat_id'],'thread_id'=>$c['topics'][$kind==='notice'?'notices':'study'],'locale'=>$c['locale'],'audience'=>$c['audience'],'send_at'=>$kind==='notice'?'10:15':($kind==='opportunity'?'10:30':'10:00'),'manual_enabled'=>false,'daily_enabled'=>true,'managed'=>true,'production'=>true,'topics'=>$c['topics']];
+}
+function uaProductionStatusAllowed(array $c,int $chat,?int $topic): bool {
+    return $c['mode']!=='test'&&($c['chat_id']??null)===$chat&&$topic!==null&&in_array($topic,$c['topics']??[],true);
+}
+function uaProductionDiscussion(array $item,string $locale,bool $opportunity): string {
+    if(in_array($item['id']??'',['emergency','emergency-112'],true))return '';
+    if($locale==='fa'){
+        if($opportunity)return '💬 کسی از این فرصت استفاده کرده؟ تجربه‌تان را برای دیگر دانشجویان بنویسید.';
+        return match(uaProductionTopic($item)){
+            'study'=>'💬 شما در دانشگاهتان از این خدمت استفاده کرده‌اید؟ تجربه‌تان را بنویسید.',
+            'housing'=>'💬 در اجاره خانه چه تجربه‌ای داشته‌اید؟ بدون ذکر اطلاعات شخصی به دیگران کمک کنید.',
+            'social'=>'💬 چه پیشنهاد دیگری برای دانشجویان استانبول دارید؟',
+            default=>'💬 تجربه یا نکته کاربردی دیگری درباره این موضوع دارید؟ بدون انتشار اطلاعات شخصی با دیگران به اشتراک بگذارید.'
+        };
+    }
+    return ['tr'=>'💬 Bu konuda deneyim veya öneriniz var mı? Kişisel bilgi paylaşmadan yazın.','en'=>'💬 Have a useful tip or experience? Share it without posting personal information.','ar'=>'💬 هل لديكم تجربة أو نصيحة مفيدة؟ شاركوها دون نشر معلومات شخصية.'][$locale]??'';
+}
