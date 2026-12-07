@@ -18,6 +18,7 @@ jobs:
           php tests/smoke.php
           php tests/scheduler-receipt.php
           php tests/production-routing.php
+          php tests/content-history.php
           php tests/notice-priority.php
           php tests/opportunities.php
           php tests/calendar.php

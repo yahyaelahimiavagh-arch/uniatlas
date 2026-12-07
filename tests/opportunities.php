@@ -13,12 +13,13 @@ try{
     foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose($items,$locale,'all',$day,true)!==null,'valid '.$locale);
     expect(uaFactChoose([$items[1]],'fa','all',$day,true)['id']==='github-education','approved provider URL');
     expect(uaFactChoose([$items[1]],'fa','all',$day)===null,'fact allowlist unchanged');
-    expect(uaFactChoose($items,'fa','all','2026-12-21',true)===null,'review expiry');
+    expect(uaFactChoose(array_slice($items,0,5),'fa','all','2026-12-21',true)===null,'original opportunities review expiry');
+    expect(uaFactChoose($items,'fa','all','2027-01-06',true)===null,'expanded opportunities review expiry');
     $invalid=$items[1];$invalid['url']='https://github.com/unknown';
     expect(uaFactChoose([$invalid],'fa','all',$day,true)===null,'unknown provider rejected');
     $local=$items[0];$local['audience']='local';
     expect(uaFactChoose([$local],'fa','international',$day,true)===null,'audience gate');
     $facts=json_decode(file_get_contents(__DIR__.'/../data/student-facts.json'),true,512,JSON_THROW_ON_ERROR);
-    $count=0;foreach($facts as $fact){if(!isset($fact['details']))continue;$count++;foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose([$fact],$locale,'all',$day)!==null,'published guide '.$fact['id'].' '.$locale);$invalid=$fact;unset($invalid['details']['fa']);expect(uaFactChoose([$invalid],'fa','all',$day)===null,'missing guide translation rejected');}
+    $count=0;foreach($facts as $fact){if(!isset($fact['details']))continue;$count++;foreach(['tr','en','fa','ar'] as $locale)expect(uaFactChoose([$fact],$locale,'all',$fact['checked'])!==null,'published guide '.$fact['id'].' '.$locale);$invalid=$fact;unset($invalid['details']['fa']);expect(uaFactChoose([$invalid],'fa','all',$fact['checked'])===null,'missing guide translation rejected');}
     expect($count>=6,'six directly approved guides in rotation');
 }finally{unlink($tmp);}

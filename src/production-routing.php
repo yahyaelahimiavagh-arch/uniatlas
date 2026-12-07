@@ -81,3 +81,81 @@ function uaProductionIntro(string $locale): array {
         default=>throw new InvalidArgumentException('Invalid introduction locale')
     };
 }
+
+/** Production attempt history is independent of the deploy manifest and never pruned automatically. */
+function uaProductionHistoryDate(mixed $s): bool {
+    if(!is_string($s)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$s))return false;
+    [$y,$m,$d]=array_map('intval',explode('-',$s));return checkdate($m,$d,$y);
+}
+function uaProductionHistoryId(mixed $s): bool {
+    return is_string($s)&&preg_match('/^[a-z0-9-]{1,60}$/D',$s)===1;
+}
+function uaProductionHistoryRead(string $root): array {
+    $path=$root.'/telegram-production-content-history.json';
+    if(!file_exists($path))return ['version'=>1,'groups'=>[]];
+    $raw=file_get_contents($path,false,null,0,2097153);
+    if(!is_string($raw)||strlen($raw)>2097152)throw new RuntimeException('Publication history unavailable');
+    $s=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
+    if(($s['version']??null)!==1||!is_array($s['groups']??null))throw new RuntimeException('Invalid publication history');
+    foreach($s['groups'] as $key=>$g){
+        if(!preg_match('/^-100[0-9]{6,12}$/D',(string)$key)||!is_array($g['seen']??null)||!is_array($g['daily']??null)||!is_array($g['last_category']??null))throw new RuntimeException('Invalid group history');
+        foreach($g['seen'] as $id=>$date)if(!uaProductionHistoryId((string)$id)||!uaProductionHistoryDate($date))throw new RuntimeException('Invalid content history');
+        foreach($g['daily'] as $kind=>$date)if(!in_array($kind,['fact','opportunity'],true)||!uaProductionHistoryDate($date))throw new RuntimeException('Invalid daily history');
+        foreach($g['last_category'] as $kind=>$category)if(!in_array($kind,['fact','opportunity'],true)||!uaProductionHistoryId($category))throw new RuntimeException('Invalid history category');
+    }
+    return $s;
+}
+function uaProductionHistorySeed(string $root,int $chat): array {
+    $g=['seen'=>[],'daily'=>[],'last_category'=>[]];
+    // Earlier releases stored only the last attempt per production group and kind.
+    foreach(['fact'=>'telegram-facts-delivery.json','opportunity'=>'telegram-opportunities-delivery.json'] as $kind=>$file){
+        $path=$root.'/'.$file;if(!file_exists($path))continue;
+        $h=fopen($path,'r');if(!$h)throw new RuntimeException('Legacy history unavailable');
+        try{
+            if(!flock($h,LOCK_SH))throw new RuntimeException('Legacy history lock unavailable');
+            $raw=stream_get_contents($h,65537);
+            if(!is_string($raw)||strlen($raw)>65536)throw new RuntimeException('Invalid legacy history');
+            $old=$raw===''?[]:json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+            if(!is_array($old))throw new RuntimeException('Invalid legacy history');
+            $v=$old[$chat.':production']??null;if($v===null)continue;
+            if(!uaProductionHistoryDate($v['day']??null)||!uaProductionHistoryId($v['fact']??null))throw new RuntimeException('Invalid legacy attempt');
+            $g['daily'][$kind]=$v['day'];$g['seen'][$v['fact']]=max($g['seen'][$v['fact']]??'',$v['day']);
+        }finally{flock($h,LOCK_UN);fclose($h);}
+    }
+    return $g;
+}
+function uaProductionHistoryGroup(string $root,int $chat): array {
+    $s=uaProductionHistoryRead($root);return $s['groups'][(string)$chat]??uaProductionHistorySeed($root,$chat);
+}
+function uaProductionHistoryWrite(string $root,array $s): void {
+    $body=json_encode($s,JSON_THROW_ON_ERROR);
+    if(strlen($body)>2097152)throw new RuntimeException('Publication history full; review before sending');
+    $tmp=tempnam($root,'.ua-history-');if($tmp===false)throw new RuntimeException('History storage unavailable');
+    try{
+        if(!chmod($tmp,0600))throw new RuntimeException('History permissions unavailable');
+        $h=fopen($tmp,'wb');if(!$h)throw new RuntimeException('History file unavailable');
+        try{if(fwrite($h,$body)!==strlen($body)||!fflush($h)||(function_exists('fsync')&&!fsync($h)))throw new RuntimeException('History write failed');}finally{fclose($h);}
+        if(!rename($tmp,$root.'/telegram-production-content-history.json'))throw new RuntimeException('History commit failed');
+    }finally{if(is_file($tmp))@unlink($tmp);}
+}
+function uaProductionPublishNext(string $root,int $chat,string $day,string $kind,array $eligible,callable $deliver): string {
+    if(!preg_match('/^-100[0-9]{6,12}$/D',(string)$chat)||!uaProductionHistoryDate($day)||!in_array($kind,['fact','opportunity'],true))throw new InvalidArgumentException('Invalid publication request');
+    $lock=fopen($root.'/telegram-production-content-history.lock','c+');if(!$lock)throw new RuntimeException('History lock unavailable');
+    try{
+        if(!flock($lock,LOCK_EX))throw new RuntimeException('History lock failed');
+        $s=uaProductionHistoryRead($root);$key=(string)$chat;$new=!isset($s['groups'][$key]);$g=$s['groups'][$key]??uaProductionHistorySeed($root,$chat);
+        if($new){$s['groups'][$key]=$g;uaProductionHistoryWrite($root,$s);}
+        if(($g['daily'][$kind]??'')>=$day)return 'already_attempted';
+        $valid=array_values(array_filter($eligible,static fn($x)=>uaProductionHistoryId($x['id']??null)&&uaProductionHistoryDate($x['until']??null)&&$x['until']>=$day&&uaProductionHistoryDate($x['checked']??null)&&$x['checked']<=$day));
+        if(!$valid)return 'no_valid_fact';
+        $unused=array_values(array_filter($valid,static fn($x)=>!isset($g['seen'][$x['id']])));
+        if(!$unused)return 'inventory_exhausted';
+        $last=$g['last_category'][$kind]??'';
+        usort($unused,static fn($a,$b)=>strcmp($a['until'],$b['until'])?:((($a['category']??'')===$last?1:0)<=>(($b['category']??'')===$last?1:0))?:strcmp($b['checked'],$a['checked'])?:strcmp($a['id'],$b['id']));
+        $x=$unused[0];$g['seen'][$x['id']]=$day;$g['daily'][$kind]=$day;
+        if(uaProductionHistoryId($x['category']??null))$g['last_category'][$kind]=$x['category'];
+        $s['groups'][$key]=$g;uaProductionHistoryWrite($root,$s);
+        // Commit before network send: an uncertain delivery is not retried automatically.
+        $deliver($x);return 'sent';
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}

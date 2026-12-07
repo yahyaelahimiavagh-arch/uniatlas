@@ -21,7 +21,7 @@ if(!Array.isArray(bundle)||bundle.length>100)fail('Invalid opportunity records')
 const ids=new Set(),urls=new Set();
 for(const x of bundle){
   if(!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(x.id)||ids.has(x.id))fail('Invalid/duplicate ID');
-  if(!validUrl(x.url)&&x.url!=='https://github.com/education/students')fail('Unapproved provider: '+x.id);
+  if(!validUrl(x.url)&&!["https://github.com/education/students","https://sales.jetbrains.com/hc/en-gb/articles/11557849416594-Who-is-eligible-for-free-individual-educational-licenses","https://www.autodesk.com/support/account/education/students-educators/overview","https://www.microsoft.com/en/education/products/office","https://unity.com/products/unity-student","https://help.figma.com/hc/en-us/articles/360041061214-Figma-for-Education-eligibility-application-and-verification"].includes(x.url))fail('Unapproved provider: '+x.id);
   if(urls.has(x.url)||!date(x.checked)||!date(x.until)||x.checked>today||x.until<x.checked)fail('Invalid dates or duplicate link: '+x.id);
   if(!['all','local','international'].includes(x.audience)||!['courses','benefits','career','scholarships','museums'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=2400))fail('Missing translation: '+x.id);

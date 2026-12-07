@@ -23,6 +23,8 @@ try{
     expect(array_column(uaNoticeItems('fa','all',$day),'id')===['urgent','important','normal'],'priority order and approval/source/expiry gate');
     expect(array_column(uaNoticeItems('fa','all','2026-12-07'),'id')===['important','normal'],'urgent same-day approval');
     expect(uaNoticeItems('fa','all','2026-12-09')===[],'stale feed rejected');
+    $feed([$urgent,$important,$item('deadline',['until'=>'2026-12-06'])]);expect(array_column(uaNoticeItems('fa','all',$day),'id')===['urgent','deadline','important'],'urgent then earliest expiry');
+    $feed([$normal,$important,$urgent]);
     $c=['chat_id'=>-1000000000000,'thread_id'=>2,'locale'=>'fa','audience'=>'international'];
     $sent=[];$send=static function($method,$payload)use(&$sent){$sent[]=$payload;};
     expect(uaNoticeDeliver($c,$day,$send)==='notice_sent','normal digest');

@@ -29,7 +29,7 @@ function uaCoverTitles(array $x,string $locale): string {
     ];
     $idx=array_search($locale,['tr','en','fa','ar'],true);$id=$x['id']??'';
     if($idx!==false&&isset($titles[$id]))return $titles[$id][$idx];
-    $s=(string)($x['title']??$x['translations'][$locale]??'UniAtlas');
+    $s=(string)($x['titles'][$locale]??$x['title']??$x['translations'][$locale]??'UniAtlas');
     $s=preg_replace('/\s+/u',' ',trim($s))??'UniAtlas';
     return preg_match('/^.{1,90}/us',$s,$m)?$m[0].($m[0]===$s?'':'…'):'UniAtlas';
 }
