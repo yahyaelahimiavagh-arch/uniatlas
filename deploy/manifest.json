@@ -6,7 +6,7 @@
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
     "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-    "public/index.html": "41741d0e59e9af80678b600e8f6665472da0275d70f538fd28213f14e792b978",
+    "public/index.html": "14607c988c7ca00debe8734bd237f46c25be5c9a41ee092129995f8177cfab91",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
     "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
     "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
     "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-    "public/version.json": "a01e1b50da2f17fde9e7555f76238bc02f788039b643859258bb7ecf2f967873",
+    "public/version.json": "3df451f7bb4c49aa7a61b7c3396c9283d11b0d3268dab6b4573945f7fa50ba53",
     "public/webhook.php": "8697767e1c77849b845d35a21b2c79d7bf3fd6d9d5849f6de862f87b8dc53790",
     "public/guide-feed.php": "73d79459f84603e8452ca0a6ebe8b2a03cf75b8a056208be53cad41815bf05c8",
     "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -55,7 +55,6 @@
     "public/seo-content.php": "54c745a0c7458b4c75a61f42a36edd552ba0e0495cc2150e8d3e5f904b7d6eba",
     "public/seo.php": "c862ccad284008d856a0245995f1ca581d21b1f93a90d119b6d335f7c2b422f6",
     "public/sitemap.php": "7f6805d96da5f53299856271d2b398ceb208e370e6f3386723abc9d1d5c94761",
-    "public/sitemap.xml": "a55ab3fa9fba2f6350ef9c6af8d82307abcf6664d5e56e69d64ccd0e29342564",
-    "public/robots.txt": "0b51dbedcd3b35c690444f175d7403e42f79e168e0d1c24cc4c0a73ba8888f47"
+    "public/robots.txt": "e2203d225f957d6e71f2c1e798d9eb0e209b6d4d2b47707c8e9ce7afb4a51cc3"
   }
 }

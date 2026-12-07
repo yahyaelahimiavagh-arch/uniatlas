@@ -48,10 +48,8 @@ try:
         try:get('/version.json');break
         except OSError:time.sleep(.1)
     else:raise RuntimeError('PHP did not start')
-    status,h,b=get('/robots.txt');assert status==200 and ('Sitemap: '+HOST+'sitemap.xml').encode() in b
+    status,h,b=get('/robots.txt');assert status==200 and ('Sitemap: '+HOST+'sitemap.php').encode() in b
     ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
-    status,h,b=get('/sitemap.xml');assert status==200
-    root=ET.fromstring(b);assert root.findtext('s:sitemap/s:loc',namespaces=ns)==HOST+'sitemap.php'
     status,h,b=get('/sitemap.php');assert status==200 and 'xml' in h.get('Content-Type','')
     urls=[x.text for x in ET.fromstring(b).findall('s:url/s:loc',ns)]
     listed=set(urls);assert len(urls)==len(listed) and HOST in listed
