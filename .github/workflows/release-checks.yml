@@ -35,6 +35,9 @@ jobs:
         run: |
           node --version
           node --check public/assets/app.js
+          node --check public/assets/native-mini.js
+          node tests/native-mini.mjs
+          node tools/ua-native-mini-integrate.mjs --check
           node tools/ua-web-assets.mjs --check
           node tests/university-directory.mjs
           node tools/ua-notice-sync.mjs --check

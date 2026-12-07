@@ -1,0 +1,40 @@
+name: Verify native Mini App
+on:
+  push:
+    branches: [feature/mini-app-native-059]
+    paths: [.github/workflows/build-native-mini.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/mini-app-native-059'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/mini-app-native-059
+      - name: Integrate and verify
+        run: |
+          node tools/ua-native-mini-integrate.mjs --write
+          node tools/ua-web-assets.mjs --write
+          node tools/ua-native-mini-integrate.mjs --check
+          node tools/ua-web-assets.mjs --check
+          node --check public/assets/app.js
+          node --check public/assets/metro.js
+          node --check public/assets/native-mini.js
+          node tests/native-mini.mjs
+          node tools/ua-facts-sync.mjs --check
+          node tools/ua-opportunity-sync.mjs --check
+          php -l public/webhook.php
+          php tests/native-telegram.php
+          php tests/content-history.php
+          python3 tests/http-acceptance.py
+      - name: Commit generated integration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html public/assets/app.js public/assets/metro.js deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Integrate native Mini App controls and refresh deployment hashes"
+          git push origin HEAD:refs/heads/feature/mini-app-native-059

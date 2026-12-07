@@ -650,7 +650,7 @@ try{
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uadynamicpreview(?:@\w+)?(?:\s+(tr|en|fa|ar))?(?:\s+(modern|classic))?\s*$/D',$text,$preview)){
             $l=$preview[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.58: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.59: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');$meta['font_style']=$preview[2]??'modern';$path=uaCoverRender($meta);
             if($path===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: FAILED']);exit;}
             try{
@@ -658,20 +658,20 @@ try{
                 if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: invalid']);exit;}
                 $payload=uaFactPayload($x,$l,$chat);$payload['photo']=new CURLFile($path,'image/jpeg','uniatlas-dynamic.jpg');$payload['caption']=$payload['text'];unset($payload['text'],$payload['link_preview_options']);
                 telegram('sendPhoto',$payload);
-                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.58 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
+                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.59 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
             }finally{if(is_file($path))@unlink($path);}
             exit;
         }
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.58: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.59: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.58 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.59 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if($private&&preg_match('/^\/uawidgetcheck(?:@\w+)?\s*$/D',$text)){
-            $report=['UniAtlas alpha.58 · Widget diagnostic'];
+            $report=['UniAtlas alpha.59 · Widget diagnostic'];
             foreach(['minimal'=>'<p>UniAtlas widget test</p>','budget'=>uaNativeBudget(uaNativeLocale($preferred))] as $kind=>$html){
                 try{telegram('sendWidget',['chat_id'=>$chat,'html'=>$html]);$report[]=$kind.': accepted by API (check rendering)';}
                 catch(UaNativeApiError $e){$report[]=$kind.': HTTP '.$e->getCode().' · '.$e->reason;if(!in_array($e->getCode(),[400,404],true))break;}
