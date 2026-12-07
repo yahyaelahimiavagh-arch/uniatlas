@@ -1,0 +1,425 @@
+{
+  "review_required": true,
+  "retrieved": "2026-12-07",
+  "added": [
+    "istanbul-medeniyet",
+    "istanbul",
+    "cerrahpasa",
+    "marmara",
+    "tau",
+    "ytu",
+    "altinbas",
+    "beykoz",
+    "biruni",
+    "fsm",
+    "halic",
+    "ibn-haldun",
+    "29-mayis",
+    "arel",
+    "atlas",
+    "aydin",
+    "bilgi",
+    "nisantasi",
+    "istun",
+    "topkapi",
+    "istinye",
+    "koc",
+    "ozyegin",
+    "sabanci",
+    "adiguzel",
+    "issb",
+    "sisli",
+    "tju"
+  ],
+  "records": [
+    {
+      "id": "bogazici",
+      "name": "Boğaziçi Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "galatasaray",
+      "name": "Galatasaray Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "istanbul-medeniyet",
+      "name": "İstanbul Medeniyet Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/istanbul-medeniyet-524dd0ef1e00.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Medeniyet_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "itu",
+      "name": "İstanbul Teknik Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "istanbul",
+      "name": "İstanbul Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/istanbul-3fd0b86e7c11.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C3%9Cniversitesi_Logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "cerrahpasa",
+      "name": "İstanbul Üniversitesi-Cerrahpaşa",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/cerrahpasa-2a727d4e29b0.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C3%9Cniversitesi-Cerrahpa%C5%9Fa_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "marmara",
+      "name": "Marmara Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/marmara-e580274a5b3b.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Marmara_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "msgsu",
+      "name": "Mimar Sinan Güzel Sanatlar Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "sbu",
+      "name": "Sağlık Bilimleri Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "tau",
+      "name": "Türk-Alman Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/tau-efc26a3a5a6d.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_T%C3%BCrk_Alman_%C3%9Cniversitesi.jpg",
+      "license": "Public domain"
+    },
+    {
+      "id": "ytu",
+      "name": "Yıldız Teknik Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/ytu-55440862668a.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Y%C4%B1ld%C4%B1z_Technical_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "acibadem",
+      "name": "Acıbadem Mehmet Ali Aydınlar Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "altinbas",
+      "name": "Altınbaş Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/altinbas-2eab3064bb2a.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Logo_of_Alt%C4%B1nba%C5%9F_%C3%9Cniversitesi.svg",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "id": "bahcesehir",
+      "name": "Bahçeşehir Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "beykent",
+      "name": "İstanbul Beykent Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "beykoz",
+      "name": "Beykoz Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/beykoz-645c4af6976c.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Beykoz_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "bezmialem",
+      "name": "Bezmialem Vakıf Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "biruni",
+      "name": "Biruni Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/biruni-9b148e62e5b4.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Biruni_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "demiroglu",
+      "name": "Demiroğlu Bilim Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "dogus",
+      "name": "Doğuş Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "fsm",
+      "name": "Fatih Sultan Mehmet Vakıf Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/fsm-0deba7cbc5f4.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Fatih_Sultan_Mehmet_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "fenerbahce",
+      "name": "Fenerbahçe Üniversitesi",
+      "status": "held"
+    },
+    {
+      "id": "halic",
+      "name": "Haliç Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/halic-3287eb84b458.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Hali%C3%A7_University_logo_(2022).svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "isik",
+      "name": "Işık Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "ibn-haldun",
+      "name": "İbn Haldun Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/ibn-haldun-0de756442436.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0bn_Haldun_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "29-mayis",
+      "name": "İstanbul 29 Mayıs Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/29-mayis-4e595b8831eb.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_29_May%C4%B1s_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "arel",
+      "name": "İstanbul Arel Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/arel-5e2cca2ad884.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Arel_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "atlas",
+      "name": "İstanbul Atlas Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/atlas-e2831fb7f0ff.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Atlas_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "aydin",
+      "name": "İstanbul Aydın Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/aydin-72d45fc2f270.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Istanbul_Ayd%C4%B1n_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "bilgi",
+      "name": "İstanbul Bilgi Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/bilgi-b11842028a43.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Bilgi_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "esenyurt",
+      "name": "İstanbul Esenyurt Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "galata",
+      "name": "İstanbul Galata Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "gedik",
+      "name": "İstanbul Gedik Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "gelisim",
+      "name": "İstanbul Gelişim Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "kent",
+      "name": "İstanbul Kent Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "kultur",
+      "name": "İstanbul Kültür Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "medipol",
+      "name": "İstanbul Medipol Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "nisantasi",
+      "name": "İstanbul Nişantaşı Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/nisantasi-5333db54f52e.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Istanbul_Ni%C5%9Fanta%C5%9F%C4%B1_University_logo.png",
+      "license": "Public domain"
+    },
+    {
+      "id": "okan",
+      "name": "İstanbul Okan Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "rumeli",
+      "name": "İstanbul Rumeli Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "izu",
+      "name": "İstanbul Sabahattin Zaim Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "istun",
+      "name": "İstanbul Sağlık ve Teknoloji Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/istun-34a6cc8eb78c.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Sa%C4%9Fl%C4%B1k_ve_Teknoloji_%C3%9Cniversitesi_logo.png",
+      "license": "Public domain"
+    },
+    {
+      "id": "ticaret",
+      "name": "İstanbul Ticaret Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "topkapi",
+      "name": "İstanbul Topkapı Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/topkapi-32da5dfa7b87.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Topkap%C4%B1_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "yeni-yuzyil",
+      "name": "İstanbul Yeni Yüzyıl Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "istinye",
+      "name": "İstinye Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/istinye-e00d58f621d6.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stinye_%C3%9Cniversitesi_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "kadir-has",
+      "name": "Kadir Has Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "koc",
+      "name": "Koç Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/koc-2adc06aa7b65.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Ko%C3%A7_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "maltepe",
+      "name": "Maltepe Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "mef",
+      "name": "MEF Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "ozyegin",
+      "name": "Özyeğin Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/ozyegin-b81542bc497f.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C3%96zye%C4%9Fin_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "piri-reis",
+      "name": "Piri Reis Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "sabanci",
+      "name": "Sabancı Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/sabanci-3c997c5ce693.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Sabanc%C4%B1_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "uskudar",
+      "name": "Üsküdar Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "yeditepe",
+      "name": "Yeditepe Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "adiguzel",
+      "name": "Ataşehir Adıgüzel Meslek Yüksekokulu",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/adiguzel-d080ce3bd9f3.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Ata%C5%9Fehir_Ad%C4%B1g%C3%BCzel_Meslek_Y%C3%BCksekokulu_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "issb",
+      "name": "İstanbul Sağlık ve Sosyal Bilimler Meslek Yüksekokulu",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/issb-71067af43560.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Sa%C4%9Fl%C4%B1k_ve_Sosyal_Bilimler_MYO_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "sisli",
+      "name": "İstanbul Şişli Meslek Yüksekokulu",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/sisli-886fa7568999.png",
+      "source": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C5%9Ei%C5%9Fli_Meslek_Y%C3%BCksekokulu_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "tibu",
+      "name": "Türkiye Uluslararası İslam, Bilim ve Teknoloji Üniversitesi",
+      "status": "missing_source_review"
+    },
+    {
+      "id": "tju",
+      "name": "Türk-Japon Bilim ve Teknoloji Üniversitesi",
+      "status": "archived_candidate",
+      "path": "assets/university-logos/tju-b69dcfcb0b08.png",
+      "source": "https://commons.wikimedia.org/wiki/File:Turkish-Japanese_Science_And_Technology_University_logo.svg",
+      "license": "Public domain"
+    },
+    {
+      "id": "msu",
+      "name": "Milli Savunma Üniversitesi",
+      "status": "missing_source_review"
+    }
+  ]
+}
