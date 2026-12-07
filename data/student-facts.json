@@ -780,5 +780,257 @@
       "fa": "از صفحه Yükseköğretim Program Atlası سازمان ÖSYM به سامانه اطلاعات رشته‌های YÖK برو. داده‌های انتخاب رشته را بررسی کن و شرایط پذیرش دانشجوی خارجی را جداگانه از سایت رسمی دانشگاه تأیید کن.",
       "ar": "انتقل من صفحة أطلس البرامج لدى ÖSYM إلى نظام معلومات البرامج التابع لـ YÖK. راجع بيانات الاختيار وتحقق بشكل منفصل من شروط قبول الطلاب الدوليين في موقع الجامعة الرسمي."
     }
+  },
+  {
+    "id": "family-doctor-lookup",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/aile-hekim-bilgisi",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "Aile hekimi bilgisi",
+      "en": "Family doctor information",
+      "fa": "استعلام پزشک خانواده",
+      "ar": "الاستعلام عن طبيب الأسرة"
+    },
+    "translations": {
+      "tr": "e-Devlet'te Aile Hekim Bilgisi Sorgulama hizmetini kullanarak hesabındaki aile hekimi kaydını kontrol edebilirsin. Kayıt yoksa ilgili sağlık biriminden durumuna uygun bilgi al.",
+      "en": "Use the family doctor inquiry on e-Devlet to check your record. If none is listed, ask the relevant health authority about your situation.",
+      "fa": "در e-Devlet از خدمت Aile Hekim Bilgisi Sorgulama برای بررسی پزشک خانواده ثبت‌شده استفاده کن. اگر اطلاعاتی وجود ندارد، از مرکز بهداشت مربوط درباره شرایط خود سؤال کن.",
+      "ar": "استخدم خدمة الاستعلام عن طبيب الأسرة في e-Devlet للتحقق من سجلك. إذا لم يظهر سجل فاستفسر من الجهة الصحية المختصة."
+    }
+  },
+  {
+    "id": "enabiz-personal-records",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-bakanligi-e-nabiz-kisisel-saglik-sistemi",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "e-Nabız sağlık kayıtları",
+      "en": "e-Nabız health records",
+      "fa": "سوابق سلامت در e-Nabız",
+      "ar": "السجلات الصحية في e-Nabız"
+    },
+    "translations": {
+      "tr": "Kişisel sağlık sistemine e-Devlet'teki e-Nabız bağlantısından ulaşabilirsin. Sağlık bilgilerini ve ekran görüntülerini grup sohbetlerinde paylaşma.",
+      "en": "Access the personal health system through e-Devlet's e-Nabız service. Keep health records and screenshots private.",
+      "fa": "از طریق خدمت e-Nabız در e-Devlet به سامانه شخصی سلامت دسترسی پیدا کن. اطلاعات پزشکی و تصاویر سوابق خود را در گروه‌ها منتشر نکن.",
+      "ar": "ادخل إلى نظام الصحة الشخصي عبر خدمة e-Nabız في e-Devlet. حافظ على خصوصية سجلاتك الصحية وصور الشاشة."
+    }
+  },
+  {
+    "id": "medical-rest-report",
+    "category": "health",
+    "audience": "all",
+    "source": "Sağlık Bakanlığı · e-Devlet",
+    "url": "https://turkiye.gov.tr/saglik-e-imzali-istirahat-raporlari-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "İstirahat raporu sorgulama",
+      "en": "Medical rest report inquiry",
+      "fa": "استعلام گواهی استراحت پزشکی",
+      "ar": "الاستعلام عن تقرير الراحة الطبية"
+    },
+    "translations": {
+      "tr": "İstirahat Raporları Sorgulama hizmetinden düzenlenmiş raporlarını kontrol edebilirsin. Üniversitenin mazeret başvurusu için istediği belgeyi ve başvuru süresini ayrıca öğren; rapor tek başına kabul garantisi değildir.",
+      "en": "Check issued medical rest reports through e-Devlet. Ask your university which documents and deadlines apply to an absence request; a report does not guarantee approval.",
+      "fa": "از خدمت İstirahat Raporları Sorgulama گواهی‌های استراحت پزشکی صادرشده را بررسی کن. مدارک و مهلت درخواست عذر موجه را از دانشگاه بپرس؛ داشتن گواهی به‌تنهایی تضمین پذیرش درخواست نیست.",
+      "ar": "تحقق من تقارير الراحة الطبية الصادرة عبر e-Devlet. اسأل جامعتك عن المستندات والمهلة المطلوبة لطلب العذر؛ فالتقرير لا يضمن القبول."
+    }
+  },
+  {
+    "id": "residence-personal-record",
+    "category": "residence",
+    "audience": "international",
+    "source": "Göç İdaresi · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/goc-idaresi-ikamet-izni-kisisel-bilgi-sorgulama-sonuclari",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "İkamet izni kişisel bilgileri",
+      "en": "Residence permit personal record",
+      "fa": "استعلام اطلاعات شخصی اقامت",
+      "ar": "الاستعلام عن بيانات الإقامة"
+    },
+    "translations": {
+      "tr": "Göç İdaresi'nin e-Devlet'teki İkamet İzni Kişisel Bilgi Sorgulama Sonuçları hizmetini kullan. Bilgilerde hata varsa resmi kurumla görüş; bu sorgu ikamet uzatma başvurusu değildir.",
+      "en": "Use the migration authority's residence-permit personal information service. Contact the authority if records are incorrect; this inquiry is not a renewal application.",
+      "fa": "از خدمت İkamet İzni Kişisel Bilgi Sorgulama Sonuçları اداره مهاجرت در e-Devlet استفاده کن. اگر اطلاعات نادرست است از مرجع رسمی پیگیری کن؛ این استعلام درخواست تمدید اقامت نیست.",
+      "ar": "استخدم خدمة الاستعلام عن البيانات الشخصية لتصريح الإقامة التابعة لإدارة الهجرة. راجع الجهة الرسمية عند وجود خطأ؛ فالاستعلام ليس طلب تجديد."
+    }
+  },
+  {
+    "id": "residence-application-document-check",
+    "category": "residence",
+    "audience": "international",
+    "source": "Göç İdaresi · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/goc-idaresi-e-ikamet-basvuru-belge-dogrulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "e-İkamet belge doğrulama",
+      "en": "e-İkamet document verification",
+      "fa": "تأیید مدرک درخواست اقامت",
+      "ar": "التحقق من وثيقة طلب الإقامة"
+    },
+    "translations": {
+      "tr": "e-İkamet başvuru belgesinin doğruluğunu resmi belge doğrulama hizmetinden kontrol edebilirsin. Belge doğrulaması başvurunun onaylandığı anlamına gelmez; kişisel belge bilgilerini paylaşma.",
+      "en": "Use the official service to verify an e-İkamet application document. Verification does not mean the permit was approved. Keep document identifiers private.",
+      "fa": "برای بررسی اصالت مدرک درخواست e-İkamet از خدمت رسمی تأیید مدرک استفاده کن. تأیید مدرک به معنی پذیرش درخواست اقامت نیست. اطلاعات مدرک را عمومی منتشر نکن.",
+      "ar": "استخدم الخدمة الرسمية للتحقق من وثيقة طلب e-İkamet. التحقق من الوثيقة لا يعني الموافقة على الإقامة. لا تنشر بيانات الوثيقة الشخصية."
+    }
+  },
+  {
+    "id": "ibb-library-catalog",
+    "category": "living",
+    "audience": "all",
+    "source": "İBB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/istanbul-buyuksehir-belediyesi-kutuphane-katalog-tarama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "İBB kütüphane kataloğu",
+      "en": "İBB library catalogue",
+      "fa": "جستجوی کتاب در کتابخانه‌های استانبول",
+      "ar": "فهرس مكتبات بلدية إسطنبول"
+    },
+    "translations": {
+      "tr": "İBB'nin e-Devlet kütüphane katalog tarama hizmetinden aradığın kitabı araştırabilirsin. Gitmeden önce ilgili kütüphaneden erişim ve ödünç alma koşullarını kontrol et.",
+      "en": "Search for books in the İBB municipal library catalogue through e-Devlet. Check access and borrowing rules with the library before visiting.",
+      "fa": "از بخش جستجوی فهرست کتابخانه‌های İBB در e-Devlet کتاب موردنیازت را پیدا کن. پیش از مراجعه، شرایط دسترسی و امانت را از همان کتابخانه بررسی کن.",
+      "ar": "ابحث عن الكتب في فهرس مكتبات بلدية إسطنبول عبر e-Devlet. تحقق من شروط الدخول والاستعارة قبل الزيارة."
+    }
+  },
+  {
+    "id": "ibb-library-membership",
+    "category": "living",
+    "audience": "all",
+    "source": "İBB · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/istanbul-buyuksehir-belediyesi-kutuphane-uyelik-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "İBB kütüphane üyeliği",
+      "en": "İBB library membership",
+      "fa": "عضویت کتابخانه‌های شهرداری استانبول",
+      "ar": "عضوية مكتبات بلدية إسطنبول"
+    },
+    "translations": {
+      "tr": "Belediye kütüphaneleri üyelik bilgilerini e-Devlet'ten sorgulayabilir ve uygun olduğunda üyelik başvurusu yapabilirsin. Kimlik ve üyelik şartlarını ilgili kütüphaneden doğrula.",
+      "en": "Use e-Devlet to check municipal library membership and apply if eligible. Confirm identity and membership requirements with the library.",
+      "fa": "از e-Devlet وضعیت عضویت کتابخانه‌های شهرداری را بررسی کن و در صورت داشتن شرایط، درخواست عضویت بده. مدارک هویتی و شرایط عضویت را از کتابخانه تأیید کن.",
+      "ar": "تحقق من عضويتك في مكتبات البلدية عبر e-Devlet وقدّم طلباً إن كنت مؤهلاً. تأكد من شروط الهوية والعضوية لدى المكتبة."
+    }
+  },
+  {
+    "id": "igdas-gas-contract",
+    "category": "housing",
+    "audience": "all",
+    "source": "İGDAŞ · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/igdas-abonelik-sozlesmesi-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "Doğal gaz aboneliği",
+      "en": "Natural gas subscription",
+      "fa": "اشتراک گاز خانه در استانبول",
+      "ar": "اشتراك الغاز في إسطنبول"
+    },
+    "translations": {
+      "tr": "Yeni eve taşındığında İGDAŞ Abonelik Sözleşmesi Başvurusu hizmetini incele. İşleme başlamadan adres, tesisat ve gerekli belgeleri İGDAŞ'tan doğrula; bedel ve koşullar değişebilir.",
+      "en": "When moving, check the İGDAŞ subscription application. Confirm the address, installation and documents with İGDAŞ; fees and requirements may change.",
+      "fa": "هنگام اسباب‌کشی، خدمت Abonelik Sözleşmesi Başvurusu شرکت İGDAŞ را بررسی کن. پیش از اقدام آدرس، اطلاعات انشعاب و مدارک لازم را تأیید کن؛ هزینه و شرایط ممکن است تغییر کند.",
+      "ar": "عند الانتقال إلى منزل جديد راجع خدمة طلب اشتراك İGDAŞ. تحقق من العنوان وبيانات التوصيل والمستندات؛ فقد تتغير الرسوم والشروط."
+    }
+  },
+  {
+    "id": "igdas-gas-cancellation",
+    "category": "housing",
+    "audience": "all",
+    "source": "İGDAŞ · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/igdas-abonelik-sozlesme-feshi-basvurusu-ve-takibi",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "Doğal gaz aboneliğini kapatma",
+      "en": "Closing a gas subscription",
+      "fa": "لغو اشتراک گاز هنگام تخلیه خانه",
+      "ar": "إنهاء اشتراك الغاز"
+    },
+    "translations": {
+      "tr": "Taşınırken adına kayıtlı gaz aboneliği için İGDAŞ sözleşme feshi ve takip hizmetini kontrol et. Son fatura ve varsa iade işlemlerini kurumdan öğren.",
+      "en": "When leaving a home, check İGDAŞ's contract termination and tracking service for subscriptions in your name. Ask about the final bill and any refund.",
+      "fa": "هنگام تخلیه خانه، برای اشتراک گاز ثبت‌شده به نام خود از خدمت فسخ و پیگیری قرارداد İGDAŞ استفاده کن. وضعیت قبض نهایی و بازپرداخت احتمالی را از شرکت بپرس.",
+      "ar": "عند مغادرة المنزل راجع خدمة إنهاء عقد الغاز ومتابعته لدى İGDAŞ للاشتراك المسجل باسمك. استفسر عن الفاتورة النهائية وأي مبالغ مستردة."
+    }
+  },
+  {
+    "id": "iski-water-contract",
+    "category": "housing",
+    "audience": "all",
+    "source": "İSKİ · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/iski-yeni-abonelik-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "İSKİ su aboneliği",
+      "en": "İSKİ water subscription",
+      "fa": "اشتراک آب خانه در استانبول",
+      "ar": "اشتراك المياه لدى İSKİ"
+    },
+    "translations": {
+      "tr": "İSKİ'nin yeni abonelik, devir veya isim değişikliği başvuru hizmetini e-Devlet'te bulabilirsin. Adresin için geçerli belge, ücret ve koşulları işlemden önce kontrol et.",
+      "en": "Find İSKİ's new subscription, transfer or name-change service on e-Devlet. Confirm the documents, fees and terms applicable to your address before applying.",
+      "fa": "خدمت درخواست اشتراک جدید، انتقال یا تغییر نام اشتراک آب İSKİ در e-Devlet در دسترس است. قبل از اقدام، مدارک، هزینه و شرایط مربوط به نشانی خود را بررسی کن.",
+      "ar": "تجد في e-Devlet خدمة الاشتراك الجديد أو نقل الاشتراك أو تغيير الاسم لدى İSKİ. تحقق من المستندات والرسوم والشروط الخاصة بعنوانك قبل الطلب."
+    }
+  },
+  {
+    "id": "iski-water-bill-dispute",
+    "category": "housing",
+    "audience": "all",
+    "source": "İSKİ · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/svk-fatura-itiraz-basvurusu",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "Su faturası itirazı",
+      "en": "Water bill dispute",
+      "fa": "اعتراض به قبض آب",
+      "ar": "الاعتراض على فاتورة المياه"
+    },
+    "translations": {
+      "tr": "İSKİ su faturanda hata olduğunu düşünüyorsan resmi Fatura İtiraz Başvurusu hizmetini incele. Faturanı sakla; itirazın ödeme yükümlülüğüne etkisini İSKİ'den öğren.",
+      "en": "If you suspect an error in your İSKİ bill, check its official bill-dispute service. Keep the bill and ask İSKİ whether the dispute affects your payment obligations.",
+      "fa": "اگر فکر می‌کنی قبض آب İSKİ اشتباه است، خدمت رسمی Fatura İtiraz Başvurusu را بررسی کن. قبض را نگه دار و از شرکت بپرس آیا اعتراض بر تعهد پرداخت تأثیری دارد یا نه.",
+      "ar": "إذا شككت في خطأ بفاتورة İSKİ فراجع خدمة الاعتراض الرسمية. احتفظ بالفاتورة واستفسر عن أثر الاعتراض على التزام الدفع."
+    }
+  },
+  {
+    "id": "iski-service-interruptions",
+    "category": "living",
+    "audience": "all",
+    "source": "İSKİ · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/istanbul-su-ve-kanalizasyon-idaresi-ariza-bakim-bilgisi-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-02-05",
+    "titles": {
+      "tr": "Su arıza ve bakım bilgisi",
+      "en": "Water outage and maintenance information",
+      "fa": "بررسی قطعی آب و تعمیرات",
+      "ar": "الاستعلام عن أعطال المياه والصيانة"
+    },
+    "translations": {
+      "tr": "Su kesintisi yaşadığında İSKİ'nin e-Devlet arıza ve bakım bilgisi hizmetinden resmi bilgileri kontrol et. Kesinti süresi değişebileceği için güncel açıklamayı esas al.",
+      "en": "During a water interruption, check İSKİ's official fault and maintenance information service. Use the latest update because outage duration can change.",
+      "fa": "هنگام قطعی آب از خدمت رسمی اطلاعات خرابی و تعمیرات İSKİ در e-Devlet استفاده کن. چون مدت قطعی ممکن است تغییر کند، آخرین اطلاعیه را ملاک قرار بده.",
+      "ar": "عند انقطاع المياه راجع خدمة معلومات الأعطال والصيانة الرسمية لدى İSKİ. اعتمد آخر تحديث لأن مدة الانقطاع قد تتغير."
+    }
   }
 ]

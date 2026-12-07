@@ -241,5 +241,152 @@
       "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.\n\nطبق فهرست عمومی، شهروندان ترکیه، افراد دارای تابعیت سابق ترکیه و دانشجویانی که اکنون در دانشگاه ترکیه در همان مقطع مورد درخواست ثبت‌نام هستند واجد شرایط نیستند. شرایط و تقویم جاری برنامه را در سایت رسمی بررسی کنید.\n\nاین راهنما اطلاعات عمومی است؛ پیش از اقدام، شرایط به‌روز متناسب با وضعیت خود را از مرجع رسمی مربوط بررسی کن.",
       "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.\n\nتستثني قائمة الأهلية العامة المواطنين الأتراك ومن فقدوا الجنسية التركية والطلاب المسجلين حالياً في جامعة تركية في المستوى نفسه الذي يريدون التقدم إليه. تحقق من شروط البرنامج والتقويم الرسمي.\n\nهذه معلومات عامة؛ تحقق من الشروط الحالية التي تنطبق على وضعك لدى الجهة الرسمية المختصة قبل اتخاذ إجراء."
     }
+  },
+  {
+    "id": "ytb-eakademi",
+    "category": "courses",
+    "audience": "all",
+    "source": "YTB E-Akademi",
+    "url": "https://akademi.ytb.gov.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "YTB E-Akademi",
+      "en": "YTB E-Academy",
+      "fa": "آموزش رایگان YTB",
+      "ar": "أكاديمية YTB الإلكترونية"
+    },
+    "translations": {
+      "tr": "YTB E-Akademi'deki ücretsiz çevrim içi kursları incele. Dil, kariyer ve kişisel gelişim alanlarından kendine uygun dersi seç; kayıt ve katılım belgesi şartlarını platformda kontrol et.",
+      "en": "Explore free online courses on YTB E-Academy. Choose a language, career or personal development course and check enrollment and certificate conditions.",
+      "fa": "دوره‌های آنلاین رایگان YTB E-Akademi را در حوزه زبان، مسیر شغلی و توسعه فردی بررسی کن. پیش از شروع، شرایط ثبت‌نام و دریافت گواهی شرکت را در سامانه ببین.",
+      "ar": "استكشف الدورات المجانية عبر الإنترنت في YTB E-Akademi في اللغة والمهنة والتطوير الشخصي. تحقق من شروط التسجيل وشهادة المشاركة."
+    }
+  },
+  {
+    "id": "tubitak-open-course-books",
+    "category": "courses",
+    "audience": "all",
+    "source": "TÜBİTAK",
+    "url": "https://tubitak.gov.tr/tr/duyuru/akademik-e-kitap-ve-akademik-e-ders-iceriklerine-ucretsiz-erisim",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "Ücretsiz akademik e-kitaplar",
+      "en": "Free academic e-books",
+      "fa": "کتاب‌های دانشگاهی رایگان TÜBİTAK",
+      "ar": "كتب أكاديمية مجانية من TÜBİTAK"
+    },
+    "translations": {
+      "tr": "TÜBİTAK'ın ücretsiz akademik e-kitap ve e-ders içeriklerini tanıtan sayfasını incele. Kullanacağın kaynağın erişim durumunu ve dersine uygunluğunu kontrol et.",
+      "en": "Explore TÜBİTAK's page introducing free academic e-books and course content. Check availability and suitability for your course.",
+      "fa": "صفحه معرفی کتاب‌های الکترونیکی و محتوای دانشگاهی رایگان TÜBİTAK را بررسی کن. دسترسی به منبع و تناسب آن با درس خود را تأیید کن.",
+      "ar": "اطلع على صفحة TÜBİTAK التي تعرض الكتب الإلكترونية والمواد الأكاديمية المجانية. تحقق من إتاحة المصدر وملاءمته لمقررك."
+    }
+  },
+  {
+    "id": "iskur-career-counseling",
+    "category": "career",
+    "audience": "all",
+    "source": "İŞKUR · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/iskur-is-arayanlar-icin-danismanlik-hizmeti-randevusu-alma",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "İŞKUR kariyer danışmanlığı",
+      "en": "İŞKUR career counseling",
+      "fa": "مشاوره شغلی İŞKUR",
+      "ar": "الإرشاد المهني لدى İŞKUR"
+    },
+    "translations": {
+      "tr": "İŞKUR'un iş ve meslek danışmanı randevu hizmetini incele. Kendi durumuna göre hizmete erişim şartlarını doğrula. Yabancı öğrenciler için danışmanlık çalışma izni yerine geçmez.",
+      "en": "Check İŞKUR's job and vocational counseling appointment service and your eligibility. For international students, counseling does not replace a work permit.",
+      "fa": "خدمت نوبت‌گیری مشاور کار و حرفه İŞKUR را بررسی کن. شرایط استفاده را با توجه به وضعیت خود تأیید کن. مشاوره جایگزین اجازه کار دانشجویان خارجی نیست.",
+      "ar": "راجع خدمة حجز موعد مع مستشار العمل والمهنة لدى İŞKUR وتحقق من أهليتك. لا تحل الاستشارة محل تصريح العمل للطلاب الأجانب."
+    }
+  },
+  {
+    "id": "iskur-training-directory",
+    "category": "courses",
+    "audience": "all",
+    "source": "İŞKUR · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/meslek-kursu-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "İŞKUR kurs ve programları",
+      "en": "İŞKUR courses and programs",
+      "fa": "دوره‌ها و برنامه‌های İŞKUR",
+      "ar": "دورات وبرامج İŞKUR"
+    },
+    "translations": {
+      "tr": "Kurs/Program İlanları ve Ön Başvurusu hizmetinden İŞKUR programlarını araştır. Her ilanın açık olup olmadığını, koşullarını ve son başvuru tarihini ayrı ayrı kontrol et.",
+      "en": "Explore İŞKUR's course and program listing and pre-application service. Check each listing's current availability, eligibility and deadline separately.",
+      "fa": "از خدمت Kurs/Program İlanları ve Ön Başvurusu برنامه‌های İŞKUR را جستجو کن. باز بودن ثبت‌نام، شرایط و آخرین مهلت هر برنامه را جداگانه بررسی کن.",
+      "ar": "استكشف خدمة إعلانات الدورات والبرامج والتقديم الأولي لدى İŞKUR. تحقق من إتاحة كل برنامج وشروطه وآخر موعد للتقديم بشكل مستقل."
+    }
+  },
+  {
+    "id": "iskur-vacancy-directory",
+    "category": "career",
+    "audience": "all",
+    "source": "İŞKUR · e-Devlet",
+    "url": "https://www.turkiye.gov.tr/kriterlere-gore-acik-is-sorgulama",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "İŞKUR iş ilanları",
+      "en": "İŞKUR job listings",
+      "fa": "جستجوی فرصت‌های شغلی İŞKUR",
+      "ar": "إعلانات الوظائف لدى İŞKUR"
+    },
+    "translations": {
+      "tr": "İŞKUR İş İlanları ve Başvuru hizmetinde ilanları inceleyebilirsin. Her işin başvuru şartlarını ve öğrencilik durumuna uygunluğunu kontrol et. Gerekli çalışma izni olmadan işe başlama.",
+      "en": "Explore job listings through İŞKUR's official service. Check each vacancy's requirements and compatibility with student status. Do not start work without any required permit.",
+      "fa": "فرصت‌های شغلی را از خدمت رسمی İş İlanları ve Başvuru بررسی کن. شرایط هر آگهی و سازگاری آن با وضعیت دانشجویی خود را بسنج؛ بدون مجوز لازم کار را آغاز نکن.",
+      "ar": "استكشف الوظائف عبر الخدمة الرسمية لدى İŞKUR. تحقق من شروط كل إعلان وملاءمته لوضعك الدراسي. لا تبدأ العمل دون التصريح المطلوب."
+    }
+  },
+  {
+    "id": "ulakbim-academic-journals",
+    "category": "benefits",
+    "audience": "all",
+    "source": "TÜBİTAK ULAKBİM",
+    "url": "https://veri.ulakbim.gov.tr/hizmet/7",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "DergiPark akademik dergiler",
+      "en": "DergiPark academic journals",
+      "fa": "جستجوی مجلات علمی DergiPark",
+      "ar": "المجلات الأكاديمية في DergiPark"
+    },
+    "translations": {
+      "tr": "Araştırma ve ödevlerin için ULAKBİM'in DergiPark hizmetini incele. İlgili derginin makale erişimini ve akademik niteliğini ayrı ayrı kontrol et; platformda bulunmak tek başına bir dizinde taranma anlamına gelmez.",
+      "en": "Explore ULAKBİM's DergiPark service for research and assignments. Check each journal's article access and academic standing; being hosted on DergiPark is not itself proof of indexing.",
+      "fa": "برای پژوهش و تکالیف دانشگاهی، خدمت DergiPark را بررسی کن. دسترسی به مقاله و اعتبار علمی هر مجله را جداگانه بسنج؛ حضور در DergiPark به معنی نمایه‌شدن در یک پایگاه علمی نیست.",
+      "ar": "استكشف خدمة DergiPark للأبحاث والواجبات. تحقق من إتاحة المقالات والمكانة العلمية لكل مجلة؛ فالاستضافة في المنصة لا تعني أنها مفهرسة."
+    }
+  },
+  {
+    "id": "tubitak-bilim-genc",
+    "category": "benefits",
+    "audience": "all",
+    "source": "TÜBİTAK Bilim Genç",
+    "url": "https://bilimgenc.tubitak.gov.tr/bilim-genc-hakkinda",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "titles": {
+      "tr": "Bilim Genç bilim yayını",
+      "en": "Bilim Genç science publication",
+      "fa": "نشریه علمی رایگان Bilim Genç",
+      "ar": "مجلة Bilim Genç العلمية"
+    },
+    "translations": {
+      "tr": "TÜBİTAK'ın ücretsiz dijital popüler bilim yayını Bilim Genç'i incele. Bilimsel konulara giriş için kullanabilir, akademik ödevlerde birincil kaynakları ayrıca kontrol edebilirsin.",
+      "en": "Explore TÜBİTAK's free digital popular science publication Bilim Genç. Use it to discover scientific topics, and consult primary sources for academic assignments.",
+      "fa": "نشریه دیجیتال رایگان Bilim Genç از TÜBİTAK را بررسی کن. برای آشنایی با موضوعات علمی مفید است؛ در تکالیف دانشگاهی منابع اصلی را نیز بررسی کن.",
+      "ar": "استكشف مجلة العلوم المبسطة الرقمية المجانية Bilim Genç التابعة لـ TÜBİTAK. استخدمها للتعرف على الموضوعات العلمية وراجع المصادر الأولية في الواجبات الأكاديمية."
+    }
   }
 ]
