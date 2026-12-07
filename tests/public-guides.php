@@ -17,6 +17,6 @@ check(count(uaPublicGuides('fa','','','local',$day))<32,'audience filter');
 check(!uaPublicGuides('fa','','unknown','all',$day),'invalid audience');
 
 foreach(['tr','en','fa','ar','ru'] as $locale){
-    $rows=uaPublicGuides($locale,'','','all','2026-12-07');check(count($rows)===40,'40 launch guides '.$locale);
+    $rows=uaPublicGuides($locale,'','','all','2026-12-07');check(count($rows)===60,'60 launch guides '.$locale);
     foreach($rows as $x){check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'launch callback bounds');check(count($x['sources'])>0&&strlen($x['body'])<3200,'launch article complete');}
 }
