@@ -1,0 +1,47 @@
+name: Verify official content expansion
+on:
+  push:
+    branches: [feature/content-bank-056]
+    paths: [.github/workflows/build-content-bank.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/content-bank-056'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/content-bank-056
+      - name: Generate and validate content and deployment hashes
+        run: |
+          node tools/ua-facts-sync.mjs --write
+          node tools/ua-opportunity-sync.mjs --write
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['public/webhook.php','public/version.json']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          node tools/ua-web-assets.mjs --write
+          node tools/ua-web-assets.mjs --check
+          node tools/ua-facts-sync.mjs --check
+          node tools/ua-opportunity-sync.mjs --check
+          php -l public/webhook.php
+          php tests/opportunities.php
+          php tests/content-history.php
+          php tests/production-routing.php
+          php tests/notice-priority.php
+          php tools/ua-build-covers.php --check
+          python3 tests/http-acceptance.py
+      - name: Commit generated content
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/app.js public/index.html deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Synchronize verified content batch and deployment hashes"
+          git push origin HEAD:refs/heads/feature/content-bank-056

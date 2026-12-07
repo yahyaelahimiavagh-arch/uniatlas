@@ -17,13 +17,13 @@ const validUrl=s=>{
   try{const u=new URL(s);return !u.username&&!u.password&&!u.port&&u.protocol==='https:'}catch{return false}
 };
 const bundle=JSON.parse(readFileSync(source,'utf8'));
-if(!Array.isArray(bundle)||bundle.length>100)fail('Invalid opportunity records');
+if(!Array.isArray(bundle)||bundle.length>200)fail('Invalid fact records');
 const ids=new Set();
 for(const x of bundle){
   if(!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(x.id)||ids.has(x.id))fail('Invalid/duplicate ID');
   if(!validUrl(x.url))fail('Unapproved provider: '+x.id);
   if(!date(x.checked)||!date(x.until)||x.checked>today||x.until<x.checked)fail('Invalid dates or duplicate link: '+x.id);
-  if(!['all','local','international'].includes(x.audience)||!['residence','career','transport','museums','health','benefits','courses','universities','rights','living','scholarships'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
+  if(!['all','local','international'].includes(x.audience)||!['residence','career','transport','museums','health','benefits','courses','universities','rights','living','scholarships','housing'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=2400))fail('Missing translation: '+x.id);
   if(x.details!==undefined&&(!x.guide_slug||!locales.every(l=>typeof x.details?.[l]==='string'&&x.details[l].trim()&&Buffer.byteLength(x.details[l])<=1800&&Buffer.byteLength(x.details[l])+Buffer.byteLength(x.translations[l])<=3200)))fail('Invalid guide details: '+x.id);
   ids.add(x.id);
