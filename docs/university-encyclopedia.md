@@ -18,3 +18,26 @@ Ten missing service links added across eight institutions. {"website":61,"calend
 - ytu / obs: https://obs.yildiz.edu.tr/ — evidence https://obs.yildiz.edu.tr/ (researched)
 - istinye / announcements: https://www.istinye.edu.tr/tr/ogrenci-isleri/duyurular — evidence https://www.istinye.edu.tr/tr/ogrenci-isleri/duyurular (researched)
 - topkapi / student: https://www.topkapi.edu.tr/tr-TR/ogrenci-isleri/13324 — evidence https://www.topkapi.edu.tr/tr-TR/ogrenci-isleri/13324 (researched)
+
+## Alpha.67 — campus and student services audit · 2026-12-07
+
+Six institutions updated, 33 additional campus entries (18 → 51), 10 new service links (214 → 224). 61 institution records retained. Official university webpages reviewed; exact building access, teaching activity and individual login not tested. Names-only listings leave unverified addresses/districts null. Istanbul Topkapı's official contact directory lists nine sites, while its candidate portal describes seven; nine contact-listed sites are recorded without claiming all nine teach currently. İstinye addresses updated to official general contact page, which lists Topkapı No:17 rather than former library-specific No:15. Marmara candidate page lists eight teaching campuses; general page also lists Sultanahmet, not added as a teaching campus. Cerrahpaşa only Avcılar official map directly accessible, other campuses remain unverified; campus link is the Avcılar map only. No complete YÖK census claim. Historical dates for unchanged links retained.
+
+Sources:
+- bogazici: https://burehber.bogazici.edu.tr/ (7 entries reviewed)
+- marmara: https://aday.marmara.edu.tr/yerleskelerimiz (8 entries reviewed)
+- istanbul: https://ebs.istanbul.edu.tr/home/universite (9 entries reviewed)
+- cerrahpasa: https://cdn.iuc.edu.tr/AV-Harita/indextg.html (1 entries reviewed)
+- istinye: https://www.istinye.edu.tr/tr/iletisim (2 entries reviewed)
+- topkapi: https://www.topkapi.edu.tr/tr-tr/yerleskeler/66340 (9 entries reviewed)
+- bogazici / campuses: https://burehber.bogazici.edu.tr/
+- bogazici / library: https://library.bogazici.edu.tr/
+- bogazici / international: https://intl.bogazici.edu.tr/
+- istanbul / campuses: https://ebs.istanbul.edu.tr/home/universite
+- istanbul / international: https://iso.istanbul.edu.tr/tr
+- istanbul / announcements: https://ogrenci.istanbul.edu.tr/tr/duyurular/1/6
+- marmara / international: https://uluslararasi.marmara.edu.tr/
+- cerrahpasa / campuses: https://cdn.iuc.edu.tr/AV-Harita/indextg.html
+- istinye / campuses: https://www.istinye.edu.tr/tr/iletisim
+- istinye / student: https://www.istinye.edu.tr/tr/ogrenci-isleri/yeni-ogrenci-kaydi
+Coverage by link type: {"website":61,"calendar":58,"programs":57,"obs":9,"student":11,"campuses":8,"library":2,"international":9,"announcements":6,"forms":3}.

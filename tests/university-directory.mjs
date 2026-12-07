@@ -20,3 +20,13 @@ for(const [id,kind,url,source,status] of [["bogazici","obs","https://registratio
   assert.equal(link?.url,url);assert.equal(link?.source,source);assert.equal(link?.status,status);
 }
 console.log('University directory structural integrity OK:',ids.size,'records; not a network link audit');
+
+// Alpha.67: source-specific campus coverage and new service links.
+for(const [id,source,n] of [["bogazici","https://burehber.bogazici.edu.tr/",7],["marmara","https://aday.marmara.edu.tr/yerleskelerimiz",8],["istanbul","https://ebs.istanbul.edu.tr/home/universite",9],["cerrahpasa","https://cdn.iuc.edu.tr/AV-Harita/indextg.html",1],["istinye","https://www.istinye.edu.tr/tr/iletisim",2],["topkapi","https://www.topkapi.edu.tr/tr-tr/yerleskeler/66340",9]]){
+  const r=d.records.find(x=>x.id===id);assert.equal(r.campuses.length,n,id);for(const c of r.campuses){assert.equal(c.source,source);assert.equal(c.research_date,'2026-12-07');}
+}
+for(const [id,kind,url] of [["bogazici","campuses","https://burehber.bogazici.edu.tr/"],["bogazici","library","https://library.bogazici.edu.tr/"],["bogazici","international","https://intl.bogazici.edu.tr/"],["istanbul","campuses","https://ebs.istanbul.edu.tr/home/universite"],["istanbul","international","https://iso.istanbul.edu.tr/tr"],["istanbul","announcements","https://ogrenci.istanbul.edu.tr/tr/duyurular/1/6"],["marmara","international","https://uluslararasi.marmara.edu.tr/"],["cerrahpasa","campuses","https://cdn.iuc.edu.tr/AV-Harita/indextg.html"],["istinye","campuses","https://www.istinye.edu.tr/tr/iletisim"],["istinye","student","https://www.istinye.edu.tr/tr/ogrenci-isleri/yeni-ogrenci-kaydi"]]){
+  const l=d.records.find(x=>x.id===id)?.links.find(x=>x.kind===kind);assert.equal(l?.url,url);assert.equal(l?.status,'researched');
+}
+assert.match(d.records.find(x=>x.id==='istinye').campuses.find(x=>x.name==='Topkapı Kampüsü').address,/No:17/);
+assert.equal(d.records.reduce((n,x)=>n+x.campuses.length,0),51);
