@@ -40,18 +40,22 @@ function telegram(string $method,array $payload): mixed {
     return $decoded['result']??null;
 }
 
-function uaExtraOpenTopic(string $root,int $chat,string $kind): void {
+function uaLocalizedTopics(string $locale): array {
+    return $locale==='ru'?['study'=>'🎓 Учёба','living'=>'🏙 Жизнь в Стамбуле','notices'=>'📢 Объявления','tools'=>'🧰 Инструменты','support'=>'💬 Поддержка']:uaExtraTopics();
+}
+function uaExtraOpenTopic(string $root,int $chat,string $kind,string $locale='en'): void {
+    $ru=$locale==='ru';$topics=uaLocalizedTopics($locale);
     try{
         $me=telegram('getMe',[]);
-        if(empty($me['has_topics_enabled'])){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Private topics are not enabled in BotFather.']);return;}
-        $id=uaExtraTopic($root,$chat,$kind,static fn($name)=>telegram('createForumTopic',['chat_id'=>$chat,'name'=>$name]));
-        if($id===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Topic creation was previously attempted; check your topics.']);return;}
+        if(empty($me['has_topics_enabled'])){telegram('sendMessage',['chat_id'=>$chat,'text'=>$ru?'Личные темы не включены в BotFather.':'Private topics are not enabled in BotFather.']);return;}
+        $id=uaExtraTopic($root,$chat,$kind,static fn($name)=>telegram('createForumTopic',['chat_id'=>$chat,'name'=>$topics[$kind]??$name]));
+        if($id===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>$ru?'Попытка создания темы уже была; проверьте свои темы.':'Topic creation was previously attempted; check your topics.']);return;}
         uaExtraMetric($root,'topic',uaFactDay());
         $username=$me['username']??'';
-        $p=['chat_id'=>$chat,'text'=>uaExtraTopics()[$kind]];
-        if(preg_match('/^[a-zA-Z0-9_]{5,32}$/D',$username))$p['reply_markup']=['inline_keyboard'=>[[['text'=>'Open topic','url'=>'https://t.me/'.$username.'/'.$id]]]];
+        $p=['chat_id'=>$chat,'text'=>$topics[$kind]];
+        if(preg_match('/^[a-zA-Z0-9_]{5,32}$/D',$username))$p['reply_markup']=['inline_keyboard'=>[[['text'=>$ru?'Открыть тему':'Open topic','url'=>'https://t.me/'.$username.'/'.$id]]]];
         telegram('sendMessage',$p);
-    }catch(UaNativeApiError $e){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Private topic not available · HTTP '.$e->getCode().' · '.$e->reason]);}
+    }catch(UaNativeApiError $e){telegram('sendMessage',['chat_id'=>$chat,'text'=>($ru?'Личная тема недоступна · HTTP ':'Private topic not available · HTTP ').$e->getCode().' · '.$e->reason]);}
 }
 function botWords(string $locale): array {
     if($locale==='ru')return ['🧰 Студенческие инструменты','📑 Бланки и документы','🗺 Карта метро','📰 Последние руководства','📋 Чек-лист нового студента','🧮 Ежемесячный бюджет','📅 Личные сроки','🔖 Сохранённое','🎓 Справочник университетов','Открыть в UniAtlas','Инструменты работают в браузере. Личные данные инструментов не хранятся в сообщениях Telegram. Нет синхронизации между устройствами.','Пока нет опубликованных руководств.','Руководства сейчас недоступны.','Все руководства','Официальные источники (уточняйте актуальность отдельно).','Выберите студенческий инструмент.','Опубликованные руководства','Ссылка приложения пока не настроена.'];
@@ -324,6 +328,7 @@ function uaFactPool(bool $opportunity=false): array {
 
 function uaGroupMiniApp(string $route='home'): ?string {
     $fallback=botAppLink($route);if($fallback===null)return null;
+    if(($GLOBALS['uaLinkLocale']??null)==='ru')return $fallback;
     if(!in_array($route,['home','topics','universities','forms','metro'],true))return $fallback;
     static $me=null,$checked=false;
     if(!$checked){$checked=true;try{$me=telegram('getMe',[]);}catch(Throwable $e){$me=null;}}
@@ -671,14 +676,14 @@ if($cli){
 try{
     if(isset($update['inline_query'])){
         $q=$update['inline_query'];if(!is_array($q)||!is_string($q['id']??null)||!is_string($q['query']??null)||($q['from']['is_bot']??false))exit;
-        $l=uaNativeLocale($q['from']['language_code']??'en');$results=[];
+        $l=uaNativeLocale($q['from']['language_code']??'en');$GLOBALS['uaLinkLocale']=$l;$results=[];
         foreach(uaNativeSearch($q['query'],$l) as $g)$results[]=uaNativeGuideResult($g,$l,botAppLink('article/'.$g['slug']));
         uaExtraMetric($privateRoot,'inline',uaFactDay());
         telegram('answerInlineQuery',['inline_query_id'=>$q['id'],'results'=>$results,'cache_time'=>15,'is_personal'=>true]);exit;
     }
     if(isset($update['guest_message'])){
         $q=$update['guest_message'];if(!is_array($q)||!is_string($q['guest_query_id']??null)||!is_string($q['text']??null)||($q['from']['is_bot']??false))exit;
-        $l=uaNativeLocale($q['from']['language_code']??'en');
+        $l=uaNativeLocale($q['from']['language_code']??'en');$GLOBALS['uaLinkLocale']=$l;
         $query=preg_replace('/@UniAtlasBot\b/i','',$q['text'])??'';$g=uaNativeSearch($query,$l,null,false)[0]??null;
         $w=uaNativeWords($l);
         $result=$g?uaNativeGuideResult($g,$l,botAppLink('article/'.$g['slug'])):['type'=>'article','id'=>'no-match','title'=>$w[0],'input_message_content'=>['message_text'=>$w[1]]];
@@ -719,16 +724,16 @@ try{
             if(preg_match('/^\/uatopic(?:@\w+)?(?:\s+(study|living|notices|tools|support))?\s*$/D',$text,$a)){
                 $kind=$a[1]??'';$rows=[];
                 if($kind===''){
-                    foreach(uaExtraTopics() as $k=>$v)$rows[]=[['text'=>$v,'callback_data'=>'uatopic:'.$k]];
-                    telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas · Private topics / تاپیک‌های شخصی','reply_markup'=>['inline_keyboard'=>$rows]]);exit;
+                    foreach(uaLocalizedTopics($preferred) as $k=>$v)$rows[]=[['text'=>$v,'callback_data'=>'uatopic:'.$k]];
+                    telegram('sendMessage',['chat_id'=>$chat,'text'=>$preferred==='ru'?'UniAtlas · Личные темы':'UniAtlas · Private topics / تاپیک‌های شخصی','reply_markup'=>['inline_keyboard'=>$rows]]);exit;
                 }
-                uaExtraOpenTopic($privateRoot,$chat,$kind);exit;
+                uaExtraOpenTopic($privateRoot,$chat,$kind,$preferred);exit;
             }
             if(preg_match('/^\/(feedback|privacy)(?:@\w+)?\s*$/D',$text,$a)){
                 $url=botAppLink('home');$privacy=$url?explode('?',$url,2)[0].'privacy.html':null;
-                $rows=[[['text'=>'Contact · @YahyaElahi','url'=>'https://t.me/YahyaElahi']]];
-                if($privacy)$rows[]=[['text'=>'Privacy / حریم خصوصی','url'=>$privacy]];
-                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas · Feedback & privacy / پیشنهادها و حریم خصوصی. لطفاً مدارک یا اطلاعات حساس ارسال نکنید. Do not send sensitive documents.','reply_markup'=>['inline_keyboard'=>$rows]]);exit;
+                $rows=[[['text'=>$preferred==='ru'?'Связь · @YahyaElahi':'Contact · @YahyaElahi','url'=>'https://t.me/YahyaElahi']]];
+                if($privacy)$rows[]=[['text'=>$preferred==='ru'?'Конфиденциальность':'Privacy / حریم خصوصی','url'=>$privacy]];
+                telegram('sendMessage',['chat_id'=>$chat,'text'=>$preferred==='ru'?'UniAtlas · Отзывы и конфиденциальность. Не отправляйте конфиденциальные документы или данные.':'UniAtlas · Feedback & privacy / پیشنهادها و حریم خصوصی. لطفاً مدارک یا اطلاعات حساس ارسال نکنید. Do not send sensitive documents.','reply_markup'=>['inline_keyboard'=>$rows]]);exit;
             }
         }
         if(!$private&&preg_match('/^\/uastats(?:@\w+)?\s*$/D',$text)){
@@ -749,7 +754,7 @@ try{
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar|ru))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uadynamicpreview(?:@\w+)?(?:\s+(tr|en|fa|ar|ru))?(?:\s+(modern|classic))?\s*$/D',$text,$preview)){
             $l=$preview[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.60: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.62: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');$meta['font_style']=$preview[2]??'modern';$path=uaCoverRender($meta);
             if($path===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: FAILED']);exit;}
             try{
@@ -757,20 +762,20 @@ try{
                 if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: invalid']);exit;}
                 $payload=uaFactPayload($x,$l,$chat);$payload['photo']=new CURLFile($path,'image/jpeg','uniatlas-dynamic.jpg');$payload['caption']=$payload['text'];unset($payload['text'],$payload['link_preview_options']);
                 telegram('sendPhoto',$payload);
-                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.60 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
+                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.62 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
             }finally{if(is_file($path))@unlink($path);}
             exit;
         }
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar|ru))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.60: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.62: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.60 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.62 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if($private&&preg_match('/^\/uawidgetcheck(?:@\w+)?\s*$/D',$text)){
-            $report=['UniAtlas alpha.60 · Widget diagnostic'];
+            $report=['UniAtlas alpha.62 · Widget diagnostic'];
             foreach(['minimal'=>'<p>UniAtlas widget test</p>','budget'=>uaNativeBudget(uaNativeLocale($preferred))] as $kind=>$html){
                 try{telegram('sendWidget',['chat_id'=>$chat,'html'=>$html]);$report[]=$kind.': accepted by API (check rendering)';}
                 catch(UaNativeApiError $e){$report[]=$kind.': HTTP '.$e->getCode().' · '.$e->reason;if(!in_array($e->getCode(),[400,404],true))break;}
@@ -837,14 +842,14 @@ try{
         $c=$update['callback_query'];$d=$c['data']??'';$chat=$c['message']['chat']??null;
         if(!is_array($chat)||!is_string($d)||!isset($c['id'],$chat['id']))exit;
         $id=(int)$chat['id'];$private=($chat['type']??'')==='private';
-        if($private){$uaReplyChat=$id;$uaReplyThread=uaExtraThread($c['message']);}
+        if($private){$uaReplyChat=$id;$uaReplyThread=uaExtraThread($c['message']);$GLOBALS['uaLinkLocale']=uaExtraLocale($privateRoot,$id,$c['from']['language_code']??'en');}
         if(!$private&&$d==='ua:private-help'&&is_int($c['from']['id']??null)&&!($c['from']['is_bot']??false)&&uaProductionStatusAllowed(uaProductionRead($privateRoot),$id,uaFactThread($c['message']))){
             try{telegram('sendMessage',['chat_id'=>$id,'ephemeral_message_parameters'=>['callback_query_id'=>$c['id']],'text'=>'UniAtlas · راهنمای خصوصی / Private help: https://t.me/UniAtlasBot?start=help']);telegram('answerCallbackQuery',['callback_query_id'=>$c['id']]);}
             catch(Throwable $e){telegram('answerCallbackQuery',['callback_query_id'=>$c['id'],'text'=>'Open @UniAtlasBot in private chat.','show_alert'=>true]);}
             exit;
         }
         telegram('answerCallbackQuery',['callback_query_id'=>$c['id']]);
-        if($private&&($c['from']['id']??null)===$id&&preg_match('/^uatopic:(study|living|notices|tools|support)$/D',$d,$a)){uaExtraOpenTopic($privateRoot,$id,$a[1]);exit;}
+        if($private&&($c['from']['id']??null)===$id&&preg_match('/^uatopic:(study|living|notices|tools|support)$/D',$d,$a)){uaExtraOpenTopic($privateRoot,$id,$a[1],uaExtraLocale($privateRoot,$id,$c['from']['language_code']??'en'));exit;}
         if($private&&str_starts_with($d,'uab:')){
             $state=uaNativeBudgetCallback($d);$mid=$c['message']['message_id']??null;
             if($state!==null&&is_int($mid)&&$mid>0&&($c['from']['id']??null)===$id){
