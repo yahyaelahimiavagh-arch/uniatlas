@@ -1,0 +1,40 @@
+name: Verify Cover Studio
+on:
+  push:
+    branches: [feature/cover-studio-048]
+    paths: [.github/workflows/build-cover-studio.yml]
+permissions:
+  contents: write
+jobs:
+  studio:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/cover-studio-048'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/cover-studio-048
+      - name: Refresh deployment hashes and verify
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['public/admin.php','public/bot-cover.php','public/webhook.php','public/version.json']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          php -l public/admin.php
+          php -l public/bot-cover.php
+          php -l public/webhook.php
+          php -r 'if(!function_exists("imagettftext") || !class_exists("CURLFile")) exit(1);'
+          php tests/bot-cover.php
+          php tools/ua-build-covers.php --check
+      - name: Commit verified deployment manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh Cover Studio deployment hashes"
+          git push origin HEAD:refs/heads/feature/cover-studio-048

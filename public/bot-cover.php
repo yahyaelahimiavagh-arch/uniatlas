@@ -360,19 +360,72 @@ function uaCoverBundled(array $meta): ?string {
         return $jpeg;
     }catch(Throwable $e){return null;}
 }
+// Private, bounded settings; old installations retain their existing cover priority.
+function uaCoverStudioDefaults(): array {
+    return ['version'=>1,'font_style'=>'modern','modes'=>array_fill_keys(['fact','guide','opportunity','notice','calendar'],'bundled')];
+}
+function uaCoverStudioValidate(array $input): array {
+    $s=uaCoverStudioDefaults();
+    if(($input['version']??null)!==1||!in_array($input['font_style']??null,['modern','classic'],true)||!is_array($input['modes']??null))throw new InvalidArgumentException('Invalid cover settings');
+    $s['font_style']=$input['font_style'];
+    foreach($s['modes'] as $k=>$v){
+        $mode=$input['modes'][$k]??null;if(!in_array($mode,['bundled','dynamic'],true))throw new InvalidArgumentException('Invalid cover mode');
+        $s['modes'][$k]=$mode;
+    }
+    return $s;
+}
+function uaCoverStudioRead(string $root): array {
+    try{
+        $raw=@file_get_contents($root.'/cover-studio.json',false,null,0,4097);
+        if(!is_string($raw)||strlen($raw)>4096)return uaCoverStudioDefaults();
+        $s=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
+        return is_array($s)?uaCoverStudioValidate($s):uaCoverStudioDefaults();
+    }catch(Throwable $e){return uaCoverStudioDefaults();}
+}
+function uaCoverStudioSave(string $root,array $s): void {
+    $s=uaCoverStudioValidate($s);$body=json_encode($s,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT);
+    $tmp=tempnam($root,'.ua-cover-');if($tmp===false)throw new RuntimeException('Settings unavailable');
+    try{if(!chmod($tmp,0600)||file_put_contents($tmp,$body,LOCK_EX)!==strlen($body)||!rename($tmp,$root.'/cover-studio.json'))throw new RuntimeException('Settings save failed');}
+    finally{if(is_file($tmp))@unlink($tmp);}
+}
+function uaCoverStudioPlan(array $settings,string $type): array {
+    return ($settings['modes'][$type]??'bundled')==='dynamic'?['dynamic','bundled']:['bundled','dynamic'];
+}
+// Examples are clearly labelled as design previews, never treated as verified news.
+function uaCoverStudioSample(string $type,string $locale,string $style): array {
+    $titles=[
+      'fact'=>['fa'=>'سیم‌کارت‌های ثبت‌شده به نام شما','ar'=>'الخطوط المسجلة باسمك','tr'=>'Adınıza kayıtlı mobil hatlar','en'=>'Mobile lines in your name'],
+      'guide'=>['fa'=>'راهنمای کارت دانشجویی استانبول','ar'=>'دليل بطاقة الطالب في إسطنبول','tr'=>'Öğrenci İstanbulkart rehberi','en'=>'Student Istanbulkart guide'],
+      'opportunity'=>['fa'=>'فرصت‌های آموزشی دانشجویان','ar'=>'فرص التعليم للطلاب','tr'=>'Öğrenciler için eğitim fırsatları','en'=>'Student learning opportunities'],
+      'notice'=>['fa'=>'نمونه طراحی اطلاعیه رسمی','ar'=>'نموذج تصميم إعلان رسمي','tr'=>'Resmî duyuru tasarım örneği','en'=>'Official notice design sample'],
+      'calendar'=>['fa'=>'تقویم و برنامه دانشجویی','ar'=>'التقويم والبرنامج الطلابي','tr'=>'Öğrenci takvimi ve programı','en'=>'Student calendar and schedule']
+    ];
+    if(!isset($titles[$type][$locale])||!in_array($style,['modern','classic'],true))throw new InvalidArgumentException('Invalid preview');
+    $m=uaCoverMeta([['id'=>'studio-sample','category'=>'universities','title'=>$titles[$type][$locale],'source'=>'UniAtlas · Preview']],$locale,$type);
+    $m['title']=$titles[$type][$locale];$m['motif']=['fact'=>'sim','guide'=>'transport','opportunity'=>'learning','notice'=>'document','calendar'=>'calendar'][$type];$m['category']=$type==='fact'?'rights':($type==='guide'?'transport':'universities');$m['font_style']=$style;
+    return $m;
+}
 function uaCoverSend(array $p,array $items,string $locale,string $type,callable $send,?callable $render=null): void {
     if(!$items||!uaCoverCaptionFits($p['text'])){$send('sendMessage',$p);return;}
     $meta=uaCoverMeta($items,$locale,$type);
-    $bytes=$render===null?uaCoverBundled($meta):null;$path=null;$upload=null;
+    $bytes=null;$path=null;$upload=null;
+    $settings=uaCoverStudioDefaults();
+    if($render===null&&isset($GLOBALS['privateRoot'])&&is_string($GLOBALS['privateRoot']))$settings=uaCoverStudioRead($GLOBALS['privateRoot']);
+    $meta['font_style']=$settings['font_style'];
     try{
+        // Explicit renderer injection remains isolated for tests; production falls back safely.
+        $plan=$render!==null?['dynamic']:uaCoverStudioPlan($settings,$type);
+        foreach($plan as $mode){
+            if($mode==='bundled'){$bytes=uaCoverBundled($meta);if($bytes!==null)break;}
+            else{$path=($render??'uaCoverRender')($meta);if(is_string($path)&&is_file($path))break;$path=null;}
+        }
         if($bytes!==null&&class_exists('CURLStringFile')){
             $upload=new CURLStringFile($bytes,'uniatlas-cover.jpg','image/jpeg');
         }elseif($bytes!==null&&class_exists('CURLFile')){
             $path=tempnam(sys_get_temp_dir(),'ua-cover-');
             if(is_string($path)&&file_put_contents($path,$bytes)===strlen($bytes))$upload=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');
-        }elseif($bytes===null){
-            $path=($render??'uaCoverRender')($meta);
-            if(is_string($path)&&is_file($path)&&class_exists('CURLFile'))$upload=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');
+        }elseif(is_string($path)&&is_file($path)&&class_exists('CURLFile')){
+            $upload=new CURLFile($path,'image/jpeg','uniatlas-cover.jpg');
         }
         if($upload===null){
             error_log('UniAtlas cover unavailable; text fallback');
