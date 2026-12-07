@@ -26,6 +26,7 @@ for(const x of bundle){
   if(!['all','local','international'].includes(x.audience)||!['courses','benefits','career','scholarships','museums'].includes(x.category)||typeof x.source!=='string'||!x.source.trim()||Buffer.byteLength(x.source)>240)fail('Invalid metadata: '+x.id);
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=2400))fail('Missing translation: '+x.id);
   if(x.ru_review!=='approved'||typeof x.ru_review_method!=='string'||!x.ru_review_method.trim()||!date(x.ru_review_date)||x.ru_review_date>today)fail('Russian translation review missing: '+x.id);
+  if(!['student_benefit','program_directory','general_resource'].includes(x.opportunity_type))fail('Missing opportunity type: '+x.id);
   ids.add(x.id);urls.add(x.url);
 }
 const old=readFileSync(target,'utf8'),pattern=/^const UA_STUDENT_OPPORTUNITIES=(.+);$/gm;

@@ -16,7 +16,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "github-education",
@@ -35,7 +36,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "btk-learning",
@@ -54,7 +56,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "ipa-library",
@@ -73,26 +76,28 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "national-internship-portal",
     "category": "career",
     "audience": "all",
-    "source": "Dışişleri Bakanlığı · AB Başkanlığı",
-    "url": "https://ab.gov.tr/_49773.html",
+    "source": "İŞKUR · Ulusal Staj Programı",
+    "url": "https://staj.iskur.gov.tr/",
     "checked": "2026-12-06",
     "until": "2026-12-20",
     "translations": {
-      "tr": "Ulusal Staj Programı ilanlarını resmi kanaldan takip et. Yeni başvuruların açık olduğu anlamına gelmez; vatandaşlık, öğrenci statüsü ve ilan koşullarını kontrol et.",
-      "en": "Follow National Internship Program announcements through the official channel. This is not an open-call announcement; check nationality, student status and listing requirements.",
-      "fa": "اطلاعیه‌های برنامه ملی کارآموزی را از مسیر رسمی دنبال کن. این مطلب به معنی باز بودن ثبت‌نام نیست؛ شرایط تابعیت، دانشجویی و هر فراخوان را بررسی کن.",
-      "ar": "تابع إعلانات البرنامج الوطني للتدريب عبر القناة الرسمية. هذا ليس إعلاناً عن فتح التسجيل؛ تحقق من شروط الجنسية والصفة الطلابية والإعلان.",
-      "ru": "Следите за объявлениями Национальной программы стажировок через официальный канал. Это не объявление об открытом приёме заявок; уточняйте гражданство, статус студента и требования конкретного предложения."
+      "tr": "Ulusal Staj Programı 2026 itibarıyla İŞKUR koordinasyonundadır. Resmi staj portalından üniversite öğrencisi bölümüne geçin; açık başvuru ve kişisel uygunluk garanti değildir.",
+      "en": "The National Internship Program has been coordinated by İŞKUR since 2026. Use the university-student section of its official portal; open applications and individual eligibility are not guaranteed.",
+      "fa": "برنامه ملی کارآموزی از ۲۰۲۶ تحت هماهنگی İŞKUR است. از بخش دانشجویان دانشگاه در سامانه رسمی استفاده کنید؛ باز بودن ثبت‌نام و واجد شرایط بودن تضمین نمی‌شود.",
+      "ar": "ينسق İŞKUR البرنامج الوطني للتدريب منذ 2026. استخدم قسم طلاب الجامعات في البوابة الرسمية؛ لا يُضمن فتح الطلبات أو الأهلية الفردية.",
+      "ru": "С 2026 года национальную программу стажировок координирует İŞKUR. Используйте раздел студентов вузов официального портала; открытый приём и личное соответствие не гарантируются."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "jetbrains-education",
@@ -110,22 +115,23 @@
       "ar": "ترخيص JetBrains للطلاب"
     },
     "translations": {
-      "tr": "Akredite kurumların öğrencileri ücretsiz eğitim lisansına başvurabilir.",
-      "en": "Students of accredited institutions can apply for free educational licenses.",
-      "fa": "دانشجویان مراکز آموزشی معتبر می‌توانند برای مجوز آموزشی رایگان درخواست دهند.",
-      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني.",
-      "ru": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию."
+      "tr": "Akredite bir kurumda en az bir yıllık tam zamanlı eğitim programına kayıtlı öğrenciler ücretsiz eğitim lisansına başvurabilir; ticari işlerde kullanılamaz.",
+      "en": "Students enrolled in an accredited program requiring at least one year of full-time study may apply for a free educational license; commercial use is not allowed.",
+      "fa": "دانشجویان برنامه آموزشی معتبر با حداقل یک سال تحصیل تمام‌وقت می‌توانند برای لایسنس رایگان آموزشی درخواست دهند؛ استفاده تجاری مجاز نیست.",
+      "ar": "يمكن لطلاب البرامج المعتمدة التي تتطلب سنة على الأقل من الدراسة بدوام كامل طلب ترخيص تعليمي مجاني؛ الاستخدام التجاري غير مسموح.",
+      "ru": "Студенты аккредитованных программ продолжительностью не менее года очного обучения могут запросить бесплатную учебную лицензию; коммерческое использование запрещено."
     },
     "details": {
-      "tr": "Akredite kurumların öğrencileri ücretsiz eğitim lisansına başvurabilir. Doğrulama ve kullanım şartlarını kontrol edin; ticari kullanım hakkı varsaymayın.",
-      "en": "Students of accredited institutions can apply for free educational licenses. Check verification and use terms; do not assume commercial rights.",
-      "fa": "دانشجویان مراکز آموزشی معتبر می‌توانند برای مجوز آموزشی رایگان درخواست دهند. شرایط احراز و استفاده را بررسی کنید؛ مجوز تجاری فرض نکنید.",
-      "ar": "يمكن لطلاب المؤسسات المعتمدة طلب ترخيص تعليمي مجاني. تحقق من شروط التحقق والاستخدام ولا تفترض حق الاستخدام التجاري.",
-      "ru": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию. Проверьте процедуру подтверждения и условия использования; не предполагайте наличие права на коммерческое использование."
+      "tr": "Akredite bir kurumda en az bir yıllık tam zamanlı eğitim programına kayıtlı öğrenciler ücretsiz eğitim lisansına başvurabilir; ticari işlerde kullanılamaz. Doğrulama ve kullanım şartlarını kontrol edin; ticari kullanım hakkı varsaymayın.",
+      "en": "Students enrolled in an accredited program requiring at least one year of full-time study may apply for a free educational license; commercial use is not allowed. Check verification and use terms; do not assume commercial rights.",
+      "fa": "دانشجویان برنامه آموزشی معتبر با حداقل یک سال تحصیل تمام‌وقت می‌توانند برای لایسنس رایگان آموزشی درخواست دهند؛ استفاده تجاری مجاز نیست. شرایط احراز و استفاده را بررسی کنید؛ مجوز تجاری فرض نکنید.",
+      "ar": "يمكن لطلاب البرامج المعتمدة التي تتطلب سنة على الأقل من الدراسة بدوام كامل طلب ترخيص تعليمي مجاني؛ الاستخدام التجاري غير مسموح. تحقق من شروط التحقق والاستخدام ولا تفترض حق الاستخدام التجاري.",
+      "ru": "Студенты аккредитованных программ продолжительностью не менее года очного обучения могут запросить бесплатную учебную лицензию; коммерческое использование запрещено. Проверьте процедуру подтверждения и условия использования; не предполагайте наличие права на коммерческое использование."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "autodesk-education",
@@ -143,22 +149,23 @@
       "ar": "الوصول التعليمي إلى Autodesk"
     },
     "translations": {
-      "tr": "Uygunluğu doğrulanan öğrenciler bir yıllık ücretsiz eğitim erişimi alabilir.",
-      "en": "Verified eligible students can receive one year of free educational access.",
-      "fa": "دانشجویان واجد شرایط پس از احراز می‌توانند یک سال دسترسی آموزشی رایگان دریافت کنند.",
-      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة.",
-      "ru": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год."
+      "tr": "Uygun öğrenciler eğitim ve araştırma amaçlı, bir yıllık ücretsiz Autodesk erişimi alabilir; ticari, profesyonel veya kâr amaçlı kullanım yasaktır.",
+      "en": "Eligible students can receive one year of free Autodesk access for education and research, not for commercial, professional or for-profit use.",
+      "fa": "دانشجویان واجد شرایط می‌توانند یک سال دسترسی رایگان Autodesk برای آموزش و پژوهش بگیرند؛ استفاده تجاری، حرفه‌ای یا انتفاعی ممنوع است.",
+      "ar": "يمكن للطلاب المؤهلين الحصول على سنة مجانية من Autodesk للتعليم والبحث فقط، دون الاستخدام التجاري أو المهني أو الربحي.",
+      "ru": "Подходящие студенты могут получить год бесплатного доступа к Autodesk для обучения и исследований; коммерческое, профессиональное и иное прибыльное использование запрещено."
     },
     "details": {
-      "tr": "Uygunluğu doğrulanan öğrenciler bir yıllık ücretsiz eğitim erişimi alabilir. Ürün, yenileme ve kullanım koşullarını kontrol edin.",
-      "en": "Verified eligible students can receive one year of free educational access. Check product, renewal and use conditions.",
-      "fa": "دانشجویان واجد شرایط پس از احراز می‌توانند یک سال دسترسی آموزشی رایگان دریافت کنند. شرایط محصولات، تمدید و استفاده را بررسی کنید.",
-      "ar": "يمكن للطلاب المؤهلين بعد التحقق الحصول على وصول تعليمي مجاني لسنة. تحقق من شروط المنتجات والتجديد والاستخدام.",
-      "ru": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год. Уточните доступные продукты, условия продления и использования."
+      "tr": "Uygun öğrenciler eğitim ve araştırma amaçlı, bir yıllık ücretsiz Autodesk erişimi alabilir; ticari, profesyonel veya kâr amaçlı kullanım yasaktır. Ürün, yenileme ve kullanım koşullarını kontrol edin.",
+      "en": "Eligible students can receive one year of free Autodesk access for education and research, not for commercial, professional or for-profit use. Check product, renewal and use conditions.",
+      "fa": "دانشجویان واجد شرایط می‌توانند یک سال دسترسی رایگان Autodesk برای آموزش و پژوهش بگیرند؛ استفاده تجاری، حرفه‌ای یا انتفاعی ممنوع است. شرایط محصولات، تمدید و استفاده را بررسی کنید.",
+      "ar": "يمكن للطلاب المؤهلين الحصول على سنة مجانية من Autodesk للتعليم والبحث فقط، دون الاستخدام التجاري أو المهني أو الربحي. تحقق من شروط المنتجات والتجديد والاستخدام.",
+      "ru": "Подходящие студенты могут получить год бесплатного доступа к Autodesk для обучения и исследований; коммерческое, профессиональное и иное прибыльное использование запрещено. Уточните доступные продукты, условия продления и использования."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "microsoft-education-a1",
@@ -176,22 +183,23 @@
       "ar": "Office 365 A1 المجاني"
     },
     "translations": {
-      "tr": "Uygun okul e-posta adresine sahip öğrenciler ücretsiz Office 365 A1 eğitim planından yararlanabilir.",
-      "en": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.",
-      "fa": "دانشجویان دارای ایمیل آموزشی واجد شرایط می‌توانند از طرح رایگان Office 365 A1 استفاده کنند.",
-      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية.",
-      "ru": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1."
+      "tr": "Uygun okul hesabı olan öğrenciler ücretsiz Office 365 A1 web uygulamalarını kullanabilir; tam masaüstü Office lisansı dahil değildir.",
+      "en": "Students with eligible school accounts can access free Office 365 A1 web apps; full desktop Office licenses are not included.",
+      "fa": "دانشجویان با حساب دانشگاهی واجد شرایط می‌توانند از برنامه‌های وب رایگان Office 365 A1 استفاده کنند؛ لایسنس کامل دسکتاپ شامل نمی‌شود.",
+      "ar": "يمكن للطلاب ذوي الحسابات التعليمية المؤهلة استخدام تطبيقات Office 365 A1 المجانية على الويب؛ لا يشمل ذلك ترخيص Office المكتبي الكامل.",
+      "ru": "Студенты с подходящей учебной учётной записью могут пользоваться бесплатными веб-приложениями Office 365 A1; полная настольная лицензия Office не включена."
     },
     "details": {
-      "tr": "Uygun okul e-posta adresine sahip öğrenciler ücretsiz Office 365 A1 eğitim planından yararlanabilir.\n\nMicrosoft'ta okul uygunluğunu doğrulayın. A1 web uygulamaları sunar; masaüstü Office lisansı veya ücretli AI özelliklerinin dahil olduğunu varsaymayın.",
-      "en": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.\n\nVerify school eligibility with Microsoft. A1 includes web apps; do not assume desktop Office licenses or paid AI features are included.",
-      "fa": "دانشجویان دارای ایمیل آموزشی واجد شرایط می‌توانند از طرح رایگان Office 365 A1 استفاده کنند.\n\nواجد شرایط بودن دانشگاه را در Microsoft بررسی کنید. A1 شامل برنامه‌های تحت وب است؛ نسخه کامل دسکتاپ یا امکانات پولی هوش مصنوعی را تضمین‌شده ندانید.",
-      "ar": "يمكن للطلاب الذين لديهم بريد تعليمي مؤهل الحصول على خطة Office 365 A1 المجانية.\n\nتحقق من أهلية المؤسسة لدى Microsoft. تتضمن A1 تطبيقات الويب؛ لا تفترض شمول ترخيص سطح المكتب أو مزايا الذكاء الاصطناعي المدفوعة.",
-      "ru": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1.\n\nПроверьте соответствие учебного заведения условиям Microsoft. A1 включает веб-приложения; не предполагайте, что в него входят настольные лицензии Office или платные функции ИИ."
+      "tr": "Uygun okul hesabı olan öğrenciler ücretsiz Office 365 A1 web uygulamalarını kullanabilir; tam masaüstü Office lisansı dahil değildir.\n\nMicrosoft'ta okul uygunluğunu doğrulayın. A1 web uygulamaları sunar; masaüstü Office lisansı veya ücretli AI özelliklerinin dahil olduğunu varsaymayın.",
+      "en": "Students with eligible school accounts can access free Office 365 A1 web apps; full desktop Office licenses are not included.\n\nVerify school eligibility with Microsoft. A1 includes web apps; do not assume desktop Office licenses or paid AI features are included.",
+      "fa": "دانشجویان با حساب دانشگاهی واجد شرایط می‌توانند از برنامه‌های وب رایگان Office 365 A1 استفاده کنند؛ لایسنس کامل دسکتاپ شامل نمی‌شود.\n\nواجد شرایط بودن دانشگاه را در Microsoft بررسی کنید. A1 شامل برنامه‌های تحت وب است؛ نسخه کامل دسکتاپ یا امکانات پولی هوش مصنوعی را تضمین‌شده ندانید.",
+      "ar": "يمكن للطلاب ذوي الحسابات التعليمية المؤهلة استخدام تطبيقات Office 365 A1 المجانية على الويب؛ لا يشمل ذلك ترخيص Office المكتبي الكامل.\n\nتحقق من أهلية المؤسسة لدى Microsoft. تتضمن A1 تطبيقات الويب؛ لا تفترض شمول ترخيص سطح المكتب أو مزايا الذكاء الاصطناعي المدفوعة.",
+      "ru": "Студенты с подходящей учебной учётной записью могут пользоваться бесплатными веб-приложениями Office 365 A1; полная настольная лицензия Office не включена.\n\nПроверьте соответствие учебного заведения условиям Microsoft. A1 включает веб-приложения; не предполагайте, что в него входят настольные лицензии Office или платные функции ИИ."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "unity-student-plan",
@@ -209,22 +217,23 @@
       "ar": "خطة Unity للطلاب"
     },
     "translations": {
-      "tr": "Akredite eğitim kurumlarındaki uygun yaştaki öğrenciler ücretsiz Unity Student planına başvurabilir.",
-      "en": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.",
-      "fa": "دانشجویان مراکز آموزشی معتبر با رعایت شرایط سنی می‌توانند برای طرح رایگان Unity Student درخواست دهند.",
-      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن.",
-      "ru": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student."
+      "tr": "En az 16 yaşında ve akredite bir eğitim kurumunda kayıtlı öğrenciler, doğrulama ile ücretsiz Unity Student planına başvurabilir.",
+      "en": "Students aged 16 or over enrolled at an accredited institution can apply for the free Unity Student plan, subject to verification.",
+      "fa": "دانشجویان حداقل ۱۶ساله ثبت‌نام‌شده در مؤسسه آموزشی معتبر می‌توانند پس از احراز شرایط برای طرح رایگان Unity Student درخواست دهند.",
+      "ar": "يمكن للطلاب البالغين 16 عاماً فأكثر والمسجلين في مؤسسة معتمدة طلب خطة Unity Student المجانية بعد التحقق.",
+      "ru": "Студенты от 16 лет, обучающиеся в аккредитованном учреждении, могут подать заявку на бесплатный Unity Student после проверки."
     },
     "details": {
-      "tr": "Akredite eğitim kurumlarındaki uygun yaştaki öğrenciler ücretsiz Unity Student planına başvurabilir.\n\nResmî doğrulama sürecini tamamlayın; kişisel cihazlarda öğrenme ve geliştirme için sunulan planın güncel kullanım koşullarını inceleyin.",
-      "en": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.\n\nComplete the official verification and check the current license terms for learning and creating on personal devices.",
-      "fa": "دانشجویان مراکز آموزشی معتبر با رعایت شرایط سنی می‌توانند برای طرح رایگان Unity Student درخواست دهند.\n\nاحراز رسمی دانشجویی را انجام دهید و شرایط جاری استفاده از مجوز برای یادگیری و ساخت پروژه روی دستگاه شخصی را بررسی کنید.",
-      "ar": "يمكن للطلاب في المؤسسات المعتمدة التقدم لخطة Unity المجانية وفق شروط السن.\n\nأكمل التحقق الرسمي وراجع شروط الترخيص الحالية للتعلم والإنشاء على الأجهزة الشخصية.",
-      "ru": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student.\n\nПройдите официальную проверку и ознакомьтесь с актуальными условиями лицензии для обучения и создания проектов на личных устройствах."
+      "tr": "En az 16 yaşında ve akredite bir eğitim kurumunda kayıtlı öğrenciler, doğrulama ile ücretsiz Unity Student planına başvurabilir.\n\nResmî doğrulama sürecini tamamlayın; kişisel cihazlarda öğrenme ve geliştirme için sunulan planın güncel kullanım koşullarını inceleyin.",
+      "en": "Students aged 16 or over enrolled at an accredited institution can apply for the free Unity Student plan, subject to verification.\n\nComplete the official verification and check the current license terms for learning and creating on personal devices.",
+      "fa": "دانشجویان حداقل ۱۶ساله ثبت‌نام‌شده در مؤسسه آموزشی معتبر می‌توانند پس از احراز شرایط برای طرح رایگان Unity Student درخواست دهند.\n\nاحراز رسمی دانشجویی را انجام دهید و شرایط جاری استفاده از مجوز برای یادگیری و ساخت پروژه روی دستگاه شخصی را بررسی کنید.",
+      "ar": "يمكن للطلاب البالغين 16 عاماً فأكثر والمسجلين في مؤسسة معتمدة طلب خطة Unity Student المجانية بعد التحقق.\n\nأكمل التحقق الرسمي وراجع شروط الترخيص الحالية للتعلم والإنشاء على الأجهزة الشخصية.",
+      "ru": "Студенты от 16 лет, обучающиеся в аккредитованном учреждении, могут подать заявку на бесплатный Unity Student после проверки.\n\nПройдите официальную проверку и ознакомьтесь с актуальными условиями лицензии для обучения и создания проектов на личных устройствах."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "figma-education",
@@ -257,7 +266,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "turkiye-scholarships-eligibility",
@@ -275,22 +285,23 @@
       "ar": "أهلية منح Türkiye Bursları"
     },
     "translations": {
-      "tr": "Türkiye Bursları farklı eğitim seviyeleri için yaş, başarı ve uygunluk koşulları belirler.",
-      "en": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.",
-      "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.",
-      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.",
-      "ru": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования."
+      "tr": "Türkiye Bursları genel başvurusunda yaş ve başarı koşulları vardır; Türkiye'de başvurulan eğitim düzeyinde hâlen kayıtlı kişiler uygun değildir. Özel program koşullarını ayrıca kontrol edin.",
+      "en": "General Türkiye Scholarships applications have age and academic requirements; students already enrolled in Türkiye at the intended degree level are ineligible. Check separate program criteria.",
+      "fa": "بورسیه عمومی Türkiye Bursları شرایط سنی و تحصیلی دارد؛ افراد مشغول تحصیل در ترکیه در همان مقطع مورد تقاضا واجد شرایط نیستند. شرایط برنامه‌های ویژه را جداگانه بررسی کنید.",
+      "ar": "تتطلب منح Türkiye Bursları العامة شروطاً للعمر والتحصيل؛ من يدرس حالياً في تركيا في المستوى المطلوب غير مؤهل. تحقق من شروط البرامج الخاصة على حدة.",
+      "ru": "Общие заявки Türkiye Scholarships имеют возрастные и академические требования; обучающиеся в Турции на том же запрашиваемом уровне не подходят. Отдельно проверьте специальные программы."
     },
     "details": {
-      "tr": "Türkiye Bursları farklı eğitim seviyeleri için yaş, başarı ve uygunluk koşulları belirler.\n\nTürk vatandaşları, vatandaşlığını kaybedenler ve Türkiye'de başvuracağı eğitim düzeyinde hâlen kayıtlı kişiler genel uygunluk listesinde kapsam dışıdır. Programın güncel koşullarını ve takvimini resmî siteden kontrol edin.\n\nBu genel bilgilendirmedir. Kişisel durumuna uygulanacak güncel şartları işlemden önce ilgili resmi kurumdan doğrula.",
-      "en": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.\n\nThe general eligibility list excludes Turkish citizens, former Turkish citizens, and students already enrolled at a Turkish university at the level they wish to apply for. Check the current program and application calendar on the official website.\n\nGeneral information only. Confirm the current requirements for your individual circumstances with the responsible authority before acting.",
-      "fa": "بورسیه دولتی ترکیه برای مقاطع مختلف شرایط سنی، تحصیلی و صلاحیت متفاوتی دارد.\n\nطبق فهرست عمومی، شهروندان ترکیه، افراد دارای تابعیت سابق ترکیه و دانشجویانی که اکنون در دانشگاه ترکیه در همان مقطع مورد درخواست ثبت‌نام هستند واجد شرایط نیستند. شرایط و تقویم جاری برنامه را در سایت رسمی بررسی کنید.\n\nاین راهنما اطلاعات عمومی است؛ پیش از اقدام، شرایط به‌روز متناسب با وضعیت خود را از مرجع رسمی مربوط بررسی کن.",
-      "ar": "تحدد المنح التركية شروطاً أكاديمية وعمرية وشروط أهلية مختلفة لكل مستوى تعليمي.\n\nتستثني قائمة الأهلية العامة المواطنين الأتراك ومن فقدوا الجنسية التركية والطلاب المسجلين حالياً في جامعة تركية في المستوى نفسه الذي يريدون التقدم إليه. تحقق من شروط البرنامج والتقويم الرسمي.\n\nهذه معلومات عامة؛ تحقق من الشروط الحالية التي تنطبق على وضعك لدى الجهة الرسمية المختصة قبل اتخاذ إجراء.",
-      "ru": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования.\n\nОбщий перечень критериев исключает граждан Турции, бывших граждан Турции и студентов, уже обучающихся в турецком вузе на том уровне, на который они хотят подать заявку. Проверьте действующую программу и календарь подачи заявлений на официальном сайте.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+      "tr": "Türkiye Bursları genel başvurusunda yaş ve başarı koşulları vardır; Türkiye'de başvurulan eğitim düzeyinde hâlen kayıtlı kişiler uygun değildir. Özel program koşullarını ayrıca kontrol edin.\n\nTürk vatandaşları, vatandaşlığını kaybedenler ve Türkiye'de başvuracağı eğitim düzeyinde hâlen kayıtlı kişiler genel uygunluk listesinde kapsam dışıdır. Programın güncel koşullarını ve takvimini resmî siteden kontrol edin.\n\nBu genel bilgilendirmedir. Kişisel durumuna uygulanacak güncel şartları işlemden önce ilgili resmi kurumdan doğrula.",
+      "en": "General Türkiye Scholarships applications have age and academic requirements; students already enrolled in Türkiye at the intended degree level are ineligible. Check separate program criteria.\n\nThe general eligibility list excludes Turkish citizens, former Turkish citizens, and students already enrolled at a Turkish university at the level they wish to apply for. Check the current program and application calendar on the official website.\n\nGeneral information only. Confirm the current requirements for your individual circumstances with the responsible authority before acting.",
+      "fa": "بورسیه عمومی Türkiye Bursları شرایط سنی و تحصیلی دارد؛ افراد مشغول تحصیل در ترکیه در همان مقطع مورد تقاضا واجد شرایط نیستند. شرایط برنامه‌های ویژه را جداگانه بررسی کنید.\n\nطبق فهرست عمومی، شهروندان ترکیه، افراد دارای تابعیت سابق ترکیه و دانشجویانی که اکنون در دانشگاه ترکیه در همان مقطع مورد درخواست ثبت‌نام هستند واجد شرایط نیستند. شرایط و تقویم جاری برنامه را در سایت رسمی بررسی کنید.\n\nاین راهنما اطلاعات عمومی است؛ پیش از اقدام، شرایط به‌روز متناسب با وضعیت خود را از مرجع رسمی مربوط بررسی کن.",
+      "ar": "تتطلب منح Türkiye Bursları العامة شروطاً للعمر والتحصيل؛ من يدرس حالياً في تركيا في المستوى المطلوب غير مؤهل. تحقق من شروط البرامج الخاصة على حدة.\n\nتستثني قائمة الأهلية العامة المواطنين الأتراك ومن فقدوا الجنسية التركية والطلاب المسجلين حالياً في جامعة تركية في المستوى نفسه الذي يريدون التقدم إليه. تحقق من شروط البرنامج والتقويم الرسمي.\n\nهذه معلومات عامة؛ تحقق من الشروط الحالية التي تنطبق على وضعك لدى الجهة الرسمية المختصة قبل اتخاذ إجراء.",
+      "ru": "Общие заявки Türkiye Scholarships имеют возрастные и академические требования; обучающиеся в Турции на том же запрашиваемом уровне не подходят. Отдельно проверьте специальные программы.\n\nОбщий перечень критериев исключает граждан Турции, бывших граждан Турции и студентов, уже обучающихся в турецком вузе на том уровне, на который они хотят подать заявку. Проверьте действующую программу и календарь подачи заявлений на официальном сайте.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "ytb-eakademi",
@@ -315,7 +326,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "tubitak-open-course-books",
@@ -340,7 +352,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "iskur-career-counseling",
@@ -365,7 +378,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "iskur-training-directory",
@@ -390,7 +404,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "iskur-vacancy-directory",
@@ -415,7 +430,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "ulakbim-academic-journals",
@@ -440,7 +456,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "tubitak-bilim-genc",
@@ -465,7 +482,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "mit-open-courseware",
@@ -484,7 +502,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "openlearn-free-courses",
@@ -503,7 +522,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "microsoft-learn-training",
@@ -522,7 +542,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "ibm-skillsbuild-students",
@@ -541,7 +562,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "android-compose-learning",
@@ -560,7 +582,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "khan-academy-learning",
@@ -579,7 +602,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "doaj-open-journals",
@@ -598,7 +622,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "inkscape-vector-design",
@@ -617,7 +642,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "zotero-research",
@@ -636,7 +662,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "libreoffice-productivity",
@@ -655,7 +682,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "azure-students-credit",
@@ -666,15 +694,16 @@
     "checked": "2026-12-07",
     "until": "2027-01-05",
     "translations": {
-      "tr": "Uygun tam zamanlı öğrenciler, kredi kartı olmadan Azure öğrenci kredisine başvurabilir. Güncel kredi, süre ve kullanım sınırlarını kontrol et; ücretli plana geçmeden önce maliyetleri incele.",
-      "en": "Eligible full-time students can apply for Azure student credit without a credit card. Check current credit, duration and usage limits; review costs before moving to a paid plan.",
-      "fa": "دانشجویان تمام‌وقت واجد شرایط می‌توانند بدون کارت بانکی برای اعتبار Azure درخواست دهند. مبلغ، مدت و محدودیت مصرف را بررسی کن و پیش از تغییر به طرح پولی هزینه‌ها را بسنج.",
-      "ar": "يمكن للطلاب المتفرغين المؤهلين طلب رصيد Azure دون بطاقة ائتمان. تحقق من قيمة الرصيد ومدته وحدود الاستخدام قبل الانتقال إلى خطة مدفوعة.",
-      "ru": "Студенты очной формы, соответствующие условиям, могут получить кредит Azure без банковской карты. Проверьте сумму, срок и лимиты; перед переходом на платный тариф оцените расходы."
+      "tr": "Uygun 18+ tam zamanlı öğrenciler kart olmadan 12 ayda kullanılabilen 100 USD Azure kredisine başvurabilir. Kredi biterse abonelik devre dışı kalabilir; ücretli plana geçmeden önce maliyetleri kontrol edin.",
+      "en": "Eligible full-time students aged 18+ can apply without a credit card for $100 of Azure credits usable within 12 months. Exhausting credits can disable the subscription; check costs before upgrading.",
+      "fa": "دانشجویان تمام‌وقت واجد شرایط ۱۸ساله و بالاتر می‌توانند بدون کارت بانکی برای اعتبار ۱۰۰دلاری Azure با مهلت ۱۲ ماه درخواست دهند. با اتمام اعتبار ممکن است اشتراک غیرفعال شود؛ قبل از ارتقا هزینه‌ها را بررسی کنید.",
+      "ar": "يمكن للطلاب المؤهلين بدوام كامل بعمر 18 عاماً فأكثر طلب رصيد Azure بقيمة 100 دولار لمدة 12 شهراً دون بطاقة ائتمان. قد يتوقف الاشتراك عند نفاد الرصيد؛ تحقق من التكاليف قبل الترقية.",
+      "ru": "Подходящие студенты очной формы от 18 лет могут запросить без кредитной карты кредит Azure в 100 долларов на 12 месяцев. При исчерпании кредита подписка может отключиться; проверьте расходы до перехода на платный план."
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "canva-campus-access",
@@ -693,7 +722,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "notion-education-plan",
@@ -712,7 +742,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "student_benefit"
   },
   {
     "id": "erasmus-study-mobility",
@@ -731,7 +762,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "erasmus-traineeship-mobility",
@@ -750,7 +782,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "erasmus-mundus-masters",
@@ -769,7 +802,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "daad-scholarship-directory",
@@ -788,7 +822,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "metu-open-courseware",
@@ -807,7 +842,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "ankara-open-courseware",
@@ -826,7 +862,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "blender-open-source",
@@ -845,7 +882,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "qgis-spatial-analysis",
@@ -864,7 +902,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "rstudio-open-source",
@@ -883,7 +922,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "adobe-express-free",
@@ -902,7 +942,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "harvard-cs50x",
@@ -921,7 +962,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "freecodecamp-learning",
@@ -940,7 +982,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "orcid-researcher-id",
@@ -959,7 +1002,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "openstax-textbooks",
@@ -978,7 +1022,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "yok-courses-platform",
@@ -997,7 +1042,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "yok-national-thesis-center",
@@ -1016,7 +1062,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "dergipark-academic-search",
@@ -1035,7 +1082,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "tr-dizin-research-index",
@@ -1054,7 +1102,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "yunus-emre-turkish-portal",
@@ -1073,7 +1122,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "tuba-open-course-materials",
@@ -1092,7 +1142,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "turkish-national-agency-opportunities",
@@ -1111,7 +1162,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "tubitak-2209a-research",
@@ -1130,7 +1182,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "tubitak-2209b-industry-research",
@@ -1149,7 +1202,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "europass-cv",
@@ -1168,7 +1222,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "cern-student-programmes",
@@ -1187,7 +1242,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "un-online-volunteering",
@@ -1206,7 +1262,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "program_directory"
   },
   {
     "id": "british-council-learnenglish",
@@ -1225,7 +1282,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "dw-learn-german",
@@ -1244,7 +1302,8 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   },
   {
     "id": "louvre-online-collections",
@@ -1263,6 +1322,7 @@
     },
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
-    "ru_review_date": "2026-12-07"
+    "ru_review_date": "2026-12-07",
+    "opportunity_type": "general_resource"
   }
 ]

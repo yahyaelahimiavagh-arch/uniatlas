@@ -97,7 +97,7 @@
       "text": "Заявку на студенческий Istanbulkart обычно подают онлайн; иностранные студенты с временным номером YÖK, начинающимся на 97 или 98, могут также обратиться в центр обслуживания.",
       "source": "https://www.istanbulkart.istanbul/kartlarimiz/ogrenci",
       "source_text": "Student Istanbulkart applications are primarily online; international students with temporary YÖK numbers beginning 97 or 98 may also apply at a service centre.",
-      "details": "Заявку на студенческий Istanbulkart обычно подают онлайн; иностранные студенты с временным номером YÖK, начинающимся на 97 или 98, могут также обратиться в центр обслуживания.\n\nОбъявление от 1 сентября 2026 года описывает общий онлайн-порядок; актуальная страница студенческой карты отдельно перечисляет исключения. Студенты DUS/TUS и военных училищ могут обратиться в центры Каракёй или Кадыкёй; студенты с интегрированными картами университетов Сабахаттин Заим и Фатих Султан Мехмет также имеют возможность подачи в центре. При онлайн-подаче старше 18 лет требуется KYC; при затруднениях уточните у оператора порядок для ваших документов. В центре нужны оригинал удостоверения личности или паспорта, свежая фотография и справка об обучении, выданная за последний месяц. Для студентов старше 29 лет указан тариф со скидкой 10%; магистранты и докторанты старше 29 могут получить студенческий тариф, подтвердив отсутствие работы с регистрацией в SGK и собственного предприятия. Проверьте активность обучения, документы, стоимость и ежегодное продление карты."
+      "details": "Иностранные студенты с временным номером YÖK на 97/98 могут обратиться в центр. Другие исключения, проверку личности, тарифы для лиц старше 29 лет и документы уточняйте на официальной странице и в полном руководстве UniAtlas."
     },
     "discounted-museum-card-international": {
       "text": "Иностранные студенты программ ön lisans, бакалавриата и магистратуры в Турции могут получить льготную MüzeKart в кассе при наличии действующего документа; карта действует год и даёт два посещения каждого музея.",
@@ -502,33 +502,33 @@
       "source_text": "İPA Istanbul Library in Florya offers free study space. Check current reservation and access rules before visiting."
     },
     "national-internship-portal": {
-      "text": "Следите за объявлениями Национальной программы стажировок через официальный канал. Это не объявление об открытом приёме заявок; уточняйте гражданство, статус студента и требования конкретного предложения.",
-      "source": "https://ab.gov.tr/_49773.html",
-      "source_text": "Follow National Internship Program announcements through the official channel. This is not an open-call announcement; check nationality, student status and listing requirements."
+      "text": "С 2026 года национальную программу стажировок координирует İŞKUR. Используйте раздел студентов вузов официального портала; открытый приём и личное соответствие не гарантируются.",
+      "source": "https://staj.iskur.gov.tr/",
+      "source_text": "The National Internship Program has been coordinated by İŞKUR since 2026. Use the university-student section of its official portal; open applications and individual eligibility are not guaranteed."
     },
     "jetbrains-education": {
-      "text": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию.",
+      "text": "Студенты аккредитованных программ продолжительностью не менее года очного обучения могут запросить бесплатную учебную лицензию; коммерческое использование запрещено.",
       "source": "https://sales.jetbrains.com/hc/en-gb/articles/11557849416594-Who-is-eligible-for-free-individual-educational-licenses",
-      "source_text": "Students of accredited institutions can apply for free educational licenses.",
-      "details": "Студенты аккредитованных учебных заведений могут подать заявку на бесплатную учебную лицензию. Проверьте процедуру подтверждения и условия использования; не предполагайте наличие права на коммерческое использование."
+      "source_text": "Students enrolled in an accredited program requiring at least one year of full-time study may apply for a free educational license; commercial use is not allowed.",
+      "details": "Студенты аккредитованных программ продолжительностью не менее года очного обучения могут запросить бесплатную учебную лицензию; коммерческое использование запрещено. Проверьте процедуру подтверждения и условия использования; не предполагайте наличие права на коммерческое использование."
     },
     "autodesk-education": {
-      "text": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год.",
+      "text": "Подходящие студенты могут получить год бесплатного доступа к Autodesk для обучения и исследований; коммерческое, профессиональное и иное прибыльное использование запрещено.",
       "source": "https://www.autodesk.com/support/account/education/students-educators/overview",
-      "source_text": "Verified eligible students can receive one year of free educational access.",
-      "details": "Студенты, подтвердившие соответствие условиям, могут получить бесплатный учебный доступ на год. Уточните доступные продукты, условия продления и использования."
+      "source_text": "Eligible students can receive one year of free Autodesk access for education and research, not for commercial, professional or for-profit use.",
+      "details": "Подходящие студенты могут получить год бесплатного доступа к Autodesk для обучения и исследований; коммерческое, профессиональное и иное прибыльное использование запрещено. Уточните доступные продукты, условия продления и использования."
     },
     "microsoft-education-a1": {
-      "text": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1.",
+      "text": "Студенты с подходящей учебной учётной записью могут пользоваться бесплатными веб-приложениями Office 365 A1; полная настольная лицензия Office не включена.",
       "source": "https://www.microsoft.com/en/education/products/office",
-      "source_text": "Students with eligible school email addresses can receive the free Office 365 A1 education plan.",
-      "details": "Студенты с подходящим учебным адресом электронной почты могут получить бесплатный образовательный план Office 365 A1.\n\nПроверьте соответствие учебного заведения условиям Microsoft. A1 включает веб-приложения; не предполагайте, что в него входят настольные лицензии Office или платные функции ИИ."
+      "source_text": "Students with eligible school accounts can access free Office 365 A1 web apps; full desktop Office licenses are not included.",
+      "details": "Студенты с подходящей учебной учётной записью могут пользоваться бесплатными веб-приложениями Office 365 A1; полная настольная лицензия Office не включена.\n\nПроверьте соответствие учебного заведения условиям Microsoft. A1 включает веб-приложения; не предполагайте, что в него входят настольные лицензии Office или платные функции ИИ."
     },
     "unity-student-plan": {
-      "text": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student.",
+      "text": "Студенты от 16 лет, обучающиеся в аккредитованном учреждении, могут подать заявку на бесплатный Unity Student после проверки.",
       "source": "https://unity.com/products/unity-student",
-      "source_text": "Eligible students at accredited educational institutions can apply for Unity's free Student plan, subject to age requirements.",
-      "details": "Студенты аккредитованных учебных заведений, соответствующие условиям и возрастным требованиям, могут подать заявку на бесплатный план Unity Student.\n\nПройдите официальную проверку и ознакомьтесь с актуальными условиями лицензии для обучения и создания проектов на личных устройствах."
+      "source_text": "Students aged 16 or over enrolled at an accredited institution can apply for the free Unity Student plan, subject to verification.",
+      "details": "Студенты от 16 лет, обучающиеся в аккредитованном учреждении, могут подать заявку на бесплатный Unity Student после проверки.\n\nПройдите официальную проверку и ознакомьтесь с актуальными условиями лицензии для обучения и создания проектов на личных устройствах."
     },
     "figma-education": {
       "text": "Студенты подходящих образовательных программ могут подать заявку на план Figma Education.",
@@ -537,10 +537,10 @@
       "details": "Студенты подходящих образовательных программ могут подать заявку на план Figma Education.\n\nПроверьте официальные критерии, процедуру подтверждения и доступные функции. Одного учебного адреса электронной почты недостаточно для гарантированного одобрения."
     },
     "turkiye-scholarships-eligibility": {
-      "text": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования.",
+      "text": "Общие заявки Türkiye Scholarships имеют возрастные и академические требования; обучающиеся в Турции на том же запрашиваемом уровне не подходят. Отдельно проверьте специальные программы.",
       "source": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms",
-      "source_text": "Türkiye Scholarships sets academic, age and eligibility requirements for different levels of education.",
-      "details": "Türkiye Scholarships устанавливает академические, возрастные и иные требования для разных уровней образования.\n\nОбщий перечень критериев исключает граждан Турции, бывших граждан Турции и студентов, уже обучающихся в турецком вузе на том уровне, на который они хотят подать заявку. Проверьте действующую программу и календарь подачи заявлений на официальном сайте.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
+      "source_text": "General Türkiye Scholarships applications have age and academic requirements; students already enrolled in Türkiye at the intended degree level are ineligible. Check separate program criteria.",
+      "details": "Общие заявки Türkiye Scholarships имеют возрастные и академические требования; обучающиеся в Турции на том же запрашиваемом уровне не подходят. Отдельно проверьте специальные программы.\n\nОбщий перечень критериев исключает граждан Турции, бывших граждан Турции и студентов, уже обучающихся в турецком вузе на том уровне, на который они хотят подать заявку. Проверьте действующую программу и календарь подачи заявлений на официальном сайте.\n\nЭто общая информация. Перед принятием решения уточните актуальные требования для вашей конкретной ситуации у компетентного государственного органа."
     },
     "ytb-eakademi": {
       "text": "Изучите бесплатные онлайн-курсы YTB E-Academy. Выберите курс языка, профессионального или личного развития и проверьте условия регистрации и получения подтверждения участия.",
@@ -628,9 +628,9 @@
       "source_text": "Prepare assignments, spreadsheets and presentations with free, open-source LibreOffice; check file-format compatibility before submission."
     },
     "azure-students-credit": {
-      "text": "Студенты очной формы, соответствующие условиям, могут получить кредит Azure без банковской карты. Проверьте сумму, срок и лимиты; перед переходом на платный тариф оцените расходы.",
+      "text": "Подходящие студенты очной формы от 18 лет могут запросить без кредитной карты кредит Azure в 100 долларов на 12 месяцев. При исчерпании кредита подписка может отключиться; проверьте расходы до перехода на платный план.",
       "source": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
-      "source_text": "Eligible full-time students can apply for Azure student credit without a credit card. Check current credit, duration and usage limits; review costs before moving to a paid plan."
+      "source_text": "Eligible full-time students aged 18+ can apply without a credit card for $100 of Azure credits usable within 12 months. Exhausting credits can disable the subscription; check costs before upgrading."
     },
     "canva-campus-access": {
       "text": "Студенты вузов могут пользоваться Canva Free; уточните наличие доступа к Canva Campus в университете. Школьная программа Canva Education не предоставляется студентам вузов автоматически.",
