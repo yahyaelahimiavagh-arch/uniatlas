@@ -36,6 +36,7 @@ jobs:
         run: |
           python3 tests/http-acceptance.py
           python3 tests/seo-http.py
+          python3 tests/desktop-layout.py
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
       - name: Notice feed and JavaScript
