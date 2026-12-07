@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "c0d0e554169ba608ed94302db224dda747b40e1c3a0e8bc206caca9525346665",
+        "public/version.json": "81dc2c20d740345106e1ec1fa39f941ea5a2b81d239403b380c9b2bfc2bb48ee",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -58,7 +58,7 @@
         "public/robots.txt": "e2203d225f957d6e71f2c1e798d9eb0e209b6d4d2b47707c8e9ce7afb4a51cc3",
         "tools/ua-import-university-logos.php": "8689be902c412d32522bdf130e6aa2d0deecfef13d72cb3cbee3239fbe263f9e",
         "tools/university-logo-bootstrap.json": "9d4a36ad059b19892d739809a9b779b1c7c71f810e35cae2d4c43d6a8fb0d5cd",
-        "tools/ua-stage-official-logos.php": "f7098f9ce738e783fbe1341c87358e6f5f5942fa3c86e8b656b283ae9f2fc8a7",
-        "tools/university-logo-source-review.json": "fee95c40181e3597e9055ee28b23b740be53a1b71020ae2d47adbaa6870c5314"
+        "tools/ua-stage-official-logos.php": "036974779018b31129d52ca63b96517f2b50fc77a39f14a8d901c04bea0e2924",
+        "tools/university-logo-source-review.json": "dc6870cc2296315117d845b196592cf4f80e0048f016d0b0f9970f53bf7f1e84"
     }
 }
