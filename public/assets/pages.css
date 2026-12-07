@@ -65,3 +65,41 @@ header .ua-brand{flex:0 1 225px;max-width:100%}.ua-language-footer{display:flex;
 
 /* Practical fact sentences, dated source notice cards. */
 .ua-featured .ua-feature-copy h2{font-size:clamp(19px,4.9vw,30px);line-height:1.35;font-weight:780}.ua-featured .ua-feature-copy>small:first-child{font-size:12px;font-weight:800;color:#ffe9ab}.ua-important .ua-feature-copy h2{font-size:clamp(15px,3.9vw,20px);line-height:1.4}.ua-important .ua-discovery-meta{line-height:1.6}.ua-important .ua-feature-slide{min-height:96px}.ua-featured .ua-feature-slide{margin:0}
+
+/* Alpha.64: desktop browser layout, never applied inside Telegram Mini App. */
+.ua-desktop-nav{display:none}
+.ua-home-newsrail{display:contents}
+@media(min-width:1024px){
+  .ua-desktop-browser main#home{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:20px 28px;max-width:1520px;margin-inline:auto;padding:24px clamp(20px,3vw,48px) 44px}
+  .ua-desktop-browser main#home>.ua-app-header,.ua-desktop-browser main#home>#ua-header-search{grid-column:1/-1}
+  .ua-desktop-browser .ua-app-header{padding:0 0 16px;margin:0;border-bottom:1px solid var(--outline)}
+  .ua-desktop-browser .ua-desktop-nav:not([hidden]){grid-column:1;display:flex;flex-direction:column;gap:5px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:12px;border:1px solid var(--outline);background:var(--surface);border-radius:16px;box-shadow:var(--shadow);min-width:0}
+  .ua-desktop-browser .ua-desktop-nav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35;font-weight:600;border-radius:10px;overflow-wrap:anywhere}
+  .ua-desktop-browser .ua-desktop-nav a:hover{background:var(--top)}
+  .ua-desktop-browser .ua-desktop-nav a[aria-current=page]{background:#2462ad;color:white}
+  .ua-desktop-browser .ua-desktop-nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+  .ua-desktop-browser .ua-desktop-divider{height:1px;background:var(--outline);margin:6px 0}
+  .ua-desktop-browser main#home>.view{grid-column:2;min-width:0}
+  .ua-desktop-browser .dock{display:none}
+  .ua-desktop-browser #page-home:not([hidden]){display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:16px}
+  .ua-desktop-browser #page-home>*{grid-column:1/-1;min-width:0}
+  .ua-desktop-browser #page-home>#ua-featured{grid-column:1;margin:0}
+  .ua-desktop-browser #page-home>.ua-home-newsrail{grid-column:2;display:grid;gap:10px;min-width:0}
+  .ua-desktop-browser #page-home .ua-featured .ua-feature-slide{aspect-ratio:16/10;min-height:280px;max-height:420px;border-radius:14px}
+  .ua-desktop-browser #page-home .ua-feature-track{border-radius:14px}
+  .ua-desktop-browser #page-home .ua-important{margin:0}
+  .ua-desktop-browser #page-home .dashboard-heading{margin:4px 0}
+  .ua-desktop-browser .cards.ua-balanced{--cols:3;--gap:12px}
+  .ua-desktop-browser .featured-grid.ua-balanced,.ua-desktop-browser .ua-form-grid{--cols:3;--gap:10px}
+  .ua-desktop-browser .ua-university-grid{--cols:3;--gap:10px}
+  .ua-desktop-browser .ua-home-uni-grid{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+  .ua-desktop-browser .ua-home-uni-card{min-height:152px}
+  .ua-desktop-browser .ua-tool-grid{--cols:4;--gap:10px}
+  .ua-desktop-browser #page-detail .article-body{max-width:76ch;font-size:16px}
+  .ua-desktop-browser .ua-global-results{max-height:min(65vh,560px)}
+}
+@media(min-width:1440px){
+  .ua-desktop-browser main#home{grid-template-columns:240px minmax(0,1fr);gap:24px 32px}
+  .ua-desktop-browser .cards.ua-balanced,.ua-desktop-browser .ua-university-grid{--cols:4}
+  .ua-desktop-browser .ua-home-uni-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
