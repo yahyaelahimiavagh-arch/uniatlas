@@ -5,6 +5,8 @@ Launch readiness update (2026-12-07): alpha.48 Cover Studio and typography were 
  
 Alpha.50 (2026-12-07): 40 four-language public guides in repository; eight new official service landing pages checked. ÖSYM notice rechecked and 8 December registration deadline corrected. The existing 61-institution directory remains partial; no claim of a complete YÖK audit. Actual scheduled delivery, host acceptance and production destination authorization still pending.
 
+Alpha.51 (2026-12-07): partial university directory review, ten institutional service links added, directory integrity test, and honest source labels. 61 records retained. Complete YÖK census and all campus details are not verified; launch as a sourced partial directory if accepted by owner. Live scheduled delivery and production destination authorization remain outstanding.
+
 ## 0. Single launch checklist — scope frozen
 
 Owner decision: no dedicated admin panel is required. GitHub is the durable source of truth; chat is the collaboration and review interface, not a database or unattended deployment service. Existing Studio is legacy/optional and is not a launch dependency. Do not develop more admin UI, delete existing data, remove authentication, or expose private configuration. PR #2 (Studio scheduler diagnostics) is deferred; no merge or deployment required for launch.
