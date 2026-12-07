@@ -145,3 +145,12 @@ function uaExtraLocaleReset(string $root,int $chat): bool {
     if($chat<=0)return false;
     try{uaExtraState($root,'locale',static function(array &$d)use($chat){unset($d[$chat]);});return true;}catch(Throwable $e){return false;}
 }
+
+/** Explicit write result: never claim persistence when the state directory is unwritable or full. */
+function uaExtraLocaleSet(string $root,int $chat,string $locale): bool {
+    if($chat<=0||!in_array($locale,['tr','en','fa','ar','ru'],true))return false;
+    try{return uaExtraState($root,'locale',static function(array &$d)use($chat,$locale){
+        if(!isset($d[$chat])&&count($d)>=2000)return false;
+        $d[$chat]=$locale;return true;
+    });}catch(Throwable $e){error_log('UniAtlas locale write unavailable');return false;}
+}

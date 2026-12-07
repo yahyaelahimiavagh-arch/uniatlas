@@ -10,6 +10,7 @@ for(const r of d.records){
   assert.match(r.id,/^[a-z0-9-]{1,60}$/);assert.ok(!ids.has(r.id));ids.add(r.id);
   assert.ok(r.name&&types.has(r.type));safe(r.source);
   assert.ok(Array.isArray(r.aliases)&&Array.isArray(r.campuses));
+  assert.ok(r.aliases.some(a=>/[А-Яа-яЁё]/.test(a)),`Russian display alias: ${r.id}`);
   assert.ok(r.links.some(x=>x.kind==='website'));
   for(const l of r.links){assert.ok(kinds.has(l.kind));safe(l.url);safe(l.source);assert.match(l.research_date,/^\d{4}-\d{2}-\d{2}$/);}
   for(const c of r.campuses){assert.ok(c.name);safe(c.source);}

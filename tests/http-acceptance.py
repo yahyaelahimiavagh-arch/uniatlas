@@ -32,6 +32,9 @@ try:
     assert obj('/version.json')['version']==json.loads((ROOT/'public/version.json').read_text())['version']
     assert req('/')[0]==200
     assert req('/ru/')[0]==200
+    code,_,body=req('/?lang=ru')
+    assert code==200 and b'id="ua-bot-language-link"' in body
+    assert b'lang=ru' in body
     assert req('/telegram/')[0]==200
     for lang in ('tr','en','fa','ar','ru'):
         cat=obj('/api/v1/catalog.php?lang='+lang)

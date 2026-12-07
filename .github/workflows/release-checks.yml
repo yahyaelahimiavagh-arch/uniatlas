@@ -22,6 +22,7 @@ jobs:
           php tests/content-history.php
           php tests/native-telegram.php
           php tests/native-extras.php
+          php tests/russian-live-menu.php
           php tests/notice-priority.php
           php tests/opportunities.php
           php tests/calendar.php
