@@ -24,10 +24,12 @@
       "id": "kadir-has",
       "name": "Kadir Has Üniversitesi",
       "page": "https://www.khas.edu.tr/kurumsal-iletisim-ve-tanitim-direktorlugu/",
-      "asset": "https://www.khas.edu.tr/wp-content/uploads/2024/11/KHAS-Logo-PNG.png",
-      "evidence": "Official communications page links PNG; linked circular emblem opened visually.",
+      "asset": "https://www.khas.edu.tr/wp-content/uploads/2024/11/KHAS-Logo-JPEG-scaled-1.jpg",
+      "evidence": "Official communications page links JPEG and PNG. Owner host probe verified original PNG 11160 x 11160, 4-bit. Official scaled JPEG visually retrieved 2026-12-07; use bounded conversion, not oversized PNG decode. JPEG actual dimensions verified on host before decoding.",
       "review": "private_review_only",
-      "rights": "Official download and usage guide; third-party directory use to be reviewed."
+      "rights": "Official logo usage guide available; private staging only, directory-use review remains pending.",
+      "original_png": "https://www.khas.edu.tr/wp-content/uploads/2024/11/KHAS-Logo-PNG.png",
+      "conversion": "jpeg_to_png_960"
     },
     {
       "id": "maltepe",

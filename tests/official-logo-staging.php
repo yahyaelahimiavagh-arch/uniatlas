@@ -18,5 +18,22 @@ try{
     stage_assert($rejected,'not PNG');
     $rejected=false;try{ua_stage_fetch('https://example.com/logo.png');}catch(RuntimeException $e){$rejected=true;}
     stage_assert($rejected,'not allowlisted');
+    $rejected=false;try{ua_stage_jpeg_info($bytes);}catch(RuntimeException $e){$rejected=true;}
+    stage_assert($rejected,'PNG rejected by JPEG validator');
+    if(function_exists('imagecreatetruecolor')&&function_exists('imagejpeg')){
+        $im=imagecreatetruecolor(1200,600);
+        ob_start();imagejpeg($im,null,90);$jpeg=ob_get_clean();
+        $jm=ua_stage_jpeg_info($jpeg);
+        stage_assert($jm['width']===1200&&$jm['height']===600,'source dimensions');
+        $pm=ua_stage_png(ua_stage_jpeg_to_png($jpeg));
+        stage_assert($pm['width']===960&&$pm['height']===480,'bounded aspect ratio');
+        // Synthetic SOF marker edit: reject oversized header before GD decode.
+        $pos=strpos($jpeg,"\xff\xc0");
+        if($pos===false)throw new RuntimeException('Missing fixture SOF');
+        $big=substr_replace($jpeg,pack('nn',11160,11160),$pos+5,4);
+        $rejected=false;try{ua_stage_jpeg_to_png($big);}catch(RuntimeException $e){$rejected=true;}
+        stage_assert($rejected,'oversized decode rejected');
+        echo "GD conversion fixtures passed\n";
+    }else{echo "GD not installed on runner; live conversion test pending\n";}
     echo "Official logo staging fixtures passed\n";
 }finally{if(is_file($path))unlink($path);rmdir($dir);}
