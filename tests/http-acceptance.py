@@ -31,7 +31,9 @@ try:
     else:raise RuntimeError('PHP server did not start')
     assert obj('/version.json')['version']==json.loads((ROOT/'public/version.json').read_text())['version']
     assert req('/')[0]==200
-    for lang in ('tr','en','fa','ar'):
+    assert req('/ru/')[0]==200
+    assert req('/telegram/')[0]==200
+    for lang in ('tr','en','fa','ar','ru'):
         cat=obj('/api/v1/catalog.php?lang='+lang)
         assert cat['language']==lang and len(cat['items'])==13
         articles=obj('/api/v1/articles.php?lang='+lang)
@@ -75,7 +77,7 @@ try:
         probe.write(token);probe.flush()
         body=isolated('/'+Path(probe.name).name)
         assert token not in body,'Private canary was exposed'
-    print('Local HTTP acceptance passed: four languages, public API, method guards, private path isolation')
+    print('Local HTTP acceptance passed: five languages, public API, method guards, private path isolation')
 finally:
     p.terminate()
     try:p.wait(timeout=5)
