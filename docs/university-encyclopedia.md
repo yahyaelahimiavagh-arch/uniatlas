@@ -260,3 +260,30 @@ Eight additional institutional marks, 28 total. Source file pages identify insti
 - arel: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_Arel_University_logo.svg
 - sisli: https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_%C5%9Ei%C5%9Fli_Meslek_Y%C3%BCksekokulu_logo.svg
 - nisantasi: https://commons.wikimedia.org/wiki/File:Istanbul_Ni%C5%9Fanta%C5%9F%C4%B1_University_logo.png
+
+## Alpha.68 batch 7 — service and official brand source audit · 2026-12-07
+
+10 additional service links (376 → 386). Six public destination pages retrieved; Yeditepe OBS, BİLGİ library, Gelişim library and Sabancı library homepage are indexed or officially linked, but direct homepage access not independently confirmed. BİLGİ international office is exchange-focused. No credentials used. Coverage: {"website":61,"calendar":58,"programs":57,"obs":45,"student":48,"campuses":8,"library":44,"international":46,"announcements":9,"forms":10}.
+
+- mef / obs: https://sis.mef.edu.tr/auth/login — evidence https://www.mef.edu.tr/en (researched)
+- mef / library: https://library.mef.edu.tr/ — evidence https://library.mef.edu.tr/ (researched)
+- mef / international: https://www.mef.edu.tr/en/uluslararasi — evidence https://www.mef.edu.tr/en/uluslararasi (researched)
+- yeditepe / obs: https://obs.yeditepe.edu.tr/ — evidence https://www.yeditepe.edu.tr/tr/universitemiz-genel/kurumsal-kimlik (source_listed)
+- yeditepe / student: https://ogrencimerkezi.yeditepe.edu.tr/en — evidence https://ogrencimerkezi.yeditepe.edu.tr/en (researched)
+- medipol / library: https://kutuphane.medipol.edu.tr/ — evidence https://kutuphane.medipol.edu.tr/ (researched)
+- bilgi / library: https://library.bilgi.edu.tr/tr/ — evidence https://library.bilgi.edu.tr/tr/ (source_listed)
+- bilgi / international: https://www.bilgi.edu.tr/en/international/international-office/ — evidence https://www.bilgi.edu.tr/en/international/international-office/ (researched)
+- gelisim / library: https://kutuphane.gelisim.edu.tr/ — evidence https://kddb.gelisim.edu.tr/tr/idari-duyuru-koha-kutuphane-otomasyon-sistemimiz-yenilendi (source_listed)
+- sabanci / library: https://bm.sabanciuniv.edu/ — evidence https://bm.sabanciuniv.edu/contact/home (source_listed)
+
+29 Commons logo references configured. Turkish-German historical PD-textlogo with unknown author added; current official mark still needs comparison with the press kit. Nine official brand-source records are now exposed in profiles. Boğaziçi and Galatasaray direct official assets were retrieved as images but not automatically embedded because public availability is not a blanket usage license. Other official sources include zip downloads or identity guidelines. İTÜ explicitly cautions against unauthorized logo use. No campus photo fallback or fabricated logo. Current logo availability and browser visual QA remain open.
+
+- bogazici: https://bogazici.edu.tr/tr/pages/bogazici-universitesi-kurumsal-logolari/8 — direct asset (not rendered): https://mediastore.cc.bogazici.edu.tr/web/upload/kurumsalkimlik/1-image-20250319-001102.png
+- itu: https://iletisim.itu.edu.tr/kurumsal-kimlik
+- acibadem: https://acibadem.edu.tr/universite/hakkinda/kurumsal-kimlik
+- isik: https://www.isikun.edu.tr/kurumsal-logolar
+- tau: https://pr.tau.edu.tr/basin-kiti
+- yeditepe: https://www.yeditepe.edu.tr/tr/universitemiz-genel/kurumsal-kimlik
+- sbu: https://sbu.edu.tr/universitemiz/kurumsal-bilgilerimiz/kurumsal-kimlik-kilavuzumuz/
+- msgsu: https://msgsu.edu.tr/universite/kurumsal-kimlik/
+- galatasaray: https://gsu.edu.tr/tr — direct asset (not rendered): https://dosya2.gsu.edu.tr/gsu/gsu-logo-alt-96.png
