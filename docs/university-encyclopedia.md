@@ -361,3 +361,16 @@ Coverage: {"website":61,"calendar":58,"programs":57,"obs":55,"student":58,"campu
 - issb / forms: https://www.issb.edu.tr/ogrenci/dilekce-ve-formlar — evidence https://www.issb.edu.tr/ogrenci/dilekce-ve-formlar (researched)
 - issb / announcements: https://www.issb.edu.tr/duyurular — evidence https://www.issb.edu.tr/duyurular (researched)
 - piri-reis / international: https://international.pirireis.edu.tr/contact/ — evidence https://international.pirireis.edu.tr/contact/ (researched)
+
+## Alpha.68 batch 12 — primary-source verification · 2026-12-07
+
+5 new university links; 443 total. Ticaret OBS login and library pages directly retrieved; OBS also linked explicitly by university help center. BAU UMIS linked by official homepage and international FAQ; target yielded no readable text, source_listed. Şişli forms page reached through student affairs navigation. İSSB MEBİS linked in official homepage and course selection page; target redirects to dashboard.issb.edu.tr with no readable text; source_listed, not a tested login. Piri Reis legacy OIS notice dated 2026-11-18 rechecked and explicitly points to existing UMIS address; target unavailable in research environment. Cerrahpaşa international security challenge and Koç OIP unavailable: not added. No new claims about TIBU/TJU/MSÜ without evidence. No authenticated tests, logo changes, Telegram or deployment. CI/live acceptance pending.
+Coverage: {"website":61,"calendar":58,"programs":57,"obs":58,"student":58,"campuses":8,"library":58,"international":56,"announcements":14,"forms":15}.
+
+- ticaret / obs: https://obs.ticaret.edu.tr/ — evidence https://cozummerkezi.ticaret.edu.tr/index.php/home/sss?birim=28 (researched)
+- ticaret / library: https://kutuphane.ticaret.edu.tr/ — evidence https://kutuphane.ticaret.edu.tr/ (researched)
+- bahcesehir / obs: https://umis.bau.edu.tr/ — evidence https://int.bau.edu.tr/faq/?category=Registration (source_listed)
+- sisli / forms: https://www.sisli.edu.tr/ogrenci-isleri-formlari/ — evidence https://www.sisli.edu.tr/ogrenci-isleri/ (researched)
+- issb / obs: https://mebis.issb.edu.tr/ — evidence https://issb.edu.tr/ogrenci/ders-secimi (source_listed)
+
+Additional cross-checks: https://bau.edu.tr/ (UMIS GİRİŞ); https://issb.edu.tr/ (NETA link to MEBİS); https://www.issb.edu.tr/ogrenci/mebis-kullanim-kilavuzu (indexed official guide); https://ois.pirireis.edu.tr/auth/login (migration notice). Direct rechecks also confirmed Adıgüzel forms, Şişli student affairs, İSSB forms, and Piri Reis international contact. This is a targeted audit, not a full revalidation of the inherited dataset.
