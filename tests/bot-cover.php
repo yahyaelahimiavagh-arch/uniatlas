@@ -71,3 +71,24 @@ if(function_exists('imagettftext')&&class_exists('CURLFile')){
     }
 }
 expect(uaCoverVisual('BTK · e-Devlet',true)==='BTK · e-Devlet','Latin-only provider keeps reading order');
+
+$studio=uaCoverStudioDefaults();
+expect($studio['font_style']==='modern','Studio defaults to Vazirmatn');
+expect(uaCoverStudioPlan($studio,'notice')===['bundled','dynamic'],'old publication priority preserved');
+$studio['modes']['notice']='dynamic';
+expect(uaCoverStudioPlan($studio,'notice')===['dynamic','bundled'],'dynamic-first falls back to bundled');
+expect(uaCoverStudioPlan($studio,'fact')===['bundled','dynamic'],'mode change isolated by type');
+$tmpdir=sys_get_temp_dir().'/ua-studio-test-'.bin2hex(random_bytes(8));mkdir($tmpdir,0700);
+try{
+    expect(uaCoverStudioRead($tmpdir)===uaCoverStudioDefaults(),'missing settings safe default');
+    uaCoverStudioSave($tmpdir,$studio);expect(uaCoverStudioRead($tmpdir)===$studio,'private settings round trip');
+    expect((fileperms($tmpdir.'/cover-studio.json')&0777)===0600,'settings file owner-only');
+    $bad=$studio;$bad['modes']['fact']='../../invalid';try{uaCoverStudioSave($tmpdir,$bad);throw new LogicException('invalid mode accepted');}catch(InvalidArgumentException $e){expect(uaCoverStudioRead($tmpdir)===$studio,'invalid input does not overwrite settings');}
+    file_put_contents($tmpdir.'/cover-studio.json','broken');expect(uaCoverStudioRead($tmpdir)===uaCoverStudioDefaults(),'corrupt settings safe default');
+}finally{@unlink($tmpdir.'/cover-studio.json');@rmdir($tmpdir);}
+if(function_exists('imagettftext')&&class_exists('CURLFile')){
+    foreach(['fact','guide','opportunity','notice','calendar'] as $type){
+        $sample=uaCoverStudioSample($type,'fa','modern');$path=uaCoverRender($sample);
+        expect(is_string($path)&&is_file($path),'Studio real sample '.$type);unlink($path);
+    }
+}
