@@ -1,11 +1,37 @@
 # UniAtlas — Master plan
-Version 2.1 · 2026-12-07 · GitHub-first editorial workflow, no admin UI requirement (not a release)
+Version 2.2 · 2026-12-07 · GitHub-first editorial workflow, no admin UI requirement (not a release)
 
 Launch readiness update (2026-12-07): alpha.48 Cover Studio and typography were owner-tested; freeze further visual refinements and Studio expansion. Alpha.49 adds bounded scheduler heartbeat and an admin-only /uastatus in the existing test topic. Actual cron runs and main-group permission are still unverified. Historical release work: alpha.36 direct guide publication; alpha.35 is the preceding deployed release. Earlier audit and historical release entries below are retained for traceability. Owner screenshot confirms manual official notice delivery in the existing facts test topic, with green official-source buttons and blue Mini App launcher; a subsequent notice_already_attempted diagnostic is visible. Scheduled next-day delivery is not yet confirmed. Draft PR #2 contains scheduler diagnostics, not merged or deployed.
  
 Alpha.50 (2026-12-07): 40 four-language public guides in repository; eight new official service landing pages checked. ÖSYM notice rechecked and 8 December registration deadline corrected. The existing 61-institution directory remains partial; no claim of a complete YÖK audit. Actual scheduled delivery, host acceptance and production destination authorization still pending.
 
 Alpha.51 (2026-12-07): partial university directory review, ten institutional service links added, directory integrity test, and honest source labels. 61 records retained. Complete YÖK census and all campus details are not verified; launch as a sourced partial directory if accepted by owner. Live scheduled delivery and production destination authorization remain outstanding.
+
+## Current execution roadmap — owner decision, 2026-12-07
+
+Owner requests a scoped Alpha.69 public website checkpoint now, rather than waiting for the entire encyclopedia to be complete. This is a partial-directory release, not beta.1 or full editorial/host acceptance. Promote only after successful candidate release checks and preserve existing provenance, expiry, privacy and publication controls; no new production Telegram destinations, posts, ad code, credentials or hosting purchases. Do not represent outstanding items as verified. Keep prior audit history below.
+
+### Alpha.69 checkpoint
+- [x] Initial calendar pass on all 58 existing calendar destinations, out of 61 partial directory records; 443 service links in total.
+- [x] Koç alternative official calendar URL supported by owner browser screenshot, with separate five-language owner_browser_reviewed label.
+- [ ] Twelve remaining calendar review cases and three records without a calendar; resolve incrementally after checkpoint using official alternative paths and owner browser evidence when automated retrieval fails. No fabricated deadlines, links or complete YÖK census claim.
+- [ ] Full retrospective 210-record content review, human legal/translation checks, campus and logo rights, authenticated service access, scheduler and production smoke acceptance remain incomplete. Keep sensitive contradictory/unconfirmed claims out of publication. Existing source/expiry gates must not be bypassed.
+- [ ] Candidate CI, merge PR #78 to main, then promote the exact validated main revision to deploy using existing workflow; owner runs existing private Hostinger updater if required. Verify live version, web routes, five languages, and Koç link; rollback through established release procedure if regression. Merge, deploy promotion and live host acceptance are distinct.
+
+### Next milestones (provisional release numbering; verify main/deploy before starting)
+| Stage | Scope | Acceptance |
+|---|---|---|
+| 5G | Resolve 12 calendar cases; research three missing links | Official evidence or explicit unresolved/absent status; no guessed URLs |
+| 5H | OBS/OIS/UMIS audit | Correct student portal purpose, public landing vs authenticated access distinguished |
+| 5I | Forms and announcements | Official current links, scope, dates and expiry where applicable |
+| 5J | Campuses and logos | Official addresses, scope and rights/provenance; honest monogram fallback |
+| Alpha.70 | Desktop refinement and university experience | Build on existing Alpha.64/65 desktop shell; desktop/mobile/RTL five-locale accessibility and performance regression |
+| Alpha.71 | UniAtlas News MVP | Dedicated news model, canonical pages, archive, categories, source/date/author/correction controls; human accountable approval for original reporting |
+| Alpha.72 | Editorial and multimedia workflow | GitHub-first review/publishing; presenter, voice, motion, short/long video templates, genuine reports, subtitles and licensed media; no new admin UI unless separately approved |
+| Beta readiness | Student utility + media pilot | Five-locale host QA, privacy-safe feedback/metrics, reliable scheduler, original news quality, approved group routing and rollback |
+| Growth/revenue | Search Console, Google News readiness, community, Instagram/YouTube, later ads/partnerships | Measured traction and current policy/legal compliance; no guaranteed indexing, revenue or approval |
+
+University encyclopedia expansion continues alongside news after sensitive source issues are addressed: verified programmes, fees with academic year and source, contact details, campus transport, comparison and personal calendar. Student accounts/sync, saved content, personalized notifications and additional platform features are later privacy/security-reviewed work, not launch prerequisites. Preserve existing verified Search Console property and sitemap; measure actual indexing and traffic. Use existing tools and hosting first. Monetization remains gated by eligibility, audience, consent, editorial independence and explicit owner approval; essential student content remains free.
 
 ## 0. Launch checklist — student utility core; media expansion gated
 
