@@ -22,6 +22,7 @@ if ($token==='' || (!$cli&&($secret===''||!hash_equals($secret,$_SERVER['HTTP_X_
 require $privateRoot.'/src/catalog.php';
 require __DIR__.'/guide-feed.php';
 require __DIR__.'/bot-cover.php';
+require $privateRoot.'/src/production-routing.php';
 $update=[];if(!$cli){$raw=file_get_contents('php://input',false,null,0,1048576);$update=json_decode($raw,true);if(!is_array($update)){http_response_code(400);exit;}}
 function telegram(string $method,array $payload): mixed {
     global $token;
@@ -297,8 +298,10 @@ function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool 
     $p=['chat_id'=>$chat,'text'=>$caption,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>uaFactButtons($x,$locale)]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
-function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send,bool $opportunity=false): void {
-    uaCoverSend(uaFactPayload($x,$locale,$chat,$thread,$opportunity),[$x],$locale,$opportunity?'opportunity':'fact',$send);
+function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send,bool $opportunity=false,bool $discussion=false): void {
+    $p=uaFactPayload($x,$locale,$chat,$thread,$opportunity);
+    if($discussion){$q=uaProductionDiscussion($x,$locale,$opportunity);if($q!=='')$p['text'].="\n\n".htmlspecialchars($q,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+    uaCoverSend($p,[$x],$locale,$opportunity?'opportunity':'fact',$send);
 }
 function uaGroupLaunch(array $m,string $locale): void {
     $t=['tr'=>['İstanbul öğrenci rehberin','Üniversiteler','Metro','Formlar'],'en'=>['Your Istanbul student guide','Universities','Metro','Forms'],'fa'=>['راهنمای دانشجویی استانبول','دانشگاه‌ها','مترو','فرم‌ها'],'ar'=>['دليلك الطلابي في إسطنبول','الجامعات','المترو','النماذج']][$locale];
@@ -337,6 +340,7 @@ function uaFactDiagnostic(array $m,string $text): void {
 function uaFactDeliver(array $c,string $day,callable $send,bool $opportunity=false): string {
     global $privateRoot;
     $fact=uaFactRead($c['locale'],$c['audience'],$day,$opportunity);if($fact===null)return 'no_valid_fact';
+    if(!empty($c['production']))$c['thread_id']=$c['topics'][uaProductionTopic($fact,$opportunity)];
     // Persist an attempt before delivery to avoid duplicate posts even if the network result is uncertain.
     $path=$privateRoot.($opportunity?'/telegram-opportunities-delivery.json':'/telegram-facts-delivery.json');
     $fh=fopen($path,'c+');if($fh===false)throw new RuntimeException('Fact state unavailable');
@@ -344,14 +348,14 @@ function uaFactDeliver(array $c,string $day,callable $send,bool $opportunity=fal
         if(!flock($fh,LOCK_EX))throw new RuntimeException('Fact lock unavailable');
         rewind($fh);$raw=stream_get_contents($fh,65537);if($raw===false||strlen($raw)>65536)throw new RuntimeException('Fact state invalid');
         $state=$raw===''?[]:json_decode($raw,true,512,JSON_THROW_ON_ERROR);if(!is_array($state))throw new RuntimeException('Fact state invalid');
-        $key=(string)$c['chat_id'].':'.($c['thread_id']??'general');
+        $key=(string)$c['chat_id'].':'.(!empty($c['production'])?'production':($c['thread_id']??'general'));
         foreach($state as $k=>$d){if(!is_array($d)||!is_string($d['day']??null)||!uaFactDate($d['day']))throw new RuntimeException('Fact state invalid');if($d['day']<$day)unset($state[$k]);}
         if(isset($state[$key])&&$state[$key]['day']>=$day)return 'already_attempted';
         $state[$key]=['day'=>$day,'fact'=>$fact['id']];
         $json=json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
         rewind($fh);if(!ftruncate($fh,0)||fwrite($fh,$json)!==strlen($json)||!fflush($fh))throw new RuntimeException('Fact state write failed');
         if(function_exists('fsync')&&!fsync($fh))throw new RuntimeException('Fact state sync failed');
-        uaSendFact($fact,$c['locale'],$c['chat_id'],$c['thread_id'],$send,$opportunity);
+        uaSendFact($fact,$c['locale'],$c['chat_id'],$c['thread_id'],$send,$opportunity,!empty($c['production']));
         return 'sent';
     }finally{flock($fh,LOCK_UN);fclose($fh);}
 }
@@ -437,7 +441,7 @@ function uaNoticeDeliver(array $c,string $day,callable $send,bool $urgent=false)
         if(!flock($f,LOCK_EX))throw new RuntimeException('Notice lock unavailable');
         rewind($f);$raw=stream_get_contents($f,262145);if(!is_string($raw)||strlen($raw)>262144)throw new RuntimeException('Notice state invalid');
         $state=$raw===''?[]:json_decode($raw,true,512,JSON_THROW_ON_ERROR);if(!is_array($state))throw new RuntimeException('Notice state invalid');
-        $key=(string)$c['chat_id'].':'.$c['thread_id'];$dest=$state[$key]??['day'=>'','attempts'=>[]];if(!is_array($dest)||!is_string($dest['day']??null)||!is_array($dest['attempts']??null))throw new RuntimeException('Notice destination state invalid');
+        $key=(string)$c['chat_id'].':'.(!empty($c['production'])?'production':$c['thread_id']);$dest=$state[$key]??['day'=>'','attempts'=>[]];if(!is_array($dest)||!is_string($dest['day']??null)||!is_array($dest['attempts']??null))throw new RuntimeException('Notice destination state invalid');
         if($dest['day']!==''&&!uaNoticeDate($dest['day']))throw new RuntimeException('Notice day invalid');
         if(!$urgent&&$dest['day']>=$day)return 'notice_already_attempted';
         $cut=(new DateTimeImmutable($day,new DateTimeZone('UTC')))->modify('-90 days')->format('Y-m-d');
@@ -465,7 +469,7 @@ function uaNoticeCommand(array $m,string $text,string $locale,bool $private): bo
     if($result!=='notice_sent'&&$urgent!=='urgent_notice_sent')uaFactDiagnostic($m,'UniAtlas: '.$result);return true;
 }
 function uaNoticeCron(): string {
-    global $privateRoot;$c=uaNoticeSettings($privateRoot);if(!$c||!$c['daily_enabled']||$c['thread_id']===null)return 'notices_disabled';
+    global $privateRoot;$c=uaProductionCronConfig($privateRoot,'notice',fn()=>uaNoticeSettings($privateRoot));if(!$c||!$c['daily_enabled']||$c['thread_id']===null)return 'notices_disabled';
     $clock=new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'));$day=$clock->format('Y-m-d');
     $urgent=uaNoticeDeliver($c,$day,'telegram',true);
     if($clock->format('H:i')<$c['send_at'])return $urgent.';notices_not_due';
@@ -510,7 +514,7 @@ function uaCalendarCommand(array $m,string $text,string $locale,bool $private): 
     $day=uaFactDay();uaSendCalendar(uaCalendarItems($locale,$aud,$day),$locale,$day,$chat,$thread,'telegram');return true;
 }
 function uaOpportunityCron(): string {
-    $c=uaFactConfig();if(!$c||!$c['daily_enabled'])return 'opportunities_disabled';
+    global $privateRoot;$c=uaProductionCronConfig($privateRoot,'opportunity','uaFactConfig');if(!$c||!$c['daily_enabled'])return 'opportunities_disabled';
     $now=new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'));
     $at=max('10:30',$c['send_at']);if($now->format('H:i')<$at)return 'opportunities_not_due';
     return 'opportunity_'.uaFactDeliver($c,$now->format('Y-m-d'),'telegram',true);
@@ -548,9 +552,10 @@ function uaSchedulerStatus(string $root,DateTimeImmutable $now): string {
         $lines[]='Cron heartbeat: '.($age>=0&&$age<=900?'recent':'stale / check schedule');
         foreach($r['results'] as $job=>$result)$lines[]=ucfirst($job).': '.$result;
     }
-    try{$c=uaManagedFactConfig($root);$lines[]='Daily facts: '.($c&&$c['daily_enabled']?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily facts: config error';}
-    try{$c=uaNoticeSettings($root);$lines[]='Daily notices: '.($c&&$c['daily_enabled']&&$c['thread_id']!==null?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily notices: config error';}
-    $lines[]='An attempt is not proof of delivery. Check the actual test-group messages.';
+    try{$c=uaProductionCronConfig($root,'fact',fn()=>uaManagedFactConfig($root));$lines[]='Daily facts: '.($c&&$c['daily_enabled']?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily facts: config error';}
+    try{$c=uaProductionCronConfig($root,'notice',fn()=>uaNoticeSettings($root));$lines[]='Daily notices: '.($c&&$c['daily_enabled']&&$c['thread_id']!==null?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily notices: config error';}
+    try{$lines[]='Publication mode: '.uaProductionRead($root)['mode'];}catch(Throwable $e){$lines[]='Publication mode: invalid / blocked';}
+    $lines[]='An attempt is not proof of delivery. Check the actual destination messages.';
     return implode("\n",$lines);
 }
 if($cli){
@@ -560,7 +565,7 @@ if($cli){
     if($lock===false){fwrite(STDERR,"Scheduler lock unavailable\n");exit(1);}
     if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);echo "scheduler_busy\n";exit(0);}
     try{
-        try{$c=uaFactConfig();$result='disabled';
+        try{$c=uaProductionCronConfig($privateRoot,'fact','uaFactConfig');$result='disabled';
             if($c&&$c['daily_enabled']){$now=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('H:i');$result=$c['managed']&&$now<$c['send_at']?'not_due':uaFactDeliver($c,uaFactDay(),'telegram');}
             $results['fact']=$result;echo $result."\n";
         }catch(Throwable $e){$results['fact']='failed';fwrite(STDERR,"UniAtlas daily fact failed; inspect delivery state before retrying.\n");$failed=true;}
@@ -581,14 +586,14 @@ try{
             // Only an administrator in the already authorized test group/topic may see status.
             if(!$private&&uaFactAdmin($m)){
                 $c=uaFactConfig();
-                if($c&&$c['chat_id']===$chat&&$c['thread_id']===uaFactThread($m))uaFactDiagnostic($m,uaSchedulerStatus($privateRoot,new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'))));
+                if(($c&&$c['chat_id']===$chat&&$c['thread_id']===uaFactThread($m))||uaProductionStatusAllowed(uaProductionRead($privateRoot),$chat,uaFactThread($m)))uaFactDiagnostic($m,uaSchedulerStatus($privateRoot,new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul'))));
             }
             exit;
         }
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uadynamicpreview(?:@\w+)?(?:\s+(tr|en|fa|ar))?(?:\s+(modern|classic))?\s*$/D',$text,$preview)){
             $l=$preview[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.52: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.53: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');$meta['font_style']=$preview[2]??'modern';$path=uaCoverRender($meta);
             if($path===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: FAILED']);exit;}
             try{
@@ -596,16 +601,16 @@ try{
                 if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: invalid']);exit;}
                 $payload=uaFactPayload($x,$l,$chat);$payload['photo']=new CURLFile($path,'image/jpeg','uniatlas-dynamic.jpg');$payload['caption']=$payload['text'];unset($payload['text'],$payload['link_preview_options']);
                 telegram('sendPhoto',$payload);
-                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.52 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
+                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.53 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
             }finally{if(is_file($path))@unlink($path);}
             exit;
         }
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.52: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.53: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.52 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.53 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if(uaCalendarCommand($m,$text,$preferred,$private))exit;
