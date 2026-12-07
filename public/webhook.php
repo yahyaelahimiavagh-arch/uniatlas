@@ -195,7 +195,7 @@ function menuLabels(string $locale): array {
         'fa'=>['🎁 فرصت‌های دانشجویی','🪪 اقامت و آدرس','🚇 حمل‌ونقل','🛡️ سلامت و بیمه','🎓 دانشگاه‌ها','🏛️ استانبول‌گردی','📅 رویدادها','📚 کلاس‌های رایگان','💼 کار و کارآموزی','⚖️ حقوق دانشجو','🏠 هزینه‌ها و فرم‌ها','🤝 جامعه دانشجویی','🏅 بورسیه و خوابگاه','🌐 زبان','❓ راهنما','🌐 ورود به اپلیکیشن UniAtlas'],
         'ar'=>['🎁 مزايا الطلاب','🪪 الإقامة والعنوان','🚇 المواصلات','🛡️ الصحة والتأمين','🎓 الجامعات','🏛️ اكتشف إسطنبول','📅 الفعاليات','📚 دورات مجانية','💼 العمل والتدريب','⚖️ حقوق الطلاب','🏠 المعيشة والوثائق','🤝 المجتمع','🏅 المنح والسكن','🌐 اللغة','❓ مساعدة','🌐 افتح تطبيق UniAtlas'],
     ];
-    $t=botWords($locale);return array_merge(array_combine($ids,$labels[lang($locale)]),['toolkit'=>$t[0],'forms'=>$t[1],'metro'=>$t[2],'latest'=>$t[3]],uaPublicMenuLabels($locale));
+    $t=botWords($locale);$tg=['tr'=>'✈️ Telegram grubu','en'=>'✈️ Telegram group','fa'=>'✈️ گروه تلگرام','ar'=>'✈️ مجموعة تيليجرام'];return array_merge(array_combine($ids,$labels[lang($locale)]),['telegramgroup'=>$tg[lang($locale)]],['toolkit'=>$t[0],'forms'=>$t[1],'metro'=>$t[2],'latest'=>$t[3]],uaPublicMenuLabels($locale));
 }
 function menuRoute(string $text,string $preferred): ?array {
     foreach(array_unique(array_merge([lang($preferred)],LANGUAGES)) as $locale){
@@ -208,6 +208,19 @@ function configureAppMenu(int $chat,string $locale): void {
     $url=botAppLink('home');if($url===null)return;
     $titles=['tr'=>'UniAtlas','en'=>'UniAtlas','fa'=>'UniAtlas','ar'=>'UniAtlas'];
     try {telegram('setChatMenuButton',['chat_id'=>$chat,'menu_button'=>['type'=>'web_app','text'=>$titles[$locale],'web_app'=>['url'=>$url]]]);}catch(Throwable $e){error_log('UniAtlas menu button unavailable');}
+}
+function uaCommunityLinks(): array {
+    $raw=@file_get_contents(__DIR__.'/community-links.json');
+    $cfg=is_string($raw)?json_decode($raw,true):null;
+    if(!is_array($cfg))return [];
+    $out=[];foreach(['group','bot','channel'] as $key){$url=$cfg[$key]??null;if(is_string($url)&&preg_match('~^https://t\\.me/[A-Za-z0-9_]{5,32}$~D',$url))$out[$key]=$url;}
+    return $out;
+}
+function uaCommunityMessage(int $chat,string $locale): void {
+    $words=['tr'=>['Telegram topluluğu','Öğrenci grubuna katıl','UniAtlas botu','Duyuru kanalı'],'en'=>['Telegram community','Join student group','UniAtlas bot','Announcement channel'],'fa'=>['جامعه تلگرامی دانشجویان','عضویت در گروه دانشجویان','ربات UniAtlas','کانال اطلاعیه‌ها'],'ar'=>['مجتمع الطلاب على تيليجرام','انضم إلى مجموعة الطلاب','بوت UniAtlas','قناة الإعلانات']];
+    $t=$words[lang($locale)];$links=uaCommunityLinks();$rows=[];
+    foreach(['group','bot','channel'] as $i=>$key)if(isset($links[$key]))$rows[]=[['text'=>$t[$i+1],'url'=>$links[$key]]];
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>$t[0],'reply_markup'=>['inline_keyboard'=>$rows]]);
 }
 function sendMenu(int $chat,string $locale,bool $private): void {
     global $miniAppUrl;
@@ -222,6 +235,7 @@ function sendMenu(int $chat,string $locale,bool $private): void {
     }
     $rows=[[['text'=>$labels['dailyfacts'],'style'=>'primary'],['text'=>$labels['dailyoffers'],'style'=>'success']],[['text'=>$labels['dailynotices']],['text'=>$labels['dailycalendar']]],[['text'=>$labels['allguides'],'style'=>'primary']], [['text'=>$labels['toolkit'],'style'=>'primary'],['text'=>$labels['latest']]], [['text'=>$labels['forms']],['text'=>$labels['metro']]], [['text'=>$labels['benefits'],'style'=>'success']]];
     foreach(array_chunk(['residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help'],2) as $pair){$rows[]=array_map(fn($id)=>['text'=>$labels[$id]],$pair);}
+    if(isset(uaCommunityLinks()['group']))$rows[]=[['text'=>$labels['telegramgroup']]];
     if(($home=botAppLink('home'))!==null)$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$home]]];
     telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>false]]);
     configureAppMenu($chat,$locale);
@@ -788,12 +802,14 @@ try{
             exit;
         }
         if(!$private)exit;
+        if(preg_match('/^\\/uacommunity(?:@\\w+)?\\s*$/D',$text)){uaCommunityMessage($chat,$preferred);exit;}
         $route=menuRoute($text,$preferred);if($route===null)exit;
         [$locale,$id]=$route;
         if(isset(uaPublicMenuLabels($locale)[$id])){uaPublicArchive($chat,$locale,$id);}
         elseif($id==='toolkit'){sendToolkit($chat,$locale,true);}
         elseif($id==='latest'){sendLatest($chat,$locale,true);}
         elseif(in_array($id,['forms','metro'],true)){sendAppSection($chat,$locale,$id,true);}
+        elseif($id==='telegramgroup'){uaCommunityMessage($chat,$locale);}
         elseif($id==='language'){sendLanguages($chat);}
         elseif($id==='help'){
             $help=['tr'=>'Bir konu seçerek kaynaklara ulaşın. Dil düğmesiyle dili değiştirin. /start ana menüyü açar.','en'=>'Choose a topic for source links. Use Language to switch languages. /start opens the main menu.','fa'=>'برای دیدن منابع، یک موضوع را انتخاب کنید. با دکمه زبان، زبان را تغییر دهید. دستور /start منوی اصلی را باز می‌کند.','ar'=>'اختر موضوعًا لعرض المصادر. استخدم زر اللغة لتغييرها. /start يفتح القائمة الرئيسية.'];

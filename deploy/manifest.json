@@ -6,7 +6,7 @@
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
     "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-    "public/index.html": "391a88bd7758879e51c09deb039dc4fb2c6585ad80a2b3be3c7df39ebfe72521",
+    "public/index.html": "e6a8f2d34ff0b8f8f99176e998af375277e3d0db59ccec60bec0c61173b5e61d",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "11d1607f6664d298d0b4118cd6d4a3dc77590a05bad46f9e73fd46228bd6d356",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -14,12 +14,12 @@
     "public/assets/metro-data.json": "17e5c410fb0f6c74497ad235146a0c39ca25843b6f8ee286aafe37316f163607",
     "public/assets/metro.js": "1c4ad2176b387f69facadb6e685d8b7157fe6cd064999f3c20face70c705b394",
     "public/assets/pages.css": "1c10d061a1bb749b8a5bf9e00028fb0331ff4819727a1fa6e3d2299a21373760",
-    "public/assets/app.js": "17724cf8031c82c3fd289ab15cca98077cc1b45d8be97232c3d59edc58ad2683",
+    "public/assets/app.js": "0391a8a7c876ba6be86a4550c6d77010b251ec6599814a6d52fcb426af230585",
     "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
     "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
     "public/assets/official-map.js": "c483800ebac93aa219e8f9263da1228dd1325e9b084003831aa834c55002104f",
-    "public/version.json": "10287f1b2c98cc29df43a604cfa861c1d4d3ec1fddce3b00db5953c69fad794a",
-    "public/webhook.php": "07a35f0bf02dc3186ce1591b22c12e7eb4dd9ee45254ef13542aa00e21b91450",
+    "public/version.json": "7d7a1eeca66f12882ae820acc08d410b4974d187fe8ce9b61abf30157665fd7e",
+    "public/webhook.php": "42cd0938884413266f6f591177e11b76dd557601c58518381b7eefe6da712885",
     "public/guide-feed.php": "810c5d51e98efca5ac0bf7d30dec6b5e1c7562d2591d4c2b375fd39196dad68d",
     "public/api/v1/articles.php": "9d9e1a0892c432d72d03e361db4c54c0706b6291f2f9294503b34354d578934a",
     "public/bot-cover.php": "cdd0d4125aaf2c828a109f762431d272405adff96aad135e724cef013c0ba4bb",
@@ -46,6 +46,8 @@
     "src/native-extras.php": "d6826ce9f6e81f405899c34fb8a2630118e1e4695fd37b7cf66725a1035a3b20",
     "public/prepare-share.php": "48aeee01923ace50c0ac5488f19de90dab479973cc331899e763e0dbf804f982",
     "public/story-cover.php": "7a3f29a3cd6c4e9efa75f107a30bbaa71b6136e92eb97934eb67f573e1e2d36d",
-    "public/privacy.html": "db1912c9738947114e5784ed0690d64cea2508cfbdc07ea1d741ab78b1ebd885"
+    "public/privacy.html": "db1912c9738947114e5784ed0690d64cea2508cfbdc07ea1d741ab78b1ebd885",
+    "public/community-links.json": "885399a29c99a71785a0ca9da74f3ae09622b99e30404092748ae9d315a28f5a",
+    "public/telegram/index.html": "3cfb598fceb1c9aa33a1b648c592f78551c9b3ed6ca402c81dec9d9baa2bcd34"
   }
 }
