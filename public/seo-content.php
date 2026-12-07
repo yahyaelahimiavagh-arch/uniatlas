@@ -18,7 +18,7 @@ function uaSeoApp(string $l,string $route='home'): string {return UA_SEO_BASE.'?
 function uaSeoSafe(string $u): bool {return str_starts_with($u,'https://')&&filter_var($u,FILTER_VALIDATE_URL)!==false&&parse_url($u,PHP_URL_USER)===null&&parse_url($u,PHP_URL_PASS)===null;}
 function uaSeoA(string $u,string $label): string {return uaSeoSafe($u)?'<a href="'.uaSeoH($u).'">'.uaSeoH($label).'</a>':uaSeoH($label);}
 function uaSeoCatalog(string $l): array {return array_column(catalog($l),'title','id');}
-function uaSeoTopics(string $l): array {return array_column(catalog($l),null,'id');}
+function uaSeoTopics(string $l): array {static $cache=[];return $cache[$l]??=array_column(catalog($l),null,'id');}
 function uaSeoUniversities(): array {
     static $records=null;if($records!==null)return $records;
     $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
@@ -27,7 +27,7 @@ function uaSeoUniversities(): array {
     return $records=array_column($d['records'],null,'id');
 }
 function uaSeoUniName(array $x,string $l): string {
-    if(in_array($l,['ru','fa','ar'],true)){
+    if(in_array($l,['ru','fa'],true)){
         $rx=$l==='ru'?'/\p{Cyrillic}/u':'/\p{Arabic}/u';
         foreach($x['aliases'] as $a)if(preg_match($rx,$a)===1)return $a.' · '.$x['name'];
     }
@@ -39,11 +39,12 @@ function uaSeoUniLabels(string $l): array {
     $v=['tr'=>['Web sitesi','Akademik takvim','Öğrenci bilgi sistemi','Uluslararası ofis','Kütüphane','Öğrenci işleri','Kampüsler','Duyurular','Formlar','Programlar'],'en'=>['Website','Academic calendar','Student system','International office','Library','Student affairs','Campuses','Announcements','Forms','Programs'],'fa'=>['وب‌سایت','تقویم آموزشی','سامانه دانشجویی','دفتر بین‌الملل','کتابخانه','امور دانشجویی','پردیس‌ها','اطلاعیه‌ها','فرم‌ها','رشته‌ها'],'ar'=>['الموقع','التقويم الأكاديمي','نظام الطلاب','المكتب الدولي','المكتبة','شؤون الطلاب','الحرم الجامعي','الإعلانات','النماذج','البرامج'],'ru'=>['Сайт','Учебный календарь','Студенческая система','Международный отдел','Библиотека','Студенческий отдел','Кампусы','Объявления','Бланки','Программы']];
     return array_combine($k,$v[$l]);
 }
-function uaSeoPublished(string $l): array {return array_column(uaPublicGuides($l),null,'slug');}
+function uaSeoPublished(string $l): array {static $cache=[];return $cache[$l]??=array_column(uaPublicGuides($l),null,'slug');}
+function uaSeoCategoryGuides(string $l,string $id): array {return array_values(array_filter(uaSeoPublished($l),fn($g)=>$g['category_id']===$id));}
 function uaSeoAvailable(string $l,string $p,string $id): bool {
     if(in_array($p,['home','guides','universities','telegram'],true))return $id==='';
     if($p==='guide')return isset(uaSeoPublished($l)[$id]);
-    if($p==='topic')return isset(uaSeoTopics($l)[$id])&&count(uaPublicGuides($l,$id))>0;
+    if($p==='topic')return isset(uaSeoTopics($l)[$id])&&count(uaSeoCategoryGuides($l,$id))>0;
     if($p==='university'){ $x=uaSeoUniversities()[$id]??null;return $x!==null&&count(uaSeoUniLinks($x))>=2; }
     return false;
 }
@@ -73,12 +74,12 @@ function uaSeoRender(string $l,string $p,string $id): array {
     }elseif($p==='guides'){
         $title=$w[3].' · '.$w[0];$route='topics';$body=uaSeoGuides($l,uaSeoPublished($l));if(!uaSeoPublished($l))$body='<p>'.uaSeoH($w[26]).'</p>';
     }elseif($p==='topic'){
-        $x=uaSeoTopics($l)[$id];$title=$x['title'].' · '.$w[0];$route='topic/'.$id;$gs=uaPublicGuides($l,$id);$desc=$gs[0]['summary'];$body='<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,$gs).'<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($x['sources']).'<p>'.uaSeoH($w[14]).'</p>';
+        $x=uaSeoTopics($l)[$id];$title=$x['title'].' · '.$w[0];$route='topic/'.$id;$gs=uaSeoCategoryGuides($l,$id);$desc=$gs[0]['summary'];$body='<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,$gs).'<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($x['sources']).'<p>'.uaSeoH($w[14]).'</p>';
     }elseif($p==='guide'){
         $g=uaSeoPublished($l)[$id];$title=$g['title'];$desc=$g['summary'];$route='article/'.$id;
         $aud=['all'=>23,'international'=>24,'local'=>25];$body='<p class="lead">'.uaSeoH($desc).'</p><p class="meta">'.uaSeoH($w[$aud[$g['audience']]??23].' · '.$w[9].': '.$g['verified_at'].' · '.$w[10].': '.$g['review_due_at']).'</p>';
         foreach(preg_split('/\R{2,}/u',$g['body']) as $paragraph)$body.='<p>'.nl2br(uaSeoH($paragraph),false).'</p>';
-        $body.='<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($g['sources']).'<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,array_slice(array_values(array_filter(uaPublicGuides($l,$g['category_id']),fn($x)=>$x['slug']!==$id)),0,4));
+        $body.='<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($g['sources']).'<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,array_slice(array_values(array_filter(uaSeoCategoryGuides($l,$g['category_id']),fn($x)=>$x['slug']!==$id)),0,4));
         $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$g['title'],'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>uaSeoUrl($l,$p,$id),'publisher'=>['@type'=>'Organization','name'=>'UniAtlas','url'=>UA_SEO_BASE]],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
     }elseif($p==='universities'){
         $title=$w[5].' · '.$w[0];$desc=$w[16];$route='universities';$body='<p>'.uaSeoH($desc).'</p><div class="cards">';
