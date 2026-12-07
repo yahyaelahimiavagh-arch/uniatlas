@@ -1,0 +1,47 @@
+name: Verify content priority and history
+on:
+  push:
+    branches: [feature/content-priority-055]
+    paths: [.github/workflows/build-content-priority.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'yahyaelahimiavagh-arch/uniatlas' && github.ref == 'refs/heads/feature/content-priority-055'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/content-priority-055
+      - name: Synchronize and validate content
+        run: |
+          node tools/ua-facts-sync.mjs --write
+          node tools/ua-opportunity-sync.mjs --write
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('deploy/manifest.json')
+          m=json.loads(p.read_text())
+          for name in ['public/webhook.php','src/production-routing.php','public/bot-cover.php','public/version.json']:
+              m['files'][name]=hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()
+          p.write_text(json.dumps(m,indent=4)+'\n')
+          PY
+          node tools/ua-web-assets.mjs --write
+          php -l public/webhook.php
+          php -l src/production-routing.php
+          php tests/content-history.php
+          php tests/production-routing.php
+          php tests/opportunities.php
+          php tests/notice-priority.php
+          php tests/bot-cover.php
+          php tests/scheduler-receipt.php
+          php tools/ua-build-covers.php --check
+          python3 tests/http-acceptance.py
+      - name: Commit synchronized content and manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/app.js public/index.html deploy/manifest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Synchronize expanded content and verified deployment hashes"
+          git push origin HEAD:refs/heads/feature/content-priority-055

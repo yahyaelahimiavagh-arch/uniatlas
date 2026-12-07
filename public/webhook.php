@@ -247,29 +247,38 @@ function uaFactDay(): string {return (new DateTimeImmutable('now',new DateTimeZo
 function uaFactUrl(string $url): bool {
     return filter_var($url,FILTER_VALIDATE_URL)!==false&&preg_match('~^https://(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:/|$)~iD',$url)===1;
 }
-function uaFactChoose(array $facts,string $locale,string $audience,string $day,bool $opportunity=false): ?array {
-    if(!uaFactDate($day)||!in_array($locale,['tr','en','fa','ar'],true)||!in_array($audience,['all','local','international'],true))return null;
+function uaOpportunityUrl(string $url): bool {
+    return uaFactUrl($url)||in_array($url,['https://github.com/education/students','https://sales.jetbrains.com/hc/en-gb/articles/11557849416594-Who-is-eligible-for-free-individual-educational-licenses','https://www.autodesk.com/support/account/education/students-educators/overview','https://www.microsoft.com/en/education/products/office','https://unity.com/products/unity-student','https://help.figma.com/hc/en-us/articles/360041061214-Figma-for-Education-eligibility-application-and-verification'],true);
+}
+function uaFactEligible(array $facts,string $locale,string $audience,string $day,bool $opportunity=false): array {
+    if(!uaFactDate($day)||!in_array($locale,['tr','en','fa','ar'],true)||!in_array($audience,['all','local','international'],true))return [];
     $valid=[];$seen=[];
     foreach($facts as $x){
         if(!is_array($x)||!is_string($x['id']??null)||!preg_match('/^[a-z0-9-]{1,60}$/D',$x['id'])||isset($seen[$x['id']]))continue;
         if(!in_array($x['audience']??null,['all','local','international'],true)||($audience!=='all'&&$x['audience']!=='all'&&$x['audience']!==$audience))continue;
         if(!is_string($x['checked']??null)||!is_string($x['until']??null)||!uaFactDate($x['checked'])||!uaFactDate($x['until'])||$x['checked']>$day||$x['until']<$day)continue;
-        if(!is_string($x['url']??null)||!(uaFactUrl($x['url'])||($opportunity&&$x['url']==='https://github.com/education/students'))||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
+        if(!is_string($x['url']??null)||!($opportunity?uaOpportunityUrl($x['url']):uaFactUrl($x['url']))||!is_string($x['source']??null)||trim($x['source'])===''||!is_string($x['translations'][$locale]??null)||trim($x['translations'][$locale])==='')continue;
         if(strlen($x['translations'][$locale])>2400||strlen($x['source'])>240)continue;
         if(isset($x['details'])){if(!is_array($x['details'])||!is_string($x['details'][$locale]??null)||trim($x['details'][$locale])===''||strlen($x['details'][$locale])>1800||strlen($x['details'][$locale])+strlen($x['translations'][$locale])>3200)continue;}
         $seen[$x['id']]=true;$valid[]=$x;
     }
-    if(!$valid)return null;
+    return $valid;
+}
+function uaFactChoose(array $facts,string $locale,string $audience,string $day,bool $opportunity=false): ?array {
+    $valid=uaFactEligible($facts,$locale,$audience,$day,$opportunity);if(!$valid)return null;
     $index=(int)floor(strtotime($day.'T00:00:00Z')/86400);return $valid[$index%count($valid)];
 }
 function uaFactRead(string $locale,string $audience,string $day,bool $opportunity=false): ?array {
+    return uaFactChoose(uaFactPool($opportunity),$locale,$audience,$day,$opportunity);
+}
+function uaFactPool(bool $opportunity=false): array {
     $file=__DIR__.'/assets/app.js';
     if(!is_readable($file)||filesize($file)>8000000)throw new RuntimeException('Fact source unavailable');
     $js=file_get_contents($file);
     if(!is_string($js)||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$js,$m)!==1)throw new RuntimeException('Fact data missing');
     $facts=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
     if(!is_array($facts))throw new RuntimeException('Fact data invalid');
-    return uaFactChoose($facts,$locale,$audience,$day,$opportunity);
+    return $facts;
 }
 
 function uaGroupMiniApp(string $route='home'): ?string {
@@ -356,6 +365,12 @@ function uaFactDiagnostic(array $m,string $text): void {
 }
 function uaFactDeliver(array $c,string $day,callable $send,bool $opportunity=false): string {
     global $privateRoot;
+    if(!empty($c['production'])){
+        $eligible=uaFactEligible(uaFactPool($opportunity),$c['locale'],$c['audience'],$day,$opportunity);
+        return uaProductionPublishNext($privateRoot,$c['chat_id'],$day,$opportunity?'opportunity':'fact',$eligible,static function($item)use($c,$send,$opportunity){
+            uaSendFact($item,$c['locale'],$c['chat_id'],$c['topics'][uaProductionTopic($item,$opportunity)],$send,$opportunity,true);
+        });
+    }
     $fact=uaFactRead($c['locale'],$c['audience'],$day,$opportunity);if($fact===null)return 'no_valid_fact';
     if(!empty($c['production']))$c['thread_id']=$c['topics'][uaProductionTopic($fact,$opportunity)];
     // Persist an attempt before delivery to avoid duplicate posts even if the network result is uncertain.
@@ -430,7 +445,7 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
         $x['checked']=$d['checked'];$x['key']=$key;$x['url_key']=$urlKey;$items[]=$x;
     }
     $rank=['urgent'=>0,'important'=>1,'normal'=>2];
-    usort($items,static fn($a,$b)=>($rank[$a['priority']]<=>$rank[$b['priority']])?:strcmp($b['published'],$a['published'])?:strcmp($a['id'],$b['id']));
+    usort($items,static fn($a,$b)=>(($a['priority']==='urgent'?0:1)<=>($b['priority']==='urgent'?0:1))?:strcmp($a['until'],$b['until'])?:($rank[$a['priority']]<=>$rank[$b['priority']])?:strcmp($b['published'],$a['published'])?:strcmp($a['id'],$b['id']));
     return $items;
 }
 
@@ -462,7 +477,7 @@ function uaNoticeDeliver(array $c,string $day,callable $send,bool $urgent=false)
         if($dest['day']!==''&&!uaNoticeDate($dest['day']))throw new RuntimeException('Notice day invalid');
         if(!$urgent&&$dest['day']>=$day)return 'notice_already_attempted';
         $cut=(new DateTimeImmutable($day,new DateTimeZone('UTC')))->modify('-90 days')->format('Y-m-d');
-        foreach($dest['attempts'] as $k=>$d){if(!preg_match('/^[a-f0-9]{64}$/D',(string)$k)||!uaNoticeDate($d))throw new RuntimeException('Notice attempt invalid');if($d<$cut)unset($dest['attempts'][$k]);}
+        foreach($dest['attempts'] as $k=>$d){if(!preg_match('/^[a-f0-9]{64}$/D',(string)$k)||!uaNoticeDate($d))throw new RuntimeException('Notice attempt invalid');if(empty($c['production'])&&$d<$cut)unset($dest['attempts'][$k]);}
         $new=array_values(array_filter($items,static fn($x)=>!isset($dest['attempts'][$x['key']])&&!isset($dest['attempts'][$x['url_key']])));
         if(!$new)return $urgent?'no_new_urgent_notice':'no_new_notice';
         // Single bounded digest. Remaining notices stay eligible on later days.
@@ -571,7 +586,17 @@ function uaSchedulerStatus(string $root,DateTimeImmutable $now): string {
     }
     try{$c=uaProductionCronConfig($root,'fact',fn()=>uaManagedFactConfig($root));$lines[]='Daily facts: '.($c&&$c['daily_enabled']?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily facts: config error';}
     try{$c=uaProductionCronConfig($root,'notice',fn()=>uaNoticeSettings($root));$lines[]='Daily notices: '.($c&&$c['daily_enabled']&&$c['thread_id']!==null?'enabled':'disabled').' · '.($c['send_at']??'--');}catch(Throwable $e){$lines[]='Daily notices: config error';}
-    try{$lines[]='Publication mode: '.uaProductionRead($root)['mode'];}catch(Throwable $e){$lines[]='Publication mode: invalid / blocked';}
+    try{
+        $prod=uaProductionRead($root);$lines[]='Publication mode: '.$prod['mode'];
+        if($prod['mode']==='production'){
+            $g=uaProductionHistoryGroup($root,$prod['chat_id']);$day=$now->format('Y-m-d');
+            foreach(['fact','opportunity'] as $kind){
+                $eligible=uaFactEligible(uaFactPool($kind==='opportunity'),$prod['locale'],$prod['audience'],$day,$kind==='opportunity');
+                $left=count(array_filter($eligible,static fn($x)=>!isset($g['seen'][$x['id']])));
+                $lines[]=ucfirst($kind).' unused valid: '.$left;
+            }
+        }
+    }catch(Throwable $e){$lines[]='Publication inventory unavailable / check configuration';}
     $lines[]='An attempt is not proof of delivery. Check the actual destination messages.';
     return implode("\n",$lines);
 }
@@ -610,7 +635,7 @@ try{
         if($private&&preg_match('/^\/(facts|opportunities|notices|calendar|guides)(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$p)){uaPublicArchive($chat,$p[2]??$preferred,['facts'=>'dailyfacts','opportunities'=>'dailyoffers','notices'=>'dailynotices','calendar'=>'dailycalendar','guides'=>'allguides'][$p[1]]);exit;}
         if($private&&preg_match('/^\/uadynamicpreview(?:@\w+)?(?:\s+(tr|en|fa|ar))?(?:\s+(modern|classic))?\s*$/D',$text,$preview)){
             $l=$preview[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.54: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.55: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');$meta['font_style']=$preview[2]??'modern';$path=uaCoverRender($meta);
             if($path===null){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: FAILED']);exit;}
             try{
@@ -618,16 +643,16 @@ try{
                 if(!$size||$size[0]!==1200||$size[1]!==675||$size[2]!==IMAGETYPE_JPEG){telegram('sendMessage',['chat_id'=>$chat,'text'=>'Dynamic JPEG: invalid']);exit;}
                 $payload=uaFactPayload($x,$l,$chat);$payload['photo']=new CURLFile($path,'image/jpeg','uniatlas-dynamic.jpg');$payload['caption']=$payload['text'];unset($payload['text'],$payload['link_preview_options']);
                 telegram('sendPhoto',$payload);
-                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.54 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
+                telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.55 · Dynamic JPEG: OK · '.(in_array($l,['fa','ar'],true)?($meta['font_style']==='classic'?'Amiri':'Vazirmatn'):'Latin').' · 1200 × 675 · Telegram upload: OK']);
             }finally{if(is_file($path))@unlink($path);}
             exit;
         }
         if($private&&preg_match('/^\/uacovercheck(?:@\w+)?(?:\s+(tr|en|fa|ar))?\s*$/D',$text,$check)){
             $l=$check[1]??$preferred;$x=uaFactRead($l,'all',uaFactDay());
-            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.54: no current fact']);exit;}
+            if(!$x){telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.55: no current fact']);exit;}
             $meta=uaCoverMeta([$x],$l,'fact');
             $ready=uaCoverBundled($meta)!==null;
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.54 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>'UniAtlas alpha.55 · Cover check'."\n".'Bundled cover: '.($ready?'OK':'missing')."\n".'Dynamic renderer: '.(in_array(false,uaCoverCapabilities($l),true)?'unavailable':'available')."\n".implode(' · ',array_map(static fn($name,$ok)=>$name.': '.($ok?'OK':'missing'),array_keys(uaCoverCapabilities($l)),array_values(uaCoverCapabilities($l))))]);
             uaSendFact($x,$l,$chat,null,'telegram');exit;
         }
         if(uaIntroCommand($m,$text,$private))exit;
