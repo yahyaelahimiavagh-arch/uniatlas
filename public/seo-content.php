@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if(realpath($_SERVER['SCRIPT_FILENAME']??'')===__FILE__){http_response_code(404);header('X-Robots-Tag: noindex');exit;}
 const UA_SEO_BASE='https://uniatlas.elahimiavagh.com/';
 const UA_SEO_LOCALES=['tr','en','fa','ar','ru'];
 function uaSeoWords(string $lang): array {
