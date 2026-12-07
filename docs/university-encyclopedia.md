@@ -374,3 +374,38 @@ Coverage: {"website":61,"calendar":58,"programs":57,"obs":58,"student":58,"campu
 - issb / obs: https://mebis.issb.edu.tr/ — evidence https://issb.edu.tr/ogrenci/ders-secimi (source_listed)
 
 Additional cross-checks: https://bau.edu.tr/ (UMIS GİRİŞ); https://issb.edu.tr/ (NETA link to MEBİS); https://www.issb.edu.tr/ogrenci/mebis-kullanim-kilavuzu (indexed official guide); https://ois.pirireis.edu.tr/auth/login (migration notice). Direct rechecks also confirmed Adıgüzel forms, Şişli student affairs, İSSB forms, and Piri Reis international contact. This is a targeted audit, not a full revalidation of the inherited dataset.
+
+## Alpha.69 batch 5A — university directory targeted audit, 2026-12-07
+- All 25 missing-status links individually checked. 22 readable relevant public destinations; 3 source-listed only (Marmara main site, Marmara student affairs, Topkapı OIS). No authenticated test. 443 records retained. Historical status distribution {"directory_listed":52,"researched":320,"source_listed":71}; not a recheck of all prior links.
+- Correct 3 destinations: Istanbul University EBS programs had incorrectly targeted student affairs; ITU calendar original address inaccessible directly (indexed), replaced with readable official calendar; Topkapı forms were international exchange forms only, replaced with general forms/guides page. Original evidence retained in audit log below. 
+- Campus source rechecks: ITU alumni lists five Istanbul sites plus KKTC (excluded from Istanbul directory), Marmara official eight-campus listing, Topkapı nine names and addresses compared, İstinye official contact retrieved; no claim all 51 campus records independently confirmed. TJU and TIBU public homepages retrieved; scope caveats retained. Current e-Devlet national directory retrieved, but a complete current YÖK city/type reconciliation was not established; 61 remains a partial directory, not a verified census.
+- Logo samples: Commons pages for Altınbaş (CC BY-SA 4.0), İstinye (PD-textlogo + trademark warning), Fenerbahçe (CC0 upload described as own work by uploader) checked. Fenerbahçe logo display held pending institutional provenance and rights; monogram fallback. All 29 metadata entries retained, 28 eligible for display, no guarantee of rights clearance or current branding. Five-language notice added; remaining visual and rights audit open. No new logo, no deploy, no routing changes.
+- Prior CI 47896380665 passed; candidate CI pending. Stage 5 remains in progress until further link, campus and logo audit.
+
+| Institution | Kind | Previous URL | Current URL | Evidence | Status |
+|---|---|---|---|---|---|
+| itu | website | https://www.itu.edu.tr/ | https://www.itu.edu.tr/ | https://tanitim.itu.edu.tr/bizi-tani/lokasyon-istanbul | researched |
+| itu | calendar | https://www.sis.itu.edu.tr/TR/ogrenci/akademik-takvim/akademik-takvim.php | https://takvim.sis.itu.edu.tr/AkademikTakvim/TR/akademik-takvim/AkademikTakvimTablo.php | https://takvim.sis.itu.edu.tr/AkademikTakvim/TR/akademik-takvim/AkademikTakvimTablo.php | researched |
+| itu | campuses | https://mezun.itu.edu.tr/kampuslerimiz | https://mezun.itu.edu.tr/kampuslerimiz | https://mezun.itu.edu.tr/kampuslerimiz | researched |
+| istanbul | website | https://www.istanbul.edu.tr/ | https://www.istanbul.edu.tr/ | https://ogrenci.istanbul.edu.tr/tr/ | researched |
+| istanbul | obs | https://aksis.istanbul.edu.tr/ | https://aksis.istanbul.edu.tr/ | https://ogrenci.istanbul.edu.tr/tr/ | researched |
+| istanbul | programs | https://ebs.istanbul.edu.tr/home/universite?id=ogris | https://ebs.istanbul.edu.tr/home/universite/?id=program | https://ebs.istanbul.edu.tr/home/universite/?id=program | researched |
+| istanbul | student | https://ogrenci.istanbul.edu.tr/tr/ | https://ogrenci.istanbul.edu.tr/tr/ | https://ogrenci.istanbul.edu.tr/tr/ | researched |
+| marmara | website | https://www.marmara.edu.tr/ | https://www.marmara.edu.tr/ | https://takvim.marmara.edu.tr/dc | source_listed |
+| marmara | calendar | https://takvim.marmara.edu.tr/dc | https://takvim.marmara.edu.tr/dc | https://takvim.marmara.edu.tr/dc | researched |
+| marmara | student | https://oidb.marmara.edu.tr/ | https://oidb.marmara.edu.tr/ | https://takvim.marmara.edu.tr/dc | source_listed |
+| marmara | campuses | https://aday.marmara.edu.tr/yerleskelerimiz | https://aday.marmara.edu.tr/yerleskelerimiz | https://aday.marmara.edu.tr/yerleskelerimiz | researched |
+| marmara | forms | https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari | https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari | https://fen.marmara.edu.tr/ogrenci/ogrenci-formlari | researched |
+| atlas | website | https://www.atlas.edu.tr/ | https://www.atlas.edu.tr/ | https://www.atlas.edu.tr/ | researched |
+| topkapi | website | https://www.topkapi.edu.tr/ | https://www.topkapi.edu.tr/ | https://www.topkapi.edu.tr/ | researched |
+| topkapi | calendar | https://www.topkapi.edu.tr/tr-TR/akademik-takvimler/12966 | https://www.topkapi.edu.tr/tr-TR/akademik-takvimler/12966 | https://www.topkapi.edu.tr/tr-TR/akademik-takvimler/12966 | researched |
+| topkapi | obs | https://ois.topkapi.edu.tr/ | https://ois.topkapi.edu.tr/ | https://www.topkapi.edu.tr/tr-TR/sikca-sorulan-sorular/30095 | source_listed |
+| topkapi | international | https://www.topkapi.edu.tr/en-US/contact/26738 | https://www.topkapi.edu.tr/en-US/contact/26738 | https://www.topkapi.edu.tr/en-US/contact/26738 | researched |
+| topkapi | announcements | https://www.topkapi.edu.tr/tr-tr/duyurular/13246 | https://www.topkapi.edu.tr/tr-tr/duyurular/13246 | https://www.topkapi.edu.tr/tr-tr/duyurular/13246 | researched |
+| topkapi | campuses | https://www.topkapi.edu.tr/tr-tr/yerleskeler/66340 | https://www.topkapi.edu.tr/tr-tr/yerleskeler/66340 | https://www.topkapi.edu.tr/tr-tr/yerleskeler/66340 | researched |
+| topkapi | forms | https://www.topkapi.edu.tr/en-us/useful-documents-and-application-forms/38101 | https://www.topkapi.edu.tr/en-us/forms-guides-and-workflows/165203 | https://www.topkapi.edu.tr/en-us/forms-guides-and-workflows/165203 | researched |
+| istinye | website | https://www.istinye.edu.tr/ | https://www.istinye.edu.tr/ | https://www.istinye.edu.tr/tr/ogrenci-isleri/akademik-takvim | researched |
+| istinye | calendar | https://www.istinye.edu.tr/tr/ogrenci-isleri/akademik-takvim | https://www.istinye.edu.tr/tr/ogrenci-isleri/akademik-takvim | https://www.istinye.edu.tr/tr/ogrenci-isleri/akademik-takvim | researched |
+| istinye | obs | https://ois.istinye.edu.tr/ | https://ois.istinye.edu.tr/ | https://www.istinye.edu.tr/tr/iletisim | researched |
+| istinye | international | https://international.istinye.edu.tr/en | https://international.istinye.edu.tr/en | https://international.istinye.edu.tr/en | researched |
+| istinye | library | https://kutuphane.istinye.edu.tr/ | https://kutuphane.istinye.edu.tr/ | https://kutuphane.istinye.edu.tr/ | researched |
