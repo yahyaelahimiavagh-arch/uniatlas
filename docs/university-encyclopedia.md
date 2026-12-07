@@ -41,3 +41,26 @@ Sources:
 - istinye / campuses: https://www.istinye.edu.tr/tr/iletisim
 - istinye / student: https://www.istinye.edu.tr/tr/ogrenci-isleri/yeni-ogrenci-kaydi
 Coverage by link type: {"website":61,"calendar":58,"programs":57,"obs":9,"student":11,"campuses":8,"library":2,"international":9,"announcements":6,"forms":3}.
+
+## Alpha.68 — student services · 2026-12-07
+
+18 new links, seven universities, total 224 → 242. Directly retrieved pages marked researched; four source-listed links could not be independently loaded or rendered. YTÜ Erasmus is programme-specific; BAU international page is student admissions/support. No credentials used. Coverage: {"website":61,"calendar":58,"programs":57,"obs":13,"student":18,"campuses":8,"library":5,"international":13,"announcements":6,"forms":3}.
+
+- itu / student: https://sis.itu.edu.tr/ — evidence https://www.itu.edu.tr/tum-birimler-ve-ofisler (source_listed)
+- itu / library: https://kutuphane.itu.edu.tr/ — evidence https://kutuphane.itu.edu.tr/ (researched)
+- itu / international: https://global.itu.edu.tr/ — evidence https://global.itu.edu.tr/ (researched)
+- ytu / student: https://ogi.yildiz.edu.tr/ — evidence https://ogi.yildiz.edu.tr/ (researched)
+- ytu / library: https://ktp.yildiz.edu.tr/ — evidence https://ktp.yildiz.edu.tr/ (researched)
+- ytu / international: https://erasmus.yildiz.edu.tr/ — evidence https://erasmus.yildiz.edu.tr/ (researched)
+- bahcesehir / student: https://bau.edu.tr/icerik/2949-ogrenci-isleri-iletisim — evidence https://bau.edu.tr/icerik/2949-ogrenci-isleri-iletisim (researched)
+- bahcesehir / international: https://int.bau.edu.tr/ — evidence https://int.bau.edu.tr/ (researched)
+- bahcesehir / library: https://library.bahcesehir.edu.tr/ — evidence https://bau.edu.tr/icerik/2949-ogrenci-isleri-iletisim (source_listed)
+- bilgi / obs: https://sis.bilgi.edu.tr/ — evidence https://it.bilgi.edu.tr/en/services/bilgi-sis-en/ (source_listed)
+- bilgi / student: https://www.bilgi.edu.tr/tr/yasam/ogrenci/lisans-onlisans-ogrenci-isleri/iletisim/ — evidence https://www.bilgi.edu.tr/tr/yasam/ogrenci/lisans-onlisans-ogrenci-isleri/iletisim/ (source_listed)
+- sabanci / obs: https://bannerweb.sabanciuniv.edu/ — evidence https://bannerweb.sabanciuniv.edu/ (researched)
+- sabanci / student: https://www.sabanciuniv.edu/en/academic/university-registration-scholarships-and-fees/student-resources — evidence https://www.sabanciuniv.edu/en/academic/university-registration-scholarships-and-fees/student-resources (researched)
+- gelisim / obs: https://obis.gelisim.edu.tr/ — evidence https://obis.gelisim.edu.tr/ (researched)
+- gelisim / student: https://oidb.gelisim.edu.tr/tr/idari-anasayfa — evidence https://oidb.gelisim.edu.tr/tr/idari-anasayfa (researched)
+- gelisim / international: https://international.gelisim.edu.tr/ — evidence https://international.gelisim.edu.tr/ (researched)
+- aydin / obs: https://ubis.aydin.edu.tr/ — evidence https://ubis.aydin.edu.tr/ (researched)
+- aydin / student: https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/ogrenciisleri/Pages/default.aspx — evidence https://www.aydin.edu.tr/tr-tr/iau-hakkinda/yonetim/genelsekreterlik/ogrenciisleri/Pages/default.aspx (researched)

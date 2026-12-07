@@ -304,3 +304,6 @@ Alpha.66 cumulative batch 6: 60 opportunity records (15 additional education, ac
 
 ### Alpha.67 — university directory audit candidate
 33 additional campus records, 10 additional official service links across six institutions. See docs/university-encyclopedia.md for direct source evidence, address correction and scope limitations. Initial content batch Alpha.66 passed CI (47848686742) and merged into main (21e34eee); deploy branch still on prior version at audit start. No hosting changes, automatic posts or full YÖK census claims. Further institutional service and campus verification remains open.
+
+### Alpha.68 — university service audit candidate
+18 additional links across seven institutions; 224 → 242. Official public pages checked on 2026-12-07. Four links source-listed only (ITU student affairs, BAU library, BİLGİ SIS and student affairs), not direct functional verification. YTÜ international link is Erasmus programme unit, not all international admissions. No authenticated tests, full census or production changes. Keep prior release and user acceptance separate.
