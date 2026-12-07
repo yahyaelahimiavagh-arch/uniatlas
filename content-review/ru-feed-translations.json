@@ -626,6 +626,91 @@
       "text": "Готовьте задания, таблицы и презентации в бесплатном LibreOffice с открытым кодом; перед сдачей проверьте совместимость форматов.",
       "source": "https://www.libreoffice.org/",
       "source_text": "Prepare assignments, spreadsheets and presentations with free, open-source LibreOffice; check file-format compatibility before submission."
+    },
+    "azure-students-credit": {
+      "text": "Студенты очной формы, соответствующие условиям, могут получить кредит Azure без банковской карты. Проверьте сумму, срок и лимиты; перед переходом на платный тариф оцените расходы.",
+      "source": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
+      "source_text": "Eligible full-time students can apply for Azure student credit without a credit card. Check current credit, duration and usage limits; review costs before moving to a paid plan."
+    },
+    "canva-campus-access": {
+      "text": "Студенты вузов могут пользоваться Canva Free; уточните наличие доступа к Canva Campus в университете. Школьная программа Canva Education не предоставляется студентам вузов автоматически.",
+      "source": "https://www.canva.com/education/students/",
+      "source_text": "University students can use Canva Free; ask whether your institution provides Canva Campus premium access. K–12 Canva Education is not automatically available to university students."
+    },
+    "notion-education-plan": {
+      "text": "Студенты вузов, соответствующие условиям, могут получить бесплатный образовательный тариф для пространства с одним участником. Уточните требования к почте и подтверждению статуса; не считайте ИИ включённым.",
+      "source": "https://www.notion.com/help/notion-for-education",
+      "source_text": "Eligible university students can request a free education plan for a one-member workspace. Check institutional email and verification requirements; do not assume AI is included."
+    },
+    "erasmus-study-mobility": {
+      "text": "Узнайте в отделе Erasmus своего университета об учебной мобильности. Отдельно проверьте участие вуза, критерии отбора, финансирование и местные сроки.",
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+      "source_text": "Ask your university's Erasmus office about study mobility. Institutional participation, selection criteria, grants and local deadlines must be checked separately."
+    },
+    "erasmus-traineeship-mobility": {
+      "text": "Изучите зарубежные стажировки Erasmus+ с международным отделом вуза. Отдельно уточните требования принимающей стороны, финансирование, отбор, визовые и трудовые условия.",
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/traineeships-abroad-for-students",
+      "source_text": "Explore Erasmus+ traineeships abroad with your university's international office. Confirm host requirements, funding, selection, visa and work rules separately."
+    },
+    "erasmus-mundus-masters": {
+      "text": "Изучите совместные магистерские программы Erasmus Mundus. Уточняйте поступление, стипендии и сроки на сайте каждой программы; финансирование не гарантировано.",
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+      "source_text": "Explore Erasmus Mundus joint master's programmes. Check admission, scholarship options and application dates on each programme's website; funding is not guaranteed."
+    },
+    "daad-scholarship-directory": {
+      "text": "Ищите стипендии в базе DAAD по стране, уровню образования и специальности. Уточняйте гражданство, проживание, сроки и финансирование у организатора.",
+      "source": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
+      "source_text": "Search the DAAD scholarship database by country, academic level and field. Confirm citizenship, residence, deadline and funding conditions with the provider."
+    },
+    "metu-open-courseware": {
+      "text": "Изучайте учебные материалы METU OpenCourseWare. Проверьте условия использования; доступ не означает зачисление в университет.",
+      "source": "https://ocw.metu.edu.tr/",
+      "source_text": "Explore course materials published through METU OpenCourseWare. Check usage terms; access is not university enrollment."
+    },
+    "ankara-open-courseware": {
+      "text": "ANKADEM предлагает открытые бесплатные учебные материалы, но не зачётные единицы или диплом. Проверьте лицензию и запрет коммерческого использования.",
+      "source": "https://acikders.ankara.edu.tr/",
+      "source_text": "ANKADEM offers free open learning materials, not course credit or a degree. Check the license and non-commercial-use restriction."
+    },
+    "blender-open-source": {
+      "text": "Используйте бесплатный Blender с открытым кодом для 3D-моделирования, анимации и визуализации. Проверьте требования к компьютеру.",
+      "source": "https://www.blender.org/about/",
+      "source_text": "Use free, open-source Blender for 3D modeling, animation and visualization projects. Check hardware requirements."
+    },
+    "qgis-spatial-analysis": {
+      "text": "Используйте QGIS с открытым кодом для анализа пространственных данных и создания карт. Отдельно проверяйте лицензии наборов данных.",
+      "source": "https://www2.qgis.org/en/site/about/",
+      "source_text": "Use open-source QGIS to analyze spatial data and build maps. Check dataset licenses separately."
+    },
+    "rstudio-open-source": {
+      "text": "Используйте открытую версию RStudio Desktop для статистики и анализа данных на R. Отличайте её от платных продуктов.",
+      "source": "https://docs.posit.co/ide/user/download.html",
+      "source_text": "Use the open-source RStudio Desktop edition for statistics and data analysis in R. Distinguish it from paid products."
+    },
+    "adobe-express-free": {
+      "text": "Создавайте дизайн и иллюстрации для презентаций в Adobe Express Free. Отдельно уточняйте премиум-шаблоны, лимиты ИИ и платные условия.",
+      "source": "https://helpx.adobe.com/in/express/web/adobe-express-subscription/free.html",
+      "source_text": "Create presentation visuals and designs with Adobe Express Free. Check premium templates, AI quotas and paid membership terms separately."
+    },
+    "harvard-cs50x": {
+      "text": "Используйте бесплатные открытые материалы вводного курса Harvard CS50x. Уточняйте требования прохождения и сертификата на сайте курса.",
+      "source": "https://cs50.harvard.edu/x/",
+      "source_text": "Use Harvard CS50x's free introductory computer science materials. Confirm completion and certificate requirements on the course website."
+    },
+    "freecodecamp-learning": {
+      "text": "Изучайте программирование и науку о данных бесплатно на freeCodeCamp. Проверьте проекты и задания для выбранного сертификата.",
+      "source": "https://www.freecodecamp.org/news/free-certificates",
+      "source_text": "Explore free programming and data science learning with freeCodeCamp. Check the projects and assessments required for your chosen certification."
+    },
+    "orcid-researcher-id": {
+      "text": "Создайте бесплатный идентификатор ORCID для различения научных работ. Проверьте настройки видимости профиля; идентификатор не является академической квалификацией.",
+      "source": "https://info.orcid.org/researchers/",
+      "source_text": "Create a free ORCID identifier to distinguish your research contributions. Review profile visibility settings; the identifier is not an academic qualification."
+    },
+    "openstax-textbooks": {
+      "text": "Изучайте бесплатные онлайн-учебники OpenStax для вузов. Проверьте соответствие программе и лицензию выбранной книги.",
+      "source": "https://openstax.org/higher-education",
+      "source_text": "Explore OpenStax's free online college textbooks. Check alignment with your syllabus and the chosen book's license."
     }
   },
   "notices": {

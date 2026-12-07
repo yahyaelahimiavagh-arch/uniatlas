@@ -17,7 +17,7 @@ checkRu(($draft['review_status']??null)==='approved','Feed review gate');
 foreach(['facts'=>'student-facts.json','opportunities'=>'student-opportunities.json','notices'=>'official-notices.json','calendar'=>'student-calendar.json'] as $kind=>$file){
     $rows=json_decode(file_get_contents($root.'/data/'.$file),true,512,JSON_THROW_ON_ERROR);
     if($kind==='facts')checkRu(count($rows)===90,'90 fact records');
-    if($kind==='opportunities')checkRu(count($rows)===28,'28 opportunity records');
+    if($kind==='opportunities')checkRu(count($rows)===45,'45 opportunity records');
     if($kind==='notices')$rows=$rows['items'];
     checkRu(count($rows)===count($draft[$kind]),'Coverage mismatch '.$kind);
     foreach($rows as $x){
@@ -29,4 +29,4 @@ foreach(['facts'=>'student-facts.json','opportunities'=>'student-opportunities.j
 }
 $ui=json_decode(file_get_contents($root.'/content-review/ru-core-ui.json'),true,512,JSON_THROW_ON_ERROR);
 checkRu(count($ui['dictionaries'])===10,'Core UI coverage');
-echo "Russian staging coverage: 60 guides, 123 discovery records, 10 UI dictionaries; translation review and source-validity gates retained.\n";
+echo "Russian staging coverage: 60 guides, 140 discovery records, 10 UI dictionaries; translation review and source-validity gates retained.\n";

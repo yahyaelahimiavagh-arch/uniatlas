@@ -12,3 +12,25 @@
 - inkscape-vector-design: https://inkscape.org/about/
 - zotero-research: https://www.zotero.org/
 - libreoffice-productivity: https://www.libreoffice.org/
+
+## Batch 5 — 17 more opportunities (45 total)
+
+Official provider and university pages reviewed on 2026-12-07. These are discovery resources, not verified open applications; no scholarship or premium entitlement is guaranteed. New editorial cutoff 2027-01-05. Translations reviewed by AI, not independently. Direct sources:
+
+- azure-students-credit: https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p
+- canva-campus-access: https://www.canva.com/education/students/
+- notion-education-plan: https://www.notion.com/help/notion-for-education
+- erasmus-study-mobility: https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad
+- erasmus-traineeship-mobility: https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/traineeships-abroad-for-students
+- erasmus-mundus-masters: https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters
+- daad-scholarship-directory: https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/
+- metu-open-courseware: https://ocw.metu.edu.tr/
+- ankara-open-courseware: https://acikders.ankara.edu.tr/
+- blender-open-source: https://www.blender.org/about/
+- qgis-spatial-analysis: https://www2.qgis.org/en/site/about/
+- rstudio-open-source: https://docs.posit.co/ide/user/download.html
+- adobe-express-free: https://helpx.adobe.com/in/express/web/adobe-express-subscription/free.html
+- harvard-cs50x: https://cs50.harvard.edu/x/
+- freecodecamp-learning: https://www.freecodecamp.org/news/free-certificates
+- orcid-researcher-id: https://info.orcid.org/researchers/
+- openstax-textbooks: https://openstax.org/higher-education

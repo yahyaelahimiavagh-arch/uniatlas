@@ -656,5 +656,328 @@
     "ru_review": "approved",
     "ru_review_method": "ai-second-pass-against-tr-en",
     "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "azure-students-credit",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Microsoft Azure for Students",
+    "url": "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Uygun tam zamanlı öğrenciler, kredi kartı olmadan Azure öğrenci kredisine başvurabilir. Güncel kredi, süre ve kullanım sınırlarını kontrol et; ücretli plana geçmeden önce maliyetleri incele.",
+      "en": "Eligible full-time students can apply for Azure student credit without a credit card. Check current credit, duration and usage limits; review costs before moving to a paid plan.",
+      "fa": "دانشجویان تمام‌وقت واجد شرایط می‌توانند بدون کارت بانکی برای اعتبار Azure درخواست دهند. مبلغ، مدت و محدودیت مصرف را بررسی کن و پیش از تغییر به طرح پولی هزینه‌ها را بسنج.",
+      "ar": "يمكن للطلاب المتفرغين المؤهلين طلب رصيد Azure دون بطاقة ائتمان. تحقق من قيمة الرصيد ومدته وحدود الاستخدام قبل الانتقال إلى خطة مدفوعة.",
+      "ru": "Студенты очной формы, соответствующие условиям, могут получить кредит Azure без банковской карты. Проверьте сумму, срок и лимиты; перед переходом на платный тариф оцените расходы."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "canva-campus-access",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Canva",
+    "url": "https://www.canva.com/education/students/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Üniversite öğrencileri Canva Free kullanabilir; premium özellikler için üniversitenin Canva Campus erişimi olup olmadığını sor. K-12 Canva Education otomatik olarak üniversite öğrencilerine verilmez.",
+      "en": "University students can use Canva Free; ask whether your institution provides Canva Campus premium access. K–12 Canva Education is not automatically available to university students.",
+      "fa": "دانشجویان می‌توانند از Canva Free استفاده کنند؛ برای امکانات ویژه، دسترسی Canva Campus را از دانشگاه بپرس. طرح رایگان مدارس Canva Education خودکار شامل دانشجویان دانشگاه نمی‌شود.",
+      "ar": "يمكن لطلاب الجامعات استخدام Canva Free؛ اسأل جامعتك عن إتاحة مزايا Canva Campus. برنامج Canva Education للمدارس لا يشمل طلاب الجامعات تلقائياً.",
+      "ru": "Студенты вузов могут пользоваться Canva Free; уточните наличие доступа к Canva Campus в университете. Школьная программа Canva Education не предоставляется студентам вузов автоматически."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "notion-education-plan",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Notion Education",
+    "url": "https://www.notion.com/help/notion-for-education",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Uygun üniversite öğrencileri tek üyeli çalışma alanı için ücretsiz eğitim planına başvurabilir. Kurumsal e-posta ve güncel doğrulama şartlarını kontrol et; AI dahil olduğunu varsayma.",
+      "en": "Eligible university students can request a free education plan for a one-member workspace. Check institutional email and verification requirements; do not assume AI is included.",
+      "fa": "دانشجویان واجد شرایط می‌توانند طرح آموزشی رایگان Notion برای فضای کاری تک‌عضوی بگیرند. شرایط ایمیل دانشگاهی و احراز هویت را بررسی کن؛ دسترسی رایگان به AI را فرض نکن.",
+      "ar": "يمكن للطلاب المؤهلين طلب خطة تعليمية مجانية لمساحة عمل بعضو واحد. تحقق من شروط البريد الجامعي والتحقق؛ لا تفترض شمول الذكاء الاصطناعي.",
+      "ru": "Студенты вузов, соответствующие условиям, могут получить бесплатный образовательный тариф для пространства с одним участником. Уточните требования к почте и подтверждению статуса; не считайте ИИ включённым."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "erasmus-study-mobility",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "European Commission · Erasmus+",
+    "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Erasmus+ öğrenim hareketliliği için üniversitenin Erasmus ofisine danış. Kurumun katılımı, seçim şartları, hibe ve yerel başvuru tarihleri ayrı doğrulanmalıdır.",
+      "en": "Ask your university's Erasmus office about study mobility. Institutional participation, selection criteria, grants and local deadlines must be checked separately.",
+      "fa": "برای تبادل دانشجویی Erasmus+ به دفتر Erasmus دانشگاه مراجعه کن. مشارکت دانشگاه، معیارهای انتخاب، کمک‌هزینه و مهلت‌های داخلی را جداگانه بررسی کن.",
+      "ar": "راجع مكتب Erasmus في جامعتك بشأن التنقل الدراسي. تحقق من مشاركة المؤسسة ومعايير الاختيار والمنح والمواعيد المحلية بشكل مستقل.",
+      "ru": "Узнайте в отделе Erasmus своего университета об учебной мобильности. Отдельно проверьте участие вуза, критерии отбора, финансирование и местные сроки."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "erasmus-traineeship-mobility",
+    "category": "career",
+    "audience": "all",
+    "source": "European Commission · Erasmus+",
+    "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/traineeships-abroad-for-students",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Erasmus+ yurt dışı staj seçeneklerini üniversitenin uluslararası ofisiyle incele. Ev sahibi kurum, hibe, seçim, vize ve çalışma koşullarını ayrıca doğrula.",
+      "en": "Explore Erasmus+ traineeships abroad with your university's international office. Confirm host requirements, funding, selection, visa and work rules separately.",
+      "fa": "فرصت‌های کارآموزی خارجی Erasmus+ را با دفتر بین‌الملل دانشگاه بررسی کن. شرایط میزبان، کمک‌هزینه، انتخاب، ویزا و مقررات کار را جداگانه تأیید کن.",
+      "ar": "استكشف التدريب بالخارج ضمن Erasmus+ مع المكتب الدولي في جامعتك. تحقق من شروط الجهة المضيفة والتمويل والاختيار والتأشيرة والعمل.",
+      "ru": "Изучите зарубежные стажировки Erasmus+ с международным отделом вуза. Отдельно уточните требования принимающей стороны, финансирование, отбор, визовые и трудовые условия."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "erasmus-mundus-masters",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "European Commission · Erasmus Mundus",
+    "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Erasmus Mundus ortak yüksek lisans programlarını araştır. Her programın kabul şartları, burs seçenekleri ve başvuru takvimini kendi sitesinden doğrula; burs garanti değildir.",
+      "en": "Explore Erasmus Mundus joint master's programmes. Check admission, scholarship options and application dates on each programme's website; funding is not guaranteed.",
+      "fa": "دوره‌های مشترک کارشناسی ارشد Erasmus Mundus را بررسی کن. شرایط پذیرش، گزینه‌های بورسیه و تقویم هر برنامه را از سایت خودش تأیید کن؛ بورسیه تضمینی نیست.",
+      "ar": "استكشف برامج الماجستير المشتركة Erasmus Mundus. تحقق من شروط القبول والمنح والمواعيد في موقع كل برنامج؛ التمويل غير مضمون.",
+      "ru": "Изучите совместные магистерские программы Erasmus Mundus. Уточняйте поступление, стипендии и сроки на сайте каждой программы; финансирование не гарантировано."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "daad-scholarship-directory",
+    "category": "scholarships",
+    "audience": "all",
+    "source": "DAAD",
+    "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "DAAD burs veri tabanında ülke, eğitim düzeyi ve alana göre fırsat ara. Her ilanın vatandaşlık, ikamet, son tarih ve finansman şartlarını sağlayıcıdan doğrula.",
+      "en": "Search the DAAD scholarship database by country, academic level and field. Confirm citizenship, residence, deadline and funding conditions with the provider.",
+      "fa": "در پایگاه بورسیه DAAD بر اساس کشور، مقطع و رشته جستجو کن. شرایط تابعیت، اقامت، مهلت و حمایت مالی هر مورد را از ارائه‌دهنده بررسی کن.",
+      "ar": "ابحث في قاعدة منح DAAD حسب البلد والمستوى والتخصص. تحقق من شروط الجنسية والإقامة والمواعيد والتمويل لدى الجهة المقدمة.",
+      "ru": "Ищите стипендии в базе DAAD по стране, уровню образования и специальности. Уточняйте гражданство, проживание, сроки и финансирование у организатора."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "metu-open-courseware",
+    "category": "courses",
+    "audience": "all",
+    "source": "ODTÜ · METU OpenCourseWare",
+    "url": "https://ocw.metu.edu.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "ODTÜ Açık Ders Malzemeleri üzerinden yayımlanan ders kaynaklarını incele. İçeriğin kullanım şartlarını kontrol et; erişim üniversite kaydı anlamına gelmez.",
+      "en": "Explore course materials published through METU OpenCourseWare. Check usage terms; access is not university enrollment.",
+      "fa": "منابع درسی منتشرشده در سامانه آموزش آزاد دانشگاه ODTÜ را بررسی کن. شرایط استفاده را بخوان؛ دسترسی به معنی ثبت‌نام دانشگاه نیست.",
+      "ar": "استكشف المواد الدراسية المنشورة عبر منصة METU OpenCourseWare. تحقق من شروط الاستخدام؛ الوصول لا يعني التسجيل الجامعي.",
+      "ru": "Изучайте учебные материалы METU OpenCourseWare. Проверьте условия использования; доступ не означает зачисление в университет."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "ankara-open-courseware",
+    "category": "courses",
+    "audience": "all",
+    "source": "Ankara Üniversitesi · ANKADEM",
+    "url": "https://acikders.ankara.edu.tr/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "ANKADEM açık ve ücretsiz ders materyalleri sunar. Ders kredisi veya diploma sağlamaz; ticari kullanım kısıtını ve lisansı kontrol et.",
+      "en": "ANKADEM offers free open learning materials, not course credit or a degree. Check the license and non-commercial-use restriction.",
+      "fa": "ANKADEM منابع آموزشی آزاد و رایگان ارائه می‌دهد، نه واحد درسی یا مدرک. مجوز و محدودیت استفاده تجاری را بررسی کن.",
+      "ar": "تقدم ANKADEM مواد تعليمية مفتوحة ومجانية دون وحدات دراسية أو شهادة جامعية. تحقق من الترخيص وقيود الاستخدام التجاري.",
+      "ru": "ANKADEM предлагает открытые бесплатные учебные материалы, но не зачётные единицы или диплом. Проверьте лицензию и запрет коммерческого использования."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "blender-open-source",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Blender",
+    "url": "https://www.blender.org/about/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Ücretsiz ve açık kaynak Blender ile 3B modelleme, animasyon ve görselleştirme projeleri hazırla. Kendi donanım gereksinimlerini kontrol et.",
+      "en": "Use free, open-source Blender for 3D modeling, animation and visualization projects. Check hardware requirements.",
+      "fa": "با Blender رایگان و متن‌باز پروژه‌های مدل‌سازی سه‌بعدی، انیمیشن و تصویرسازی بساز. نیازهای سخت‌افزاری را بررسی کن.",
+      "ar": "استخدم Blender المجاني مفتوح المصدر للنمذجة ثلاثية الأبعاد والتحريك والتصور. تحقق من متطلبات الجهاز.",
+      "ru": "Используйте бесплатный Blender с открытым кодом для 3D-моделирования, анимации и визуализации. Проверьте требования к компьютеру."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "qgis-spatial-analysis",
+    "category": "benefits",
+    "audience": "all",
+    "source": "QGIS",
+    "url": "https://www2.qgis.org/en/site/about/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Açık kaynak QGIS ile coğrafi verileri analiz et ve harita projeleri oluştur. Veri setlerinin kullanım lisansını ayrıca kontrol et.",
+      "en": "Use open-source QGIS to analyze spatial data and build maps. Check dataset licenses separately.",
+      "fa": "با QGIS متن‌باز داده‌های مکانی را تحلیل و نقشه تهیه کن. مجوز استفاده از مجموعه‌داده‌ها را جداگانه بررسی کن.",
+      "ar": "استخدم QGIS مفتوح المصدر لتحليل البيانات الجغرافية وإنشاء الخرائط. تحقق من تراخيص مجموعات البيانات بشكل مستقل.",
+      "ru": "Используйте QGIS с открытым кодом для анализа пространственных данных и создания карт. Отдельно проверяйте лицензии наборов данных."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "rstudio-open-source",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Posit · RStudio",
+    "url": "https://docs.posit.co/ide/user/download.html",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "RStudio Desktop'ın açık kaynak sürümüyle R kullanarak istatistik ve veri analizi çalışmaları yap. Ücretli ürünlerden ayrı değerlendir.",
+      "en": "Use the open-source RStudio Desktop edition for statistics and data analysis in R. Distinguish it from paid products.",
+      "fa": "با نسخه متن‌باز RStudio Desktop و زبان R تحلیل آماری و داده انجام بده. آن را از محصولات پولی متمایز بدان.",
+      "ar": "استخدم النسخة مفتوحة المصدر من RStudio Desktop للإحصاء وتحليل البيانات بلغة R. ميّزها عن المنتجات المدفوعة.",
+      "ru": "Используйте открытую версию RStudio Desktop для статистики и анализа данных на R. Отличайте её от платных продуктов."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "adobe-express-free",
+    "category": "benefits",
+    "audience": "all",
+    "source": "Adobe Express",
+    "url": "https://helpx.adobe.com/in/express/web/adobe-express-subscription/free.html",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Adobe Express Free planıyla sunum görselleri ve tasarımlar hazırla. Premium şablonları, AI kotalarını ve ücretli üyelik koşullarını ayrı kontrol et.",
+      "en": "Create presentation visuals and designs with Adobe Express Free. Check premium templates, AI quotas and paid membership terms separately.",
+      "fa": "با طرح رایگان Adobe Express گرافیک ارائه و طرح آماده کن. قالب‌های ویژه، سهمیه AI و شرایط اشتراک پولی را جداگانه بررسی کن.",
+      "ar": "أنشئ تصاميم ورسومات للعروض باستخدام Adobe Express Free. تحقق بشكل مستقل من القوالب المميزة وحصص الذكاء الاصطناعي والاشتراكات المدفوعة.",
+      "ru": "Создавайте дизайн и иллюстрации для презентаций в Adobe Express Free. Отдельно уточняйте премиум-шаблоны, лимиты ИИ и платные условия."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "harvard-cs50x",
+    "category": "courses",
+    "audience": "all",
+    "source": "Harvard · CS50x",
+    "url": "https://cs50.harvard.edu/x/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Harvard CS50x bilgisayar bilimine giriş dersinin ücretsiz açık materyallerini kullan. Dersin tamamlama ve sertifika koşullarını kendi sayfasından doğrula.",
+      "en": "Use Harvard CS50x's free introductory computer science materials. Confirm completion and certificate requirements on the course website.",
+      "fa": "از منابع رایگان درس مقدماتی علوم کامپیوتر CS50x هاروارد استفاده کن. شرایط تکمیل دوره و گواهی را از سایت خودش بررسی کن.",
+      "ar": "استخدم المواد المفتوحة المجانية لدورة Harvard CS50x في علوم الحاسوب. تحقق من شروط الإكمال والشهادة في موقع الدورة.",
+      "ru": "Используйте бесплатные открытые материалы вводного курса Harvard CS50x. Уточняйте требования прохождения и сертификата на сайте курса."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "freecodecamp-learning",
+    "category": "courses",
+    "audience": "all",
+    "source": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/news/free-certificates",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "freeCodeCamp ile ücretsiz programlama ve veri bilimi eğitimlerini keşfet. Seçtiğin sertifika için gerekli proje ve değerlendirmeleri kontrol et.",
+      "en": "Explore free programming and data science learning with freeCodeCamp. Check the projects and assessments required for your chosen certification.",
+      "fa": "آموزش رایگان برنامه‌نویسی و علم داده freeCodeCamp را بررسی کن. پروژه‌ها و ارزیابی‌های لازم برای گواهی انتخابی را ببین.",
+      "ar": "استكشف تعليم البرمجة وعلم البيانات المجاني عبر freeCodeCamp. تحقق من المشاريع والتقييمات المطلوبة للشهادة المختارة.",
+      "ru": "Изучайте программирование и науку о данных бесплатно на freeCodeCamp. Проверьте проекты и задания для выбранного сертификата."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "orcid-researcher-id",
+    "category": "benefits",
+    "audience": "all",
+    "source": "ORCID",
+    "url": "https://info.orcid.org/researchers/",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "Araştırma çalışmalarını ayırt etmek için ücretsiz ORCID kimliği oluşturabilirsin. Profil görünürlük ayarlarını kontrol et; kimlik tek başına akademik unvan sağlamaz.",
+      "en": "Create a free ORCID identifier to distinguish your research contributions. Review profile visibility settings; the identifier is not an academic qualification.",
+      "fa": "برای شناسایی آثار پژوهشی‌ات شناسه رایگان ORCID بساز. تنظیمات نمایش پروفایل را بررسی کن؛ شناسه به‌تنهایی مدرک علمی نیست.",
+      "ar": "أنشئ معرف ORCID المجاني لتمييز مساهماتك البحثية. راجع إعدادات ظهور الملف؛ المعرف ليس مؤهلاً أكاديمياً.",
+      "ru": "Создайте бесплатный идентификатор ORCID для различения научных работ. Проверьте настройки видимости профиля; идентификатор не является академической квалификацией."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
+  },
+  {
+    "id": "openstax-textbooks",
+    "category": "courses",
+    "audience": "all",
+    "source": "OpenStax",
+    "url": "https://openstax.org/higher-education",
+    "checked": "2026-12-07",
+    "until": "2027-01-05",
+    "translations": {
+      "tr": "OpenStax'ın ücretsiz çevrim içi üniversite ders kitaplarını incele. Ders müfredatına uygunluğu ve seçtiğin kitabın lisansını kontrol et.",
+      "en": "Explore OpenStax's free online college textbooks. Check alignment with your syllabus and the chosen book's license.",
+      "fa": "کتاب‌های درسی دانشگاهی رایگان OpenStax را بررسی کن. تطابق با سرفصل درس و مجوز کتاب انتخابی را بررسی کن.",
+      "ar": "استكشف كتب OpenStax الجامعية المجانية على الإنترنت. تحقق من توافقها مع المنهج وترخيص الكتاب المختار.",
+      "ru": "Изучайте бесплатные онлайн-учебники OpenStax для вузов. Проверьте соответствие программе и лицензию выбранной книги."
+    },
+    "ru_review": "approved",
+    "ru_review_method": "ai-second-pass-against-tr-en",
+    "ru_review_date": "2026-12-07"
   }
 ]
