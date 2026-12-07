@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "89553dcf24125680ef448ec56bbff56d64e4c043567da4e169c239de572e5c49",
+        "public/index.html": "9253899999044acd386cda8dd23203b3408e08377fd07f88287d54c567b79e61",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "ce79bd8975b76aaed0f64c7fb888232967212f0c4100abccb09b9be11aa8d642",
+        "public/version.json": "431c8a416e0e351502fbd90b1dbf13c461a5f766232ab99e95bb6f7862efbc55",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -60,6 +60,8 @@
         "tools/university-logo-bootstrap.json": "9d4a36ad059b19892d739809a9b779b1c7c71f810e35cae2d4c43d6a8fb0d5cd",
         "tools/ua-stage-official-logos.php": "036974779018b31129d52ca63b96517f2b50fc77a39f14a8d901c04bea0e2924",
         "tools/university-logo-source-review.json": "dc6870cc2296315117d845b196592cf4f80e0048f016d0b0f9970f53bf7f1e84",
-        "tools/ua-account-preflight.php": "d10f12562a7645b4809f7a52394cebf9c91555d19510f2b6a6ca84f370704853"
+        "tools/ua-account-preflight.php": "d10f12562a7645b4809f7a52394cebf9c91555d19510f2b6a6ca84f370704853",
+        "src/student-accounts.php": "3b314352a7c36da343618a355e04d6e0ec4ceb327a3a0275b05d5ea9e71d9931",
+        "tools/ua-student-schema.php": "4dba4ae7f7d90667b0e43c67ebc41308658f9427e0035bd13655bba580907e8c"
     }
 }
