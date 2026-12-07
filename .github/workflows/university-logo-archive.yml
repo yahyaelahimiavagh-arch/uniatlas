@@ -23,6 +23,7 @@ jobs:
         with:
           name: university-logo-archive-report
           path: docs/university-logo-archive-report.json
+          retention-days: 3
           if-no-files-found: ignore
       - name: Validate candidate bytes in temporary checkout
         run: python tools/ua-logo-archive.py
