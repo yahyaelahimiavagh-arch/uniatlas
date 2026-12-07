@@ -98,3 +98,10 @@ for(const [id,kind,url,source,status] of [["adiguzel","obs","https://obs.adiguze
 // Batch 12: rechecked institutional evidence; no guessed destinations.
 assert.equal(d.records.reduce((n,x)=>n+x.links.length,0),443);
 for(const [id,kind,url,source,status] of [["ticaret","obs","https://obs.ticaret.edu.tr/","https://cozummerkezi.ticaret.edu.tr/index.php/home/sss?birim=28","researched"],["ticaret","library","https://kutuphane.ticaret.edu.tr/","https://kutuphane.ticaret.edu.tr/","researched"],["bahcesehir","obs","https://umis.bau.edu.tr/","https://int.bau.edu.tr/faq/?category=Registration","source_listed"],["sisli","forms","https://www.sisli.edu.tr/ogrenci-isleri-formlari/","https://www.sisli.edu.tr/ogrenci-isleri/","researched"],["issb","obs","https://mebis.issb.edu.tr/","https://issb.edu.tr/ogrenci/ders-secimi","source_listed"]]){const l=d.records.find(x=>x.id===id)?.links.find(x=>x.kind===kind);assert.equal(l?.url,url);assert.equal(l?.source,source);assert.equal(l?.status,status);assert.equal(l?.research_date,'2026-12-07');assert.equal(new URL(l.url).protocol,'https:');assert.equal(new URL(l.source).protocol,'https:');const root=({ticaret:'ticaret.edu.tr',bahcesehir:'bau.edu.tr',sisli:'sisli.edu.tr',issb:'issb.edu.tr'})[id];for(const u of [l.url,l.source]){const host=new URL(u).hostname;assert.ok(host===root||host.endsWith('.'+root),id+' institutional host');}}
+
+// Alpha.69: absent and unknown review states must never imply verification.
+const allowedStatus=new Set(['researched','source_listed','directory_listed','unreviewed']);
+for(const r of d.records)for(const l of r.links)assert.ok(allowedStatus.has(l.status),r.id+' '+l.kind);
+assert.equal(d.records.flatMap(x=>x.links).filter(x=>x.status==='unreviewed').length,25);
+assert.ok(js.includes('universityLinkStatus(l.status,language)'));
+assert.ok(js.includes('t.unreviewed'));

@@ -20,3 +20,7 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
     $rows=uaPublicGuides($locale,'','','all','2026-12-07');check(count($rows)===60,'60 launch guides '.$locale);
     foreach($rows as $x){check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'launch callback bounds');check(count($x['sources'])>0&&strlen($x['body'])<3200,'launch article complete');}
 }
+
+// Alpha.69: explicit work permit requirement in every localized summary.
+$permitWords=['tr'=>'çalışma izni','en'=>'work permit','fa'=>'اجازه کار','ar'=>'تصريح عمل','ru'=>'разрешения на работу'];
+foreach($permitWords as $locale=>$term){$rows=uaPublicGuides($locale,'','student-work-permit','all','2026-12-07');check(count($rows)===1&&strpos($rows[0]['summary'],$term)!==false,'work permit summary '.$locale);check(in_array('https://mevzuat.adalet.gov.tr/mevzuat/104422',array_column($rows[0]['sources'],'url'),true),'primary legal source '.$locale);}
