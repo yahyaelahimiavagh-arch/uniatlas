@@ -1,9 +1,9 @@
 'use strict';
 (() => {
 const copy={
-tr:['Dil','Sınırlı test','Öğrenci hesabınıza güvenli giriş.','Google ile girişe hazırlan','Giriş sırasında Google Kimlik Hizmetleri ve reCAPTCHA yüklenir. Google cihaz ve bağlantı verilerini işleyebilir. Yalnızca onaylı test hesapları giriş yapabilir.','Gizlilik','Ardından güvenlik kontrolünü tamamlayın.','Önce Google hesabınızı seçin.','Giriş yap','Yeniden başlat','Giriş yaptınız.','Çıkış yap','E-posta ile kayıt henüz etkin değil.','Misafir olarak devam et','Cihazdaki mevcut araç verileri hesabınıza aktarılmaz.','Kontrol ediliyor…','Hesap testi şu anda kullanılamıyor.','Çok fazla istek. Daha sonra yeniden deneyin.','Giriş tamamlanamadı. Yeni bir deneme başlatın.','Çıkış doğrulanamadı. Yeniden deneyin.','Giriş bilgileri hazır.','Oturum sona erdi. Yeni bir deneme başlatın.','İşlem tamamlanıyor…'],
-en:['Language','Restricted pilot','Secure access to your student account.','Prepare Google sign-in','Sign-in loads Google Identity Services and reCAPTCHA. Google may process device and connection data. Only approved test accounts may sign in.','Privacy','Then complete the security check.','First select your Google account.','Sign in','Start over','You are signed in.','Sign out','Email registration is not enabled yet.','Continue as a guest','Existing toolkit data on this device is not transferred to your account.','Checking…','Account testing is currently unavailable.','Too many requests. Try again later.','Sign-in could not be completed. Start a new attempt.','Sign-out could not be confirmed. Try again.','Sign-in details are ready.','The challenge expired. Start a new attempt.','Finishing…'],
-fa:['زبان','آزمایش محدود','ورود امن به حساب دانشجویی شما.','آماده‌سازی ورود با گوگل','برای ورود، سرویس هویت گوگل و reCAPTCHA بارگذاری می‌شوند. گوگل ممکن است داده‌های دستگاه و اتصال را پردازش کند. فقط حساب‌های آزمایشی تأییدشده مجاز به ورود هستند.','حریم خصوصی','سپس بررسی امنیتی را تکمیل کنید.','ابتدا حساب گوگل خود را انتخاب کنید.','ورود','شروع دوباره','شما وارد شده‌اید.','خروج از حساب','ثبت‌نام با ایمیل هنوز فعال نیست.','ادامه به‌عنوان مهمان','اطلاعات فعلی ابزارهای این دستگاه به حساب شما منتقل نمی‌شود.','در حال بررسی…','آزمایش حساب کاربری فعلاً در دسترس نیست.','تعداد درخواست‌ها زیاد است. بعداً دوباره امتحان کنید.','ورود کامل نشد. تلاش جدیدی آغاز کنید.','خروج تأیید نشد. دوباره امتحان کنید.','اطلاعات ورود آماده است.','مهلت چالش تمام شد. دوباره شروع کنید.','در حال تکمیل…'],
+tr:['Dil','Sınırlı test','Öğrenci hesabınıza güvenli giriş.','Google ile girişe hazırlan','Giriş sırasında Google Kimlik Hizmetleri ve reCAPTCHA yüklenir. Google cihaz ve bağlantı verilerini işleyebilir. Yalnızca onaylı test hesapları giriş yapabilir.','Gizlilik','Ardından güvenlik kontrolünü tamamlayın.','Önce Google hesabınızı seçin.','Giriş yap','Yeniden başlat','Giriş yaptınız.','Çıkış yap','E-posta ile kayıt henüz etkin değil.','Misafir olarak devam et','Cihazdaki araç verileri yalnızca açıkça seçtiğiniz eşitlemeyle hesabınıza aktarılır.','Kontrol ediliyor…','Hesap testi şu anda kullanılamıyor.','Çok fazla istek. Daha sonra yeniden deneyin.','Giriş tamamlanamadı. Yeni bir deneme başlatın.','Çıkış doğrulanamadı. Yeniden deneyin.','Giriş bilgileri hazır.','Oturum sona erdi. Yeni bir deneme başlatın.','İşlem tamamlanıyor…'],
+en:['Language','Restricted pilot','Secure access to your student account.','Prepare Google sign-in','Sign-in loads Google Identity Services and reCAPTCHA. Google may process device and connection data. Only approved test accounts may sign in.','Privacy','Then complete the security check.','First select your Google account.','Sign in','Start over','You are signed in.','Sign out','Email registration is not enabled yet.','Continue as a guest','Toolkit data on this device is transferred only when you explicitly choose to sync it.','Checking…','Account testing is currently unavailable.','Too many requests. Try again later.','Sign-in could not be completed. Start a new attempt.','Sign-out could not be confirmed. Try again.','Sign-in details are ready.','The challenge expired. Start a new attempt.','Finishing…'],
+fa:['زبان','آزمایش محدود','ورود امن به حساب دانشجویی شما.','آماده‌سازی ورود با گوگل','برای ورود، سرویس هویت گوگل و reCAPTCHA بارگذاری می‌شوند. گوگل ممکن است داده‌های دستگاه و اتصال را پردازش کند. فقط حساب‌های آزمایشی تأییدشده مجاز به ورود هستند.','حریم خصوصی','سپس بررسی امنیتی را تکمیل کنید.','ابتدا حساب گوگل خود را انتخاب کنید.','ورود','شروع دوباره','شما وارد شده‌اید.','خروج از حساب','ثبت‌نام با ایمیل هنوز فعال نیست.','ادامه به‌عنوان مهمان','داده‌های ابزارهای این دستگاه فقط با انتخاب صریح همگام‌سازی به حساب شما منتقل می‌شوند.','در حال بررسی…','آزمایش حساب کاربری فعلاً در دسترس نیست.','تعداد درخواست‌ها زیاد است. بعداً دوباره امتحان کنید.','ورود کامل نشد. تلاش جدیدی آغاز کنید.','خروج تأیید نشد. دوباره امتحان کنید.','اطلاعات ورود آماده است.','مهلت چالش تمام شد. دوباره شروع کنید.','در حال تکمیل…'],
 ar:['اللغة','اختبار محدود','دخول آمن إلى حسابك الطلابي.','التحضير للدخول عبر Google','يتم تحميل خدمات الهوية من Google وreCAPTCHA عند الدخول. قد تعالج Google بيانات الجهاز والاتصال. الدخول متاح للحسابات التجريبية المعتمدة فقط.','الخصوصية','ثم أكمل فحص الأمان.','اختر حساب Google الخاص بك أولاً.','تسجيل الدخول','ابدأ من جديد','تم تسجيل الدخول.','تسجيل الخروج','التسجيل بالبريد الإلكتروني غير متاح بعد.','المتابعة كضيف','لا تُنقل بيانات الأدوات الحالية على هذا الجهاز إلى حسابك.','جارٍ التحقق…','اختبار الحساب غير متاح حالياً.','طلبات كثيرة. حاول لاحقاً.','تعذر إكمال الدخول. ابدأ محاولة جديدة.','تعذر تأكيد الخروج. حاول مجدداً.','بيانات الدخول جاهزة.','انتهت صلاحية التحدي. ابدأ من جديد.','جارٍ الإكمال…'],
 ru:['Язык','Ограниченный тест','Безопасный вход в студенческий аккаунт.','Подготовить вход через Google','При входе загружаются Google Identity Services и reCAPTCHA. Google может обрабатывать данные устройства и подключения. Вход разрешён только одобренным тестовым аккаунтам.','Конфиденциальность','Затем пройдите проверку безопасности.','Сначала выберите аккаунт Google.','Войти','Начать заново','Вы вошли в аккаунт.','Выйти','Регистрация по электронной почте пока недоступна.','Продолжить как гость','Данные инструментов на этом устройстве не переносятся в аккаунт.','Проверка…','Тестирование аккаунта сейчас недоступно.','Слишком много запросов. Попробуйте позже.','Вход не завершён. Начните новую попытку.','Не удалось подтвердить выход. Повторите попытку.','Данные для входа готовы.','Срок проверки истёк. Начните заново.','Завершение…']
 };
@@ -445,7 +445,7 @@ function showName(account){
   $('display-name').value=name;overviewName=name;$('signed-in-label').textContent=overviewText[5];renderOverview();
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
-const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
+const panels=(guest,provider,account)=>{$('account-loading').hidden=true;$('account-divider').hidden=false;$('guest-link').hidden=false;$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
 function clearAccount(){resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
@@ -483,10 +483,22 @@ function load(src,ready){
 }
 $('status-retry').textContent={tr:'Tekrar kontrol et',en:'Check again',fa:'بررسی دوباره نشست',ar:'إعادة التحقق',ru:'Проверить снова'}[lang];
 $('status-retry').addEventListener('click',()=>location.reload());
+let statusEpoch=0,statusPending=false,resumeRequiresReload=true;
+function checking(){
+  panels(false,false,false);
+  $('account-loading').hidden=false;
+  $('account-divider').hidden=true;
+  $('manual-note').hidden=true;
+  $('guest-link').hidden=true;
+  $('local-note').hidden=true;
+  $('status-retry').hidden=true;
+  message(15);
+}
 async function status(){
-  $('status-retry').hidden=true;message(15);
+  const epoch=++statusEpoch;statusPending=true;checking();
   try{
     const r=await api({action:'status'});
+    if(epoch!==statusEpoch)return;
     if(r.account&&typeof r.account.email==='string'&&r.account.email.length>0){
       $('signed-in-label').hidden=false;
       $('account-email').textContent=r.account.email;
@@ -505,7 +517,8 @@ async function status(){
     else if(r.account===null){panels(true,false,false);}
     else throw new Error('bad response');
     message(null);
-  }catch(e){clearAccount();panels(false,false,false);$('session-actions').hidden=false;$('status-retry').hidden=e.status!==429;message(e.status===429?17:16);}
+  }catch(e){if(epoch!==statusEpoch)return;clearAccount();panels(false,false,false);$('session-actions').hidden=false;$('status-retry').hidden=false;message(e.status===429?17:16);}
+  finally{if(epoch===statusEpoch)statusPending=false;}
 }
 function renderCheckbox(key){
   $('captcha-box').hidden=false;$('captcha-label').hidden=false;
@@ -652,7 +665,17 @@ $('logout').addEventListener('click',async()=>{
   catch{message(19);$('logout').disabled=false;}
   finally{busy=false;}
 });
-window.addEventListener('pagehide',()=>{clear();clearAccount();});
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+window.addEventListener('pagehide',()=>{
+  // Keep the history entry free of private data. An idle signed-in dashboard
+  // can revalidate in-place; interrupted requests or login flows reload safely.
+  resumeRequiresReload=busy||statusPending||$('account-panel').hidden;
+  ++statusEpoch;statusPending=false;
+  clear();clearAccount();checking();
+});
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  if(resumeRequiresReload){location.reload();return;}
+  void status();
+});
 status();
 })();
