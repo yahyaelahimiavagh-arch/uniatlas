@@ -130,7 +130,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear'])$(id).disabled=on;
 }
 const sessionText={
 tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
@@ -226,6 +226,65 @@ $('delete-start').addEventListener('click',async()=>{
   }catch(e){if(attempt===deleteGeneration){resetDelete();$('delete-message').textContent=e.status===429?t[17]:deleteText[6];}}
   finally{academicBusy(false);}
 });
+const syncText={
+tr:['Araçları eşitle','İsteğe bağlı aktarım: kontrol listesi, bütçe, kayıtlı bağlantılar ve tarihler. Otomatik yükleme yok. İndirme bu tarayıcıdaki araç verilerinin yerine geçer; çıkışta yerel veriler kalır. En fazla 20 KB.','Hesaptaki kopyayı kontrol et','Bu tarayıcıdan yükle','Bu tarayıcıya indir','Sunucu kopyasını sil','Sunucuda kayıt yok.','Sunucudaki kopya:','Sunucu kopyası bu tarayıcının verileriyle değiştirilsin mi?','Yerel araç verileri sunucu kopyasıyla değiştirilsin mi?','Sunucu kopyası silinsin mi? Yerel veriler kalır.','İşlem tamamlandı.','Başka bir oturum kopyayı değiştirdi. Yeniden kontrol edin.','Aktarım yapılamadı veya veri sınırı aşıldı.','liste','bütçe kalemi','bağlantı','tarih','Bu tarayıcıda kayıtlı araç verisi yok.'],
+en:['Sync student tools','Optional transfer: checklist, budget, saved links and dates. Nothing uploads automatically. Restoring replaces local tools; local data remains after sign-out. Limit 20 KB.','Check cloud copy','Upload from this browser','Restore to this browser','Clear cloud copy','No cloud copy saved.','Cloud copy:','Replace the cloud copy with this browser’s data?','Replace this browser’s tool data with the cloud copy?','Clear the cloud copy? Local data remains.','Action completed.','Another session changed the copy. Check again.','Transfer unavailable or data limit exceeded.','checklist items','budget entries','links','dates','No saved tools in this browser.'],
+fa:['همگام‌سازی ابزارهای دانشجویی','انتقال اختیاری چک‌لیست، بودجه، پیوندهای ذخیره‌شده و تاریخ‌ها. بارگذاری خودکار نیست. بازیابی جایگزین داده‌های محلی می‌شود؛ داده محلی پس از خروج باقی می‌ماند. سقف ۲۰ کیلوبایت.','بررسی نسخه ابری','بارگذاری از این مرورگر','بازیابی در این مرورگر','حذف نسخه ابری','نسخه ابری ذخیره نشده است.','نسخه ابری:','نسخه ابری با داده‌های این مرورگر جایگزین شود؟','داده‌های ابزار این مرورگر با نسخه ابری جایگزین شوند؟','نسخه ابری حذف شود؟ داده‌های محلی باقی می‌مانند.','عملیات انجام شد.','نشست دیگری نسخه را تغییر داده است. دوباره بررسی کنید.','انتقال ممکن نشد یا حجم داده بیش از حد مجاز است.','مورد چک‌لیست','ردیف بودجه','پیوند','تاریخ','در این مرورگر داده ابزار ذخیره نشده است.'],
+ar:['مزامنة الأدوات','نقل اختياري للقائمة والميزانية والروابط والتواريخ. لا تحميل تلقائياً. الاستعادة تستبدل البيانات المحلية؛ وتبقى البيانات المحلية بعد الخروج. الحد 20 كيلوبايت.','فحص النسخة السحابية','رفع من هذا المتصفح','استعادة في هذا المتصفح','حذف النسخة السحابية','لا توجد نسخة سحابية.','النسخة السحابية:','استبدال النسخة السحابية ببيانات هذا المتصفح؟','استبدال بيانات أدوات هذا المتصفح بالنسخة السحابية؟','حذف النسخة السحابية؟ تبقى البيانات المحلية.','اكتملت العملية.','غيّرت جلسة أخرى النسخة. افحصها مجدداً.','النقل غير متاح أو تم تجاوز الحد.','عناصر القائمة','بنود الميزانية','روابط','تواريخ','لا توجد بيانات أدوات محفوظة في هذا المتصفح.'],
+ru:['Синхронизация инструментов','Необязательный перенос списка, бюджета, ссылок и дат. Автоматической загрузки нет. Восстановление заменяет локальные данные; они сохраняются после выхода. Лимит 20 КБ.','Проверить облачную копию','Загрузить из браузера','Восстановить в браузере','Удалить облачную копию','Облачной копии нет.','Облачная копия:','Заменить облачную копию данными этого браузера?','Заменить локальные данные облачной копией?','Удалить облачную копию? Локальные данные сохранятся.','Готово.','Другой сеанс изменил копию. Проверьте снова.','Перенос недоступен или превышен лимит.','пунктов списка','статей бюджета','ссылок','дат','В браузере нет сохранённых инструментов.']
+}[lang];
+['sync-title','sync-note','sync-load','sync-upload','sync-download','sync-clear'].forEach((id,i)=>{$(id).textContent=syncText[i];});
+let syncLoaded=false,syncRevision=null,syncSnapshot=null;
+function resetSync(){
+  syncLoaded=false;syncRevision=null;syncSnapshot=null;$('sync-controls').hidden=true;$('sync-summary').textContent='';$('sync-message').textContent='';
+}
+function syncValid(p){
+  if(!p||typeof p!=='object'||Object.keys(p).sort().join(',')!=='budget,check,dates,saved')return false;
+  const title=(v,n)=>typeof v==='string'&&v.trim()&&Array.from(v).length<=n&&!/[\x00-\x1f\x7f]/.test(v);
+  const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+  if(!Array.isArray(p.check)||p.check.length>9||new Set(p.check).size!==p.check.length||p.check.some(x=>!Number.isInteger(x)||x<0||x>8))return false;
+  if(!Array.isArray(p.budget)||p.budget.length!==7||p.budget.some(x=>!Number.isSafeInteger(x)||x<0||x>10000000000))return false;
+  if(!Array.isArray(p.saved)||p.saved.length>100||p.saved.some(x=>!x||Object.keys(x).length!==2||typeof x.path!=='string'||!/^(article\/[a-z0-9-]{1,100}|university\/[a-z0-9-]{1,60})$/.test(x.path)||!title(x.title,250))||new Set(p.saved.map(x=>x.path)).size!==p.saved.length)return false;
+  if(!Array.isArray(p.dates)||p.dates.length>100||p.dates.some(x=>!x||Object.keys(x).length!==3||typeof x.id!=='string'||!/^[a-z0-9-]{1,80}$/.test(x.id)||!title(x.title,100)||!date(x.date))||new Set(p.dates.map(x=>x.id)).size!==p.dates.length)return false;
+  return new TextEncoder().encode(JSON.stringify(p)).length<=20000;
+}
+function showSync(r){
+  if(!r||!Object.hasOwn(r,'revision')||!Object.hasOwn(r,'snapshot')||(r.revision!==null&&(typeof r.revision!=='string'||!/^[a-f0-9]{32}$/.test(r.revision)))||(r.snapshot!==null&&(!r.revision||!syncValid(r.snapshot))))throw new Error('invalid copy');
+  syncLoaded=true;syncRevision=r.revision;syncSnapshot=r.snapshot;
+  $('sync-controls').hidden=false;$('sync-download').hidden=syncSnapshot===null;$('sync-clear').hidden=syncSnapshot===null;
+  $('sync-summary').textContent=syncSnapshot===null?syncText[6]:syncText[7]+' '+[syncSnapshot.check.length,syncSnapshot.budget.filter(x=>x>0).length,syncSnapshot.saved.length,syncSnapshot.dates.length].map((n,i)=>n+' '+syncText[14+i]).join(' · ');
+}
+async function syncAction(mode){
+  if(busy||!profileCsrf||$('toolkit-sync').hidden||$('account-panel').hidden)return;
+  if(mode!=='load'&&!syncLoaded)return;
+  const current=profileCsrf;
+  try{
+    let snapshot=null;
+    if(mode==='upload'){
+      const raw=localStorage.getItem('ua-toolkit-v1');
+      if(raw===null){$('sync-message').textContent=syncText[18];return;}
+      snapshot=JSON.parse(raw);if(!syncValid(snapshot))throw new Error('invalid local copy');
+      if(!window.confirm(syncText[8]))return;
+    }
+    if(mode==='download'){
+      if(syncSnapshot===null||!window.confirm(syncText[9]))return;
+      const encoded=JSON.stringify(syncSnapshot);localStorage.setItem('ua-toolkit-v1',encoded);
+      if(localStorage.getItem('ua-toolkit-v1')!==encoded)throw new Error('not saved');
+      $('sync-message').textContent=syncText[11];return;
+    }
+    if(mode==='clear'&&(syncSnapshot===null||!window.confirm(syncText[10])))return;
+    academicBusy(true);$('sync-message').textContent=t[15];
+    const r=await api(mode==='load'?{action:'toolkit_get',csrf:current}:{action:'toolkit_save',csrf:current,revision:syncRevision,snapshot});
+    if(profileCsrf!==current)return;
+    showSync(r);$('sync-message').textContent=syncText[11];
+  }catch(e){
+    if(profileCsrf!==current)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else if(e.status===409){resetSync();$('sync-message').textContent=syncText[12];}
+    else $('sync-message').textContent=e.status===429?t[17]:syncText[13];
+  }finally{academicBusy(false);}
+}
+for(const [id,mode] of [['sync-load','load'],['sync-upload','upload'],['sync-download','download'],['sync-clear','clear']])$(id).addEventListener('click',()=>syncAction(mode));
 let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
@@ -235,7 +294,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -285,6 +344,7 @@ async function status(){
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
       $('session-center').hidden=!profileCsrf;
+      $('toolkit-sync').hidden=!profileCsrf;
       $('delete-center').hidden=!(profileCsrf&&r.delete_enabled===true);
       if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
       panels(false,false,true);
