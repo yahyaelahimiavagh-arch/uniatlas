@@ -295,7 +295,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             session_write_close();return [403,['error'=>'login_denied']];
         }
         $db=ua_student_db($root);
-        $session=ua_student_auth_admit($db,$identity,$current,$token);
+        $session=ua_student_auth_admit($db,$identity,$current,$token,fn()=>ua_student_pilot_load($root)===$current);
         if($session===null){session_write_close();return [403,['error'=>'login_denied']];}
         ua_student_adaptive_cancel($_SESSION);
         unset($_SESSION['ua_student_login_mode'],$_SESSION['ua_student_auth_policy']);
