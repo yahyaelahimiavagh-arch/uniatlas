@@ -89,6 +89,22 @@ try{
         ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],$envelope)[0]===403,'wrong session CSRF denied');
         ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],$envelope)[0]===403,'foreign session action denied');
     }
+    $trialFile=$root.'/student-disposable-trial.json';
+    $trial=['email'=>'disposable@gmail.com','expires_at'=>time()+3600,'force_stepup'=>false];
+    ap_assert(ua_student_trial_policy($trial,$settings['emails'],time())===$trial,'valid disposable trial');
+    foreach([['email'=>'pilot@gmail.com']+$trial,['expires_at'=>time()-1]+$trial,['expires_at'=>time()+172801]+$trial,['force_stepup'=>1]+$trial,['email'=>'someone@example.org']+$trial] as $bad)ap_assert(ua_student_trial_policy($bad,$settings['emails'],time())===null,'reject unsafe trial policy');
+    try{
+        file_put_contents($trialFile,json_encode($trial));chmod($trialFile,0600);
+        $attached=ua_student_pilot_load($root);
+        ap_assert($attached['emails']===['pilot@gmail.com','disposable@gmail.com']&&$attached['trial']===$trial,'trial appended without base change');
+        ap_assert(ua_student_delete_enabled($root,'disposable@gmail.com'),'disposable deletion permitted');
+        ap_assert(!ua_student_delete_enabled($root,'pilot@gmail.com'),'primary pilot not deletable');
+        ap_assert(!ua_student_delete_enabled($root,'other@gmail.com'),'unrelated account not deletable');
+        chmod($trialFile,0644);clearstatcache(true,$trialFile);
+        ap_assert(!isset(ua_student_pilot_load($root)['trial']),'unsafe trial file rejected');
+        chmod($trialFile,0600);file_put_contents($trialFile,json_encode(['expires_at'=>time()-1]+$trial));
+        ap_assert(!isset(ua_student_pilot_load($root)['trial'])&&!ua_student_delete_enabled($root,'disposable@gmail.com'),'expired trial denied');
+    }finally{if(is_file($trialFile))unlink($trialFile);}
     ap_assert(!ua_student_delete_enabled($root,'pilot@gmail.com'),'delete disabled by default');
     ap_assert(ua_student_delete_settings(['enabled'=>true])===null,'global delete gate rejected');
     ap_assert(ua_student_delete_settings(['enabled'=>true,'test_email'=>'pilot@gmail.com'])==='pilot@gmail.com','single test email required');

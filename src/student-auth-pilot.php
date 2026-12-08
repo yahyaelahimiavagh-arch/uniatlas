@@ -8,6 +8,7 @@ require_once __DIR__.'/student-risk-assessment.php';
 require_once __DIR__.'/student-adaptive-http.php';
 require_once __DIR__.'/student-public-readiness.php';
 require_once __DIR__.'/student-account-export.php';
+require_once __DIR__.'/student-disposable-trial.php';
 
 // Disabled by default. Separate, private allowlist configuration is required.
 // Never expose allowlisted addresses, the HMAC key or provider secrets.
@@ -22,6 +23,7 @@ function ua_student_pilot_load(string $root):?array{
         ua_student_guard_directory($root);
         $pilot=ua_student_pilot_settings(ua_student_private_json($root.'/student-auth-pilot.json'));
         if($pilot===null)return null;
+        $pilot=ua_student_trial_attach($pilot,ua_student_trial_load($root,$pilot['emails'],time()));
         $public=ua_student_public_load($root);
         return $public===null?$pilot:$pilot+['public'=>$public];
     }catch(Throwable $e){return null;}
@@ -34,6 +36,13 @@ function ua_student_delete_settings(array $settings):?string{
 }
 function ua_student_delete_enabled(string $root,?string $email=null):bool{
     if($email===null)return false;
+    try{
+        $base=ua_student_pilot_settings(ua_student_private_json($root.'/student-auth-pilot.json'));
+        if($base!==null){
+            $trial=ua_student_trial_load($root,$base['emails'],time());
+            if($trial!==null&&hash_equals($trial['email'],$email))return true;
+        }
+    }catch(Throwable $e){}
     try{$allowed=ua_student_delete_settings(ua_student_private_json($root.'/student-delete-settings.json'));return $allowed!==null&&hash_equals($allowed,$email);}catch(Throwable $e){return false;}
 }
 function ua_student_pilot_transport(array $server):bool{
