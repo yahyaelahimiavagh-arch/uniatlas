@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "d2bfeead9e8d97f6ef7502c24ecf7e78ab1a863f297de046f20777a860be4363",
+        "public/index.html": "68eb2d87eb5502b7f815fdf00c94aa3f4f96557bdcc69039bdd3ff1b6c96c424",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "aa044ba388df01c97b231c42dc7cec07e131396adbf707731c3fee6017d719f5",
+        "public/version.json": "67d8a26ff19b35ecd5167a008470e9082cfbf39037f2e3f1813834ea2c0fb728",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -89,7 +89,8 @@
         "public/gpa-calculator.html": "7c27ae2051bd7fe77dc834ce4bfe169b885de400a2bcdaf121b9d5778f1cfb52",
         "public/assets/gpa-calculator.css": "862d7404f621662c8127a6f03eba49dbf8a709f01f5d5e6f4acd6eca06dc7809",
         "src/student-public-readiness.php": "18d7a140616ccc6a7063edb311ae3f7457cb5147f87f6ae0898ef1fab9a3afdb",
-        "tools/ua-public-account-readiness.php": "84ae82ea01589f83ae504bbf63eefbd33538b01e972fa627cf58e2e33c904380",
-        "src/student-account-export.php": "b38af89febaaa92a4b58202357f7be411bf393554067c0cf95bfd784c155effa"
+        "tools/ua-public-account-readiness.php": "5b1d8661731f2f9f2ef995fa17fdcfcac11f095e116118b71dde106f722896c0",
+        "src/student-account-export.php": "b38af89febaaa92a4b58202357f7be411bf393554067c0cf95bfd784c155effa",
+        "src/student-rollout-preflight.php": "c896c18611f6b7ed40fa1318b12d1e08f8cd759a275c89bb7f026d27b0a81239"
     }
 }
