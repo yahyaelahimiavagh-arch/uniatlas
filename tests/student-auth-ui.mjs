@@ -70,6 +70,7 @@ await malformed.click('start');assert.equal(malformed.scripts.length,0);assert.e
 const signed=await fixture('fa',[[200,{account:{email:'fixture@gmail.com',display_name:'<b>Fixture</b>'}}],[200,{signed_out:true}]]);
 assert.equal(signed.nodes.get('account-panel').hidden,false);
 assert.equal(signed.nodes.get('account-name').textContent,'<b>Fixture</b>');
+assert.equal(signed.nodes.get('tool-grade').href,'grade-calculator.html?lang=fa&from=account');
 assert.equal(signed.nodes.get('tool-budget').href,'./?lang=fa&ua_account_entry=toolkit%2Fbudget#toolkit/budget');
 assert.equal(signed.nodes.get('manual-note').hidden,true);
 assert.equal(signed.nodes.get('session-actions').hidden,false);
