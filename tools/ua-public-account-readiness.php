@@ -25,7 +25,7 @@ function ua_student_public_readiness(string $root):array{
     }catch(Throwable $e){}
     $out['local_blockers']=ua_student_rollout_blockers($out);
     $out['local_preflight_pass']=$out['local_blockers']===[];
-    $out['initial_proposed_account_cap']=10;
+    $out['initial_proposed_account_cap']=null;
     $out['public_http_latch']=UA_STUDENT_PUBLIC_HTTP_READY;
     $public=ua_student_public_load($root);
     if($public!==null){$out['public_registration']=$public['enrollment_open']?'open':'closed';$out['configured_account_cap']=$public['max_accounts'];}

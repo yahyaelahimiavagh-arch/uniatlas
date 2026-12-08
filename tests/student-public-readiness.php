@@ -20,11 +20,18 @@ $pub=$p+['enrollment_open'=>true];
 pr_assert(ua_student_public_settings($pub)===$pub,'bounded public settings');
 pr_assert(ua_student_public_settings(['enrollment_open'=>false]+$pub)['enrollment_open']===false,'closed enrollment setting');
 pr_assert(ua_student_public_settings(['enrollment_open'=>'true']+$pub)===null,'reject string enrollment flag');
-pr_assert(UA_STUDENT_PUBLIC_HTTP_READY===false,'release latch closed');
+pr_assert(UA_STUDENT_PUBLIC_HTTP_READY===true,'release supports explicit private activation');
 $parent=sys_get_temp_dir().'/ua-public-latch-'.bin2hex(random_bytes(8));
 mkdir($parent,0700);
-try{file_put_contents($parent.'/student-public-settings.json',json_encode($pub));chmod($parent.'/student-public-settings.json',0600);
-pr_assert(ua_student_public_load($parent)===null,'private settings cannot open release latch');
+try{
+pr_assert(ua_student_public_load($parent)===null,'missing policy stays restricted');
+file_put_contents($parent.'/student-public-settings.json',json_encode($pub));chmod($parent.'/student-public-settings.json',0600);
+pr_assert(ua_student_public_load($parent)===$pub,'explicit valid private settings enable public mode');
+$unlimited=['enabled'=>true,'max_accounts'=>null,'enrollment_open'=>true];
+file_put_contents($parent.'/student-public-settings.json',json_encode($unlimited));
+pr_assert(ua_student_public_load($parent)===$unlimited,'explicit null means no fixed account cap');
+file_put_contents($parent.'/student-public-settings.json',json_encode(['enabled'=>true,'enrollment_open'=>true]));
+pr_assert(ua_student_public_load($parent)===null,'missing max_accounts fails closed');
 }finally{unlink($parent.'/student-public-settings.json');rmdir($parent);}
 $restricted=['emails'=>['pilot@gmail.com']];
 $public=$restricted+['public'=>$pub];
@@ -39,9 +46,10 @@ $ready=['pilot_config_valid'=>true,'provider_config_valid'=>true,'adaptive_confi
  'provider_budget'=>['remaining'=>20],'database'=>['account_count'=>1]];
 pr_assert(ua_student_rollout_blockers($ready)===[],'local preflight passes complete local conditions');
 pr_assert(in_array('local_assessment_headroom',ua_student_rollout_blockers(['provider_budget'=>['remaining'=>19]]+$ready),true),'reserve assessments');
-pr_assert(in_array('initial_account_headroom',ua_student_rollout_blockers(['database'=>['account_count'=>10]]+$ready),true),'initial ten total accounts');
+pr_assert(ua_student_rollout_blockers(['database'=>['account_count'=>10000]]+$ready)===[],'account total does not block launch');
+pr_assert(in_array('account_count_unavailable',ua_student_rollout_blockers(['database'=>null]+$ready),true),'missing database count blocks launch');
 pr_assert(in_array('database_constraints',ua_student_rollout_blockers(['constraints'=>null]+$ready),true),'missing constraint evidence');
-pr_assert(!$report['local_preflight_pass']&&$report['public_http_latch']===false,'failed local preflight cannot activate');
+pr_assert(!$report['local_preflight_pass']&&$report['public_http_latch']===true,'failed local preflight cannot activate');
 
 pr_assert(ua_student_public_mode($restricted)==='pilot','pilot mode');
 pr_assert(ua_student_public_mode($public)==='public_open','public mode');
