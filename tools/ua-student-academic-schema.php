@@ -10,6 +10,6 @@ try{
     $db=ua_student_db($root);
     $state=$args===['--check']?ua_student_academic_state($db):ua_student_academic_apply($db);
     echo "Academic profile schema: ".$state.PHP_EOL;
-    echo "Academic profile UI and API: not enabled\n";
+    echo "Academic actions require a valid schema and restricted pilot session\n";
     exit($state==='present'?0:2);
 }catch(Throwable $e){echo "Academic schema check/apply failed. Existing tables were not intentionally altered. Check for a partial new table.\n";exit(1);}
