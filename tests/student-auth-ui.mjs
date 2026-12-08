@@ -176,4 +176,18 @@ await sync.click('sync-download');assert.equal(sync.storage.get('ua-toolkit-v1')
 assert.equal(sync.requests.length,3,'restore only local');
 await sync.click('sync-clear');assert.equal(sync.nodes.get('sync-controls').hidden,true,'conflict requires refresh');
 assert.equal(sync.storage.get('ua-toolkit-v1'),JSON.stringify(snapshot),'conflict leaves local copy');
+const photo='https://lh3.googleusercontent.com/a-/fixture=s96-c';
+const avatar=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf,avatar_available:true,avatar_url:null}],[200,{nonce,client_id:'fixture'}],[200,{avatar_url:photo}],[200,{avatar_url:null}]]);
+assert.equal(avatar.nodes.get('avatar-center').hidden,false);
+assert.equal(avatar.nodes.get('account-photo').hidden,true);
+await avatar.click('avatar-start');
+await avatar.google('abc.def.ghi');await tick();
+assert.deepEqual(avatar.requests[2],{action:'avatar_confirm',csrf,credential:'abc.def.ghi'});
+assert.equal(avatar.nodes.get('account-photo').src,photo);
+avatar.nodes.get('account-photo').onload();
+assert.equal(avatar.nodes.get('account-photo').hidden,false);
+await avatar.click('avatar-clear');
+assert.equal(avatar.nodes.get('account-photo').hidden,true);
+assert.equal(avatar.nodes.get('account-avatar').hidden,false);
+assert.deepEqual(avatar.requests[3],{action:'avatar_clear',csrf});
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
