@@ -135,7 +135,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear','auto-sync-toggle','avatar-start','avatar-cancel','avatar-clear'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','export-download','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear','auto-sync-toggle','avatar-start','avatar-cancel','avatar-clear'])$(id).disabled=on;
 }
 const sessionText={
 tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
@@ -190,6 +190,31 @@ async function sessionAction(action){
 $('sessions-load').addEventListener('click',()=>sessionAction('sessions_list'));
 $('sessions-others').addEventListener('click',()=>sessionAction('sessions_revoke_others'));
 $('sessions-all').addEventListener('click',()=>sessionAction('sessions_revoke_all'));
+const exportText={"tr":["Hesap verilerim","Sunucuda saklanan hesabınızın, öğrenim bilgilerinizin, bulut araç kopyanızın, Google fotoğraf adresinizin ve ilk 100 oturum kaydının JSON kopyasını alın. Dosya kişisel bilgiler içerir. Yerel tarayıcı, Telegram, Google, günlükler ve yedekler dahil değildir.","JSON dosyasını indir","İndirme istendi. Dosyayı güvenli saklayın.","Veriler indirilemedi. Tekrar deneyin."],"en":["My account data","Download a JSON copy of your server account, academic profile, cloud toolkit, Google picture URL and up to 100 session records. The file contains personal information. Browser-local data, Telegram, Google, logs and backups are not included.","Download JSON","Download requested. Keep the file secure.","Could not download data. Try again."],"fa":["اطلاعات حساب من","نسخه JSON حساب روی سرور، اطلاعات تحصیلی، نسخه ابری ابزارها، آدرس عکس گوگل و حداکثر ۱۰۰ رکورد نشست را دریافت کنید. فایل حاوی اطلاعات شخصی است. داده‌های محلی مرورگر، تلگرام، گوگل، لاگ‌ها و پشتیبان‌ها در آن نیستند.","دریافت فایل JSON","درخواست دانلود انجام شد. فایل را در جای امن نگه دارید.","دریافت اطلاعات موفق نبود. دوباره تلاش کنید."],"ar":["بيانات حسابي","نزّل نسخة JSON من حسابك على الخادم وملفك الدراسي ونسخة الأدوات السحابية ورابط صورة Google وحتى 100 سجل جلسة. يحتوي الملف على معلومات شخصية. لا يشمل بيانات المتصفح المحلية أو Telegram أو Google أو السجلات أو النسخ الاحتياطية.","تنزيل JSON","طُلب التنزيل. احتفظ بالملف بأمان.","تعذر تنزيل البيانات. حاول مجدداً."],"ru":["Мои данные","Скачайте JSON-копию данных аккаунта на сервере, учебного профиля, облачных инструментов, URL фотографии Google и до 100 записей сеансов. Файл содержит личные данные. Локальные данные браузера, Telegram, Google, журналы и резервные копии не включены.","Скачать JSON","Загрузка запрошена. Храните файл в безопасном месте.","Не удалось скачать данные. Повторите попытку."]}[lang];
+['export-title','export-note','export-download'].forEach((id,i)=>{$(id).textContent=exportText[i];});
+$('export-download').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('account-panel').hidden||$('export-center').hidden)return;
+  const current=profileCsrf,email=profileEmail;
+  academicBusy(true);$('export-message').textContent=t[15];
+  try{
+    const r=await api({action:'account_export',csrf:current});
+    if(profileCsrf!==current||profileEmail!==email||$('account-panel').hidden)return;
+    const data=r.export;
+    if(!data||data.format!=='uniatlas-account-export-v1'||data.account?.email!==email)throw new Error('invalid export');
+    const raw=JSON.stringify(data,null,2);
+    if(new TextEncoder().encode(raw).length>100000)throw new Error('export too large');
+    const objectURL=URL.createObjectURL(new Blob([raw+'\n'],{type:'application/json;charset=utf-8'}));
+    try{
+      const link=document.createElement('a');link.href=objectURL;link.download='uniatlas-account-data.json';link.hidden=true;document.body.append(link);
+      try{link.click();}finally{link.remove();}
+    }finally{setTimeout(()=>URL.revokeObjectURL(objectURL),1000);}
+    $('export-message').textContent=exportText[3];
+  }catch(e){
+    if(profileCsrf!==current)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else $('export-message').textContent=e.status===429?t[17]:exportText[4];
+  }finally{academicBusy(false);}
+});
 const deleteText={
 tr:['Hesabı sil','Sunucudaki hesap, profil ve oturumlar kalıcı olarak silinir. Tarayıcıdaki yerel araçlar ve varsa yedekler otomatik silinmez. Daha sonra yeniden giriş yeni hesap oluşturabilir.','Google ile doğrulamaya başla','İptal','Silmek için aynı Google hesabını seçin.','Hesabınızın kalıcı olarak silinmesini onaylıyor musunuz?','Silme tamamlanamadı. Yeniden başlatın.'],
 en:['Delete account','Your server account, profile and sessions are permanently removed. Local browser tools and any backups are not automatically erased. Signing in later may create a new account.','Start Google verification','Cancel','Choose the same Google account to delete it.','Confirm permanent deletion of your account?','Deletion could not be completed. Start again.'],
@@ -451,7 +476,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('pilot-label').hidden=account;$('intro').hidden=account;$('account-loading').hidden=true;$('account-divider').hidden=false;$('guest-link').hidden=false;$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){$('export-center').hidden=true;$('export-message').textContent='';resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -516,6 +541,7 @@ async function status(){
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
       $('session-center').hidden=!profileCsrf;
+      $('export-center').hidden=!profileCsrf;
       $('toolkit-sync').hidden=!(profileCsrf&&r.toolkit_available===true);
       $('avatar-center').hidden=!(profileCsrf&&r.avatar_available===true);showAvatar(profileCsrf&&r.avatar_available===true?r.avatar_url:null);
       $('delete-center').hidden=!(profileCsrf&&r.delete_enabled===true);
