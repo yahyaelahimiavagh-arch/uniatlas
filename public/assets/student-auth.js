@@ -109,13 +109,24 @@ const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
 function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';riskProbeKey='';$('risk-probe-panel').hidden=true;$('risk-probe-message').textContent='';$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
-const clear=()=>{csrf='';credential='';captcha='';deadline=0;clearTimeout(expiryTimer);$('submit').disabled=true;};
+let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
+const adaptiveText={
+tr:['Güvenlik kontrolü yapılıyor…','Devam etmek için ek güvenlik kontrolünü tamamlayın.'],
+en:['Checking security…','Complete the additional security check to continue.'],
+fa:['در حال بررسی امنیتی…','برای ادامه، بررسی امنیتی تکمیلی را انجام دهید.'],
+ar:['جارٍ التحقق الأمني…','أكمل التحقق الأمني الإضافي للمتابعة.'],
+ru:['Проверка безопасности…','Для продолжения пройдите дополнительную проверку.']
+}[lang];
+const clear=()=>{generation++;csrf='';credential='';captcha='';stepProof='';scoreKey='';checkboxKey='';deadline=0;clearTimeout(expiryTimer);$('submit').disabled=true;};
 const fresh=()=>deadline>Date.now();
-const update=()=>{$('submit').disabled=busy||!csrf||!credential||!captcha||!fresh();};
+const update=()=>{
+  const ready=loginMode==='adaptive'?csrf&&credential&&scoreKey:loginMode==='stepup'?stepProof&&captcha:csrf&&credential&&captcha;
+  $('submit').disabled=busy||!ready||!fresh();
+};
 const maybeSubmit=()=>{update();if(!$('submit').disabled)void submitLogin();};
-function failure(i){clear();$('google-box').replaceChildren();if(widget!==null){try{window.grecaptcha.enterprise.reset(widget);}catch{}}$('captcha-box').hidden=true;message(i);}
+function failure(i){clear();$('google-box').replaceChildren();if(widget!==null){try{window.grecaptcha.enterprise.reset(widget);}catch{}}$('captcha-box').hidden=true;$('captcha-label').hidden=true;message(i);}
 async function api(body){
-  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
+  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),body.action==='adaptive_login'?35000:20000);
   try{
     const res=await fetch('/api/v1/student-auth.php',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
     if(!res.ok)throw Object.assign(new Error('request failed'),{status:res.status});
@@ -154,33 +165,81 @@ async function status(){
     message(null);
   }catch(e){clearAccount();panels(false,false,false);$('session-actions').hidden=false;$('status-retry').hidden=e.status!==429;message(e.status===429?17:16);}
 }
+function renderCheckbox(key){
+  $('captcha-box').hidden=false;$('captcha-label').hidden=false;
+  const current=generation;
+  widget=window.grecaptcha.enterprise.render($('captcha-box'),{sitekey:key,size:$('captcha-box').clientWidth<304?'compact':'normal',callback:value=>{
+    if(current!==generation||!fresh()||busy)return;
+    captcha=typeof value==='string'?value:'';maybeSubmit();
+  },'expired-callback':()=>{if(current===generation){captcha='';update();}},'error-callback':()=>{if(current===generation)failure(18);}});
+}
 $('start').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('start').disabled=true;message(15);
+  const current=generation;
   try{
     const c=await api({action:'challenge'});
+    if(current!==generation)return;
     if(!/^[a-f0-9]{64}$/.test(c.csrf)||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||typeof c.site_key!=='string')throw new Error('bad challenge');
-    csrf=c.csrf;deadline=Date.now()+270000;
+    if(c.login_mode!==undefined&&c.login_mode!=='adaptive')throw new Error('bad login mode');
+    loginMode=c.login_mode==='adaptive'?'adaptive':'checkbox';
+    if(loginMode==='adaptive'&&(typeof c.risk_site_key!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(c.risk_site_key)||c.risk_site_key===c.site_key))throw new Error('bad score key');
+    csrf=c.csrf;checkboxKey=c.site_key;scoreKey=loginMode==='adaptive'?c.risk_site_key:'';
+    deadline=Date.now()+270000;
     panels(false,true,false);
+    $('captcha-box').hidden=true;$('captcha-label').hidden=true;
     expiryTimer=setTimeout(()=>failure(21),270000);
     await Promise.all([
       load('https://accounts.google.com/gsi/client',done=>{if(window.google?.accounts?.id)done();}),
-      load('https://www.google.com/recaptcha/enterprise.js?render=explicit&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done))
+      load('https://www.google.com/recaptcha/enterprise.js?render='+(scoreKey?encodeURIComponent(scoreKey):'explicit')+'&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done))
     ]);
+    if(current!==generation)return;
     if(!fresh())throw new Error('expired');
-    widget=window.grecaptcha.enterprise.render($('captcha-box'),{sitekey:c.site_key,size:$('captcha-box').clientWidth<304?'compact':'normal',callback:value=>{if(!fresh()||busy)return;captcha=typeof value==='string'?value:'';maybeSubmit();},'expired-callback':()=>{captcha='';update();},'error-callback':()=>failure(18)});
-    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:r=>{if(!fresh()||busy)return;credential=typeof r.credential==='string'?r.credential:'';if(credential)message(20);maybeSubmit();}});
+    if(loginMode==='checkbox')renderCheckbox(checkboxKey);
+    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:r=>{
+      if(current!==generation||!fresh()||busy)return;
+      credential=typeof r.credential==='string'?r.credential:'';
+      if(credential)message(20);maybeSubmit();
+    }});
     window.google.accounts.id.renderButton($('google-box'),{theme:'outline',size:'large',text:'continue_with',locale:lang,width:Math.min(320,Math.max(200,$('google-box').clientWidth))});
     message(null);
-  }catch(e){panels(false,true,false);failure(e.status===429?17:16);}
+  }catch(e){if(current===generation){panels(false,true,false);failure(e.status===429?17:16);}}
   finally{busy=false;maybeSubmit();}
 });
 async function submitLogin(){
-  if(busy||!csrf||!credential||!captcha||!fresh())return;
-  busy=true;update();message(22);
-  const payload={action:'login',csrf,credential,captcha};clear();$('google-box').replaceChildren();$('captcha-box').hidden=true;
-  try{const r=await api(payload);if(r.signed_in!==true)throw new Error('not confirmed');location.reload();}
-  catch(e){failure(e.status===429?17:18);}
-  finally{payload.csrf='';payload.credential='';payload.captcha='';busy=false;}
+  update();if($('submit').disabled)return;
+  busy=true;update();
+  const mode=loginMode,key=scoreKey,stepKey=checkboxKey;
+  const payload=mode==='adaptive'?{action:'adaptive_login',csrf,credential,risk_token:''}:mode==='stepup'?{action:'adaptive_stepup',proof:stepProof,captcha}:{action:'login',csrf,credential,captcha};
+  clear();const current=generation;
+  $('google-box').replaceChildren();$('captcha-box').hidden=true;$('captcha-label').hidden=true;
+  let timer=0;
+  try{
+    if(mode==='adaptive'){
+      $('message').textContent=adaptiveText[0];
+      payload.risk_token=await Promise.race([window.grecaptcha.enterprise.execute(key,{action:'student_login'}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),15000);})]);
+      if(current!==generation)return;
+      if(typeof payload.risk_token!=='string'||!payload.risk_token)throw new Error('empty score token');
+    }else message(22);
+    const r=await api(payload);
+    if(current!==generation)return;
+    if(r.signed_in===true&&r.step_up_required!==true){location.reload();return;}
+    if(mode==='adaptive'&&r.step_up_required===true&&r.signed_in!==true&&typeof r.proof==='string'&&/^[a-f0-9]{64}$/.test(r.proof)){
+      loginMode='stepup';stepProof=r.proof;checkboxKey=stepKey;deadline=Date.now()+110000;
+      expiryTimer=setTimeout(()=>failure(21),110000);
+      $('google-label').hidden=true;$('captcha-label').textContent=adaptiveText[1];
+      $('message').textContent=adaptiveText[1];
+      // Render the official widget only when the server requires extra verification.
+      // Real-browser compatibility of mixed keys must be confirmed before activation.
+      renderCheckbox(stepKey);
+      return;
+    }
+    throw new Error('not confirmed');
+  }catch(e){if(current===generation)failure(e.status===429?17:18);}
+  finally{
+    clearTimeout(timer);
+    for(const k of Object.keys(payload))payload[k]='';
+    busy=false;update();
+  }
 }
 $('submit').addEventListener('click',submitLogin);
 $('restart').addEventListener('click',()=>location.reload());

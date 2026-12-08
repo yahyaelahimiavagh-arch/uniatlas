@@ -89,3 +89,56 @@ finally:
     p.terminate()
     try:p.wait(timeout=5)
     except subprocess.TimeoutExpired:p.kill();p.wait()
+
+
+# Private fixture tests PHP's actual files-session reopen/consume behavior.
+# It is not a deployed route and never invokes Google or touches an account DB.
+from http.cookies import SimpleCookie
+with tempfile.TemporaryDirectory(prefix='ua-adaptive-http-') as tmp:
+    private=Path(tmp)/'uniatlas_private'
+    (private/'student-auth-runtime').mkdir(parents=True,mode=0o700)
+    (private/'fixture-only').touch()
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0))
+        port=sock.getsockname()[1]
+    base=f'http://127.0.0.1:{port}'
+    fixture_env=dict(env,UA_ADAPTIVE_HTTP_FIXTURE='1',UA_ADAPTIVE_HTTP_ROOT=str(private))
+    process=subprocess.Popen(['php','-S',f'127.0.0.1:{port}',str(ROOT/'tests/student-adaptive-session-http.php')],cwd=ROOT,env=fixture_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    def fixture(path,cookie=''):
+        request=urllib.request.Request(base+path,headers={'Cookie':cookie} if cookie else {})
+        with urllib.request.urlopen(request,timeout=5) as response:
+            assert response.status==200
+            data=json.loads(response.read())
+            cookies=SimpleCookie()
+            for header in response.headers.get_all('Set-Cookie',[]):
+                cookies.load(header)
+            if 'UAStudentChallenge' in cookies:
+                value=cookies['UAStudentChallenge']
+                assert value['secure'] and value['httponly']
+                cookie='UAStudentChallenge='+value.value
+            return data['fixture_ok'],cookie
+    try:
+        for _ in range(40):
+            try:
+                ok,first=fixture('/begin')
+                break
+            except OSError:
+                time.sleep(.1)
+        else:raise RuntimeError('PHP fixture server did not start')
+        assert ok and first
+        assert fixture('/reopen',first)[0], 'same-session reopen must persist generation'
+        assert not fixture('/finish',first)[0], 'consumed generation cannot be replayed'
+        ok,first=fixture('/begin',first)
+        assert ok
+        ok,other=fixture('/begin')
+        assert ok and other!=first
+        assert fixture('/cancel',other)[0]
+        assert fixture('/finish',first)[0], 'other session cancellation is isolated'
+        ok,first=fixture('/begin',first)
+        assert ok and fixture('/cancel',first)[0]
+        assert not fixture('/reopen',first)[0], 'cancelled state remains invalid after reopen'
+        print('Adaptive PHP files-session reopen, isolation, cancellation and replay checks passed')
+    finally:
+        process.terminate()
+        try:process.wait(timeout=5)
+        except subprocess.TimeoutExpired:process.kill();process.wait()
