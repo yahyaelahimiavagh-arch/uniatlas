@@ -64,7 +64,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
     try{
         if($p['action']==='status'){
             if(ua_student_session_digest_or_null($token)===null)return [200,['account'=>null]];
-            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
             $account=ua_student_session_account(ua_student_db($root),$token);
             if($account!==null&&!in_array($account['email'],$pilot['emails'],true))$account=null;
             return [200,$account===null?['account'=>null]:['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token)]];
@@ -72,7 +72,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
         if($p['action']==='profile_name'){
             $expected=ua_student_profile_csrf($token);
             if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
-            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
             $account=ua_student_profile_name_update(ua_student_db($root),$token,$pilot['emails'],$p['display_name']);
             if($account===null)return [403,['error'=>'request_denied']];
             return [200,['account'=>$account]];
@@ -80,7 +80,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
         if(in_array($p['action'],['academic_get','academic_save'],true)){
             $expected=ua_student_profile_csrf($token);
             if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
-            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
             $db=ua_student_db($root);
             $account=ua_student_session_account($db,$token);
             if($account===null||!in_array($account['email'],$pilot['emails'],true))return [403,['error'=>'request_denied']];
