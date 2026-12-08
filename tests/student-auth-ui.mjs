@@ -20,7 +20,7 @@ async function fixture(lang,replies){
   };
   const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){},append(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
   const location={href:'https://uniatlas.elahimiavagh.com/student-account.html?lang='+lang,assign(url){navigations.push(url);},reload(){reloads++;}};
-  const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL,AbortController,Date,fetch:async(path,opts)=>{
+  const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL,AbortController,Date,TextEncoder,fetch:async(path,opts)=>{
     assert.equal(path,'/api/v1/student-auth.php');assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
     requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
     return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
@@ -165,4 +165,15 @@ await deletion.google('abc.def.ghi');await tick();
 assert.deepEqual(deletion.requests[2],{action:'delete_confirm',csrf,credential:'abc.def.ghi'});
 assert.equal(deletion.reloads,1);
 assert.equal(deletion.nodes.get('delete-center').hidden,true);
+const snapshot={check:[1],budget:[0,100,0,0,0,0,0],saved:[],dates:[]};
+const sync=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf}],[200,{revision:null,snapshot:null}],[200,{revision:'d'.repeat(32),snapshot}],[409,{}]]);
+assert.equal(sync.requests.length,1,'no automatic toolkit transfer');
+sync.storage.set('ua-toolkit-v1',JSON.stringify(snapshot));
+await sync.click('sync-load');assert.deepEqual(sync.requests[1],{action:'toolkit_get',csrf});
+await sync.click('sync-upload');assert.deepEqual(sync.requests[2],{action:'toolkit_save',csrf,revision:null,snapshot});
+sync.storage.set('ua-toolkit-v1','local changed');
+await sync.click('sync-download');assert.equal(sync.storage.get('ua-toolkit-v1'),JSON.stringify(snapshot));
+assert.equal(sync.requests.length,3,'restore only local');
+await sync.click('sync-clear');assert.equal(sync.nodes.get('sync-controls').hidden,true,'conflict requires refresh');
+assert.equal(sync.storage.get('ua-toolkit-v1'),JSON.stringify(snapshot),'conflict leaves local copy');
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
