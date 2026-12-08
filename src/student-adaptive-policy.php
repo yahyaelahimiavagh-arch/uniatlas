@@ -84,3 +84,15 @@ function ua_student_adaptive_finish(array &$session,string $generation,?float $s
     // Clear failures only after a fully verified login has actually succeeded.
     return $decision;
 }
+
+
+// Smart mode: verified Google identity is sufficient for normal login.
+// Session failures are supplementary; independent server peer/global rate guards always apply.
+// Ten recent failures require additional verification; fifteen deny until the failure window expires.
+function ua_student_smart_finish(array &$session,string $generation,bool $verified,bool $forced,int $now):string{
+    if(!ua_student_adaptive_consume($session,$generation,$now))return 'deny';
+    if(!$verified){ua_student_adaptive_record_failure($session,$now);return 'deny';}
+    $failures=ua_student_adaptive_failures($session,$now);
+    if($failures>=15)return 'deny';
+    return $forced||$failures>=10?'step_up':'eligible';
+}

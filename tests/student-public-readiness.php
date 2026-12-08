@@ -33,3 +33,12 @@ pr_assert(ua_student_account_scope(['email'=>'fixture@gmail.com'],$public)===['f
 pr_assert(ua_student_account_scope(null,$public)===[],'guest has no scope');
 pr_assert(ua_student_adaptive_identity_allowed($i,$restricted)===false&&ua_student_adaptive_identity_allowed($i,$public)===true,'identity scope follows mode');
 pr_assert(!ua_student_adaptive_identity_allowed(['email_authoritative'=>false]+$i,$public),'public identity still needs verified email');
+
+$ready=['pilot_config_valid'=>true,'provider_config_valid'=>true,'adaptive_config_valid'=>true,'runtime_valid'=>true,
+ 'constraints'=>['base_present'=>true,'academic_present'=>true,'extras_present'=>true,'cascade'=>array_fill(0,5,true),'unique'=>array_fill(0,4,true)],
+ 'provider_budget'=>['remaining'=>20],'database'=>['account_count'=>1]];
+pr_assert(ua_student_rollout_blockers($ready)===[],'local preflight passes complete local conditions');
+pr_assert(in_array('local_assessment_headroom',ua_student_rollout_blockers(['provider_budget'=>['remaining'=>19]]+$ready),true),'reserve assessments');
+pr_assert(in_array('initial_account_headroom',ua_student_rollout_blockers(['database'=>['account_count'=>10]]+$ready),true),'initial ten total accounts');
+pr_assert(in_array('database_constraints',ua_student_rollout_blockers(['constraints'=>null]+$ready),true),'missing constraint evidence');
+pr_assert(!$report['local_preflight_pass']&&$report['public_http_latch']===false,'failed local preflight cannot activate');

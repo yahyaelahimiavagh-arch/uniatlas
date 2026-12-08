@@ -489,7 +489,7 @@ ru:['Проверка безопасности…','Для продолжени�
 const clear=()=>{generation++;csrf='';credential='';captcha='';stepProof='';scoreKey='';checkboxKey='';deadline=0;clearTimeout(expiryTimer);$('submit').disabled=true;};
 const fresh=()=>deadline>Date.now();
 const update=()=>{
-  const ready=loginMode==='adaptive'?csrf&&credential&&scoreKey:loginMode==='stepup'?stepProof&&captcha:csrf&&credential&&captcha;
+  const ready=loginMode==='smart'?csrf&&credential:loginMode==='adaptive'?csrf&&credential&&scoreKey:loginMode==='stepup'?stepProof&&captcha:csrf&&credential&&captcha;
   $('submit').disabled=busy||!ready||!fresh();
 };
 const maybeSubmit=()=>{update();if(!$('submit').disabled)void submitLogin();};
@@ -569,8 +569,8 @@ $('start').addEventListener('click',async()=>{
     const c=await api({action:'challenge'});
     if(current!==generation)return;
     if(!/^[a-f0-9]{64}$/.test(c.csrf)||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||typeof c.site_key!=='string')throw new Error('bad challenge');
-    if(c.login_mode!==undefined&&c.login_mode!=='adaptive')throw new Error('bad login mode');
-    loginMode=c.login_mode==='adaptive'?'adaptive':'checkbox';
+    if(c.login_mode!==undefined&&!['adaptive','smart'].includes(c.login_mode))throw new Error('bad login mode');
+    loginMode=c.login_mode==='smart'?'smart':c.login_mode==='adaptive'?'adaptive':'checkbox';
     if(loginMode==='adaptive'&&(typeof c.risk_site_key!=='string'||!/^[A-Za-z0-9_-]{20,200}$/.test(c.risk_site_key)||c.risk_site_key===c.site_key))throw new Error('bad score key');
     csrf=c.csrf;checkboxKey=c.site_key;scoreKey=loginMode==='adaptive'?c.risk_site_key:'';
     deadline=Date.now()+270000;
@@ -579,7 +579,7 @@ $('start').addEventListener('click',async()=>{
     expiryTimer=setTimeout(()=>failure(21),270000);
     await Promise.all([
       load('https://accounts.google.com/gsi/client',done=>{if(window.google?.accounts?.id)done();}),
-      load('https://www.google.com/recaptcha/enterprise.js?render='+(scoreKey?encodeURIComponent(scoreKey):'explicit')+'&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done))
+      ...(loginMode==='smart'?[]:[load('https://www.google.com/recaptcha/enterprise.js?render='+(scoreKey?encodeURIComponent(scoreKey):'explicit')+'&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done))])
     ]);
     if(current!==generation)return;
     if(!fresh())throw new Error('expired');
@@ -598,7 +598,7 @@ async function submitLogin(){
   update();if($('submit').disabled)return;
   busy=true;update();
   const mode=loginMode,key=scoreKey,stepKey=checkboxKey;
-  const payload=mode==='adaptive'?{action:'adaptive_login',csrf,credential,risk_token:''}:mode==='stepup'?{action:'adaptive_stepup',proof:stepProof,captcha}:{action:'login',csrf,credential,captcha};
+  const payload=mode==='smart'?{action:'smart_login',csrf,credential}:mode==='adaptive'?{action:'adaptive_login',csrf,credential,risk_token:''}:mode==='stepup'?{action:'adaptive_stepup',proof:stepProof,captcha}:{action:'login',csrf,credential,captcha};
   clear();const current=generation;
   $('google-box').replaceChildren();$('captcha-box').hidden=true;$('captcha-label').hidden=true;
   let timer=0;
@@ -612,11 +612,13 @@ async function submitLogin(){
     const r=await api(payload);
     if(current!==generation)return;
     if(r.signed_in===true&&r.step_up_required!==true){location.reload();return;}
-    if(mode==='adaptive'&&r.step_up_required===true&&r.signed_in!==true&&typeof r.proof==='string'&&/^[a-f0-9]{64}$/.test(r.proof)){
+    if(['smart','adaptive'].includes(mode)&&r.step_up_required===true&&r.signed_in!==true&&typeof r.proof==='string'&&/^[a-f0-9]{64}$/.test(r.proof)){
       loginMode='stepup';stepProof=r.proof;checkboxKey=stepKey;deadline=Date.now()+110000;
       expiryTimer=setTimeout(()=>failure(21),110000);
       $('google-label').hidden=true;$('captcha-label').textContent=adaptiveText[1];
       $('message').textContent=adaptiveText[1];
+      if(mode==='smart')await load('https://www.google.com/recaptcha/enterprise.js?render=explicit&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done));
+      if(current!==generation||!fresh())return;
       // Render the official widget only when the server requires extra verification.
       // Real-browser compatibility of mixed keys must be confirmed before activation.
       renderCheckbox(stepKey);

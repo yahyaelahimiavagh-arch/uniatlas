@@ -106,3 +106,42 @@ function ua_student_guard_open_session(string $root):bool{
         return session_start();
     }catch(Throwable $e){return false;}
 }
+
+/** Independent fixed 15-minute per-peer attempt count. Counts credential submissions, not claimed identities.
+ * Returns 0..15 on success, null on invalid state/lock/storage. No raw IP is stored.
+ * Resetting a challenge cookie does not reset this counter. Existing minute/day guard still applies.
+ */
+function ua_student_smart_peer_attempt(string $root,array $server,string $key,int $now):?int{
+    if($now<0||strlen($key)<32||($peer=ua_student_guard_peer($server))===null)return null;
+    $lock=null;$tmp=null;
+    try{
+        $dir=ua_student_guard_directory($root);$path=$dir.'/smart-peer.json';$lockPath=$dir.'/smart-peer.lock';
+        if(is_link($path)||is_link($lockPath))return null;
+        $lock=@fopen($lockPath,'c+b');
+        if($lock===false||!chmod($lockPath,0600)||!flock($lock,LOCK_EX|LOCK_NB))return null;
+        clearstatcache(true,$path);if(is_link($path))return null;
+        $window=intdiv($now,900);$state=['window'=>$window,'peers'=>[]];
+        if(file_exists($path)){
+            $mode=@fileperms($path);
+            if(!is_file($path)||$mode===false||($mode&0077)!==0)return null;
+            $raw=file_get_contents($path,false,null,0,32769);
+            if(!is_string($raw)||strlen($raw)>32768)return null;
+            $state=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
+        }
+        $peerKey=hash_hmac('sha256','ua-student-smart-peer:'.$peer,$key);
+        $count=ua_student_smart_peer_decision($state,$peerKey,$window);
+        if($count===null)return null;
+        $data=json_encode($state,JSON_THROW_ON_ERROR);
+        $tmp=tempnam($dir,'smart-');
+        if($tmp===false||dirname($tmp)!==$dir||!chmod($tmp,0600)||file_put_contents($tmp,$data)!==strlen($data)||!rename($tmp,$path))return null;
+        $tmp=null;return $count;
+    }catch(Throwable $e){return null;}
+    finally{if(is_string($tmp))@unlink($tmp);if(is_resource($lock)){flock($lock,LOCK_UN);fclose($lock);}}
+}
+function ua_student_smart_peer_decision(array &$state,string $peerKey,int $window):?int{
+    if($window<0||!preg_match('/^[a-f0-9]{64}$/D',$peerKey)||count($state)!==2||!is_int($state['window']??null)||$state['window']<0||$state['window']>$window||!is_array($state['peers']??null)||count($state['peers'])>200)return null;
+    foreach($state['peers'] as $k=>$n)if(!is_string($k)||!preg_match('/^[a-f0-9]{64}$/D',$k)||!is_int($n)||$n<1||$n>15)return null;
+    if($state['window']!==$window)$state=['window'=>$window,'peers'=>[]];
+    if(!isset($state['peers'][$peerKey])&&count($state['peers'])>=200)return null;
+    return $state['peers'][$peerKey]=min(15,($state['peers'][$peerKey]??0)+1);
+}

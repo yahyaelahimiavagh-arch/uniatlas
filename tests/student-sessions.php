@@ -222,6 +222,13 @@ ss_assert(ua_student_session_account($db,$b['token'])===null,'unrelated prior ex
 
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->fetchColumn()===0,'academic profile cascades on account deletion');
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_account_extras')->fetchColumn()===0,'toolkit cascades on account deletion');
+require_once dirname(__DIR__).'/src/student-rollout-preflight.php';
+ss_assert(ua_student_rollout_constraints_pass(ua_student_rollout_constraints($db)),'actual cascade and unique constraints');
+$preview=ua_student_retention_preview($db);
+ss_assert($preview['writes']===false&&$preview['proposed_expired_record_days']===30,'retention preview read-only');
+$db->exec('ALTER TABLE ua_student_accounts DROP INDEX uq_ua_student_email');
+ss_assert(!ua_student_rollout_constraints_pass(ua_student_rollout_constraints($db)),'missing unique email constraint detected');
+$db->exec('ALTER TABLE ua_student_accounts ADD UNIQUE KEY uq_ua_student_email(email)');
 $db->exec('ALTER TABLE ua_student_academic_profiles ADD COLUMN unexpected INT NULL');
 ss_assert(ua_student_academic_state($db)==='mismatch','unexpected schema detected');
 $rejected=false;try{ua_student_academic_apply($db);}catch(RuntimeException $e){$rejected=true;}
