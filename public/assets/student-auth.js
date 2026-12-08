@@ -130,7 +130,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear','avatar-start','avatar-cancel','avatar-clear'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear','auto-sync-toggle','avatar-start','avatar-cancel','avatar-clear'])$(id).disabled=on;
 }
 const sessionText={
 tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
@@ -227,15 +227,102 @@ $('delete-start').addEventListener('click',async()=>{
   finally{academicBusy(false);}
 });
 const syncText={
-tr:['Araçları eşitle','İsteğe bağlı aktarım: kontrol listesi, bütçe, kayıtlı bağlantılar ve tarihler. Otomatik yükleme yok. İndirme bu tarayıcıdaki araç verilerinin yerine geçer; çıkışta yerel veriler kalır. En fazla 20 KB.','Hesaptaki kopyayı kontrol et','Bu tarayıcıdan yükle','Bu tarayıcıya indir','Sunucu kopyasını sil','Sunucuda kayıt yok.','Sunucudaki kopya:','Sunucu kopyası bu tarayıcının verileriyle değiştirilsin mi?','Yerel araç verileri sunucu kopyasıyla değiştirilsin mi?','Sunucu kopyası silinsin mi? Yerel veriler kalır.','İşlem tamamlandı.','Başka bir oturum kopyayı değiştirdi. Yeniden kontrol edin.','Aktarım yapılamadı veya veri sınırı aşıldı.','liste','bütçe kalemi','bağlantı','tarih','Bu tarayıcıda kayıtlı araç verisi yok.'],
-en:['Sync student tools','Optional transfer: checklist, budget, saved links and dates. Nothing uploads automatically. Restoring replaces local tools; local data remains after sign-out. Limit 20 KB.','Check cloud copy','Upload from this browser','Restore to this browser','Clear cloud copy','No cloud copy saved.','Cloud copy:','Replace the cloud copy with this browser’s data?','Replace this browser’s tool data with the cloud copy?','Clear the cloud copy? Local data remains.','Action completed.','Another session changed the copy. Check again.','Transfer unavailable or data limit exceeded.','checklist items','budget entries','links','dates','No saved tools in this browser.'],
-fa:['همگام‌سازی ابزارهای دانشجویی','انتقال اختیاری چک‌لیست، بودجه، پیوندهای ذخیره‌شده و تاریخ‌ها. بارگذاری خودکار نیست. بازیابی جایگزین داده‌های محلی می‌شود؛ داده محلی پس از خروج باقی می‌ماند. سقف ۲۰ کیلوبایت.','بررسی نسخه ابری','بارگذاری از این مرورگر','بازیابی در این مرورگر','حذف نسخه ابری','نسخه ابری ذخیره نشده است.','نسخه ابری:','نسخه ابری با داده‌های این مرورگر جایگزین شود؟','داده‌های ابزار این مرورگر با نسخه ابری جایگزین شوند؟','نسخه ابری حذف شود؟ داده‌های محلی باقی می‌مانند.','عملیات انجام شد.','نشست دیگری نسخه را تغییر داده است. دوباره بررسی کنید.','انتقال ممکن نشد یا حجم داده بیش از حد مجاز است.','مورد چک‌لیست','ردیف بودجه','پیوند','تاریخ','در این مرورگر داده ابزار ذخیره نشده است.'],
-ar:['مزامنة الأدوات','نقل اختياري للقائمة والميزانية والروابط والتواريخ. لا تحميل تلقائياً. الاستعادة تستبدل البيانات المحلية؛ وتبقى البيانات المحلية بعد الخروج. الحد 20 كيلوبايت.','فحص النسخة السحابية','رفع من هذا المتصفح','استعادة في هذا المتصفح','حذف النسخة السحابية','لا توجد نسخة سحابية.','النسخة السحابية:','استبدال النسخة السحابية ببيانات هذا المتصفح؟','استبدال بيانات أدوات هذا المتصفح بالنسخة السحابية؟','حذف النسخة السحابية؟ تبقى البيانات المحلية.','اكتملت العملية.','غيّرت جلسة أخرى النسخة. افحصها مجدداً.','النقل غير متاح أو تم تجاوز الحد.','عناصر القائمة','بنود الميزانية','روابط','تواريخ','لا توجد بيانات أدوات محفوظة في هذا المتصفح.'],
-ru:['Синхронизация инструментов','Необязательный перенос списка, бюджета, ссылок и дат. Автоматической загрузки нет. Восстановление заменяет локальные данные; они сохраняются после выхода. Лимит 20 КБ.','Проверить облачную копию','Загрузить из браузера','Восстановить в браузере','Удалить облачную копию','Облачной копии нет.','Облачная копия:','Заменить облачную копию данными этого браузера?','Заменить локальные данные облачной копией?','Удалить облачную копию? Локальные данные сохранятся.','Готово.','Другой сеанс изменил копию. Проверьте снова.','Перенос недоступен или превышен лимит.','пунктов списка','статей бюджета','ссылок','дат','В браузере нет сохранённых инструментов.']
+tr:['Araçları eşitle','İsteğe bağlı aktarım: kontrol listesi, bütçe, kayıtlı bağlantılar ve tarihler. Otomatik aktarım yalnızca açıkça başlatılırsa yapılır. İndirme bu tarayıcıdaki araç verilerinin yerine geçer; çıkışta yerel veriler kalır. En fazla 20 KB.','Hesaptaki kopyayı kontrol et','Bu tarayıcıdan yükle','Bu tarayıcıya indir','Sunucu kopyasını sil','Sunucuda kayıt yok.','Sunucudaki kopya:','Sunucu kopyası bu tarayıcının verileriyle değiştirilsin mi?','Yerel araç verileri sunucu kopyasıyla değiştirilsin mi?','Sunucu kopyası silinsin mi? Yerel veriler kalır.','İşlem tamamlandı.','Başka bir oturum kopyayı değiştirdi. Yeniden kontrol edin.','Aktarım yapılamadı veya veri sınırı aşıldı.','liste','bütçe kalemi','bağlantı','tarih','Bu tarayıcıda kayıtlı araç verisi yok.'],
+en:['Sync student tools','Optional transfer: checklist, budget, saved links and dates. Automatic transfer is off unless explicitly started. Restoring replaces local tools; local data remains after sign-out. Limit 20 KB.','Check cloud copy','Upload from this browser','Restore to this browser','Clear cloud copy','No cloud copy saved.','Cloud copy:','Replace the cloud copy with this browser’s data?','Replace this browser’s tool data with the cloud copy?','Clear the cloud copy? Local data remains.','Action completed.','Another session changed the copy. Check again.','Transfer unavailable or data limit exceeded.','checklist items','budget entries','links','dates','No saved tools in this browser.'],
+fa:['همگام‌سازی ابزارهای دانشجویی','انتقال اختیاری چک‌لیست، بودجه، پیوندهای ذخیره‌شده و تاریخ‌ها. انتقال خودکار فقط با فعال‌سازی صریح انجام می‌شود. بازیابی جایگزین داده‌های محلی می‌شود؛ داده محلی پس از خروج باقی می‌ماند. سقف ۲۰ کیلوبایت.','بررسی نسخه ابری','بارگذاری از این مرورگر','بازیابی در این مرورگر','حذف نسخه ابری','نسخه ابری ذخیره نشده است.','نسخه ابری:','نسخه ابری با داده‌های این مرورگر جایگزین شود؟','داده‌های ابزار این مرورگر با نسخه ابری جایگزین شوند؟','نسخه ابری حذف شود؟ داده‌های محلی باقی می‌مانند.','عملیات انجام شد.','نشست دیگری نسخه را تغییر داده است. دوباره بررسی کنید.','انتقال ممکن نشد یا حجم داده بیش از حد مجاز است.','مورد چک‌لیست','ردیف بودجه','پیوند','تاریخ','در این مرورگر داده ابزار ذخیره نشده است.'],
+ar:['مزامنة الأدوات','نقل اختياري للقائمة والميزانية والروابط والتواريخ. النقل التلقائي يتطلب بدءه صراحةً. الاستعادة تستبدل البيانات المحلية؛ وتبقى البيانات المحلية بعد الخروج. الحد 20 كيلوبايت.','فحص النسخة السحابية','رفع من هذا المتصفح','استعادة في هذا المتصفح','حذف النسخة السحابية','لا توجد نسخة سحابية.','النسخة السحابية:','استبدال النسخة السحابية ببيانات هذا المتصفح؟','استبدال بيانات أدوات هذا المتصفح بالنسخة السحابية؟','حذف النسخة السحابية؟ تبقى البيانات المحلية.','اكتملت العملية.','غيّرت جلسة أخرى النسخة. افحصها مجدداً.','النقل غير متاح أو تم تجاوز الحد.','عناصر القائمة','بنود الميزانية','روابط','تواريخ','لا توجد بيانات أدوات محفوظة في هذا المتصفح.'],
+ru:['Синхронизация инструментов','Необязательный перенос списка, бюджета, ссылок и дат. Автоперенос только после явного запуска. Восстановление заменяет локальные данные; они сохраняются после выхода. Лимит 20 КБ.','Проверить облачную копию','Загрузить из браузера','Восстановить в браузере','Удалить облачную копию','Облачной копии нет.','Облачная копия:','Заменить облачную копию данными этого браузера?','Заменить локальные данные облачной копией?','Удалить облачную копию? Локальные данные сохранятся.','Готово.','Другой сеанс изменил копию. Проверьте снова.','Перенос недоступен или превышен лимит.','пунктов списка','статей бюджета','ссылок','дат','В браузере нет сохранённых инструментов.']
 }[lang];
 ['sync-title','sync-note','sync-load','sync-upload','sync-download','sync-clear'].forEach((id,i)=>{$(id).textContent=syncText[i];});
-let syncLoaded=false,syncRevision=null,syncSnapshot=null;
+const autoText={
+tr:['Otomatik eşitleme','Yalnızca bu hesap sayfası açıkken, en fazla 15 dakika boyunca iki dakikada bir kontrol edilir. Başlamadan önce yerel ve sunucu kopyaları aynı olmalıdır. Ortak cihazda kullanmayın.','Otomatik eşitlemeyi başlat','Durdur','Etkin; değişiklikler sıradaki kontrolde eşitlenir.','Durduruldu.','Kopyalar farklı veya eksik. Önce elle eşitleyin.','Çakışma veya silinen kopya; durduruldu. Yerel veri korundu.','Eşitleme durduruldu; bağlantıyı ve verileri kontrol edin.','Bu sekmede 15 dakikalık otomatik eşitlemeye izin verilsin mi?'],
+en:['Automatic sync','Checks every two minutes for up to 15 minutes while this account tab is open. Local and cloud copies must match before starting. Do not use on shared devices.','Start automatic sync','Stop','Active; changes sync at the next check.','Stopped.','Copies differ or are missing. Sync manually first.','Conflict or removed cloud copy; stopped. Local data retained.','Sync stopped; check connection and data.','Allow automatic syncing in this tab for 15 minutes?'],
+fa:['همگام‌سازی خودکار','تا ۱۵ دقیقه، هر دو دقیقه و فقط هنگام باز بودن این تب حساب بررسی می‌شود. ابتدا نسخه محلی و ابری باید یکسان باشند. در دستگاه مشترک استفاده نکنید.','شروع همگام‌سازی خودکار','توقف','فعال؛ تغییرات در بررسی بعدی منتقل می‌شوند.','متوقف شد.','نسخه‌ها متفاوت‌اند یا موجود نیستند. ابتدا انتقال دستی انجام دهید.','تداخل یا حذف نسخه ابری؛ همگام‌سازی متوقف شد. داده محلی حفظ شد.','همگام‌سازی متوقف شد؛ اتصال و داده‌ها را بررسی کنید.','همگام‌سازی خودکار در این تب برای ۱۵ دقیقه فعال شود؟'],
+ar:['المزامنة التلقائية','فحص كل دقيقتين لمدة تصل إلى 15 دقيقة أثناء فتح تبويب الحساب. يجب تطابق النسختين قبل البدء. لا تستخدم على جهاز مشترك.','بدء المزامنة التلقائية','إيقاف','نشطة؛ تُنقل التغييرات عند الفحص التالي.','توقفت.','النسختان مختلفتان أو غير موجودتين. انقل يدوياً أولاً.','تعارض أو حذف النسخة السحابية؛ توقفت المزامنة وحُفظت البيانات المحلية.','توقفت المزامنة؛ تحقق من الاتصال والبيانات.','السماح بالمزامنة التلقائية في هذا التبويب لمدة 15 دقيقة؟'],
+ru:['Автосинхронизация','Проверка каждые две минуты до 15 минут, пока открыта эта вкладка аккаунта. Сначала копии должны совпадать. Не используйте на общем устройстве.','Запустить автосинхронизацию','Остановить','Активна; изменения передаются при следующей проверке.','Остановлена.','Копии различаются или отсутствуют. Сначала перенесите вручную.','Конфликт или удалена облачная копия; остановлено. Локальные данные сохранены.','Синхронизация остановлена; проверьте связь и данные.','Разрешить автосинхронизацию в этой вкладке на 15 минут?']
+}[lang];
+$('auto-sync-title').textContent=autoText[0];$('auto-sync-note').textContent=autoText[1];
+$('auto-sync-toggle').textContent=autoText[2];
+let syncLoaded=false,syncRevision=null,syncSnapshot=null,autoActive=false,autoGeneration=0,autoTimer=0,autoDeadline=0,autoBase=null;
+function stopAuto(note=5){
+  ++autoGeneration;autoActive=false;clearTimeout(autoTimer);autoTimer=0;autoDeadline=0;autoBase=null;
+  $('auto-sync-toggle').textContent=autoText[2];$('auto-sync-toggle').setAttribute?.('aria-pressed','false');$('auto-sync-status').textContent=autoText[note]||'';
+}
+function syncCanonical(p){
+  if(!syncValid(p))throw new Error('invalid snapshot');
+  return JSON.stringify({check:p.check,budget:p.budget,saved:p.saved.map(x=>({path:x.path,title:x.title})),dates:p.dates.map(x=>({id:x.id,title:x.title,date:x.date}))});
+}
+function localSyncCopy(){
+  const raw=localStorage.getItem('ua-toolkit-v1');
+  if(raw===null)throw new Error('local copy missing');
+  const snapshot=JSON.parse(raw);return {raw,snapshot,canonical:syncCanonical(snapshot)};
+}
+function scheduleAuto(){
+  clearTimeout(autoTimer);
+  if(!autoActive)return;
+  const remaining=autoDeadline-Date.now();
+  if(remaining<=0){stopAuto();return;}
+  autoTimer=setTimeout(autoTick,Math.min(120000,remaining));
+}
+async function autoTick(){
+  if(!autoActive)return;
+  if(Date.now()>=autoDeadline||!profileCsrf||$('account-panel').hidden){stopAuto();return;}
+  if(busy){scheduleAuto();return;}
+  const g=autoGeneration,csrfAtStart=profileCsrf,base=autoBase,revision=syncRevision;
+  const current=()=>autoActive&&g===autoGeneration&&profileCsrf===csrfAtStart&&Date.now()<autoDeadline;
+  academicBusy(true);
+  try{
+    const local=localSyncCopy();
+    const remote=await api({action:'toolkit_get',csrf:csrfAtStart});
+    if(!current())return;
+    if(!remote||remote.snapshot===null||typeof remote.revision!=='string'||!/^[a-f0-9]{32}$/.test(remote.revision)){stopAuto(7);return;}
+    const remoteCanonical=syncCanonical(remote.snapshot);
+    if(localStorage.getItem('ua-toolkit-v1')!==local.raw){stopAuto(7);return;}
+    const localChanged=local.canonical!==base,remoteChanged=remote.revision!==revision;
+    if((!remoteChanged&&remoteCanonical!==base)||(localChanged&&remoteChanged&&local.canonical!==remoteCanonical)){stopAuto(7);return;}
+    if(localChanged&&!remoteChanged){
+      const saved=await api({action:'toolkit_save',csrf:csrfAtStart,revision,snapshot:local.snapshot});
+      if(!current())return;
+      if(syncCanonical(saved.snapshot)!==local.canonical)throw new Error('not confirmed');
+      showSync(saved);autoBase=local.canonical;
+    }else if(remoteChanged&&!localChanged){
+      // Only replace an unchanged local copy, never propagate a cloud deletion.
+      if(localStorage.getItem('ua-toolkit-v1')!==local.raw){stopAuto(7);return;}
+      localStorage.setItem('ua-toolkit-v1',remoteCanonical);
+      if(localStorage.getItem('ua-toolkit-v1')!==remoteCanonical)throw new Error('not saved');
+      showSync(remote);autoBase=remoteCanonical;
+    }else{
+      showSync(remote);autoBase=remoteCanonical;
+    }
+    $('auto-sync-status').textContent=autoText[4];
+  }catch(e){
+    if(g!==autoGeneration||profileCsrf!==csrfAtStart)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else stopAuto(e.status===409?7:8);
+  }finally{
+    academicBusy(false);
+    if(autoActive)scheduleAuto();
+  }
+}
+$('auto-sync-toggle').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('toolkit-sync').hidden||$('account-panel').hidden)return;
+  if(autoActive){stopAuto();return;}
+  if(!window.confirm(autoText[9]))return;
+  const current=profileCsrf,g=++autoGeneration;
+  academicBusy(true);
+  try{
+    const local=localSyncCopy();
+    const remote=await api({action:'toolkit_get',csrf:current});
+    if(profileCsrf!==current||g!==autoGeneration)return;
+    showSync(remote);
+    if(remote.snapshot===null||localStorage.getItem('ua-toolkit-v1')!==local.raw||syncCanonical(remote.snapshot)!==local.canonical){stopAuto(6);return;}
+    autoBase=local.canonical;autoDeadline=Date.now()+900000;autoActive=true;
+    $('auto-sync-toggle').textContent=autoText[3];$('auto-sync-toggle').setAttribute?.('aria-pressed','true');$('auto-sync-status').textContent=autoText[4];scheduleAuto();
+  }catch(e){if(g===autoGeneration&&profileCsrf===current)stopAuto(8);}
+  finally{academicBusy(false);}
+});
 function resetSync(){
+  stopAuto();
   syncLoaded=false;syncRevision=null;syncSnapshot=null;$('sync-controls').hidden=true;$('sync-summary').textContent='';$('sync-message').textContent='';
 }
 function syncValid(p){
@@ -257,6 +344,7 @@ function showSync(r){
 async function syncAction(mode){
   if(busy||!profileCsrf||$('toolkit-sync').hidden||$('account-panel').hidden)return;
   if(mode!=='load'&&!syncLoaded)return;
+  if(autoActive)stopAuto();
   const current=profileCsrf;
   try{
     let snapshot=null;
@@ -559,7 +647,7 @@ $('academic-form').addEventListener('submit',async e=>{
   }finally{academicBusy(false);}
 });
 $('logout').addEventListener('click',async()=>{
-  if(busy)return;busy=true;$('logout').disabled=true;message(22);
+  if(busy)return;stopAuto();busy=true;$('logout').disabled=true;message(22);
   try{const r=await api({action:'logout'});if(r.signed_out!==true)throw new Error('not confirmed');clearAccount();location.reload();}
   catch{message(19);$('logout').disabled=false;}
   finally{busy=false;}
