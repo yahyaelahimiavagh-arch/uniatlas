@@ -22,3 +22,8 @@ References:
 - https://docs.cloud.google.com/recaptcha/docs/billing-information
 
 Alpha.72.5: see docs/account-data-handling.md for account export scope and remaining operator gates. No public latch change, no retention automation or production deletion.
+
+## Alpha.72.6 operational preflight
+Owner confirms live Alpha.72.5 JSON download. Proposed first rollout: 10 TOTAL accounts (including existing pilot account), unchanged 100 local monthly assessments. Require at least 20 remaining assessments at activation review; neither number is a promise of availability. Run the existing private --check command and review local_preflight_pass, local_blockers, constraints, retention_preview and public_http_latch. New checks inspect actual FK cascades and essential uniqueness, and count expired session/email-action records older than a proposed 30 days without deleting them. This is not a full schema/security audit. No cleanup is scheduled. Confirm 30-day proposal and actual host/backup/log retention before implementing cleanup.
+
+Outstanding evidence before enabling: Google branding/audience status and current organization-wide quota/billing, verified isolated restore, trusted transport peer, real concurrency, disposable second-account export and deletion, approved privacy/retention and owner decision. Record concrete evidence; do not substitute a self-attestation for a missing test. Do not create student-public-settings.json or change the hard latch in this diagnostic release. Future rollout must support enrollment closed (existing users still sign in) and emergency restricted fallback (nonpilot users lose access until restored), with clear communication and rollback testing.
