@@ -124,3 +124,70 @@ function ua_student_sessions_revoke_group(PDO $db,string $token,array $emails,bo
         $db->commit();return true;
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw new RuntimeException('student_session_group_unavailable');}
 }
+
+// Fresh signed Google identity must match the current account's linked subject AND email.
+function ua_student_delete_verified(PDO $db,string $token,array $emails,array $identity,string $expectedAccount):bool{
+    $digest=ua_student_session_digest_or_null($token);
+    if($digest===null||!preg_match('/^[a-f0-9]{32}$/D',$expectedAccount)
+        ||($identity['provider']??null)!=='google'||($identity['email_authoritative']??null)!==true
+        ||!is_string($identity['email']??null)||!in_array($identity['email'],$emails,true)
+        ||!is_string($identity['subject']??null))return false;
+    if($db->inTransaction())throw new LogicException('student_transaction_already_active');
+    $id=hex2bin($expectedAccount);
+    $db->beginTransaction();
+    try{
+        $q=$db->prepare("SELECT a.email,i.subject FROM ua_student_accounts a JOIN ua_student_identities i ON i.account_id=a.id AND i.provider='google' WHERE a.id=? AND a.status='active' AND a.email_verified_at IS NOT NULL FOR UPDATE");
+        $q->execute([$id]);$a=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
+        if(!$a||$a['email']!==$identity['email']||!hash_equals($a['subject'],$identity['subject'])){$db->rollBack();return false;}
+        $q=$db->prepare("SELECT digest FROM ua_student_sessions WHERE digest=? AND account_id=? AND expires_at>UTC_TIMESTAMP() FOR UPDATE");
+        $q->execute([$digest,$id]);$valid=$q->fetchColumn();$q->closeCursor();
+        if($valid===false){$db->rollBack();return false;}
+        // Foreign keys cascade to identity, email actions, sessions and installed optional profile tables.
+        $q=$db->prepare("DELETE FROM ua_student_accounts WHERE id=?");
+        $q->execute([$id]);
+        if($q->rowCount()!==1){$db->rollBack();return false;}
+        $db->commit();return true;
+    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw new RuntimeException('student_delete_unavailable');}
+}
+// Separate one-use deletion challenge. It cannot be used for sign-in.
+function ua_student_delete_challenge(array &$state,string $token,string $account,int $now,string $purpose='delete'):?string{
+    if(!in_array($purpose,['delete','avatar'],true))return null;
+    if(ua_student_session_digest_or_null($token)===null||!preg_match('/^[a-f0-9]{32}$/D',$account))return null;
+    $nonce=bin2hex(random_bytes(32));
+    $state['ua_'.$purpose.'_challenge']=['nonce'=>$nonce,'binding'=>ua_student_profile_csrf($token),'account'=>$account,'issued'=>$now];
+    return $nonce;
+}
+function ua_student_delete_take(array &$state,string $token,int $now,string $purpose='delete'):?array{
+    if(!in_array($purpose,['delete','avatar'],true))return null;
+    $key='ua_'.$purpose.'_challenge';$c=$state[$key]??null;unset($state[$key]);
+    $binding=ua_student_profile_csrf($token);
+    if($binding===null||!is_array($c)||!is_string($c['binding']??null)||!hash_equals($c['binding'],$binding)
+        ||!is_int($c['issued']??null)||$c['issued']>$now||$c['issued']<$now-180
+        ||!is_string($c['nonce']??null)||!preg_match('/^[a-f0-9]{64}$/D',$c['nonce'])
+        ||!is_string($c['account']??null)||!preg_match('/^[a-f0-9]{32}$/D',$c['account']))return null;
+    return $c;
+}
+
+// Short-lived browser-bound receipt for an issuance racing with logout.
+// Only digests are retained, never a usable session secret.
+function ua_student_issuance_remember(array &$state,string $newToken,string $previousToken,int $now):void{
+    $new=ua_student_session_digest_or_null($newToken);
+    if($new===null)throw new LogicException('invalid_issued_session');
+    $old=ua_student_session_digest_or_null($previousToken);
+    $state['ua_student_issuance']=['digest'=>bin2hex($new),'previous'=>$old===null?null:bin2hex($old),'issued'=>$now];
+}
+function ua_student_issuance_take(array &$state,string $presented,int $now):?string{
+    $r=$state['ua_student_issuance']??null;
+    unset($state['ua_student_issuance']);
+    if(!is_array($r)||!is_int($r['issued']??null)||$r['issued']>$now||$now-$r['issued']>60
+        ||!is_string($r['digest']??null)||!preg_match('/^[a-f0-9]{64}$/D',$r['digest'])
+        ||!array_key_exists('previous',$r))return null;
+    $old=ua_student_session_digest_or_null($presented);
+    $hex=$old===null?null:bin2hex($old);
+    if($hex!==$r['previous']&&$hex!==$r['digest'])return null;
+    return hex2bin($r['digest']);
+}
+function ua_student_revoke_issuance(PDO $db,string $digest):void{
+    if(strlen($digest)!==32)throw new LogicException('invalid_digest');
+    $q=$db->prepare('DELETE FROM ua_student_sessions WHERE digest=?');$q->execute([$digest]);
+}

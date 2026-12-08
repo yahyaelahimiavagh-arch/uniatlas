@@ -8,11 +8,11 @@ ar:['اللغة','اختبار محدود','دخول آمن إلى حسابك ا
 ru:['Язык','Ограниченный тест','Безопасный вход в студенческий аккаунт.','Подготовить вход через Google','При входе загружаются Google Identity Services и reCAPTCHA. Google может обрабатывать данные устройства и подключения. Вход разрешён только одобренным тестовым аккаунтам.','Конфиденциальность','Затем пройдите проверку безопасности.','Сначала выберите аккаунт Google.','Войти','Начать заново','Вы вошли в аккаунт.','Выйти','Регистрация по электронной почте пока недоступна.','Продолжить как гость','Данные инструментов на этом устройстве не переносятся в аккаунт.','Проверка…','Тестирование аккаунта сейчас недоступно.','Слишком много запросов. Попробуйте позже.','Вход не завершён. Начните новую попытку.','Не удалось подтвердить выход. Повторите попытку.','Данные для входа готовы.','Срок проверки истёк. Начните заново.','Завершение…']
 };
 const dashboardCopy={
-tr:['Doğrulanmış e-posta','Öğrenci araçlarım','Araç verileri bu tarayıcıda kalır; henüz hesabınızla eşitlenmez.','Üniversiteler','Kontrol listesi','Bütçe','Tarihler','Kaydedilenler','Formlar','Hesap güvenliği','Google ile giriş doğrulandı. Bu tarayıcıdaki oturumunuzu aşağıdan kapatabilirsiniz.','UniAtlas’a dön','Hesap'],
-en:['Verified email','My student tools','Tool data stays in this browser; it is not synced to your account yet.','Universities','Checklist','Budget','Dates','Saved items','Forms','Account security','Google sign-in verified. You can sign out of this browser below.','Back to UniAtlas','Account'],
-fa:['ایمیل تأییدشده','ابزارهای دانشجویی من','اطلاعات ابزارها در همین مرورگر باقی می‌ماند و هنوز با حساب شما همگام نمی‌شود.','دانشگاه‌ها','چک‌لیست','بودجه','تاریخ‌های مهم','ذخیره‌شده‌ها','فرم‌ها','امنیت حساب','ورود با گوگل تأیید شده است. می‌توانید نشست این مرورگر را از پایین ببندید.','بازگشت به UniAtlas','حساب کاربری'],
-ar:['بريد إلكتروني مؤكد','أدواتي الطلابية','تبقى بيانات الأدوات في هذا المتصفح ولا تتم مزامنتها مع حسابك بعد.','الجامعات','قائمة المهام','الميزانية','المواعيد','المحفوظات','النماذج','أمان الحساب','تم التحقق من الدخول عبر Google. يمكنك تسجيل الخروج من هذا المتصفح أدناه.','العودة إلى UniAtlas','الحساب'],
-ru:['Почта подтверждена','Мои учебные инструменты','Данные инструментов остаются в этом браузере и пока не синхронизируются с аккаунтом.','Университеты','Список дел','Бюджет','Даты','Сохранённое','Формы','Безопасность аккаунта','Вход через Google подтверждён. Ниже можно выйти из аккаунта в этом браузере.','Вернуться в UniAtlas','Аккаунт']
+tr:['Doğrulanmış e-posta','Öğrenci araçlarım','Araç verileri bu tarayıcıda kalır; isteğe bağlı hesap aktarımı aşağıdadır.','Üniversiteler','Kontrol listesi','Bütçe','Tarihler','Kaydedilenler','Formlar','Hesap güvenliği','Google ile giriş doğrulandı. Bu tarayıcıdaki oturumunuzu aşağıdan kapatabilirsiniz.','UniAtlas’a dön','Hesap'],
+en:['Verified email','My student tools','Tool data stays in this browser; optional account transfer is below.','Universities','Checklist','Budget','Dates','Saved items','Forms','Account security','Google sign-in verified. You can sign out of this browser below.','Back to UniAtlas','Account'],
+fa:['ایمیل تأییدشده','ابزارهای دانشجویی من','اطلاعات ابزارها در همین مرورگر باقی می‌ماند؛ انتقال اختیاری به حساب در پایین است.','دانشگاه‌ها','چک‌لیست','بودجه','تاریخ‌های مهم','ذخیره‌شده‌ها','فرم‌ها','امنیت حساب','ورود با گوگل تأیید شده است. می‌توانید نشست این مرورگر را از پایین ببندید.','بازگشت به UniAtlas','حساب کاربری'],
+ar:['بريد إلكتروني مؤكد','أدواتي الطلابية','تبقى بيانات الأدوات في هذا المتصفح؛ النقل الاختياري إلى الحساب أدناه.','الجامعات','قائمة المهام','الميزانية','المواعيد','المحفوظات','النماذج','أمان الحساب','تم التحقق من الدخول عبر Google. يمكنك تسجيل الخروج من هذا المتصفح أدناه.','العودة إلى UniAtlas','الحساب'],
+ru:['Почта подтверждена','Мои учебные инструменты','Данные инструментов остаются в браузере; необязательный перенос в аккаунт ниже.','Университеты','Список дел','Бюджет','Даты','Сохранённое','Формы','Безопасность аккаунта','Вход через Google подтверждён. Ниже можно выйти из аккаунта в этом браузере.','Вернуться в UniAtlas','Аккаунт']
 };
 const profileCopy={
 tr:['Profilim','İsteğe bağlı görünen adınız hesabınıza kaydedilir. Silmek için alanı boş bırakın; e-posta değişmez.','Görünen ad','Kaydet','Ad kaydedildi.','Kaydedilemedi. Adı kontrol edin veya sayfayı yenileyin.'],
@@ -130,7 +130,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear','auto-sync-toggle','avatar-start','avatar-cancel','avatar-clear'])$(id).disabled=on;
 }
 const sessionText={
 tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
@@ -185,6 +185,258 @@ async function sessionAction(action){
 $('sessions-load').addEventListener('click',()=>sessionAction('sessions_list'));
 $('sessions-others').addEventListener('click',()=>sessionAction('sessions_revoke_others'));
 $('sessions-all').addEventListener('click',()=>sessionAction('sessions_revoke_all'));
+const deleteText={
+tr:['Hesabı sil','Sunucudaki hesap, profil ve oturumlar kalıcı olarak silinir. Tarayıcıdaki yerel araçlar ve varsa yedekler otomatik silinmez. Daha sonra yeniden giriş yeni hesap oluşturabilir.','Google ile doğrulamaya başla','İptal','Silmek için aynı Google hesabını seçin.','Hesabınızın kalıcı olarak silinmesini onaylıyor musunuz?','Silme tamamlanamadı. Yeniden başlatın.'],
+en:['Delete account','Your server account, profile and sessions are permanently removed. Local browser tools and any backups are not automatically erased. Signing in later may create a new account.','Start Google verification','Cancel','Choose the same Google account to delete it.','Confirm permanent deletion of your account?','Deletion could not be completed. Start again.'],
+fa:['حذف حساب کاربری','حساب، پروفایل و نشست‌های شما از دیتابیس فعال حذف می‌شوند. داده‌های محلی مرورگر و نسخه‌های پشتیبان احتمالی خودکار پاک نمی‌شوند. ورود دوباره ممکن است حساب جدیدی بسازد.','شروع تأیید با گوگل','انصراف','برای حذف، همان حساب گوگل را انتخاب کنید.','حذف دائمی حساب خود را تأیید می‌کنید؟','حذف کامل نشد. دوباره شروع کنید.'],
+ar:['حذف الحساب','يُحذف الحساب والملف والجلسات من قاعدة البيانات النشطة. لا تُمحى أدوات المتصفح المحلية والنسخ الاحتياطية تلقائياً. قد يؤدي الدخول لاحقاً إلى إنشاء حساب جديد.','بدء التحقق عبر Google','إلغاء','اختر حساب Google نفسه للحذف.','هل تؤكد حذف الحساب نهائياً؟','تعذر إكمال الحذف. ابدأ مجدداً.'],
+ru:['Удалить аккаунт','Аккаунт, профиль и сеансы удаляются из активной базы. Локальные данные браузера и резервные копии автоматически не удаляются. При новом входе может создаться новый аккаунт.','Начать проверку Google','Отмена','Выберите тот же аккаунт Google для удаления.','Подтвердить окончательное удаление аккаунта?','Не удалось завершить удаление. Начните заново.']
+}[lang];
+['delete-title','delete-note','delete-start','delete-cancel'].forEach((id,i)=>{$(id).textContent=deleteText[i];});
+let deleteGeneration=0,deleteDeadline=0;
+function resetDelete(){
+  ++deleteGeneration;deleteDeadline=0;$('delete-google').replaceChildren();$('delete-google').hidden=true;$('delete-cancel').hidden=true;$('delete-start').hidden=false;$('delete-message').textContent='';
+}
+$('delete-cancel').addEventListener('click',()=>{if(!busy)resetDelete();});
+$('delete-start').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('delete-center').hidden||$('account-panel').hidden)return;
+  resetAvatar();resetDelete();const attempt=deleteGeneration,current=profileCsrf;academicBusy(true);$('delete-message').textContent=t[15];
+  try{
+    const c=await api({action:'delete_challenge',csrf:current});
+    if(attempt!==deleteGeneration||profileCsrf!==current)return;
+    if(!c||typeof c.nonce!=='string'||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||!c.client_id)throw new Error('challenge');
+    deleteDeadline=Date.now()+150000;
+    if(!window.google?.accounts?.id)await load('https://accounts.google.com/gsi/client',done=>{if(window.google?.accounts?.id)done();});
+    if(attempt!==deleteGeneration||profileCsrf!==current||Date.now()>=deleteDeadline)return;
+    $('delete-start').hidden=true;$('delete-google').hidden=false;$('delete-cancel').hidden=false;$('delete-message').textContent=deleteText[4];
+    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:async r=>{
+      if(busy||attempt!==deleteGeneration||profileCsrf!==current||Date.now()>=deleteDeadline)return;
+      if(typeof r.credential!=='string'||!r.credential){resetDelete();return;}
+      if(!window.confirm(deleteText[5])){resetDelete();return;}
+      resetDelete();academicBusy(true);$('delete-message').textContent=t[22];
+      try{
+        const result=await api({action:'delete_confirm',csrf:current,credential:r.credential});
+        if(profileCsrf!==current)return;
+        if(result.deleted!==true)throw new Error('not confirmed');
+        clearAccount();panels(false,false,false);location.reload();
+      }catch(e){if(profileCsrf===current)$('delete-message').textContent=e.status===429?t[17]:deleteText[6];}
+      finally{academicBusy(false);}
+    }});
+    window.google.accounts.id.renderButton($('delete-google'),{theme:'outline',size:'large',text:'continue_with',locale:lang,width:Math.min(320,Math.max(200,$('delete-google').clientWidth))});
+  }catch(e){if(attempt===deleteGeneration){resetDelete();$('delete-message').textContent=e.status===429?t[17]:deleteText[6];}}
+  finally{academicBusy(false);}
+});
+const syncText={
+tr:['Araçları eşitle','İsteğe bağlı aktarım: kontrol listesi, bütçe, kayıtlı bağlantılar ve tarihler. Otomatik aktarım yalnızca açıkça başlatılırsa yapılır. İndirme bu tarayıcıdaki araç verilerinin yerine geçer; çıkışta yerel veriler kalır. En fazla 20 KB.','Hesaptaki kopyayı kontrol et','Bu tarayıcıdan yükle','Bu tarayıcıya indir','Sunucu kopyasını sil','Sunucuda kayıt yok.','Sunucudaki kopya:','Sunucu kopyası bu tarayıcının verileriyle değiştirilsin mi?','Yerel araç verileri sunucu kopyasıyla değiştirilsin mi?','Sunucu kopyası silinsin mi? Yerel veriler kalır.','İşlem tamamlandı.','Başka bir oturum kopyayı değiştirdi. Yeniden kontrol edin.','Aktarım yapılamadı veya veri sınırı aşıldı.','liste','bütçe kalemi','bağlantı','tarih','Bu tarayıcıda kayıtlı araç verisi yok.'],
+en:['Sync student tools','Optional transfer: checklist, budget, saved links and dates. Automatic transfer is off unless explicitly started. Restoring replaces local tools; local data remains after sign-out. Limit 20 KB.','Check cloud copy','Upload from this browser','Restore to this browser','Clear cloud copy','No cloud copy saved.','Cloud copy:','Replace the cloud copy with this browser’s data?','Replace this browser’s tool data with the cloud copy?','Clear the cloud copy? Local data remains.','Action completed.','Another session changed the copy. Check again.','Transfer unavailable or data limit exceeded.','checklist items','budget entries','links','dates','No saved tools in this browser.'],
+fa:['همگام‌سازی ابزارهای دانشجویی','انتقال اختیاری چک‌لیست، بودجه، پیوندهای ذخیره‌شده و تاریخ‌ها. انتقال خودکار فقط با فعال‌سازی صریح انجام می‌شود. بازیابی جایگزین داده‌های محلی می‌شود؛ داده محلی پس از خروج باقی می‌ماند. سقف ۲۰ کیلوبایت.','بررسی نسخه ابری','بارگذاری از این مرورگر','بازیابی در این مرورگر','حذف نسخه ابری','نسخه ابری ذخیره نشده است.','نسخه ابری:','نسخه ابری با داده‌های این مرورگر جایگزین شود؟','داده‌های ابزار این مرورگر با نسخه ابری جایگزین شوند؟','نسخه ابری حذف شود؟ داده‌های محلی باقی می‌مانند.','عملیات انجام شد.','نشست دیگری نسخه را تغییر داده است. دوباره بررسی کنید.','انتقال ممکن نشد یا حجم داده بیش از حد مجاز است.','مورد چک‌لیست','ردیف بودجه','پیوند','تاریخ','در این مرورگر داده ابزار ذخیره نشده است.'],
+ar:['مزامنة الأدوات','نقل اختياري للقائمة والميزانية والروابط والتواريخ. النقل التلقائي يتطلب بدءه صراحةً. الاستعادة تستبدل البيانات المحلية؛ وتبقى البيانات المحلية بعد الخروج. الحد 20 كيلوبايت.','فحص النسخة السحابية','رفع من هذا المتصفح','استعادة في هذا المتصفح','حذف النسخة السحابية','لا توجد نسخة سحابية.','النسخة السحابية:','استبدال النسخة السحابية ببيانات هذا المتصفح؟','استبدال بيانات أدوات هذا المتصفح بالنسخة السحابية؟','حذف النسخة السحابية؟ تبقى البيانات المحلية.','اكتملت العملية.','غيّرت جلسة أخرى النسخة. افحصها مجدداً.','النقل غير متاح أو تم تجاوز الحد.','عناصر القائمة','بنود الميزانية','روابط','تواريخ','لا توجد بيانات أدوات محفوظة في هذا المتصفح.'],
+ru:['Синхронизация инструментов','Необязательный перенос списка, бюджета, ссылок и дат. Автоперенос только после явного запуска. Восстановление заменяет локальные данные; они сохраняются после выхода. Лимит 20 КБ.','Проверить облачную копию','Загрузить из браузера','Восстановить в браузере','Удалить облачную копию','Облачной копии нет.','Облачная копия:','Заменить облачную копию данными этого браузера?','Заменить локальные данные облачной копией?','Удалить облачную копию? Локальные данные сохранятся.','Готово.','Другой сеанс изменил копию. Проверьте снова.','Перенос недоступен или превышен лимит.','пунктов списка','статей бюджета','ссылок','дат','В браузере нет сохранённых инструментов.']
+}[lang];
+['sync-title','sync-note','sync-load','sync-upload','sync-download','sync-clear'].forEach((id,i)=>{$(id).textContent=syncText[i];});
+const autoText={
+tr:['Otomatik eşitleme','Yalnızca bu hesap sayfası açıkken, en fazla 15 dakika boyunca iki dakikada bir kontrol edilir. Başlamadan önce yerel ve sunucu kopyaları aynı olmalıdır. Hesap sekmesini açık tutun ve araçları başka sekmede kullanın. Ortak cihazda kullanmayın.','Otomatik eşitlemeyi başlat','Durdur','Etkin; değişiklikler sıradaki kontrolde eşitlenir.','Durduruldu.','Kopyalar farklı veya eksik. Önce elle eşitleyin.','Çakışma veya silinen kopya; durduruldu. Yerel veri korundu.','Eşitleme durduruldu; bağlantıyı ve verileri kontrol edin.','Bu sekmede 15 dakikalık otomatik eşitlemeye izin verilsin mi?'],
+en:['Automatic sync','Checks every two minutes for up to 15 minutes while this account tab is open. Local and cloud copies must match before starting. Keep the account tab open and use the tools in another tab. Do not use on shared devices.','Start automatic sync','Stop','Active; changes sync at the next check.','Stopped.','Copies differ or are missing. Sync manually first.','Conflict or removed cloud copy; stopped. Local data retained.','Sync stopped; check connection and data.','Allow automatic syncing in this tab for 15 minutes?'],
+fa:['همگام‌سازی خودکار','تا ۱۵ دقیقه، هر دو دقیقه و فقط هنگام باز بودن این تب حساب بررسی می‌شود. ابتدا نسخه محلی و ابری باید یکسان باشند. تب حساب را باز نگه دارید و ابزارها را در تب دیگری استفاده کنید. در دستگاه مشترک استفاده نکنید.','شروع همگام‌سازی خودکار','توقف','فعال؛ تغییرات در بررسی بعدی منتقل می‌شوند.','متوقف شد.','نسخه‌ها متفاوت‌اند یا موجود نیستند. ابتدا انتقال دستی انجام دهید.','تداخل یا حذف نسخه ابری؛ همگام‌سازی متوقف شد. داده محلی حفظ شد.','همگام‌سازی متوقف شد؛ اتصال و داده‌ها را بررسی کنید.','همگام‌سازی خودکار در این تب برای ۱۵ دقیقه فعال شود؟'],
+ar:['المزامنة التلقائية','فحص كل دقيقتين لمدة تصل إلى 15 دقيقة أثناء فتح تبويب الحساب. يجب تطابق النسختين قبل البدء. أبقِ تبويب الحساب مفتوحاً واستخدم الأدوات في تبويب آخر. لا تستخدم على جهاز مشترك.','بدء المزامنة التلقائية','إيقاف','نشطة؛ تُنقل التغييرات عند الفحص التالي.','توقفت.','النسختان مختلفتان أو غير موجودتين. انقل يدوياً أولاً.','تعارض أو حذف النسخة السحابية؛ توقفت المزامنة وحُفظت البيانات المحلية.','توقفت المزامنة؛ تحقق من الاتصال والبيانات.','السماح بالمزامنة التلقائية في هذا التبويب لمدة 15 دقيقة؟'],
+ru:['Автосинхронизация','Проверка каждые две минуты до 15 минут, пока открыта эта вкладка аккаунта. Сначала копии должны совпадать. Оставьте вкладку аккаунта открытой, а инструменты используйте в другой вкладке. Не используйте на общем устройстве.','Запустить автосинхронизацию','Остановить','Активна; изменения передаются при следующей проверке.','Остановлена.','Копии различаются или отсутствуют. Сначала перенесите вручную.','Конфликт или удалена облачная копия; остановлено. Локальные данные сохранены.','Синхронизация остановлена; проверьте связь и данные.','Разрешить автосинхронизацию в этой вкладке на 15 минут?']
+}[lang];
+$('auto-sync-title').textContent=autoText[0];$('auto-sync-note').textContent=autoText[1];
+$('auto-sync-toggle').textContent=autoText[2];
+let syncLoaded=false,syncRevision=null,syncSnapshot=null,autoActive=false,autoGeneration=0,autoTimer=0,autoDeadline=0,autoBase=null;
+function stopAuto(note=5){
+  ++autoGeneration;autoActive=false;clearTimeout(autoTimer);autoTimer=0;autoDeadline=0;autoBase=null;
+  $('auto-sync-toggle').textContent=autoText[2];$('auto-sync-toggle').setAttribute?.('aria-pressed','false');$('auto-sync-status').textContent=autoText[note]||'';
+}
+function syncCanonical(p){
+  if(!syncValid(p))throw new Error('invalid snapshot');
+  return JSON.stringify({check:p.check,budget:p.budget,saved:p.saved.map(x=>({path:x.path,title:x.title})),dates:p.dates.map(x=>({id:x.id,title:x.title,date:x.date}))});
+}
+function localSyncCopy(){
+  const raw=localStorage.getItem('ua-toolkit-v1');
+  if(raw===null)throw new Error('local copy missing');
+  const snapshot=JSON.parse(raw);return {raw,snapshot,canonical:syncCanonical(snapshot)};
+}
+function scheduleAuto(){
+  clearTimeout(autoTimer);
+  if(!autoActive)return;
+  const remaining=autoDeadline-Date.now();
+  if(remaining<=0){stopAuto();return;}
+  autoTimer=setTimeout(autoTick,Math.min(120000,remaining));
+}
+async function autoTick(){
+  if(!autoActive)return;
+  if(Date.now()>=autoDeadline||!profileCsrf||$('account-panel').hidden){stopAuto();return;}
+  if(busy){scheduleAuto();return;}
+  const g=autoGeneration,csrfAtStart=profileCsrf,base=autoBase,revision=syncRevision;
+  const current=()=>autoActive&&g===autoGeneration&&profileCsrf===csrfAtStart&&Date.now()<autoDeadline;
+  academicBusy(true);
+  try{
+    const local=localSyncCopy();
+    const remote=await api({action:'toolkit_get',csrf:csrfAtStart});
+    if(!current())return;
+    if(!remote||remote.snapshot===null||typeof remote.revision!=='string'||!/^[a-f0-9]{32}$/.test(remote.revision)){stopAuto(7);return;}
+    const remoteCanonical=syncCanonical(remote.snapshot);
+    if(localStorage.getItem('ua-toolkit-v1')!==local.raw){stopAuto(7);return;}
+    const localChanged=local.canonical!==base,remoteChanged=remote.revision!==revision;
+    if((!remoteChanged&&remoteCanonical!==base)||(localChanged&&remoteChanged&&local.canonical!==remoteCanonical)){stopAuto(7);return;}
+    if(localChanged&&!remoteChanged){
+      const saved=await api({action:'toolkit_save',csrf:csrfAtStart,revision,snapshot:local.snapshot});
+      if(!current())return;
+      if(syncCanonical(saved.snapshot)!==local.canonical)throw new Error('not confirmed');
+      showSync(saved);autoBase=local.canonical;
+    }else if(remoteChanged&&!localChanged){
+      // Only replace an unchanged local copy, never propagate a cloud deletion.
+      if(localStorage.getItem('ua-toolkit-v1')!==local.raw){stopAuto(7);return;}
+      localStorage.setItem('ua-toolkit-v1',remoteCanonical);
+      if(localStorage.getItem('ua-toolkit-v1')!==remoteCanonical)throw new Error('not saved');
+      showSync(remote);autoBase=remoteCanonical;
+    }else{
+      showSync(remote);autoBase=remoteCanonical;
+    }
+    $('auto-sync-status').textContent=autoText[4];
+  }catch(e){
+    if(g!==autoGeneration||profileCsrf!==csrfAtStart)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else stopAuto(e.status===409?7:8);
+  }finally{
+    academicBusy(false);
+    if(autoActive)scheduleAuto();
+  }
+}
+$('auto-sync-toggle').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('toolkit-sync').hidden||$('account-panel').hidden)return;
+  if(autoActive){stopAuto();return;}
+  if(!window.confirm(autoText[9]))return;
+  const current=profileCsrf,g=++autoGeneration;
+  academicBusy(true);
+  try{
+    const local=localSyncCopy();
+    const remote=await api({action:'toolkit_get',csrf:current});
+    if(profileCsrf!==current||g!==autoGeneration)return;
+    showSync(remote);
+    if(remote.snapshot===null||localStorage.getItem('ua-toolkit-v1')!==local.raw||syncCanonical(remote.snapshot)!==local.canonical){stopAuto(6);return;}
+    autoBase=local.canonical;autoDeadline=Date.now()+900000;autoActive=true;
+    $('auto-sync-toggle').textContent=autoText[3];$('auto-sync-toggle').setAttribute?.('aria-pressed','true');$('auto-sync-status').textContent=autoText[4];scheduleAuto();
+  }catch(e){if(g===autoGeneration&&profileCsrf===current)stopAuto(8);}
+  finally{academicBusy(false);}
+});
+function resetSync(){
+  stopAuto();
+  syncLoaded=false;syncRevision=null;syncSnapshot=null;$('sync-controls').hidden=true;$('sync-summary').textContent='';$('sync-message').textContent='';
+}
+function syncValid(p){
+  if(!p||typeof p!=='object'||Object.keys(p).sort().join(',')!=='budget,check,dates,saved')return false;
+  const title=(v,n)=>typeof v==='string'&&v.trim()&&Array.from(v).length<=n&&!/[\x00-\x1f\x7f]/.test(v);
+  const date=v=>typeof v==='string'&&/^(20[0-9]{2}|2100)-\d{2}-\d{2}$/.test(v)&&v.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+  if(!Array.isArray(p.check)||p.check.length>9||new Set(p.check).size!==p.check.length||p.check.some(x=>!Number.isInteger(x)||x<0||x>8))return false;
+  if(!Array.isArray(p.budget)||p.budget.length!==7||p.budget.some(x=>!Number.isSafeInteger(x)||x<0||x>10000000000))return false;
+  if(!Array.isArray(p.saved)||p.saved.length>100||p.saved.some(x=>!x||Object.keys(x).length!==2||typeof x.path!=='string'||!/^(article\/[a-z0-9-]{1,100}|university\/[a-z0-9-]{1,60})$/.test(x.path)||!title(x.title,250))||new Set(p.saved.map(x=>x.path)).size!==p.saved.length)return false;
+  if(!Array.isArray(p.dates)||p.dates.length>100||p.dates.some(x=>!x||Object.keys(x).length!==3||typeof x.id!=='string'||!/^[a-z0-9-]{1,80}$/.test(x.id)||!title(x.title,100)||!date(x.date))||new Set(p.dates.map(x=>x.id)).size!==p.dates.length)return false;
+  return new TextEncoder().encode(JSON.stringify(p)).length<=20000;
+}
+function showSync(r){
+  if(!r||!Object.hasOwn(r,'revision')||!Object.hasOwn(r,'snapshot')||(r.revision!==null&&(typeof r.revision!=='string'||!/^[a-f0-9]{32}$/.test(r.revision)))||(r.snapshot!==null&&(!r.revision||!syncValid(r.snapshot))))throw new Error('invalid copy');
+  syncLoaded=true;syncRevision=r.revision;syncSnapshot=r.snapshot;
+  $('sync-controls').hidden=false;$('sync-download').hidden=syncSnapshot===null;$('sync-clear').hidden=syncSnapshot===null;
+  $('sync-summary').textContent=syncSnapshot===null?syncText[6]:syncText[7]+' '+[syncSnapshot.check.length,syncSnapshot.budget.filter(x=>x>0).length,syncSnapshot.saved.length,syncSnapshot.dates.length].map((n,i)=>n+' '+syncText[14+i]).join(' · ');
+}
+async function syncAction(mode){
+  if(busy||!profileCsrf||$('toolkit-sync').hidden||$('account-panel').hidden)return;
+  if(mode!=='load'&&!syncLoaded)return;
+  if(autoActive)stopAuto();
+  const current=profileCsrf;
+  try{
+    let snapshot=null;
+    if(mode==='upload'){
+      const raw=localStorage.getItem('ua-toolkit-v1');
+      if(raw===null){$('sync-message').textContent=syncText[18];return;}
+      snapshot=JSON.parse(raw);if(!syncValid(snapshot))throw new Error('invalid local copy');
+      if(!window.confirm(syncText[8]))return;
+    }
+    if(mode==='download'){
+      if(syncSnapshot===null||!window.confirm(syncText[9]))return;
+      const priorLocal=localStorage.getItem('ua-toolkit-v1'),revision=syncRevision;
+      academicBusy(true);$('sync-message').textContent=t[15];
+      const fresh=await api({action:'toolkit_get',csrf:current});
+      if(profileCsrf!==current)return;
+      if(fresh.revision!==revision||localStorage.getItem('ua-toolkit-v1')!==priorLocal){resetSync();$('sync-message').textContent=syncText[12];return;}
+      showSync(fresh);
+      if(syncSnapshot===null)throw new Error('copy unavailable');
+      const encoded=JSON.stringify(syncSnapshot);localStorage.setItem('ua-toolkit-v1',encoded);
+      if(localStorage.getItem('ua-toolkit-v1')!==encoded)throw new Error('not saved');
+      $('sync-message').textContent=syncText[11];return;
+    }
+    if(mode==='clear'&&(syncSnapshot===null||!window.confirm(syncText[10])))return;
+    academicBusy(true);$('sync-message').textContent=t[15];
+    const r=await api(mode==='load'?{action:'toolkit_get',csrf:current}:{action:'toolkit_save',csrf:current,revision:syncRevision,snapshot});
+    if(profileCsrf!==current)return;
+    showSync(r);$('sync-message').textContent=syncText[11];
+  }catch(e){
+    if(profileCsrf!==current)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else if(e.status===409){resetSync();$('sync-message').textContent=syncText[12];}
+    else $('sync-message').textContent=e.status===429?t[17]:syncText[13];
+  }finally{academicBusy(false);}
+}
+for(const [id,mode] of [['sync-load','load'],['sync-upload','upload'],['sync-download','download'],['sync-clear','clear']])$(id).addEventListener('click',()=>syncAction(mode));
+const avatarText={
+tr:['Profil fotoğrafı','İsteğe bağlı Google fotoğrafı. Adres hesabınızda saklanır; görüntü tarayıcınızdan Google’dan yüklenir. Google bağlantı verilerini işleyebilir.','Google fotoğrafını kullan / güncelle','İptal','Fotoğrafı kaldır','Aynı Google hesabını seçin.','Google fotoğrafı kullanılacak mı?','Fotoğraf değiştirilemedi.','Fotoğraf tercihi kaydedildi.'],
+en:['Profile picture','Optional Google picture. Its URL is stored in your account; your browser loads the image from Google, which may process connection data.','Use / update Google picture','Cancel','Remove picture','Choose the same Google account.','Use your Google picture?','Picture could not be changed.','Picture preference saved.'],
+fa:['تصویر پروفایل','عکس گوگل اختیاری است. آدرس آن در حساب ذخیره می‌شود؛ مرورگر عکس را از گوگل بارگذاری می‌کند و گوگل ممکن است داده‌های اتصال را پردازش کند.','استفاده / به‌روزرسانی عکس گوگل','انصراف','حذف عکس','همان حساب گوگل را انتخاب کنید.','از عکس گوگل استفاده شود؟','تصویر تغییر نکرد.','تنظیم تصویر ذخیره شد.'],
+ar:['صورة الملف الشخصي','صورة Google اختيارية. يُحفظ عنوانها في الحساب ويحمّل المتصفح الصورة من Google التي قد تعالج بيانات الاتصال.','استخدام / تحديث صورة Google','إلغاء','إزالة الصورة','اختر حساب Google نفسه.','استخدام صورة Google؟','تعذر تغيير الصورة.','تم حفظ تفضيل الصورة.'],
+ru:['Фото профиля','Фото Google необязательно. Его адрес хранится в аккаунте; браузер загружает изображение из Google, который может обработать данные подключения.','Использовать / обновить фото Google','Отмена','Удалить фото','Выберите тот же аккаунт Google.','Использовать фото Google?','Не удалось изменить фото.','Настройка фото сохранена.']
+}[lang];
+['avatar-title','avatar-note','avatar-start','avatar-cancel','avatar-clear'].forEach((id,i)=>{$(id).textContent=avatarText[i];});
+let avatarGeneration=0,avatarDeadline=0,avatarUrl=null;
+function resetAvatar(){
+  ++avatarGeneration;avatarDeadline=0;$('avatar-google').replaceChildren();$('avatar-google').hidden=true;$('avatar-cancel').hidden=true;$('avatar-start').hidden=false;$('avatar-message').textContent='';
+}
+function validAvatar(v){return typeof v==='string'&&v.length<=1024&&/^https:\/\/lh[3-6]\.googleusercontent\.com\/[A-Za-z0-9_./=+-]{1,950}$/.test(v)&&!v.includes('..');}
+function showAvatar(v){
+  avatarUrl=validAvatar(v)?v:null;const img=$('account-photo'),fallback=$('account-avatar');
+  img.hidden=true;fallback.hidden=false;img.onload=null;img.onerror=null;img.removeAttribute?.('src');
+  $('avatar-clear').hidden=avatarUrl===null;
+  if(!avatarUrl)return;
+  const current=avatarUrl;
+  img.onload=()=>{if(avatarUrl===current){img.hidden=false;fallback.hidden=true;}};
+  img.onerror=()=>{if(avatarUrl===current){img.hidden=true;fallback.hidden=false;}};
+  img.src=current;
+}
+$('avatar-cancel').addEventListener('click',()=>{if(!busy)resetAvatar();});
+$('avatar-start').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('avatar-center').hidden||$('account-panel').hidden)return;
+  resetDelete();resetAvatar();const attempt=avatarGeneration,current=profileCsrf;academicBusy(true);$('avatar-message').textContent=t[15];
+  try{
+    const c=await api({action:'avatar_challenge',csrf:current});
+    if(attempt!==avatarGeneration||profileCsrf!==current)return;
+    if(!c||typeof c.nonce!=='string'||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||!c.client_id)throw new Error('challenge');
+    avatarDeadline=Date.now()+150000;
+    if(!window.google?.accounts?.id)await load('https://accounts.google.com/gsi/client',done=>{if(window.google?.accounts?.id)done();});
+    if(attempt!==avatarGeneration||profileCsrf!==current||Date.now()>=avatarDeadline)return;
+    $('avatar-start').hidden=true;$('avatar-google').hidden=false;$('avatar-cancel').hidden=false;$('avatar-message').textContent=avatarText[5];
+    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:async r=>{
+      if(busy||attempt!==avatarGeneration||profileCsrf!==current||Date.now()>=avatarDeadline)return;
+      if(typeof r.credential!=='string'||!r.credential||!window.confirm(avatarText[6])){resetAvatar();return;}
+      resetAvatar();academicBusy(true);$('avatar-message').textContent=t[22];
+      try{
+        const result=await api({action:'avatar_confirm',csrf:current,credential:r.credential});
+        if(profileCsrf!==current)return;
+        if(!validAvatar(result.avatar_url))throw new Error('not confirmed');
+        showAvatar(result.avatar_url);$('avatar-message').textContent=avatarText[8];
+      }catch(e){if(profileCsrf===current)$('avatar-message').textContent=e.status===429?t[17]:avatarText[7];}
+      finally{academicBusy(false);}
+    }});
+    window.google.accounts.id.renderButton($('avatar-google'),{theme:'outline',size:'large',text:'continue_with',locale:lang,width:Math.min(320,Math.max(200,$('avatar-google').clientWidth))});
+  }catch(e){if(attempt===avatarGeneration){resetAvatar();$('avatar-message').textContent=e.status===429?t[17]:avatarText[7];}}
+  finally{academicBusy(false);}
+});
+$('avatar-clear').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||!avatarUrl||$('avatar-center').hidden)return;
+  resetAvatar();const current=profileCsrf;academicBusy(true);
+  try{const r=await api({action:'avatar_clear',csrf:current});if(profileCsrf!==current)return;if(r.avatar_url!==null)throw new Error('not confirmed');showAvatar(null);$('avatar-message').textContent=avatarText[8];}
+  catch(e){if(profileCsrf===current)$('avatar-message').textContent=e.status===429?t[17]:avatarText[7];}finally{academicBusy(false);}
+});
 let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
@@ -194,7 +446,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -244,6 +496,9 @@ async function status(){
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
       $('session-center').hidden=!profileCsrf;
+      $('toolkit-sync').hidden=!(profileCsrf&&r.toolkit_available===true);
+      $('avatar-center').hidden=!(profileCsrf&&r.avatar_available===true);showAvatar(profileCsrf&&r.avatar_available===true?r.avatar_url:null);
+      $('delete-center').hidden=!(profileCsrf&&r.delete_enabled===true);
       if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
       panels(false,false,true);
     }
@@ -392,7 +647,7 @@ $('academic-form').addEventListener('submit',async e=>{
   }finally{academicBusy(false);}
 });
 $('logout').addEventListener('click',async()=>{
-  if(busy)return;busy=true;$('logout').disabled=true;message(22);
+  if(busy)return;stopAuto();busy=true;$('logout').disabled=true;message(22);
   try{const r=await api({action:'logout'});if(r.signed_out!==true)throw new Error('not confirmed');clearAccount();location.reload();}
   catch{message(19);$('logout').disabled=false;}
   finally{busy=false;}
