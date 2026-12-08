@@ -45,3 +45,14 @@ Private CLI, from the existing uniatlas_private root, after deployment and CI:
 - php tools/ua-disposable-account-trial.php --status
 - php tools/ua-disposable-account-trial.php --close
 The CLI only changes private trial configuration and reads account count. It refuses pre-existing accounts and closing while the trial account exists. If the trial expires before cleanup, --renew restores the same trial for 48 hours, never a different account. No SQL deletion, no password/key changes and no new billing. Existing legacy deletion gate is unchanged. Do not enable it on the owner account. Account deletion is irreversible. Backup restore in isolated DB, real peer/concurrency, retention policy and public release approval remain pending. Public latch still false.
+
+## Alpha.72.9 controlled launch preparation
+Owner live trial completed 2026-12-09: second account created with empty profile, normal and forced step-up login passed, export showed only the disposable account and its test name, verified deletion left account count 0, trial closed. No personal identifiers or export contents committed. This does not prove real concurrent transport-peer handling or isolated backup restoration.
+
+The release latch remains false. UI and privacy notices now reflect the current account enrollment state; public self-deletion will use the already tested fresh Google identity and CSRF flow when public policy is active. The private launch CLI has --status, --open and --pause. The latter two are deliberately refused by this build. Future opening requires a valid private operator evidence record, no outstanding trial, and passing local preflight; initial cap 10 total accounts. Pausing permits existing identities while refusing creation. Admission rechecks the live policy within the same database advisory lock used by the controller. Never manually bypass the latch or fabricate approval evidence.
+
+Remaining operator work:
+1. Take a current protected backup using the existing hosting facilities; restore into a separate isolated database, never overwrite production. Compare schema, constraints and representative counts; remove the isolated copy securely afterwards. Confirm actual backup retention and deletion-handling procedure.
+2. Test two independent authenticated clients (different connections if feasible) with ordinary use; verify real transport-peer semantics with the host and avoid stress testing the live website.
+3. Approve a concrete retention policy for expired sessions/email actions (proposed 30 days), challenge/rate state, technical logs and backups. No automatic cleanup is installed; current privacy text discloses records may remain until cleanup. Confirm a data-request contact and the scope of live-account deletion.
+4. Record the evidence from these checks before any activation. The approval file is not proof by itself. No new hosting, keys, billing, account deletion or migrations in this release.
