@@ -154,7 +154,7 @@ function ua_student_toolkit_normalize(array $p):?array{
     }
     $seen=[];
     foreach($p['dates'] as $v){
-        if(!is_array($v)||count($v)!==3||!is_string($v['id']??null)||!preg_match('/^[a-z0-9-]{1,80}$/D',$v['id'])||isset($seen[$v['id']])||!ua_student_toolkit_title($v['title']??null,100)||!is_string($v['date']??null)||!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$v['date'],$m)||!checkdate((int)$m[2],(int)$m[3],(int)$m[1]))return null;
+        if(!is_array($v)||count($v)!==3||!is_string($v['id']??null)||!preg_match('/^[a-z0-9-]{1,80}$/D',$v['id'])||isset($seen[$v['id']])||!ua_student_toolkit_title($v['title']??null,100)||!is_string($v['date']??null)||!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$v['date'],$m)||((int)$m[1]<2000||(int)$m[1]>2100)||!checkdate((int)$m[2],(int)$m[3],(int)$m[1]))return null;
         $seen[$v['id']]=true;
     }
     return strlen(json_encode($p,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR))<=20000?$p:null;
