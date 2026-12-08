@@ -296,3 +296,14 @@ await wrongExport.click('export-download');assert.equal(wrongExport.downloads.le
 const guestExport=await fixture('en',[[200,{account:null}]]);
 await guestExport.click('export-download');assert.equal(guestExport.requests.length,1);
 console.log('account export UI fixtures passed');
+
+const smartChallenge={csrf,nonce,client_id:'fixture',site_key:'checkbox-fixture',login_mode:'smart'};
+const smart=await fixture('fa',[[200,{account:null}],[200,smartChallenge],[200,{signed_in:true}]]);
+await smart.click('start');assert.equal(smart.scripts.length,1);assert.ok(smart.scripts[0].includes('accounts.google.com/gsi/client'));
+smart.google('abc.def.ghi');await tick();assert.deepEqual(smart.requests[2],{action:'smart_login',csrf,credential:'abc.def.ghi'});assert.equal(smart.reloads,1);assert.equal(smart.scripts.length,1);
+const smartStep=await fixture('en',[[200,{account:null}],[200,smartChallenge],[200,{step_up_required:true,proof}],[200,{signed_in:true}]]);
+await smartStep.click('start');assert.equal(smartStep.scripts.length,1);
+smartStep.google('abc.def.ghi');await tick();assert.equal(smartStep.scripts.length,2);assert.ok(smartStep.scripts[1].includes('recaptcha/enterprise.js?render=explicit'));assert.equal(smartStep.nodes.get('captcha-box').hidden,false);
+smartStep.captcha('checkbox-fixture-token');await tick();assert.deepEqual(smartStep.requests[3],{action:'adaptive_stepup',proof,captcha:'checkbox-fixture-token'});assert.equal(smartStep.reloads,1);
+const smartDenied=await fixture('en',[[200,{account:null}],[200,smartChallenge],[403,{}]]);
+await smartDenied.click('start');smartDenied.google('abc.def.ghi');await tick();assert.equal(smartDenied.scripts.length,1);assert.equal(smartDenied.reloads,0);

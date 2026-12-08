@@ -64,6 +64,7 @@ try{
     file_put_contents($root.'/student-auth-pilot.json',json_encode($settings));chmod($root.'/student-auth-pilot.json',0600);
     ap_assert(ua_student_pilot_load($root)!==null,'private settings accepted');
     ap_assert(ua_student_adaptive_config($root)===null,'adaptive off by default');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'smart_login','csrf'=>$csrf,'credential'=>'abc.def.ghi']))[0]===404,'smart disabled before provider calls');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($adaptive))[0]===404,'adaptive disabled before provider calls');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($stepup))[0]===404,'step-up disabled before provider calls');
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($adaptive))[0]===403,'foreign adaptive origin denied');
@@ -111,3 +112,21 @@ try{
     ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"status"}')[0]===404,'unsafe file disabled');
 }finally{if(is_file($root.'/student-auth-pilot.json'))unlink($root.'/student-auth-pilot.json');rmdir($dir);rmdir($root);rmdir($parent);}
 echo "Student auth pilot envelope and fail-closed fixtures passed; live providers and browser pending\n";
+
+$smartEnvelope=['action'=>'smart_login','csrf'=>$csrf,'credential'=>'abc.def.ghi'];
+ap_assert(ua_student_pilot_parse(json_encode($smartEnvelope))===$smartEnvelope,'smart envelope no CAPTCHA');
+ap_assert(ua_student_pilot_parse(json_encode($smartEnvelope+['captcha'=>'x']))===null,'smart rejects client-selected CAPTCHA');
+ap_assert(ua_student_pilot_parse(json_encode(['credential'=>'invalid']+$smartEnvelope))===null,'smart rejects malformed credential');
+$ss=[];$now=1760000000;
+for($n=1;$n<=10;$n++){ap_assert(ua_student_smart_finish($ss,ua_student_adaptive_begin($ss,$now),false,false,$now)==='deny','invalid identity always denied');}
+ap_assert(ua_student_smart_finish($ss,ua_student_adaptive_begin($ss,$now),true,false,$now)==='step_up','ten failures require step-up');
+for($n=11;$n<=15;$n++)ua_student_adaptive_record_failure($ss,$now);
+ap_assert(ua_student_smart_finish($ss,ua_student_adaptive_begin($ss,$now),true,false,$now)==='deny','fifteen failures deny');
+ap_assert(ua_student_smart_finish($ss,ua_student_adaptive_begin($ss,$now+901),true,false,$now+901)==='eligible','window expires');
+ap_assert(ua_student_smart_finish($ss,ua_student_adaptive_begin($ss,$now+901),true,true,$now+901)==='step_up','forced step-up');
+ap_assert(ua_student_smart_finish($ss,str_repeat('a',64),true,false,$now+901)==='deny','generation replay denied');
+$peers=['window'=>100,'peers'=>[]];$peerKey=str_repeat('b',64);
+for($n=1;$n<=15;$n++)ap_assert(ua_student_smart_peer_decision($peers,$peerKey,100)===$n,'peer attempt counter');
+ap_assert(ua_student_smart_peer_decision($peers,$peerKey,100)===15,'peer cap');
+ap_assert(ua_student_smart_peer_decision($peers,$peerKey,101)===1,'peer window resets');
+ap_assert(ua_student_smart_peer_decision($peers,$peerKey,100)===null,'future state denied');
