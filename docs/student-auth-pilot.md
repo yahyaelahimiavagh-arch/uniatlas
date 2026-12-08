@@ -47,3 +47,6 @@ Alpha.71.7 release candidate UI: open academic details explicitly to avoid autom
 
 
 Alpha.71.8 draft: after explicit academic profile load/save, show the server-confirmed saved university (only if still in directory) and existing university profile link. A separate labeled action replaces the local `ua-my-university-v1` value and returns to home, only after verified local storage write; it survives sign-out and is independently changeable locally. Unsaved edits, clearing cloud profile, and ordinary reads do not update local preference. No other fields copied, no new provider or API calls. Five locale disclosure updated. Require predecessor release and live acceptance before publication.
+
+
+Alpha.71.8 pilot UX correction: ordinary status/name/academic requests use separate account-rate state (30 per peer per minute, 120 global per minute, 3000 global per UTC day); existing login rate state and limits 5/60/200 and Google assessment budget remain unchanged. No automatic retries; status 429 offers explicit recheck without sign-out. Google selection displayed above CAPTCHA, localized instructions updated; both proofs still required before submission. Pilot owner reported six checklist items completed but observed rate-limit interruption. CI and live retest pending; no production config or schema changes.
