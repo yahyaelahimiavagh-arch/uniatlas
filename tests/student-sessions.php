@@ -187,6 +187,18 @@ ss_assert(ua_student_toolkit_read($db,$session['token'],[$fixture['email']])===$
 ss_assert(ua_student_avatar_change($db,$session['token'],[$fixture['email']],$photoIdentity,$academic['id']),'photo restored for cascade test');
 $lastCopy=ua_student_toolkit_write($db,$session['token'],[$fixture['email']],$cleared['revision'],$tk);
 ss_assert($lastCopy['snapshot']===$tk,'copy saved for account delete cascade');
+require_once dirname(__DIR__).'/src/student-account-export.php';
+$export=ua_student_account_export($db,$session['token'],[$fixture['email'],$peer['email']]);
+ss_assert($export['format']==='uniatlas-account-export-v1'&&$export['account']['email']===$fixture['email'],'own account export');
+ss_assert($export['linked_identities'][0]['subject']===$fixture['subject'],'own linked identity export');
+ss_assert($export['academic_profile']['degree_level']==='bachelor'&&$export['cloud_toolkit']===$tk&&$export['avatar_url']===$photo,'optional personal data exported');
+$encoded=json_encode($export,JSON_THROW_ON_ERROR);
+foreach([$session['token'],bin2hex(ua_student_digest($session['token'])),$peer['email'],$peer['subject'],'password_hash','profile_csrf','"revision"','"digest"'] as $secret)ss_assert(!str_contains($encoded,$secret),'export excludes secrets and other accounts');
+ss_assert(ua_student_account_export($db,$session['token'],[$peer['email']])===null,'export scope denies wrong email');
+ss_assert(ua_student_account_export($db,'invalid',[$fixture['email']])===null,'invalid export session');
+$peerExport=ua_student_account_export($db,$peerSession['token'],[$peer['email'],$fixture['email']]);
+ss_assert($peerExport['account']['email']===$peer['email']&&$peerExport['cloud_toolkit']===null&&$peerExport['avatar_url']===null,'peer export isolated');
+
 ss_assert(ua_student_academic_read($db,$peerSession['token'],[$peer['email'],$fixture['email']])===$blank,'no cross-account read');
 ss_assert(ua_student_academic_write($db,$peerSession['token'],[$peer['email']],$valid)!==null,'peer own profile');
 ss_assert(ua_student_academic_write($db,$session['token'],[$fixture['email']],$blank)===$blank,'clear profile');
@@ -205,6 +217,7 @@ ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],
 ss_assert(ua_student_delete_verified($db,$session['token'],[$fixture['email']],$fixture,$academic['id']),'verified deletion succeeds');
 ss_assert(ua_student_session_account($db,$another['token'])===null&&ua_student_session_account($db,$session['token'])===null,'all deleted account sessions revoked');
 ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],$fixture,$academic['id']),'deleted session replay denied');
+ss_assert(ua_student_account_export($db,$session['token'],[$fixture['email']])===null,'deleted session cannot export');
 ss_assert(ua_student_session_account($db,$b['token'])===null,'unrelated prior expired session stays expired');
 
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->fetchColumn()===0,'academic profile cascades on account deletion');
