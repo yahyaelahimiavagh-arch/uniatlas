@@ -1,0 +1,29 @@
+# Risk-based student sign-in (71.9 design, issue #110)
+
+Status: research and offline fixtures only. Production checkbox login remains unchanged.
+
+## Decision
+
+Use an official score-based reCAPTCHA key as the candidate for silent risk evaluation, with the existing checkbox key retained for additional verification where warranted. Do not exempt first or second attempts solely by attempt count. Active sessions and ordinary profile requests do not invoke reCAPTCHA.
+
+A future integration must assess a fresh token server-side, verify valid token, canonical hostname, exact expected action and freshness, and interpret the score before authentication proceeds. Never use client flags as proof of trust. A score is not proof of identity; independently verify Google ID token, nonce, issuer, audience, subject, email and allowlist. Preserve current replay protection, session rotation, throttles and explicit provider budget charging. Invalid, stale, malformed or unavailable assessments must not produce an authenticated session. Additional verification must be bound to the same authorized transaction; design and test this before connecting it to the HTTP endpoint.
+
+## Cost and operational boundary
+
+Google Essentials documentation updated 2026-12-03 states 10,000 monthly assessments across the organization without billing; requests return quota errors after the allowance. The local pilot currently has an independent 100-assessment monthly cap; leave it unchanged. Each actual assessment, including an additional verification assessment, must consume that same budget. Do not enable billing or replace the existing key. Score-based site key setup requires owner authorization and console configuration; do not request private credentials in chat. No production change in this draft.
+
+## Rollout
+
+1. Offline fixtures for assessment interpretation, including mismatched action, hostname, invalid token, stale token, malformed score and unavailable assessment.
+2. Separate score-based key in the existing project, domain restricted; verify free tier and key compatibility independently.
+3. Reviewed server-side transaction state, one-time nonce and step-up binding; test replay, concurrency, expiry, rate limits, and provider outages.
+4. Five-language accessible UI, explicit consent and recovery, no automatic retry loops or silent downgrade.
+5. Restricted real-browser pilot and observed false positives before expanding access.
+
+## Sources (reviewed 2026-12-08)
+
+- https://docs.cloud.google.com/recaptcha/docs/choose-key-type
+- https://docs.cloud.google.com/recaptcha/docs/interpret-assessment-website
+- https://docs.cloud.google.com/recaptcha/docs/billing-information
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html
