@@ -20,6 +20,11 @@ jobs:
           php tests/account-preflight.php
           php tests/student-accounts.php
           php tests/student-google.php
+          php tests/student-google-identity.php
+          php tests/student-sessions.php
+          php tests/student-auth-guard.php
+          php tests/student-auth-pilot.php
+          php tests/student-provider-budget.php
           php -d disable_functions=link tests/host-media.php
           php -d disable_functions=link tests/official-logo-staging.php
           php tests/smoke.php
@@ -48,6 +53,8 @@ jobs:
         run: |
           node --version
           node --check public/assets/app.js
+          node --check public/assets/student-auth.js
+          node tests/student-auth-ui.mjs
           node --check public/assets/native-mini.js
           node --check public/assets/metro.js
           node --check public/assets/official-map.js
@@ -65,3 +72,28 @@ jobs:
       - name: Deployment manifest integrity
         run: |
           node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("deploy/manifest.json"));for(const [p,h] of Object.entries(m.files)){if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==h)throw Error(p)}console.log("Manifest verified")'
+
+  student-session-mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-root-only
+          MYSQL_DATABASE: ua_student_ci_fixture
+          MYSQL_USER: ua_fixture
+          MYSQL_PASSWORD: ci-fixture-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable PDO MySQL if missing
+        run: php -m | grep -qi '^pdo_mysql$' || (sudo apt-get update && sudo apt-get install -y php-mysql)
+      - name: Student session database integration
+        run: php tests/student-sessions.php --ci-mysql
