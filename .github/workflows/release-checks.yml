@@ -25,6 +25,7 @@ jobs:
           php tests/student-auth-guard.php
           php tests/student-auth-pilot.php
           php tests/student-provider-budget.php
+          php tests/student-public-readiness.php
           php -d disable_functions=link tests/host-media.php
           php -d disable_functions=link tests/official-logo-staging.php
           php tests/smoke.php
@@ -58,6 +59,9 @@ jobs:
           node --check public/assets/grade-calculator.js
           node --check public/assets/grade-ui.js
           node tests/grade-calculator.mjs
+          node --check public/assets/gpa-calculator.js
+          node --check public/assets/gpa-ui.js
+          node tests/gpa-calculator.mjs
           node --check public/assets/native-mini.js
           node --check public/assets/metro.js
           node --check public/assets/official-map.js

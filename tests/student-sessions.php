@@ -55,6 +55,23 @@ $db=new PDO('mysql:host=127.0.0.1;port=3306;dbname=ua_student_ci_fixture;charset
 $db->exec("SET time_zone = '+00:00'");
 ss_assert((int)$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()")->fetchColumn()===0,'disposable database required');
 foreach(ua_student_schema() as $spec)$db->exec($spec['sql']);
+
+require_once dirname(__DIR__).'/src/student-public-readiness.php';
+$baseCount=(int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn();
+$publicFixture=['provider'=>'google','subject'=>'public-admission-fixture','email'=>'public-admission@gmail.com','email_authoritative'=>true];
+$publicPolicy=['enabled'=>true,'max_accounts'=>$baseCount+1];
+$admitted=ua_student_public_candidate_session($db,$publicFixture,$publicPolicy);
+ss_assert(is_array($admitted),'candidate admits verified identity within cap');
+$overflow=['provider'=>'google','subject'=>'overflow-fixture','email'=>'overflow@gmail.com','email_authoritative'=>true];
+ss_assert(ua_student_public_candidate_session($db,$overflow,$publicPolicy)===null,'candidate rejects new identity at cap');
+ss_assert(is_array(ua_student_public_candidate_session($db,$publicFixture,$publicPolicy,$admitted['token'])),'existing identity can sign in at cap');
+ss_assert(ua_student_public_candidate_session($db,['email'=>'changed@gmail.com']+$publicFixture,$publicPolicy)===null,'changed email denied');
+$otherDb=new PDO('mysql:host=127.0.0.1;port=3306;dbname=ua_student_ci_fixture;charset=utf8mb4','ua_fixture','ci-fixture-only',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$lock='ua_student_admit_'.substr(hash('sha256','ua_student_ci_fixture'),0,32);
+$q=$otherDb->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);ss_assert((int)$q->fetchColumn()===1,'independent admission lock held');$q->closeCursor();
+try{ss_assert(ua_student_public_candidate_session($db,$publicFixture,$publicPolicy)===null,'independent lock contention denies');}finally{$q=$otherDb->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->closeCursor();}
+$db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$publicFixture['email']]);
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===$baseCount,'candidate fixture cleaned');
 $identity=['provider'=>'google','subject'=>'fixture-1','email'=>'fixture@gmail.com','email_authoritative'=>true];
 $a=ua_student_google_account_session($db,$identity);
 ss_assert(is_array($a)&&$a['expires_in']===604800,'session created');
