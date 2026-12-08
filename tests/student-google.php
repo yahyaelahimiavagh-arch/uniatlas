@@ -67,4 +67,27 @@ ua_student_stepup_cancel($session);
 sg_assert(ua_student_stepup_take($session,$proof,$now)===null,'cancelled proof denied');
 $invalid=$identity;$invalid['email_authoritative']=false;
 sg_assert(ua_student_stepup_start($session,$invalid,$now)===null,'unverified email denied');
+$s=[];
+$old=ua_student_adaptive_begin($s,$now);
+$new=ua_student_adaptive_begin($s,$now);
+sg_assert(ua_student_adaptive_finish($s,$old,0.9,true,false,$now)==='deny','superseded provider response denied');
+sg_assert(ua_student_adaptive_finish($s,$new,0.9,true,false,$now)==='eligible','current generation evaluated');
+sg_assert(ua_student_adaptive_finish($s,$new,0.9,true,false,$now)==='deny','attempt cannot be evaluated twice');
+$g=ua_student_adaptive_begin($s,$now);
+sg_assert(ua_student_adaptive_finish($s,$g,0.9,true,false,$now+301)==='deny','stale generation denied');
+$g=ua_student_adaptive_begin($s,$now);
+ua_student_adaptive_cancel($s);
+sg_assert(ua_student_adaptive_finish($s,$g,0.9,true,false,$now)==='deny','cancelled generation denied');
+for($i=0;$i<2;$i++){
+    $g=ua_student_adaptive_begin($s,$now+$i);
+    sg_assert(ua_student_adaptive_finish($s,$g,null,false,false,$now+$i)==='deny','failed verification denied');
+}
+sg_assert(ua_student_adaptive_failures($s,$now+2)===2,'recent failures recorded');
+$g=ua_student_adaptive_begin($s,$now+2);
+sg_assert(ua_student_adaptive_finish($s,$g,0.9,true,false,$now+2)==='step_up','recent failures require step-up despite valid score');
+sg_assert(ua_student_adaptive_failures($s,$now+3)===2,'policy result alone does not clear failures');
+sg_assert(ua_student_adaptive_failures($s,$now+900)===0,'failure window expires');
+ua_student_adaptive_clear_failure($s);
+sg_assert(ua_student_adaptive_failures($s,$now+3)===0,'successful login adapter can clear failure state');
+sg_assert(ua_student_risk_assess($captcha,'fixture','arbitrary_action')===null,'unexpected assessment action denied');
 echo "Google provider, risk and adaptive transaction fixtures passed; live tests pending\n";
