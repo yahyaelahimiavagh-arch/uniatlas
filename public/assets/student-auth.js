@@ -130,7 +130,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel'])$(id).disabled=on;
 }
 const sessionText={
 tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
@@ -185,6 +185,47 @@ async function sessionAction(action){
 $('sessions-load').addEventListener('click',()=>sessionAction('sessions_list'));
 $('sessions-others').addEventListener('click',()=>sessionAction('sessions_revoke_others'));
 $('sessions-all').addEventListener('click',()=>sessionAction('sessions_revoke_all'));
+const deleteText={
+tr:['Hesabı sil','Sunucudaki hesap, profil ve oturumlar kalıcı olarak silinir. Tarayıcıdaki yerel araçlar ve varsa yedekler otomatik silinmez. Daha sonra yeniden giriş yeni hesap oluşturabilir.','Google ile doğrulamaya başla','İptal','Silmek için aynı Google hesabını seçin.','Hesabınızın kalıcı olarak silinmesini onaylıyor musunuz?','Silme tamamlanamadı. Yeniden başlatın.'],
+en:['Delete account','Your server account, profile and sessions are permanently removed. Local browser tools and any backups are not automatically erased. Signing in later may create a new account.','Start Google verification','Cancel','Choose the same Google account to delete it.','Confirm permanent deletion of your account?','Deletion could not be completed. Start again.'],
+fa:['حذف حساب کاربری','حساب، پروفایل و نشست‌های شما از دیتابیس فعال حذف می‌شوند. داده‌های محلی مرورگر و نسخه‌های پشتیبان احتمالی خودکار پاک نمی‌شوند. ورود دوباره ممکن است حساب جدیدی بسازد.','شروع تأیید با گوگل','انصراف','برای حذف، همان حساب گوگل را انتخاب کنید.','حذف دائمی حساب خود را تأیید می‌کنید؟','حذف کامل نشد. دوباره شروع کنید.'],
+ar:['حذف الحساب','يُحذف الحساب والملف والجلسات من قاعدة البيانات النشطة. لا تُمحى أدوات المتصفح المحلية والنسخ الاحتياطية تلقائياً. قد يؤدي الدخول لاحقاً إلى إنشاء حساب جديد.','بدء التحقق عبر Google','إلغاء','اختر حساب Google نفسه للحذف.','هل تؤكد حذف الحساب نهائياً؟','تعذر إكمال الحذف. ابدأ مجدداً.'],
+ru:['Удалить аккаунт','Аккаунт, профиль и сеансы удаляются из активной базы. Локальные данные браузера и резервные копии автоматически не удаляются. При новом входе может создаться новый аккаунт.','Начать проверку Google','Отмена','Выберите тот же аккаунт Google для удаления.','Подтвердить окончательное удаление аккаунта?','Не удалось завершить удаление. Начните заново.']
+}[lang];
+['delete-title','delete-note','delete-start','delete-cancel'].forEach((id,i)=>{$(id).textContent=deleteText[i];});
+let deleteGeneration=0,deleteDeadline=0;
+function resetDelete(){
+  ++deleteGeneration;deleteDeadline=0;$('delete-google').replaceChildren();$('delete-google').hidden=true;$('delete-cancel').hidden=true;$('delete-start').hidden=false;$('delete-message').textContent='';
+}
+$('delete-cancel').addEventListener('click',()=>{if(!busy)resetDelete();});
+$('delete-start').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('delete-center').hidden||$('account-panel').hidden)return;
+  resetDelete();const attempt=deleteGeneration,current=profileCsrf;academicBusy(true);$('delete-message').textContent=t[15];
+  try{
+    const c=await api({action:'delete_challenge',csrf:current});
+    if(attempt!==deleteGeneration||profileCsrf!==current)return;
+    if(!c||typeof c.nonce!=='string'||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||!c.client_id)throw new Error('challenge');
+    deleteDeadline=Date.now()+150000;
+    if(!window.google?.accounts?.id)await load('https://accounts.google.com/gsi/client',done=>{if(window.google?.accounts?.id)done();});
+    if(attempt!==deleteGeneration||profileCsrf!==current||Date.now()>=deleteDeadline)return;
+    $('delete-start').hidden=true;$('delete-google').hidden=false;$('delete-cancel').hidden=false;$('delete-message').textContent=deleteText[4];
+    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:async r=>{
+      if(busy||attempt!==deleteGeneration||profileCsrf!==current||Date.now()>=deleteDeadline)return;
+      if(typeof r.credential!=='string'||!r.credential){resetDelete();return;}
+      if(!window.confirm(deleteText[5])){resetDelete();return;}
+      resetDelete();academicBusy(true);$('delete-message').textContent=t[22];
+      try{
+        const result=await api({action:'delete_confirm',csrf:current,credential:r.credential});
+        if(profileCsrf!==current)return;
+        if(result.deleted!==true)throw new Error('not confirmed');
+        clearAccount();panels(false,false,false);location.reload();
+      }catch(e){if(profileCsrf===current)$('delete-message').textContent=e.status===429?t[17]:deleteText[6];}
+      finally{academicBusy(false);}
+    }});
+    window.google.accounts.id.renderButton($('delete-google'),{theme:'outline',size:'large',text:'continue_with',locale:lang,width:Math.min(320,Math.max(200,$('delete-google').clientWidth))});
+  }catch(e){if(attempt===deleteGeneration){resetDelete();$('delete-message').textContent=e.status===429?t[17]:deleteText[6];}}
+  finally{academicBusy(false);}
+});
 let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
@@ -194,7 +235,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -244,6 +285,7 @@ async function status(){
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
       $('session-center').hidden=!profileCsrf;
+      $('delete-center').hidden=!(profileCsrf&&r.delete_enabled===true);
       if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
       panels(false,false,true);
     }
