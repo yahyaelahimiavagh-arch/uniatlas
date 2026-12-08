@@ -232,6 +232,14 @@ ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_account_extras')->fetchColumn()===0,'toolkit cascades on account deletion');
 require_once dirname(__DIR__).'/src/student-rollout-preflight.php';
 ss_assert(ua_student_rollout_constraints_pass(ua_student_rollout_constraints($db)),'actual cascade and unique constraints');
+require_once dirname(__DIR__).'/tools/ua-account-retention.php';
+$beforeAccounts=(int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn();
+$beforeActive=(int)$db->query('SELECT COUNT(*) FROM ua_student_sessions WHERE expires_at>UTC_TIMESTAMP()')->fetchColumn();
+$pruned=ua_student_retention_prune($db);
+ss_assert(is_int($pruned['expired_sessions_removed'])&&is_int($pruned['expired_email_actions_removed']),'bounded retention maintenance');
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===$beforeAccounts,'retention preserves accounts');
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_sessions WHERE expires_at>UTC_TIMESTAMP()')->fetchColumn()===$beforeActive,'retention preserves active sessions');
+
 $preview=ua_student_retention_preview($db);
 ss_assert($preview['writes']===false&&$preview['proposed_expired_record_days']===30,'retention preview read-only');
 $db->exec('ALTER TABLE ua_student_accounts DROP INDEX uq_ua_student_email');
