@@ -10,7 +10,8 @@ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture(lang,replies){
   const nodes=new Map(ids.map(id=>[id,{hidden:true,disabled:false,textContent:'',clientWidth:330,handlers:{},addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){},append(){}}]));
-  const root={lang:'tr',dir:'ltr'},scripts=[],requests=[],storage=new Map(),navigations=[];
+  const root={lang:'tr',dir:'ltr'},scripts=[],requests=[],storage=new Map(),navigations=[],downloads=[],blobs=[];
+  class FixtureURL extends URL{static createObjectURL(blob){blobs.push(blob);return 'blob:fixture';}static revokeObjectURL(){}}
   let reloads=0,googleCallback,captchaCallback,nonce;const autoTimers=new Map(),events=new Map();
   const window={
     confirm:()=>true,
@@ -18,14 +19,14 @@ async function fixture(lang,replies){
     google:{accounts:{id:{initialize(c){nonce=c.nonce;googleCallback=c.callback;},renderButton(){}}}},
     grecaptcha:{enterprise:{ready(f){f();},execute:async()=> 'risk-fixture-token',render(_,c){captchaCallback=c.callback;return 1;},reset(){}}}
   };
-  const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){},append(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
+  const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){},append(){},click(){downloads.push({href:this.href,name:this.download});}}),body:{append(){}},head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
   const location={href:'https://uniatlas.elahimiavagh.com/student-account.html?lang='+lang,assign(url){navigations.push(url);},reload(){reloads++;}};
-  const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL,URLSearchParams,AbortController,Date,TextEncoder,fetch:async(path,opts)=>{
+  const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL:FixtureURL,URLSearchParams,AbortController,Date,TextEncoder,Blob,fetch:async(path,opts)=>{
     assert.equal(path,'/api/v1/student-auth.php');assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
     requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
     return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
   },setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);id.unref();if(ms===120000)autoTimers.set(id,fn);return id;},clearTimeout:id=>{autoTimers.delete(id);clearTimeout(id);}};
-  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,storage,navigations,event:(k,e={})=>events.get(k)(e),click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),async pulse(){const entry=autoTimers.entries().next().value;assert.ok(entry,'auto timer scheduled');const [id,fn]=entry;autoTimers.delete(id);clearTimeout(id);await fn();},get autoTimers(){return autoTimers.size;},get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
+  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,storage,navigations,downloads,blobs,event:(k,e={})=>events.get(k)(e),click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),async pulse(){const entry=autoTimers.entries().next().value;assert.ok(entry,'auto timer scheduled');const [id,fn]=entry;autoTimers.delete(id);clearTimeout(id);await fn();},get autoTimers(){return autoTimers.size;},get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
 }
 for(const lang of ['tr','en','fa','ar','ru']){
   const f=await fixture(lang,[[404,{}]]);
@@ -278,3 +279,20 @@ locationMock.hash='#university/istanbul';routeCtx.navigateBack('home');assert.eq
 routeCtx.go('topics');assert.equal(navCalls.pop(),'/#topics','leave account context on unrelated navigation');
 locationMock.search='';locationMock.hash='#universities';routeCtx.navigateBack('topics');assert.equal(locationMock.hash,'#topics','ordinary university back stays unchanged');
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
+
+const exportData={format:'uniatlas-account-export-v1',account:{email:'fixture@gmail.com'},cloud_toolkit:null};
+for(const lang of ['tr','en','fa','ar','ru']){
+ const e=await fixture(lang,[[200,{account:{email:'fixture@gmail.com',display_name:''},profile_csrf:csrf}],[200,{export:exportData}]]);
+ assert.equal(e.nodes.get('export-center').hidden,false);
+ assert.ok(e.nodes.get('export-download').textContent);
+ await e.click('export-download');
+ assert.deepEqual(e.requests[1],{action:'account_export',csrf});
+ assert.equal(e.downloads.length,1);assert.equal(e.downloads[0].name,'uniatlas-account-data.json');
+ assert.deepEqual(JSON.parse(await e.blobs[0].text()),exportData);
+ assert.equal(e.storage.size,0);
+}
+const wrongExport=await fixture('en',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf}],[200,{export:{...exportData,account:{email:'other@gmail.com'}}}]]);
+await wrongExport.click('export-download');assert.equal(wrongExport.downloads.length,0);
+const guestExport=await fixture('en',[[200,{account:null}]]);
+await guestExport.click('export-download');assert.equal(guestExport.requests.length,1);
+console.log('account export UI fixtures passed');
