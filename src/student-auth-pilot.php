@@ -7,6 +7,7 @@ require_once __DIR__.'/student-academic-profile.php';
 require_once __DIR__.'/student-risk-assessment.php';
 require_once __DIR__.'/student-adaptive-http.php';
 require_once __DIR__.'/student-public-readiness.php';
+require_once __DIR__.'/student-account-export.php';
 
 // Disabled by default. Separate, private allowlist configuration is required.
 // Never expose allowlisted addresses, the HMAC key or provider secrets.
@@ -45,10 +46,10 @@ function ua_student_pilot_parse(string $raw):?array{
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
     if(in_array($action,['adaptive_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
-    if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge','delete_confirm','toolkit_get','toolkit_save','avatar_challenge','avatar_confirm','avatar_clear'],true))return null;
-    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],'sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge'=>['action','csrf'],'delete_confirm'=>['action','csrf','credential'],'toolkit_get'=>['action','csrf'],'toolkit_save'=>['action','csrf','revision','snapshot'],'avatar_challenge','avatar_clear'=>['action','csrf'],'avatar_confirm'=>['action','csrf','credential'],default=>['action']};
+    if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save','account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge','delete_confirm','toolkit_get','toolkit_save','avatar_challenge','avatar_confirm','avatar_clear'],true))return null;
+    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],'account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge'=>['action','csrf'],'delete_confirm'=>['action','csrf','credential'],'toolkit_get'=>['action','csrf'],'toolkit_save'=>['action','csrf','revision','snapshot'],'avatar_challenge','avatar_clear'=>['action','csrf'],'avatar_confirm'=>['action','csrf','credential'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
-    if(in_array($action,['login','profile_name','academic_get','academic_save','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge','delete_confirm','toolkit_get','toolkit_save','avatar_challenge','avatar_confirm','avatar_clear'],true)){
+    if(in_array($action,['login','profile_name','academic_get','academic_save','account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge','delete_confirm','toolkit_get','toolkit_save','avatar_challenge','avatar_confirm','avatar_clear'],true)){
         if(!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf']))return null;
     }
     if($action==='login'){
@@ -185,6 +186,17 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if(!ua_student_delete_verified($db,$token,ua_student_auth_session_scope($db,$token,$current),$identity,$challenge['account']))return [403,['error'=>'request_denied']];
             setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600));
             return [200,['deleted'=>true]];
+        }
+        if($p['action']==='account_export'){
+            $expected=ua_student_profile_csrf($token);
+            if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
+            $db=ua_student_db($root);
+            $result=ua_student_account_export($db,$token,ua_student_auth_session_scope($db,$token,$pilot));
+            if($result===null)return [403,['error'=>'request_denied']];
+            $current=ua_student_pilot_load($root);
+            if($current===null||$current!==$pilot)return [403,['error'=>'request_denied']];
+            return [200,['export'=>$result]];
         }
         if(in_array($p['action'],['sessions_list','sessions_revoke_others','sessions_revoke_all'],true)){
             $expected=ua_student_profile_csrf($token);
