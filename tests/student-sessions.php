@@ -11,6 +11,15 @@ ss_assert(ua_student_display_name('  علی رضایی  ')==='علی رضایی'
 ss_assert(ua_student_display_name('')===''&&ua_student_display_name('   ')==='','clear optional name');
 foreach(["<b>x</b>","bad\nname","\u{202E}abc",str_repeat('x',121),'---'] as $bad)ss_assert(ua_student_display_name($bad)===null,'invalid name');
 ss_assert(ua_student_profile_csrf('invalid')===null&&ua_student_profile_csrf(str_repeat('a',64))!==ua_student_profile_csrf(str_repeat('b',64)),'session bound CSRF');
+$ds=[];$dt=str_repeat('a',64);$di=str_repeat('b',32);
+ss_assert(ua_student_delete_challenge($ds,$dt,$di,100)!==null,'delete nonce');
+ss_assert(ua_student_delete_take($ds,str_repeat('c',64),101)===null,'wrong session denied');
+ss_assert(ua_student_delete_take($ds,$dt,101)===null,'challenge consumed');
+ua_student_delete_challenge($ds,$dt,$di,100);
+ss_assert(ua_student_delete_take($ds,$dt,281)===null,'expired deletion denied');
+ua_student_delete_challenge($ds,$dt,$di,100);
+ss_assert(ua_student_delete_take($ds,$dt,101)['account']===$di,'own challenge accepted');
+ss_assert(ua_student_delete_take($ds,$dt,102)===null,'replay denied');
 $directory=ua_student_academic_directory();
 $source=file_get_contents(dirname(__DIR__).'/public/assets/app.js');
 ss_assert(preg_match('/^const UA_UNIVERSITIES=(.+);$/m',$source,$match)===1,'public directory found');
@@ -110,7 +119,15 @@ $db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$peer['e
 $db->prepare('INSERT INTO ua_student_academic_profiles(account_id,university_id,program_name,degree_level,preferred_locale) VALUES(?,?,?,?,?)')->execute([$id,'fixture-university','مهندسی','bachelor','fa']);
 $rejected=false;try{$db->prepare('INSERT INTO ua_student_academic_profiles(account_id) VALUES(?)')->execute([$id]);}catch(PDOException $e){$rejected=$e->getCode()==='23000';}
 ss_assert($rejected,'one academic row per account');
-$db->prepare('DELETE FROM ua_student_accounts WHERE id=?')->execute([$id]);
+$another=ua_student_google_account_session($db,$fixture);
+ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],$peer,$academic['id']),'wrong Google identity cannot delete');
+ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],$fixture+[],str_repeat('0',32)),'wrong account cannot delete');
+ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],array_replace($fixture,['subject'=>'wrong']),$academic['id']),'wrong linked subject denied');
+ss_assert(ua_student_delete_verified($db,$session['token'],[$fixture['email']],$fixture,$academic['id']),'verified deletion succeeds');
+ss_assert(ua_student_session_account($db,$another['token'])===null&&ua_student_session_account($db,$session['token'])===null,'all deleted account sessions revoked');
+ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],$fixture,$academic['id']),'deleted session replay denied');
+ss_assert(ua_student_session_account($db,$b['token'])===null,'unrelated prior expired session stays expired');
+
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->fetchColumn()===0,'academic profile cascades on account deletion');
 $db->exec('ALTER TABLE ua_student_academic_profiles ADD COLUMN unexpected INT NULL');
 ss_assert(ua_student_academic_state($db)==='mismatch','unexpected schema detected');
