@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
-<link rel="stylesheet" href="assets/student-auth.css">
-<script defer src="assets/student-auth.js"></script>
+<link rel="stylesheet" href="assets/student-auth.css?v=f58cee1f7f1f">
+<script defer src="assets/student-auth.js?v=b825a4ca0e5a"></script>
 </head>
 <body>
-<main class="ua-account-shell">
+<main class="ua-account-shell" id="account-shell">
   <header class="ua-account-header">
     <a class="ua-account-brand" href="./"><span class="ua-brand-mark" aria-hidden="true">UA</span> UniAtlas</a>
     <label class="ua-locale"><span id="language-label">Dil</span>
@@ -32,12 +32,36 @@
       <div id="captcha-box"></div>
       <p id="google-label"></p>
       <div id="google-box"></div>
-      <button id="submit" class="ua-primary" type="button" disabled>Giriş yap</button>
+      <button id="submit" class="ua-primary" type="button" hidden disabled>Giriş yap</button>
       <button id="restart" type="button" class="ua-secondary">Yeniden başlat</button>
     </div>
     <div id="account-panel" hidden>
-      <p id="signed-in-label"></p>
-      <p id="account-email" dir="auto"></p>
+      <div class="ua-profile">
+        <span id="account-avatar" class="ua-profile-avatar" aria-hidden="true"></span>
+        <div class="ua-profile-info">
+          <p id="signed-in-label"></p>
+          <h2 id="account-name" dir="auto" hidden></h2>
+          <p id="account-email" dir="auto"></p>
+          <span class="ua-verified" id="verified-label"></span>
+        </div>
+      </div>
+      <h2 class="ua-section-title" id="tools-title"></h2>
+      <p id="tools-note"></p>
+      <nav class="ua-tool-grid" aria-labelledby="tools-title">
+        <a id="tool-universities" href="./#universities"><span aria-hidden="true">▤</span><strong id="tool-universities-label"></strong></a>
+        <a id="tool-check" href="./#toolkit/check"><span aria-hidden="true">✓</span><strong id="tool-check-label"></strong></a>
+        <a id="tool-budget" href="./#toolkit/budget"><span aria-hidden="true">₺</span><strong id="tool-budget-label"></strong></a>
+        <a id="tool-dates" href="./#toolkit/dates"><span aria-hidden="true">◷</span><strong id="tool-dates-label"></strong></a>
+        <a id="tool-saved" href="./#toolkit/saved"><span aria-hidden="true">☆</span><strong id="tool-saved-label"></strong></a>
+        <a id="tool-forms" href="./#forms"><span aria-hidden="true">▧</span><strong id="tool-forms-label"></strong></a>
+      </nav>
+      <section class="ua-security" aria-labelledby="security-title">
+        <h2 id="security-title"></h2>
+        <p id="security-note"></p>
+        <a id="account-privacy" href="privacy.html"></a>
+      </section>
+    </div>
+    <div id="session-actions" hidden>
       <button id="logout" type="button" class="ua-secondary">Çıkış yap</button>
     </div>
     <div class="ua-account-divider"></div>
