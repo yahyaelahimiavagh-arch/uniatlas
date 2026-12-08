@@ -44,6 +44,9 @@ try{
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($academic))[0]===403,'guest academic write denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],json_encode($academic))[0]===403,'academic CSRF mismatch denied');
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($academic))[0]===403,'foreign academic request denied');
+    $probe=['action'=>'risk_probe','csrf'=>$csrf,'risk_token'=>'fixture-probe'];
+    ap_assert(ua_student_pilot_parse(json_encode($probe))===$probe,'risk diagnostic envelope');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($probe))[0]===403,'guest diagnostic denied');
     chmod($root.'/student-auth-pilot.json',0644);
     ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"status"}')[0]===404,'unsafe file disabled');
 }finally{if(is_file($root.'/student-auth-pilot.json'))unlink($root.'/student-auth-pilot.json');rmdir($dir);rmdir($root);rmdir($parent);}

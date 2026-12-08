@@ -13,7 +13,7 @@ async function fixture(lang,replies){
   const window={
     addEventListener(){},
     google:{accounts:{id:{initialize(c){nonce=c.nonce;googleCallback=c.callback;},renderButton(){}}}},
-    grecaptcha:{enterprise:{ready(f){f();},render(_,c){captchaCallback=c.callback;return 1;},reset(){}}}
+    grecaptcha:{enterprise:{ready(f){f();},execute:async()=> 'risk-fixture-token',render(_,c){captchaCallback=c.callback;return 1;},reset(){}}}
   };
   const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
   const location={href:'https://uniatlas.elahimiavagh.com/student-account.html?lang='+lang,assign(url){navigations.push(url);},reload(){reloads++;}};
@@ -88,6 +88,15 @@ assert.equal(academic.nodes.get('academic-handoff').hidden,true);
 assert.equal(academic.storage.get('ua-my-university-v1'),'fixture-university','clearing account does not silently change local choice');
 const missingSchema=await fixture('en',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf}],[503,{}]]);
 await missingSchema.click('academic-load');assert.equal(missingSchema.nodes.get('academic-form').hidden,true);assert.equal(missingSchema.nodes.get('account-panel').hidden,false);
+const risk=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf,risk_probe_site_key:'x'.repeat(40)}],[200,{assessment_verified:true}]]);
+assert.equal(risk.nodes.get('risk-probe-panel').hidden,false);
+assert.equal(risk.scripts.length,0,'no provider script before explicit test');
+await risk.click('risk-probe');
+assert.equal(risk.scripts.length,1);
+assert.deepEqual(risk.requests[1],{action:'risk_probe',csrf,risk_token:'risk-fixture-token'});
+await risk.click('risk-probe');assert.equal(risk.requests.length,2,'no duplicate probe');
+assert.equal(risk.nodes.get('account-panel').hidden,false);
+assert.equal(signed.nodes.get('risk-probe-panel').hidden,true);
 const limited=await fixture('en',[[429,{}],[200,{signed_out:true}]]);
 assert.equal(limited.nodes.get('account-panel').hidden,true);
 assert.equal(limited.nodes.get('status-retry').hidden,false);
