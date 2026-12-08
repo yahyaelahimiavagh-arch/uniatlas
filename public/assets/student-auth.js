@@ -48,6 +48,8 @@ const routeLinks={universities:'universities',check:'toolkit/check',budget:'tool
 ['verified-label','tools-title','tools-note','tool-universities-label','tool-check-label','tool-budget-label','tool-dates-label','tool-saved-label','tool-forms-label','security-title','security-note'].forEach((id,i)=>{$(id).textContent=d[i];});
 function accountToolHref(route){return './?'+new URLSearchParams({lang,ua_account_entry:route}).toString()+'#'+route;}
 for(const [key,route] of Object.entries(routeLinks))$('tool-'+key).href=accountToolHref(route);
+$('tool-grade-label').textContent=({"tr":"Not hesaplayıcı","en":"Grade calculator","fa":"محاسبه‌گر نمره","ar":"حاسبة الدرجات","ru":"Калькулятор оценок"})[lang];
+$('tool-grade').href='grade-calculator.html?'+new URLSearchParams({lang,from:'account'}).toString();
 $('guest-link').href='./?lang='+encodeURIComponent(lang);
 $('account-privacy').textContent=t[5];
 $('account-privacy').href='privacy.html?lang='+encodeURIComponent(lang);
