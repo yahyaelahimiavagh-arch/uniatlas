@@ -30,3 +30,18 @@ Outstanding evidence before enabling: Google branding/audience status and curren
 
 ## Alpha.72.7 smart authentication
 Existing enabled adaptive pilot now advertises smart mode. Normal Google login verifies the signed identity/nonce and uses zero reCAPTCHA assessments and no CAPTCHA script. Existing server rate guards remain. Ten recent session failures or ten credential submissions from a keyed transport peer in a fixed 15-minute window require step-up for a valid identity; 15 failures or 15 peer submissions temporarily deny. Invalid identities never become eligible through CAPTCHA. The separate peer counter persists across cookie reset and is bounded; it can affect shared networks. The old checkbox/score code remains for compatibility, not the normal enabled adaptive flow. Existing private require_stepup setting still forces verification; do not assume it is absent. Local 100 assessment cap applies to step-up, not ordinary smart login. Smart mode is not a bot detection guarantee. Manual registration/password login are not implemented. Public latch remains false. Re-evaluate the proposed ten-account cohort after live consumption and shared-peer tests; no billing changes.
+
+## Alpha.72.8 disposable live trial (public gate remains closed)
+
+Owner screenshots on 2026-12-09 show Google Audience In production / External, branding verified and published, no sensitive or restricted scopes, 13 project assessments against displayed 10,000 monthly allowance without adding billing, matching the private counter 13 before/after an ordinary sign-in. Host preflight local_blockers=[] and local_preflight_pass=true; all six schema tables and checked constraints present, one account, two active sessions, no expired records. These are owner-supplied observations, not proof of organization-wide quota or backup restore.
+
+Private CLI, from the existing uniatlas_private root, after deployment and CI:
+- php tools/ua-disposable-account-trial.php --start 'YOUR_FRESH_DISPOSABLE_GMAIL'
+- Use an incognito browser or separate browser profile; use only a fresh Gmail identity not present in existing pilot or DB. The initial 48-hour policy enables only this identity in addition to the existing pilot and enables its verified self-deletion. Do not use the operator's primary identity or send credentials or export files.
+- Sign in normally, save a dummy name and academic data, export JSON, verify only the disposable account is included, check owner's data remains distinct. Verify two independent clients can sign in, without stress testing production.
+- php tools/ua-disposable-account-trial.php --require-stepup
+- Sign out and sign in as the disposable identity; CAPTCHA should appear only for it. Verify normal primary sign-in separately and inspect provider counter. Do not intentionally flood login endpoints.
+- Delete the disposable account through settings, after confirming the displayed email is the disposable identity. Check signed-out state and do not sign back in before closing; finish any concurrent requests first.
+- php tools/ua-disposable-account-trial.php --status
+- php tools/ua-disposable-account-trial.php --close
+The CLI only changes private trial configuration and reads account count. It refuses pre-existing accounts and closing while the trial account exists. If the trial expires before cleanup, --renew restores the same trial for 48 hours, never a different account. No SQL deletion, no password/key changes and no new billing. Existing legacy deletion gate is unchanged. Do not enable it on the owner account. Account deletion is irreversible. Backup restore in isolated DB, real peer/concurrency, retention policy and public release approval remain pending. Public latch still false.

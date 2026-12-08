@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "bfcca11164fc085587bdc144e66e5bdbc9fc40967dcec4d9fe1b686ffad714fe",
+        "public/index.html": "65d589e247e9c0b7fec43457a289354448241414ad7472375bdb90491f008497",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "dd3c5665a171e9892046b2f32e813f3b679d06a09d19a03ef4782c0621775ec6",
+        "public/version.json": "83cd989165fc3ba8c366ccbdb17aa76158bcc4786d8df896d472c6c1451e31f1",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -72,13 +72,13 @@
         "src/student-google-identity.php": "49afd09746bea8ce93c0c90627ea6c0952e44387a11540170b99a978b4a93230",
         "src/student-sessions.php": "dd50488623fa04b6a21c04133ec78b3718a1a4b33e142c2960ba849465eed4d3",
         "src/student-auth-guard.php": "2270e2c1dded98c9ce2df5a5fc8a657e03d04c7868fef87960432dfcbab7b33b",
-        "src/student-auth-pilot.php": "dc47c4a0dc8f21af87a1d694a01314bdf5245bdac7e6dfc4e1a98c1f9fa0e223",
+        "src/student-auth-pilot.php": "fd29a9e0116286f3ce19d1cafbe8b3c090df8d6790990d20bfa07bdf7302c6f7",
         "src/student-provider-budget.php": "87adf1d5b791bb31facb32285533ed040011df077bfac08dfeff5cd0e098034d",
         "src/student-academic-profile.php": "f0e41c13d0b93b5e2ed53a56d0ff3c76e0e85a0a23a20ca4f570ce5bcf632257",
         "src/student-academic-directory.php": "f09740f25784d47ce8656b7ab9dbf59390d07cdb4a15a1c5b20c3bfeecf52118",
         "tools/ua-student-academic-schema.php": "c1e1871fcb0602eab353fe4017e555e0755d32f9aa14ed8201ccd8175de6944c",
         "src/student-risk-assessment.php": "89bc905b3aea71608bf338fcba298ec82b976b4817a0e6c475cd7c7ee99c536f",
-        "src/student-adaptive-http.php": "b8c0f5304677cdbb4ff75635606a55446af4139280c8c9327124b1d2130d2b0e",
+        "src/student-adaptive-http.php": "ec0a17e649cdf23643a73cefe97c0fdc838205876811141059222e712fb5186d",
         "src/student-adaptive-policy.php": "41be51bd6c2e190e0d070161fb717a29e2439cc41fac0b789ed85ce730744ab4",
         "public/assets/grade-calculator.js": "cc0bb7237ccf0c8993cb03a5d253b680afa927b0143cbffe028fde54ded06170",
         "public/assets/grade-ui.js": "5441ebeb95188774877063de54c7be24b06856dee3471235df324111df5f2085",
@@ -91,6 +91,8 @@
         "src/student-public-readiness.php": "18d7a140616ccc6a7063edb311ae3f7457cb5147f87f6ae0898ef1fab9a3afdb",
         "tools/ua-public-account-readiness.php": "5b1d8661731f2f9f2ef995fa17fdcfcac11f095e116118b71dde106f722896c0",
         "src/student-account-export.php": "b38af89febaaa92a4b58202357f7be411bf393554067c0cf95bfd784c155effa",
-        "src/student-rollout-preflight.php": "c896c18611f6b7ed40fa1318b12d1e08f8cd759a275c89bb7f026d27b0a81239"
+        "src/student-rollout-preflight.php": "c896c18611f6b7ed40fa1318b12d1e08f8cd759a275c89bb7f026d27b0a81239",
+        "src/student-disposable-trial.php": "93a906e94e766e8db4a17cc54d28c399d2db8c0f543fa857cd57799d8a63eb79",
+        "tools/ua-disposable-account-trial.php": "a58f0404c40232d79a90c81eff6903f586a43d12e6af07ca74506a52ad6faeed"
     }
 }

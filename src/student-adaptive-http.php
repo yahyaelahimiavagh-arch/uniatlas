@@ -101,7 +101,8 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     }
     $verified=ua_student_adaptive_identity_allowed($identity,$current);
     if($initial){
-        $decision=$smart?ua_student_smart_finish($_SESSION,$generation,$verified,$risk['require_stepup']||$peerPressure,time()):ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
+        $trialStep=$verified&&($current['trial']['force_stepup']??false)===true&&($current['trial']['email']??null)===$identity['email'];
+        $decision=$smart?ua_student_smart_finish($_SESSION,$generation,$verified,$risk['require_stepup']||$peerPressure||$trialStep,time()):ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
         if($decision==='step_up'){
             $proof=ua_student_stepup_start($_SESSION,$identity,time());
             if(!session_write_close())return [503,['error'=>'unavailable']];
