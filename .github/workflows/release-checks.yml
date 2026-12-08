@@ -52,6 +52,8 @@ jobs:
         run: |
           node --version
           node --check public/assets/app.js
+          node --check public/assets/student-auth.js
+          node tests/student-auth-ui.mjs
           node --check public/assets/native-mini.js
           node --check public/assets/metro.js
           node --check public/assets/official-map.js
