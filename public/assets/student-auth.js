@@ -445,7 +445,7 @@ function showName(account){
   $('display-name').value=name;overviewName=name;$('signed-in-label').textContent=overviewText[5];renderOverview();
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
-const panels=(guest,provider,account)=>{$('account-loading').hidden=true;$('account-divider').hidden=false;$('guest-link').hidden=false;$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
+const panels=(guest,provider,account)=>{$('pilot-label').hidden=account;$('intro').hidden=account;$('account-loading').hidden=true;$('account-divider').hidden=false;$('guest-link').hidden=false;$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
 function clearAccount(){resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
@@ -486,6 +486,9 @@ $('status-retry').addEventListener('click',()=>location.reload());
 let statusEpoch=0,statusPending=false,resumeRequiresReload=true;
 function checking(){
   panels(false,false,false);
+  $('account-shell').className='ua-account-shell ua-dashboard-shell ua-account-checking';
+  $('pilot-label').hidden=true;
+  $('intro').hidden=true;
   $('account-loading').hidden=false;
   $('account-divider').hidden=true;
   $('manual-note').hidden=true;
