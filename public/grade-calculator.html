@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>UniAtlas · Grade calculator</title><link rel="stylesheet" href="assets/grade-calculator.css?v=661090cf2bae"><script defer src="assets/grade-calculator.js?v=cc0bb7237ccf"></script><script defer src="assets/grade-ui.js?v=5441ebeb9518"></script></head>
+<body><main><header><a id="back" href="index.html">UniAtlas</a><label for="language" id="language-label">Language</label><select id="language"><option value="tr">Türkçe</option><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="ru">Русский</option></select></header>
+<section><h1 id="title">Grade calculator</h1><p id="intro"></p><form id="grade-form" novalidate><div class="fields">
+<label><span id="prior-label"></span><input id="prior" inputmode="decimal" maxlength="8" dir="ltr"></label>
+<label><span id="weight-label"></span><input id="finalWeight" inputmode="decimal" maxlength="8" dir="ltr"></label>
+<label><span id="target-label"></span><input id="target" inputmode="decimal" maxlength="8" dir="ltr"></label>
+<label><span id="minimum-label"></span><input id="minimum" inputmode="decimal" maxlength="8" dir="ltr"></label>
+<label><span id="final-label"></span><input id="final" inputmode="decimal" maxlength="8" dir="ltr"></label>
+</div><div class="actions"><button id="calculate" type="submit">Calculate</button><button id="reset" type="reset">Reset</button></div></form><div id="results" aria-live="polite" hidden><p id="outcome"></p><dl><dt id="required-label"></dt><dd id="required"></dd><dt id="maximum-label"></dt><dd id="maximum"></dd><dt id="weighted-label"></dt><dd id="weighted"></dd></dl></div><p id="disclaimer"></p></section></main></body></html>
