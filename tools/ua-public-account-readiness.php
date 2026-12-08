@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
+require_once dirname(__DIR__).'/src/student-auth-pilot.php';
 require_once dirname(__DIR__).'/src/student-public-readiness.php';
 function ua_student_public_readiness(string $root):array{
     $out=['public_registration'=>'disabled','writes'=>false,'external_requests'=>false,'pilot_config_valid'=>false,'provider_config_valid'=>false,'adaptive_config_valid'=>false,'runtime_valid'=>false,'provider_budget'=>null,'database'=>null,'external_gates'=>['google_brand_and_publishing_status'=>'operator_check','provider_quota_and_billing'=>'operator_check','trusted_peer_and_load'=>'operator_check','backup_restore'=>'operator_check','privacy_retention_deletion'=>'operator_check','real_concurrent_login'=>'operator_check']];
