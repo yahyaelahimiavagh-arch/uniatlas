@@ -90,10 +90,6 @@
 #auto-sync-status{font-size:13px;overflow-wrap:anywhere}
 
 /* Neutral loading state, no account identity or guest controls before verification. */
-.ua-account-loading{display:grid;gap:12px;padding:14px 0 6px}
-.ua-account-loading div{height:12px;border-radius:8px;background:#e7edf5;width:100%}
-.ua-account-loading div:first-child{height:58px;border-radius:14px}
-.ua-account-loading div:last-child{width:65%}
 
 /* Match the signed-in dashboard layout while session verification is pending. */
 .ua-account-checking #message{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
