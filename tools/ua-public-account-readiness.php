@@ -27,6 +27,8 @@ function ua_student_public_readiness(string $root):array{
     $out['local_preflight_pass']=$out['local_blockers']===[];
     $out['initial_proposed_account_cap']=10;
     $out['public_http_latch']=UA_STUDENT_PUBLIC_HTTP_READY;
+    $public=ua_student_public_load($root);
+    if($public!==null){$out['public_registration']=$public['enrollment_open']?'open':'closed';$out['configured_account_cap']=$public['max_accounts'];}
     return $out;
 }
 if(realpath($_SERVER['SCRIPT_FILENAME']??'')===__FILE__){
