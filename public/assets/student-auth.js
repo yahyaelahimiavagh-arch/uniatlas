@@ -59,6 +59,46 @@ const academicFields={university_id:'academic-university',program_name:'academic
 const academicDegrees=['associate','bachelor','master','doctorate','other'];
 const academicLocales=[['tr','Türkçe'],['en','English'],['fa','فارسی'],['ar','العربية'],['ru','Русский']];
 let academicLoaded=false,academicUniversities=[],savedUniversity='';
+const dashboardLogos={"istanbul-medeniyet":"assets/university-logos/istanbul-medeniyet-524dd0ef1e00.png","istanbul":"assets/university-logos/istanbul-3fd0b86e7c11.png","cerrahpasa":"assets/university-logos/cerrahpasa-2a727d4e29b0.png","marmara":"assets/university-logos/marmara-e580274a5b3b.png","tau":"assets/university-logos/tau-efc26a3a5a6d.png","ytu":"assets/university-logos/ytu-55440862668a.png","altinbas":"assets/university-logos/altinbas-2eab3064bb2a.png","beykoz":"assets/university-logos/beykoz-645c4af6976c.png","biruni":"assets/university-logos/biruni-9b148e62e5b4.png","fsm":"assets/university-logos/fsm-0deba7cbc5f4.png","halic":"assets/university-logos/halic-3287eb84b458.png","ibn-haldun":"assets/university-logos/ibn-haldun-0de756442436.png","29-mayis":"assets/university-logos/29-mayis-4e595b8831eb.png","arel":"assets/university-logos/arel-5e2cca2ad884.png","atlas":"assets/university-logos/atlas-e2831fb7f0ff.png","aydin":"assets/university-logos/aydin-72d45fc2f270.png","bilgi":"assets/university-logos/bilgi-b11842028a43.png","nisantasi":"assets/university-logos/nisantasi-5333db54f52e.png","istun":"assets/university-logos/istun-34a6cc8eb78c.png","topkapi":"assets/university-logos/topkapi-32da5dfa7b87.png","istinye":"assets/university-logos/istinye-e00d58f621d6.png","koc":"assets/university-logos/koc-2adc06aa7b65.png","ozyegin":"assets/university-logos/ozyegin-b81542bc497f.png","sabanci":"assets/university-logos/sabanci-3c997c5ce693.png","adiguzel":"assets/university-logos/adiguzel-d080ce3bd9f3.png","issb":"assets/university-logos/issb-71067af43560.png","sisli":"assets/university-logos/sisli-886fa7568999.png","tju":"assets/university-logos/tju-b69dcfcb0b08.png"};
+const overviewText={
+tr:['Profilin','Kaydedilen isteğe bağlı alanlar','Bilgiler henüz yüklenmedi.','Üniversiten','Üniversiteyi aç','Hoş geldin','Üniversite seçmek için öğrenim bilgilerini aç.'],
+en:['Your profile','Saved optional fields','Details are not available yet.','Your university','Open university','Welcome','Open academic details to select a university.'],
+fa:['پروفایل شما','فیلدهای اختیاری ذخیره‌شده','اطلاعات هنوز در دسترس نیست.','دانشگاه شما','مشاهده دانشگاه','خوش آمدید','برای انتخاب دانشگاه، اطلاعات تحصیلی را باز کنید.'],
+ar:['ملفك الشخصي','الحقول الاختيارية المحفوظة','البيانات غير متاحة بعد.','جامعتك','فتح الجامعة','أهلاً بك','افتح البيانات الدراسية لاختيار الجامعة.'],
+ru:['Ваш профиль','Сохранённые необязательные поля','Данные пока недоступны.','Ваш университет','Открыть университет','Добро пожаловать','Откройте учебные данные, чтобы выбрать университет.']
+}[lang];
+let overviewProfile=null,overviewUniversity=null,overviewName='';
+$('overview-title').textContent=overviewText[0];
+$('overview-university-label').textContent=overviewText[3];
+$('overview-link').textContent=overviewText[4];
+function renderOverview(){
+  const p=overviewProfile,u=overviewUniversity;
+  const count=p?Number(!!overviewName)+Number(!!u)+Number(!!p.program_name)+Number(academicDegrees.includes(p.degree_level))+Number(academicLocales.some(x=>x[0]===p.preferred_locale)):null;
+  $('completion-count').textContent=count===null?'':count+'/5';
+  $('completion-progress').hidden=count===null;
+  $('completion-progress').value=count===null?0:count;
+  $('overview-note').textContent=count===null?overviewText[2]:overviewText[1]+(!u?' · '+overviewText[6]:'');
+  $('overview-university').hidden=!u;
+  $('overview-university-name').textContent=u?u.name:'';
+  $('overview-program').textContent=u&&p.program_name?p.program_name:'';
+  $('overview-degree').textContent=u&&academicDegrees.includes(p.degree_level)?ac[8+academicDegrees.indexOf(p.degree_level)]:'';
+  $('overview-locale').textContent=u?(academicLocales.find(x=>x[0]===p.preferred_locale)?.[1]||''):'';
+  $('overview-link').href=u?'./?lang='+encodeURIComponent(lang)+'#university/'+encodeURIComponent(u.id):'./#universities';
+  $('overview-monogram').textContent=u?Array.from(u.name).slice(0,2).join('').toLocaleUpperCase(lang):'';
+  const img=$('overview-logo'),logo=u&&Object.hasOwn(dashboardLogos,u.id)?dashboardLogos[u.id]:'';
+  img.hidden=true;$('overview-monogram').hidden=false;img.onload=null;img.onerror=null;
+  if(logo){
+    img.onload=()=>{if(overviewUniversity?.id===u.id){img.hidden=false;$('overview-monogram').hidden=true;}};
+    img.onerror=()=>{img.hidden=true;$('overview-monogram').hidden=false;};
+    img.src=logo;
+  }else img.removeAttribute?.('src');
+}
+function setOverview(p,u){
+  if(!p||Object.keys(p).length!==4||Object.keys(academicFields).some(k=>!Object.hasOwn(p,k)||(p[k]!==null&&typeof p[k]!=='string')))return;
+  overviewProfile=p;
+  overviewUniversity=u&&typeof u.id==='string'&&u.id===p.university_id&&/^[a-z0-9-]{1,60}$/.test(u.id)&&typeof u.name==='string'&&u.name.length>0&&u.name.length<=300?u:null;
+  renderOverview();
+}
 const handoff=handoffCopy[lang];
 ['handoff-title','handoff-profile','handoff-apply','handoff-note'].forEach((id,i)=>{$(id).textContent=handoff[i];});
 function renderHandoff(id){
@@ -95,11 +135,11 @@ function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
   $('account-name').textContent=name;$('account-name').hidden=!name;
   $('account-avatar').textContent=Array.from(name||account.email)[0].toLocaleUpperCase(lang);
-  $('display-name').value=name;
+  $('display-name').value=name;overviewName=name;$('signed-in-label').textContent=overviewText[5];renderOverview();
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -148,6 +188,7 @@ async function status(){
       profileCsrf=typeof r.profile_csrf==='string'&&/^[a-f0-9]{64}$/.test(r.profile_csrf)?r.profile_csrf:'';
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
+      if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
       panels(false,false,true);
     }
     else if(r.account===null){panels(true,false,false);}
@@ -257,7 +298,7 @@ $('academic-load').addEventListener('click',async()=>{
     if(profileCsrf!==current)return;
     if(!Array.isArray(r.universities)||r.universities.length<1||r.universities.length>500||r.universities.some(x=>!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(x.id)||typeof x.name!=='string'||!x.name||x.name.length>300))throw new Error('invalid directory');
     academicUniversities=[...r.universities].sort((a,b)=>a.name.localeCompare(b.name,lang));
-    const missing=academicFill(r.profile);renderHandoff(r.profile.university_id);academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
+    const missing=academicFill(r.profile);renderHandoff(r.profile.university_id);setOverview(r.profile,academicUniversities.find(x=>x.id===r.profile.university_id));academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
     $('academic-message').textContent=missing?ac[19]:'';
   }catch(e){
     if(profileCsrf!==current)return;
@@ -287,7 +328,7 @@ $('academic-form').addEventListener('submit',async e=>{
   try{
     const r=await api({action:'academic_save',csrf:current,profile});
     if(profileCsrf!==current)return;
-    academicFill(r.profile);renderHandoff(r.profile.university_id);$('academic-message').textContent=ac[15];
+    academicFill(r.profile);renderHandoff(r.profile.university_id);setOverview(r.profile,academicUniversities.find(x=>x.id===r.profile.university_id));$('academic-message').textContent=ac[15];
   }catch(e){
     if(profileCsrf!==current)return;
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}

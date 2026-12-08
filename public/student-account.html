@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
-<link rel="stylesheet" href="assets/student-auth.css?v=d3545a6e4ad1">
-<script defer src="assets/student-auth.js?v=509c39a3132e"></script>
+<link rel="stylesheet" href="assets/student-auth.css?v=b407f3cdd255">
+<script defer src="assets/student-auth.js?v=196f5715329b"></script>
 </head>
 <body>
 <main class="ua-account-shell" id="account-shell">
@@ -45,6 +45,19 @@
           <span class="ua-verified" id="verified-label"></span>
         </div>
       </div>
+      <section class="ua-overview" aria-labelledby="overview-title">
+        <div class="ua-overview-head"><h2 id="overview-title"></h2><span id="completion-count" aria-live="polite"></span></div>
+        <progress id="completion-progress" max="5" value="0" aria-labelledby="overview-title" hidden></progress>
+        <p id="overview-note"></p>
+        <div id="overview-university" class="ua-university-card" hidden>
+          <div class="ua-university-mark"><span id="overview-monogram" aria-hidden="true"></span><img id="overview-logo" alt="" hidden></div>
+          <div class="ua-university-details">
+            <span id="overview-university-label"></span><h3 id="overview-university-name" dir="auto"></h3>
+            <p id="overview-program" dir="auto"></p><p id="overview-degree"></p><p id="overview-locale"></p>
+            <a id="overview-link" href="./#universities"></a>
+          </div>
+        </div>
+      </section>
       <section id="profile-editor" class="ua-profile-editor" hidden aria-labelledby="profile-title">
         <h2 id="profile-title" class="ua-section-title"></h2>
         <p id="profile-note"></p>
