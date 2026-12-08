@@ -49,11 +49,14 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
         session_write_close();return [403,['error'=>'request_denied']];
     }
     $initial=$p['action']==='adaptive_login';
+    $stepDeadline=null;
     if($initial){
         $nonce=ua_student_guard_take_challenge($_SESSION,$server,$p['csrf'],time());
         if($nonce===null){session_write_close();return [403,['error'=>'request_denied']];}
         $identity=null;
     }else{
+        $issued=$_SESSION['ua_student_stepup']['issued_at']??null;
+        $stepDeadline=is_int($issued)?$issued+UA_STUDENT_STEPUP_TTL:null;
         $identity=ua_student_stepup_take($_SESSION,$p['proof'],time());
         if(!ua_student_adaptive_identity_allowed($identity,$pilot)){
             session_write_close();return [403,['error'=>'request_denied']];
@@ -94,7 +97,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
         $authorized=$decision==='eligible';
     }else{
         $fresh=ua_student_adaptive_consume($_SESSION,$generation,time());
-        $authorized=$fresh&&$verified&&$checkboxOk;
+        $authorized=$fresh&&$verified&&$checkboxOk&&$stepDeadline!==null&&time()<=$stepDeadline;
         if($fresh&&!$authorized)ua_student_adaptive_record_failure($_SESSION,time());
     }
     if(!$authorized){session_write_close();return [403,['error'=>'login_denied']];}
