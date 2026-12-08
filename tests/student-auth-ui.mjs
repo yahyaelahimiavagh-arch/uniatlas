@@ -6,7 +6,7 @@ const html=fs.readFileSync(new URL('../public/student-account.html',import.meta.
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture(lang,replies){
-  const nodes=new Map(ids.map(id=>[id,{hidden:true,disabled:false,textContent:'',clientWidth:330,handlers:{},addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){}}]));
+  const nodes=new Map(ids.map(id=>[id,{hidden:true,disabled:false,textContent:'',clientWidth:330,handlers:{},addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){},append(){}}]));
   const root={lang:'tr',dir:'ltr'},scripts=[],requests=[];
   let reloads=0,googleCallback,captchaCallback,nonce;
   const window={
@@ -63,6 +63,20 @@ assert.equal(profile.nodes.get('account-panel').hidden,true);
 assert.equal(profile.nodes.get('display-name').value,'');
 assert.equal(profile.nodes.get('session-actions').hidden,false);
 assert.equal(signed.nodes.get('profile-editor').hidden,true);
+const empty={university_id:null,program_name:null,degree_level:null,preferred_locale:null};
+const academic=await fixture('fa',[[200,{account:{email:'fixture@gmail.com',display_name:''},profile_csrf:csrf}],[200,{profile:empty,universities:[{id:'fixture-university',name:'Fixture University'}]}],[200,{profile:{...empty,university_id:'fixture-university',program_name:'مهندسی',degree_level:'bachelor',preferred_locale:'fa'}}],[200,{profile:empty}]]);
+assert.equal(academic.requests.length,1,'no automatic academic request');
+assert.equal(academic.nodes.get('academic-editor').hidden,false);
+await academic.click('academic-load');
+assert.equal(academic.nodes.get('academic-form').hidden,false);
+for(const [k,v] of [['university','fixture-university'],['program','مهندسی'],['degree','bachelor'],['locale','fa']])academic.nodes.get('academic-'+k).value=v;
+await academic.submit('academic-form');
+assert.deepEqual(academic.requests[2],{action:'academic_save',csrf,profile:{university_id:'fixture-university',program_name:'مهندسی',degree_level:'bachelor',preferred_locale:'fa'}});
+await academic.click('academic-clear');assert.equal(academic.requests.length,3,'clear is not an automatic write');
+await academic.submit('academic-form');assert.deepEqual(academic.requests[3],{action:'academic_save',csrf,profile:empty});
+assert.equal(academic.scripts.length,0);
+const missingSchema=await fixture('en',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf}],[503,{}]]);
+await missingSchema.click('academic-load');assert.equal(missingSchema.nodes.get('academic-form').hidden,true);assert.equal(missingSchema.nodes.get('account-panel').hidden,false);
 const limited=await fixture('en',[[429,{}],[200,{signed_out:true}]]);
 assert.equal(limited.nodes.get('account-panel').hidden,true);
 assert.equal(limited.nodes.get('session-actions').hidden,false);
