@@ -130,7 +130,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all','delete-start','delete-cancel','sync-load','sync-upload','sync-download','sync-clear','avatar-start','avatar-cancel','avatar-clear'])$(id).disabled=on;
 }
 const sessionText={
 tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
@@ -200,7 +200,7 @@ function resetDelete(){
 $('delete-cancel').addEventListener('click',()=>{if(!busy)resetDelete();});
 $('delete-start').addEventListener('click',async()=>{
   if(busy||!profileCsrf||$('delete-center').hidden||$('account-panel').hidden)return;
-  resetDelete();const attempt=deleteGeneration,current=profileCsrf;academicBusy(true);$('delete-message').textContent=t[15];
+  resetAvatar();resetDelete();const attempt=deleteGeneration,current=profileCsrf;academicBusy(true);$('delete-message').textContent=t[15];
   try{
     const c=await api({action:'delete_challenge',csrf:current});
     if(attempt!==deleteGeneration||profileCsrf!==current)return;
@@ -285,6 +285,63 @@ async function syncAction(mode){
   }finally{academicBusy(false);}
 }
 for(const [id,mode] of [['sync-load','load'],['sync-upload','upload'],['sync-download','download'],['sync-clear','clear']])$(id).addEventListener('click',()=>syncAction(mode));
+const avatarText={
+tr:['Profil fotoğrafı','İsteğe bağlı Google fotoğrafı. Adres hesabınızda saklanır; görüntü tarayıcınızdan Google’dan yüklenir. Google bağlantı verilerini işleyebilir.','Google fotoğrafını kullan / güncelle','İptal','Fotoğrafı kaldır','Aynı Google hesabını seçin.','Google fotoğrafı kullanılacak mı?','Fotoğraf değiştirilemedi.','Fotoğraf tercihi kaydedildi.'],
+en:['Profile picture','Optional Google picture. Its URL is stored in your account; your browser loads the image from Google, which may process connection data.','Use / update Google picture','Cancel','Remove picture','Choose the same Google account.','Use your Google picture?','Picture could not be changed.','Picture preference saved.'],
+fa:['تصویر پروفایل','عکس گوگل اختیاری است. آدرس آن در حساب ذخیره می‌شود؛ مرورگر عکس را از گوگل بارگذاری می‌کند و گوگل ممکن است داده‌های اتصال را پردازش کند.','استفاده / به‌روزرسانی عکس گوگل','انصراف','حذف عکس','همان حساب گوگل را انتخاب کنید.','از عکس گوگل استفاده شود؟','تصویر تغییر نکرد.','تنظیم تصویر ذخیره شد.'],
+ar:['صورة الملف الشخصي','صورة Google اختيارية. يُحفظ عنوانها في الحساب ويحمّل المتصفح الصورة من Google التي قد تعالج بيانات الاتصال.','استخدام / تحديث صورة Google','إلغاء','إزالة الصورة','اختر حساب Google نفسه.','استخدام صورة Google؟','تعذر تغيير الصورة.','تم حفظ تفضيل الصورة.'],
+ru:['Фото профиля','Фото Google необязательно. Его адрес хранится в аккаунте; браузер загружает изображение из Google, который может обработать данные подключения.','Использовать / обновить фото Google','Отмена','Удалить фото','Выберите тот же аккаунт Google.','Использовать фото Google?','Не удалось изменить фото.','Настройка фото сохранена.']
+}[lang];
+['avatar-title','avatar-note','avatar-start','avatar-cancel','avatar-clear'].forEach((id,i)=>{$(id).textContent=avatarText[i];});
+let avatarGeneration=0,avatarDeadline=0,avatarUrl=null;
+function resetAvatar(){
+  ++avatarGeneration;avatarDeadline=0;$('avatar-google').replaceChildren();$('avatar-google').hidden=true;$('avatar-cancel').hidden=true;$('avatar-start').hidden=false;$('avatar-message').textContent='';
+}
+function validAvatar(v){return typeof v==='string'&&v.length<=1024&&/^https:\/\/lh[3-6]\.googleusercontent\.com\/[A-Za-z0-9_./=+-]{1,950}$/.test(v)&&!v.includes('..');}
+function showAvatar(v){
+  avatarUrl=validAvatar(v)?v:null;const img=$('account-photo'),fallback=$('account-avatar');
+  img.hidden=true;fallback.hidden=false;img.onload=null;img.onerror=null;img.removeAttribute?.('src');
+  $('avatar-clear').hidden=avatarUrl===null;
+  if(!avatarUrl)return;
+  const current=avatarUrl;
+  img.onload=()=>{if(avatarUrl===current){img.hidden=false;fallback.hidden=true;}};
+  img.onerror=()=>{if(avatarUrl===current){img.hidden=true;fallback.hidden=false;}};
+  img.src=current;
+}
+$('avatar-cancel').addEventListener('click',()=>{if(!busy)resetAvatar();});
+$('avatar-start').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('avatar-center').hidden||$('account-panel').hidden)return;
+  resetDelete();resetAvatar();const attempt=avatarGeneration,current=profileCsrf;academicBusy(true);$('avatar-message').textContent=t[15];
+  try{
+    const c=await api({action:'avatar_challenge',csrf:current});
+    if(attempt!==avatarGeneration||profileCsrf!==current)return;
+    if(!c||typeof c.nonce!=='string'||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||!c.client_id)throw new Error('challenge');
+    avatarDeadline=Date.now()+150000;
+    if(!window.google?.accounts?.id)await load('https://accounts.google.com/gsi/client',done=>{if(window.google?.accounts?.id)done();});
+    if(attempt!==avatarGeneration||profileCsrf!==current||Date.now()>=avatarDeadline)return;
+    $('avatar-start').hidden=true;$('avatar-google').hidden=false;$('avatar-cancel').hidden=false;$('avatar-message').textContent=avatarText[5];
+    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:async r=>{
+      if(busy||attempt!==avatarGeneration||profileCsrf!==current||Date.now()>=avatarDeadline)return;
+      if(typeof r.credential!=='string'||!r.credential||!window.confirm(avatarText[6])){resetAvatar();return;}
+      resetAvatar();academicBusy(true);$('avatar-message').textContent=t[22];
+      try{
+        const result=await api({action:'avatar_confirm',csrf:current,credential:r.credential});
+        if(profileCsrf!==current)return;
+        if(!validAvatar(result.avatar_url))throw new Error('not confirmed');
+        showAvatar(result.avatar_url);$('avatar-message').textContent=avatarText[8];
+      }catch(e){if(profileCsrf===current)$('avatar-message').textContent=e.status===429?t[17]:avatarText[7];}
+      finally{academicBusy(false);}
+    }});
+    window.google.accounts.id.renderButton($('avatar-google'),{theme:'outline',size:'large',text:'continue_with',locale:lang,width:Math.min(320,Math.max(200,$('avatar-google').clientWidth))});
+  }catch(e){if(attempt===avatarGeneration){resetAvatar();$('avatar-message').textContent=e.status===429?t[17]:avatarText[7];}}
+  finally{academicBusy(false);}
+});
+$('avatar-clear').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||!avatarUrl||$('avatar-center').hidden)return;
+  resetAvatar();const current=profileCsrf;academicBusy(true);
+  try{const r=await api({action:'avatar_clear',csrf:current});if(profileCsrf!==current)return;if(r.avatar_url!==null)throw new Error('not confirmed');showAvatar(null);$('avatar-message').textContent=avatarText[8];}
+  catch(e){if(profileCsrf===current)$('avatar-message').textContent=e.status===429?t[17]:avatarText[7];}finally{academicBusy(false);}
+});
 let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
@@ -294,7 +351,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -345,6 +402,7 @@ async function status(){
       $('academic-editor').hidden=!profileCsrf;
       $('session-center').hidden=!profileCsrf;
       $('toolkit-sync').hidden=!profileCsrf;
+      $('avatar-center').hidden=!(profileCsrf&&r.avatar_available===true);showAvatar(profileCsrf&&r.avatar_available===true?r.avatar_url:null);
       $('delete-center').hidden=!(profileCsrf&&r.delete_enabled===true);
       if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
       panels(false,false,true);
