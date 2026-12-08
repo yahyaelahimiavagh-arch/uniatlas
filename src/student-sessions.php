@@ -150,14 +150,16 @@ function ua_student_delete_verified(PDO $db,string $token,array $emails,array $i
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw new RuntimeException('student_delete_unavailable');}
 }
 // Separate one-use deletion challenge. It cannot be used for sign-in.
-function ua_student_delete_challenge(array &$state,string $token,string $account,int $now):?string{
+function ua_student_delete_challenge(array &$state,string $token,string $account,int $now,string $purpose='delete'):?string{
+    if(!in_array($purpose,['delete','avatar'],true))return null;
     if(ua_student_session_digest_or_null($token)===null||!preg_match('/^[a-f0-9]{32}$/D',$account))return null;
     $nonce=bin2hex(random_bytes(32));
-    $state['ua_delete_challenge']=['nonce'=>$nonce,'binding'=>ua_student_profile_csrf($token),'account'=>$account,'issued'=>$now];
+    $state['ua_'.$purpose.'_challenge']=['nonce'=>$nonce,'binding'=>ua_student_profile_csrf($token),'account'=>$account,'issued'=>$now];
     return $nonce;
 }
-function ua_student_delete_take(array &$state,string $token,int $now):?array{
-    $c=$state['ua_delete_challenge']??null;unset($state['ua_delete_challenge']);
+function ua_student_delete_take(array &$state,string $token,int $now,string $purpose='delete'):?array{
+    if(!in_array($purpose,['delete','avatar'],true))return null;
+    $key='ua_'.$purpose.'_challenge';$c=$state[$key]??null;unset($state[$key]);
     $binding=ua_student_profile_csrf($token);
     if($binding===null||!is_array($c)||!is_string($c['binding']??null)||!hash_equals($c['binding'],$binding)
         ||!is_int($c['issued']??null)||$c['issued']>$now||$c['issued']<$now-180
