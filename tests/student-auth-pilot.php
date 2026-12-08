@@ -23,6 +23,16 @@ ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$academic))
 ap_assert(ua_student_pilot_parse(json_encode(['profile'=>['university_id'=>'unknown']+$academic['profile']]+$academic))===null,'unknown university denied');
 $login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
 ap_assert(ua_student_pilot_parse(json_encode($login))===$login,'valid login envelope');
+$adaptive=['action'=>'adaptive_login','csrf'=>$csrf,'credential'=>'abc.def.ghi','risk_token'=>'fixture-score'];
+$stepup=['action'=>'adaptive_stepup','proof'=>$csrf,'captcha'=>'fixture-checkbox'];
+ap_assert(ua_student_pilot_parse(json_encode($adaptive))===$adaptive,'adaptive request envelope');
+ap_assert(ua_student_pilot_parse(json_encode($stepup))===$stepup,'step-up request envelope');
+foreach([['risk_token'=>''],['credential'=>'invalid'],['csrf'=>'invalid'],['score'=>0.9],['trusted'=>true],['captcha'=>'unexpected']] as $bad){
+    ap_assert(ua_student_pilot_parse(json_encode($bad+$adaptive))===null,'invalid adaptive request');
+}
+foreach([['proof'=>'invalid'],['captcha'=>''],['credential'=>'unexpected']] as $bad){
+    ap_assert(ua_student_pilot_parse(json_encode($bad+$stepup))===null,'invalid step-up request');
+}
 ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout']))!==null,'logout envelope');
 ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout','csrf'=>$csrf]))===null,'unexpected logout field');
 foreach(['','[]','{}','{"action":"other"}','{"action":"status","email":"a@example.com"}',json_encode(['csrf'=>'wrong']+$login),json_encode(['credential'=>'bad']+$login),json_encode(['captcha'=>"bad\n"]+$login),str_repeat('x',24577)] as $raw)ap_assert(ua_student_pilot_parse($raw)===null,'invalid envelope');
@@ -34,6 +44,12 @@ try{
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],'{"action":"logout"}')[0]===403,'foreign logout denied');
     file_put_contents($root.'/student-auth-pilot.json',json_encode($settings));chmod($root.'/student-auth-pilot.json',0600);
     ap_assert(ua_student_pilot_load($root)!==null,'private settings accepted');
+    ap_assert(ua_student_adaptive_config($root)===null,'adaptive off by default');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($adaptive))[0]===404,'adaptive disabled before provider calls');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($stepup))[0]===404,'step-up disabled before provider calls');
+    ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($adaptive))[0]===403,'foreign adaptive origin denied');
+    ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($stepup))[0]===403,'foreign step-up origin denied');
+
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],'{"action":"status"}')[0]===403,'foreign origin denied');
     ap_assert(ua_student_pilot_dispatch($root,['CONTENT_TYPE'=>'text/plain']+$server,[],'{"action":"status"}')[0]===415,'non-JSON denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"status"}')===[200,['account'=>null]],'guest status without database');
