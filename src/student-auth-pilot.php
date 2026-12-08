@@ -27,16 +27,17 @@ function ua_student_pilot_parse(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
-    if(!in_array($action,['challenge','login','logout','status'],true))return null;
-    $fields=match($action){'login'=>['action','csrf','credential','captcha'],default=>['action']};
+    if(!in_array($action,['challenge','login','logout','status','profile_name'],true))return null;
+    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
-    if($action==='login'){
+    if(in_array($action,['login','profile_name'],true)){
         if(!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf']))return null;
     }
     if($action==='login'){
         foreach(['credential','captcha'] as $k)if(!is_string($p[$k])||strlen($p[$k])<1||strlen($p[$k])>16384)return null;
         if(!preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/D',$p['credential'])||preg_match('/[\x00-\x20\x7f]/',$p['captcha']))return null;
     }
+    if($action==='profile_name'&&(!is_string($p['display_name'])||ua_student_display_name($p['display_name'])===null))return null;
     return $p;
 }
 // Shared limits are deliberately stricter for this allowlisted pilot. Every login
@@ -64,6 +65,14 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
             $account=ua_student_session_account(ua_student_db($root),$token);
             if($account!==null&&!in_array($account['email'],$pilot['emails'],true))$account=null;
+            return [200,$account===null?['account'=>null]:['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token)]];
+        }
+        if($p['action']==='profile_name'){
+            $expected=ua_student_profile_csrf($token);
+            if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
+            $account=ua_student_profile_name_update(ua_student_db($root),$token,$pilot['emails'],$p['display_name']);
+            if($account===null)return [403,['error'=>'request_denied']];
             return [200,['account'=>$account]];
         }
         if($p['action']==='challenge'){
