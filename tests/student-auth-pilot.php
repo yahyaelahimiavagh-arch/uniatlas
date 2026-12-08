@@ -22,6 +22,8 @@ $parent=sys_get_temp_dir().'/ua-pilot-'.bin2hex(random_bytes(8));$root=$parent.'
 try{
     chmod($dir,0700);
     ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"challenge"}')[0]===404,'default disabled');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"logout"}')===[200,['signed_out'=>true]],'guest logout independent of pilot');
+    ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],'{"action":"logout"}')[0]===403,'foreign logout denied');
     file_put_contents($root.'/student-auth-pilot.json',json_encode($settings));chmod($root.'/student-auth-pilot.json',0600);
     ap_assert(ua_student_pilot_load($root)!==null,'private settings accepted');
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],'{"action":"status"}')[0]===403,'foreign origin denied');
