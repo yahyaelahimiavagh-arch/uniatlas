@@ -28,6 +28,13 @@ fa:['پروفایل تحصیلی من','تمام فیلدها اختیاری ه�
 ar:['ملفي الدراسي','كل الحقول اختيارية وتُحفظ في حسابك. لا تثبت التسجيل الجامعي ولا تُنقل بيانات الأدوات المحلية.','فتح البيانات الدراسية','الجامعة','التخصص','الدرجة الدراسية','اللغة المفضلة','غير محدد','دبلوم','بكالوريوس','ماجستير','دكتوراه','أخرى','حفظ البيانات','إفراغ الحقول','تم حفظ البيانات.','الملف الدراسي غير متاح حالياً.','تعذر الحفظ؛ تحقق من الحقول وحاول مجدداً.','تم إفراغ الحقول. احفظ لحذف البيانات المخزنة.','الجامعة السابقة غير مدرجة؛ اختر جامعة أخرى أو امسحها.'],
 ru:['Мой учебный профиль','Все поля необязательны и сохраняются в аккаунте. Это не подтверждение зачисления; локальные данные не передаются.','Открыть учебные данные','Университет','Специальность','Уровень обучения','Предпочтительный язык','Не выбрано','Младшая степень','Бакалавриат','Магистратура','Докторантура','Другое','Сохранить данные','Очистить поля','Данные сохранены.','Учебный профиль сейчас недоступен.','Не удалось сохранить. Проверьте поля и повторите попытку.','Поля очищены. Сохраните, чтобы удалить данные.','Прежнего университета нет в списке; выберите другой или очистите поле.']
 };
+const handoffCopy={
+tr:['Üniversitemin hizmetleri','Üniversite profilini aç','Bu tarayıcının üniversite seçimini değiştir ve ana sayfaya dön','Hesapta kayıtlı üniversitenizi bu tarayıcıdaki My UniAtlas seçimi olarak kullanabilirsiniz. Mevcut yerel seçiminiz değiştirilir ve çıkıştan sonra da kalır. Diğer veriler aktarılmaz.','Tarayıcı seçimi kaydedilemedi.'],
+en:['My university services','Open university profile','Replace this browser’s university selection and return home','Use your saved account university as the My UniAtlas selection in this browser. It replaces the current local selection and remains after sign-out. No other data is transferred.','Could not save the browser selection.'],
+fa:['خدمات دانشگاه من','مشاهده پروفایل دانشگاه','جایگزینی دانشگاه این مرورگر و بازگشت به خانه','می‌توانید دانشگاه ذخیره‌شده در حساب را به‌عنوان دانشگاه My UniAtlas در همین مرورگر انتخاب کنید. انتخاب محلی قبلی جایگزین می‌شود و پس از خروج باقی می‌ماند. هیچ داده دیگری منتقل نمی‌شود.','ذخیره انتخاب در مرورگر انجام نشد.'],
+ar:['خدمات جامعتي','فتح ملف الجامعة','استبدال اختيار الجامعة في هذا المتصفح والعودة للرئيسية','يمكنك استخدام الجامعة المحفوظة في حسابك كاختيار My UniAtlas في هذا المتصفح. يحل محل الاختيار المحلي ويبقى بعد تسجيل الخروج. لا تُنقل بيانات أخرى.','تعذر حفظ اختيار المتصفح.'],
+ru:['Услуги моего университета','Открыть профиль университета','Заменить выбор университета в браузере и вернуться на главную','Используйте университет из аккаунта в My UniAtlas этого браузера. Текущий локальный выбор заменится и останется после выхода. Другие данные не передаются.','Не удалось сохранить выбор в браузере.']
+};
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
 const selected=url.searchParams.get('lang') || (navigator.language||'tr').split('-')[0];
@@ -51,13 +58,23 @@ $('academic-save').textContent=ac[13];$('academic-clear').textContent=ac[14];
 const academicFields={university_id:'academic-university',program_name:'academic-program',degree_level:'academic-degree',preferred_locale:'academic-locale'};
 const academicDegrees=['associate','bachelor','master','doctorate','other'];
 const academicLocales=[['tr','Türkçe'],['en','English'],['fa','فارسی'],['ar','العربية'],['ru','Русский']];
-let academicLoaded=false,academicUniversities=[];
+let academicLoaded=false,academicUniversities=[],savedUniversity='';
+const handoff=handoffCopy[lang];
+['handoff-title','handoff-profile','handoff-apply','handoff-note'].forEach((id,i)=>{$(id).textContent=handoff[i];});
+function renderHandoff(id){
+  const entry=academicUniversities.find(x=>x.id===id);
+  savedUniversity=entry?entry.id:'';
+  $('academic-handoff').hidden=!savedUniversity;
+  $('handoff-university').textContent=entry?entry.name:'';
+  $('handoff-profile').href=entry?'./?lang='+encodeURIComponent(lang)+'#university/'+encodeURIComponent(entry.id):'./#universities';
+  $('handoff-message').textContent='';
+}
 function options(id,entries){
   const select=$(id);select.replaceChildren();
   for(const [value,label] of [['',ac[7]],...entries]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
 }
 function academicReset(){
-  academicLoaded=false;academicUniversities=[];$('academic-editor').hidden=true;$('academic-form').hidden=true;$('academic-load').hidden=false;
+  academicLoaded=false;academicUniversities=[];renderHandoff(null);$('academic-editor').hidden=true;$('academic-form').hidden=true;$('academic-load').hidden=false;
   $('academic-message').textContent='';$('academic-university').replaceChildren();
   for(const id of Object.values(academicFields))$(id).value='';
 }
@@ -71,7 +88,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','profile-save','display-name','logout'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout'])$(id).disabled=on;
 }
 let profileCsrf='',profileEmail='';
 function showName(account){
@@ -179,13 +196,22 @@ $('academic-load').addEventListener('click',async()=>{
     if(profileCsrf!==current)return;
     if(!Array.isArray(r.universities)||r.universities.length<1||r.universities.length>500||r.universities.some(x=>!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(x.id)||typeof x.name!=='string'||!x.name||x.name.length>300))throw new Error('invalid directory');
     academicUniversities=[...r.universities].sort((a,b)=>a.name.localeCompare(b.name,lang));
-    const missing=academicFill(r.profile);academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
+    const missing=academicFill(r.profile);renderHandoff(r.profile.university_id);academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
     $('academic-message').textContent=missing?ac[19]:'';
   }catch(e){
     if(profileCsrf!==current)return;
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
     else $('academic-message').textContent=e.status===429?t[17]:ac[16];
   }finally{academicBusy(false);}
+});
+$('handoff-apply').addEventListener('click',()=>{
+  if(busy||!profileCsrf||!academicLoaded||!savedUniversity||$('account-panel').hidden)return;
+  if(!academicUniversities.some(x=>x.id===savedUniversity))return;
+  try{
+    localStorage.setItem('ua-my-university-v1',savedUniversity);
+    if(localStorage.getItem('ua-my-university-v1')!==savedUniversity)throw new Error('not saved');
+    location.assign('./?lang='+encodeURIComponent(lang)+'#home');
+  }catch{$('handoff-message').textContent=handoff[4];}
 });
 $('academic-clear').addEventListener('click',()=>{
   if(busy||!academicLoaded||!profileCsrf)return;
@@ -200,7 +226,7 @@ $('academic-form').addEventListener('submit',async e=>{
   try{
     const r=await api({action:'academic_save',csrf:current,profile});
     if(profileCsrf!==current)return;
-    academicFill(r.profile);$('academic-message').textContent=ac[15];
+    academicFill(r.profile);renderHandoff(r.profile.university_id);$('academic-message').textContent=ac[15];
   }catch(e){
     if(profileCsrf!==current)return;
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
