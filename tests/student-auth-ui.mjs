@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const source=fs.readFileSync(new URL('../public/assets/student-auth.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('../public/student-account.html',import.meta.url),'utf8');
+assert.ok(html.indexOf('id="google-box"')<html.indexOf('id="captcha-box"'),'Google above CAPTCHA');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture(lang,replies){
@@ -89,6 +90,7 @@ const missingSchema=await fixture('en',[[200,{account:{email:'fixture@gmail.com'
 await missingSchema.click('academic-load');assert.equal(missingSchema.nodes.get('academic-form').hidden,true);assert.equal(missingSchema.nodes.get('account-panel').hidden,false);
 const limited=await fixture('en',[[429,{}],[200,{signed_out:true}]]);
 assert.equal(limited.nodes.get('account-panel').hidden,true);
+assert.equal(limited.nodes.get('status-retry').hidden,false);
 assert.equal(limited.nodes.get('session-actions').hidden,false);
 assert.equal(limited.nodes.get('account-email').textContent,'');
 await limited.click('logout');assert.deepEqual(limited.requests[1],{action:'logout'});
