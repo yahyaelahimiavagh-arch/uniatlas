@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/student-google.php';
 
-// Restricted authenticated diagnostics only; not an authentication decision.
+// Validate action-bound score assessments; not an authentication decision.
 // A risk score is not authorization and cannot create a session.
 function ua_student_risk_score(array $assessment,string $expectedAction,int $now):?float{
     if($now<0||!preg_match('/^[A-Za-z0-9_]{1,64}$/D',$expectedAction))return null;
@@ -20,7 +20,6 @@ function ua_student_risk_score(array $assessment,string $expectedAction,int $now
     return (float)$score;
 }
 
-const UA_STUDENT_RISK_PROBE_ACTION='student_risk_probe';
 function ua_student_risk_config(string $root):?array{
     try{
         $data=ua_student_private_json($root.'/student-risk-settings.json');
@@ -33,12 +32,9 @@ function ua_student_risk_config(string $root):?array{
     }catch(Throwable $e){return null;}
 }
 const UA_STUDENT_RISK_LOGIN_ACTION='student_login';
-function ua_student_risk_probe(array $cfg,string $token):?float{
-    return ua_student_risk_assess($cfg,$token,UA_STUDENT_RISK_PROBE_ACTION);
-}
 // Caller must charge the existing provider budget before calling this transport.
 function ua_student_risk_assess(array $cfg,string $token,string $expectedAction):?float{
-    if(!in_array($expectedAction,[UA_STUDENT_RISK_PROBE_ACTION,UA_STUDENT_RISK_LOGIN_ACTION],true))return null;
+    if($expectedAction!==UA_STUDENT_RISK_LOGIN_ACTION)return null;
     if(strlen($token)<1||strlen($token)>16384||preg_match('/[\x00-\x20\x7f]/',$token))return null;
     try{
         $cfg=ua_student_captcha_settings($cfg);

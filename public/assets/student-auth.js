@@ -90,15 +90,7 @@ function academicBusy(on){
   busy=on;
   for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout'])$(id).disabled=on;
 }
-let profileCsrf='',profileEmail='',riskProbeKey='',riskProbeAttempted=false;
-const probeCopy={
-tr:['Görünmez güvenlik testi (pilot)','Bu isteğe bağlı test Google reCAPTCHA’yı yükler ve bir değerlendirme kullanır. Giriş koşulları değişmez.','Değerlendirme doğrulandı.','Test tamamlanamadı. Yeni bir sayfada tekrar deneyin.'],
-en:['Test invisible security (pilot)','This optional test loads Google reCAPTCHA and uses one assessment. Login requirements remain unchanged.','Assessment verified.','Test failed. Try again on a fresh page.'],
-fa:['آزمایش امنیت نامرئی (آزمایشی)','این آزمایش اختیاری reCAPTCHA گوگل را بارگذاری می‌کند و یک ارزیابی مصرف می‌کند. شرایط ورود تغییر نمی‌کند.','ارزیابی امنیتی تأیید شد.','آزمایش کامل نشد. در صفحه تازه دوباره امتحان کنید.'],
-ar:['اختبار الأمان غير المرئي (تجريبي)','يحمّل هذا الاختبار الاختياري reCAPTCHA من Google ويستهلك تقييماً واحداً. لا تتغير شروط الدخول.','تم التحقق من التقييم.','تعذر إكمال الاختبار. حاول في صفحة جديدة.'],
-ru:['Проверка невидимой защиты (пилот)','Необязательный тест загружает Google reCAPTCHA и использует одну оценку. Условия входа не меняются.','Оценка подтверждена.','Тест не завершён. Повторите на новой странице.']
-}[lang];
-$('risk-probe').textContent=probeCopy[0];$('risk-probe-note').textContent=probeCopy[1];
+let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
   $('account-name').textContent=name;$('account-name').hidden=!name;
@@ -107,7 +99,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';riskProbeKey='';$('risk-probe-panel').hidden=true;$('risk-probe-message').textContent='';$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -156,8 +148,6 @@ async function status(){
       profileCsrf=typeof r.profile_csrf==='string'&&/^[a-f0-9]{64}$/.test(r.profile_csrf)?r.profile_csrf:'';
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
-      riskProbeKey=profileCsrf&&typeof r.risk_probe_site_key==='string'&&/^[A-Za-z0-9_-]{20,200}$/.test(r.risk_probe_site_key)?r.risk_probe_site_key:'';
-      $('risk-probe-panel').hidden=!riskProbeKey;
       panels(false,false,true);
     }
     else if(r.account===null){panels(true,false,false);}
@@ -303,28 +293,6 @@ $('academic-form').addEventListener('submit',async e=>{
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
     else $('academic-message').textContent=e.status===429?t[17]:ac[17];
   }finally{academicBusy(false);}
-});
-$('risk-probe').addEventListener('click',async()=>{
-  if(busy||riskProbeAttempted||!profileCsrf||!riskProbeKey||$('account-panel').hidden)return;
-  riskProbeAttempted=true;academicBusy(true);$('risk-probe').disabled=true;
-  $('risk-probe-message').textContent=t[15];
-  const current=profileCsrf,key=riskProbeKey;
-  let timer=0;
-  try{
-    await load('https://www.google.com/recaptcha/enterprise.js?render='+encodeURIComponent(key)+'&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done));
-    if(profileCsrf!==current)return;
-    const token=await Promise.race([window.grecaptcha.enterprise.execute(key,{action:'student_risk_probe'}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),15000);})]);
-    if(profileCsrf!==current)return;
-    if(typeof token!=='string'||!token)throw new Error('empty token');
-    const r=await api({action:'risk_probe',csrf:current,risk_token:token});
-    if(profileCsrf!==current)return;
-    if(r.assessment_verified!==true)throw new Error('unverified');
-    $('risk-probe-message').textContent=probeCopy[2];
-  }catch(e){
-    if(profileCsrf!==current)return;
-    if(e.status===403){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
-    else $('risk-probe-message').textContent=e.status===429?t[17]:probeCopy[3];
-  }finally{clearTimeout(timer);academicBusy(false);$('risk-probe').disabled=true;}
 });
 $('logout').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('logout').disabled=true;message(22);
