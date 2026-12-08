@@ -31,10 +31,10 @@ function ua_student_pilot_parse(string $raw):?array{
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
     if(in_array($action,['adaptive_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
-    if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save'],true))return null;
-    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],default=>['action']};
+    if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save','sessions_list','sessions_revoke_others','sessions_revoke_all'],true))return null;
+    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],'sessions_list','sessions_revoke_others','sessions_revoke_all'=>['action','csrf'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
-    if(in_array($action,['login','profile_name','academic_get','academic_save'],true)){
+    if(in_array($action,['login','profile_name','academic_get','academic_save','sessions_list','sessions_revoke_others','sessions_revoke_all'],true)){
         if(!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf']))return null;
     }
     if($action==='login'){
@@ -92,6 +92,20 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
                 }
             }catch(Throwable $e){/* optional overview remains unavailable */}
             return [200,$body];
+        }
+        if(in_array($p['action'],['sessions_list','sessions_revoke_others','sessions_revoke_all'],true)){
+            $expected=ua_student_profile_csrf($token);
+            if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
+            $db=ua_student_db($root);
+            if($p['action']==='sessions_list'){
+                $list=ua_student_sessions_list($db,$token,$pilot['emails']);
+                return $list===null?[403,['error'=>'request_denied']]:[200,$list];
+            }
+            $all=$p['action']==='sessions_revoke_all';
+            if(!ua_student_sessions_revoke_group($db,$token,$pilot['emails'],$all))return [403,['error'=>'request_denied']];
+            if($all)setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600));
+            return [200,['revoked'=>true,'signed_out'=>$all]];
         }
         if($p['action']==='profile_name'){
             $expected=ua_student_profile_csrf($token);

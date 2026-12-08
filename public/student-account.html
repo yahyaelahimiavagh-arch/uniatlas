@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
-<link rel="stylesheet" href="assets/student-auth.css?v=217386c62b3c">
-<script defer src="assets/student-auth.js?v=c2b2f62a1bb5"></script>
+<link rel="stylesheet" href="assets/student-auth.css?v=3896a7bde9fd">
+<script defer src="assets/student-auth.js?v=22561f9c6142"></script>
 </head>
 <body>
 <main class="ua-account-shell" id="account-shell">
@@ -113,6 +113,17 @@
         <h2 id="security-title"></h2>
         <p id="security-note"></p>
         <a id="account-privacy" href="privacy.html"></a>
+        <div id="session-center" hidden>
+          <h3 id="sessions-title"></h3>
+          <p id="sessions-note"></p>
+          <button type="button" id="sessions-load" class="ua-secondary"></button>
+          <ul id="sessions-list" class="ua-session-list" hidden></ul>
+          <div id="sessions-controls" hidden>
+            <button type="button" id="sessions-others" class="ua-secondary"></button>
+            <button type="button" id="sessions-all" class="ua-secondary ua-danger"></button>
+          </div>
+          <p id="sessions-message" role="status" aria-live="polite"></p>
+        </div>
       </section>
         </div>
       </details>

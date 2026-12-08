@@ -130,8 +130,61 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout','sessions-load','sessions-others','sessions-all'])$(id).disabled=on;
 }
+const sessionText={
+tr:['Aktif oturumlar','Yalnızca bu hesaba ait geçerli oturumlar ve tarihleri. Cihaz türü kaydedilmez.','Oturumları göster / yenile','Diğer oturumları kapat','Tüm oturumları kapat','Bu oturum','Diğer oturum','Oluşturulma','Bitiş','Diğer mevcut oturumlar kapatılsın mı?','Bu oturum dahil tüm mevcut oturumlar kapatılsın mı?','Diğer oturumlar kapatıldı. Listeyi yenileyebilirsiniz.','İşlem tamamlanamadı.','İlk 100 oturum gösteriliyor.'],
+en:['Active sessions','Only valid sessions for this account and their dates. Device type is not recorded.','Show / refresh sessions','Sign out other sessions','Sign out all sessions','Current session','Other session','Created','Expires','Sign out all other existing sessions?','Sign out all existing sessions, including this one?','Other sessions signed out. You can refresh the list.','Action could not be completed.','Showing the first 100 sessions.'],
+fa:['نشست‌های فعال','فقط نشست‌های معتبر همین حساب و تاریخ آن‌ها. نوع دستگاه ثبت نمی‌شود.','نمایش / تازه‌سازی نشست‌ها','خروج از سایر نشست‌ها','خروج از تمام نشست‌ها','نشست فعلی','نشست دیگر','زمان ایجاد','زمان انقضا','از سایر نشست‌های موجود خارج شوید؟','از تمام نشست‌های موجود از جمله نشست فعلی خارج شوید؟','سایر نشست‌ها بسته شدند. می‌توانید فهرست را تازه‌سازی کنید.','عملیات کامل نشد.','۱۰۰ نشست اول نمایش داده می‌شوند.'],
+ar:['الجلسات النشطة','الجلسات الصالحة لهذا الحساب وتواريخها فقط. لا يتم تسجيل نوع الجهاز.','عرض / تحديث الجلسات','إنهاء الجلسات الأخرى','إنهاء كل الجلسات','الجلسة الحالية','جلسة أخرى','الإنشاء','الانتهاء','إنهاء الجلسات الأخرى الحالية؟','إنهاء كل الجلسات الحالية بما فيها هذه الجلسة؟','تم إنهاء الجلسات الأخرى. يمكنك تحديث القائمة.','تعذر إكمال العملية.','عرض أول 100 جلسة.'],
+ru:['Активные сеансы','Только действующие сеансы этого аккаунта и их даты. Тип устройства не записывается.','Показать / обновить сеансы','Завершить другие сеансы','Завершить все сеансы','Текущий сеанс','Другой сеанс','Создан','Истекает','Завершить остальные существующие сеансы?','Завершить все существующие сеансы, включая текущий?','Другие сеансы завершены. Можно обновить список.','Не удалось завершить действие.','Показаны первые 100 сеансов.']
+}[lang];
+['sessions-title','sessions-note','sessions-load','sessions-others','sessions-all'].forEach((id,i)=>{$(id).textContent=sessionText[i];});
+let sessionsLoaded=false,otherSessions=false;
+function resetSessions(){
+  sessionsLoaded=false;otherSessions=false;$('sessions-list').replaceChildren();$('sessions-list').hidden=true;$('sessions-controls').hidden=true;$('sessions-message').textContent='';
+}
+function sessionDate(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)||!Number.isFinite(Date.parse(value)))throw new Error('invalid date');
+  return new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+}
+function showSessions(r){
+  if(!Array.isArray(r.sessions)||r.sessions.length<1||r.sessions.length>100||typeof r.truncated!=='boolean'||r.sessions.filter(x=>x?.current===true).length!==1)throw new Error('invalid sessions');
+  const rows=r.sessions.map(x=>{
+    if(!x||Object.keys(x).length!==3||typeof x.current!=='boolean')throw new Error('invalid session');
+    const li=document.createElement('li');const label=document.createElement('strong');const dates=document.createElement('span');
+    label.textContent=sessionText[x.current?5:6];dates.textContent=sessionText[7]+': '+sessionDate(x.created_at)+' · '+sessionText[8]+': '+sessionDate(x.expires_at);
+    li.append(label,dates);return li;
+  });
+  $('sessions-list').replaceChildren(...rows);$('sessions-list').hidden=false;
+  sessionsLoaded=true;otherSessions=r.truncated||r.sessions.length>1;$('sessions-controls').hidden=false;$('sessions-others').hidden=!otherSessions;
+  $('sessions-message').textContent=r.truncated?sessionText[13]:'';
+}
+async function sessionAction(action){
+  if(busy||!profileCsrf||$('account-panel').hidden)return;
+  if(action!=='sessions_list'){
+    if(!sessionsLoaded||(action==='sessions_revoke_others'&&!otherSessions))return;
+    if(!window.confirm(sessionText[action==='sessions_revoke_all'?10:9]))return;
+  }
+  const current=profileCsrf;academicBusy(true);resetSessions();$('sessions-message').textContent=t[15];
+  try{
+    const r=await api({action,csrf:current});
+    if(profileCsrf!==current)return;
+    if(action==='sessions_list')showSessions(r);
+    else{
+      if(r.revoked!==true||r.signed_out!==(action==='sessions_revoke_all'))throw new Error('not confirmed');
+      if(r.signed_out){clearAccount();panels(false,false,false);location.reload();}
+      else $('sessions-message').textContent=sessionText[11];
+    }
+  }catch(e){
+    if(profileCsrf!==current)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else $('sessions-message').textContent=e.status===429?t[17]:sessionText[12];
+  }finally{academicBusy(false);}
+}
+$('sessions-load').addEventListener('click',()=>sessionAction('sessions_list'));
+$('sessions-others').addEventListener('click',()=>sessionAction('sessions_revoke_others'));
+$('sessions-all').addEventListener('click',()=>sessionAction('sessions_revoke_all'));
 let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
@@ -141,7 +194,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
+function clearAccount(){resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
 const adaptiveText={
@@ -190,6 +243,7 @@ async function status(){
       profileCsrf=typeof r.profile_csrf==='string'&&/^[a-f0-9]{64}$/.test(r.profile_csrf)?r.profile_csrf:'';
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
+      $('session-center').hidden=!profileCsrf;
       if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
       panels(false,false,true);
     }
