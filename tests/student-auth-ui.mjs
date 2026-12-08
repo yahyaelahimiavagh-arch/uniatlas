@@ -11,7 +11,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture(lang,replies){
   const nodes=new Map(ids.map(id=>[id,{hidden:true,disabled:false,textContent:'',clientWidth:330,handlers:{},addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){},append(){}}]));
   const root={lang:'tr',dir:'ltr'},scripts=[],requests=[],storage=new Map(),navigations=[];
-  let reloads=0,googleCallback,captchaCallback,nonce;
+  let reloads=0,googleCallback,captchaCallback,nonce;const autoTimers=new Map();
   const window={
     confirm:()=>true,
     addEventListener(){},
@@ -24,8 +24,8 @@ async function fixture(lang,replies){
     assert.equal(path,'/api/v1/student-auth.php');assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
     requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
     return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
-  },setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);id.unref();return id;},clearTimeout};
-  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,storage,navigations,click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
+  },setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);id.unref();if(ms===120000)autoTimers.set(id,fn);return id;},clearTimeout:id=>{autoTimers.delete(id);clearTimeout(id);}};
+  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,storage,navigations,click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),async pulse(){const entry=autoTimers.entries().next().value;assert.ok(entry,'auto timer scheduled');const [id,fn]=entry;autoTimers.delete(id);clearTimeout(id);await fn();},get autoTimers(){return autoTimers.size;},get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
 }
 for(const lang of ['tr','en','fa','ar','ru']){
   const f=await fixture(lang,[[404,{}]]);
@@ -198,4 +198,36 @@ await staleRestore.click('sync-download');
 assert.equal(staleRestore.storage.get('ua-toolkit-v1'),'keep local','stale restore cannot overwrite local');
 assert.equal(staleRestore.nodes.get('sync-controls').hidden,true);
 assert.equal(signed.nodes.get('toolkit-sync').hidden,true,'extras unavailable until schema installed');
+const autoStatus={account:{email:'fixture@gmail.com'},profile_csrf:csrf,toolkit_available:true};
+const a0={revision:'1'.repeat(32),snapshot};
+const changed={...snapshot,check:[1,2]};
+const a1={revision:'2'.repeat(32),snapshot:changed};
+const remoteOnly={...changed,budget:[0,200,0,0,0,0,0]};
+const a2={revision:'3'.repeat(32),snapshot:remoteOnly};
+const auto=await fixture('fa',[[200,autoStatus],[200,a0],[200,a0],[200,a1],[200,a2],[200,{revision:'4'.repeat(32),snapshot:{...remoteOnly,check:[3]}}]]);
+assert.equal(auto.requests.length,1,'no automatic sync by default');
+assert.equal(auto.autoTimers,0);
+auto.storage.set('ua-toolkit-v1',JSON.stringify(snapshot));
+await auto.click('auto-sync-toggle');
+assert.equal(auto.autoTimers,1);
+auto.storage.set('ua-toolkit-v1',JSON.stringify(changed));
+await auto.pulse();
+assert.deepEqual(auto.requests[3],{action:'toolkit_save',csrf,revision:a0.revision,snapshot:changed},'auto saves only against known revision');
+await auto.pulse();
+assert.equal(auto.storage.get('ua-toolkit-v1'),JSON.stringify(remoteOnly),'remote-only change restored');
+const localOnly={...remoteOnly,check:[4]};
+auto.storage.set('ua-toolkit-v1',JSON.stringify(localOnly));
+await auto.pulse();
+assert.equal(auto.storage.get('ua-toolkit-v1'),JSON.stringify(localOnly),'conflict retains local copy');
+assert.equal(auto.autoTimers,0,'conflict stops sync');
+assert.equal(auto.requests.length,6,'conflict sends no write');
+const autoMismatch=await fixture('en',[[200,autoStatus],[200,a0]]);
+autoMismatch.storage.set('ua-toolkit-v1',JSON.stringify(changed));
+await autoMismatch.click('auto-sync-toggle');
+assert.equal(autoMismatch.autoTimers,0,'mismatched initial copies cannot start');
+const autoStop=await fixture('en',[[200,autoStatus],[200,a0]]);
+autoStop.storage.set('ua-toolkit-v1',JSON.stringify(snapshot));
+await autoStop.click('auto-sync-toggle');
+await autoStop.click('auto-sync-toggle');
+assert.equal(autoStop.autoTimers,0,'explicit stop cancels polling');
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
