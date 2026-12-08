@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/student-accounts.php';
+require_once __DIR__.'/student-sessions.php';
+require_once __DIR__.'/student-academic-directory.php';
 
 // Isolated optional profile schema. No HTTP handler or automatic DDL.
 function ua_student_academic_sql():string{
@@ -45,4 +46,51 @@ function ua_student_academic_apply(PDO $db):string{
         if($state==='missing')$db->exec(ua_student_academic_sql());
         return ua_student_academic_state($db);
     }finally{$q=$db->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->closeCursor();}
+}
+
+const UA_ACADEMIC_FIELDS=['university_id','program_name','degree_level','preferred_locale'];
+const UA_ACADEMIC_DEGREES=['associate','bachelor','master','doctorate','other'];
+const UA_ACADEMIC_LOCALES=['tr','en','fa','ar','ru'];
+function ua_student_academic_normalize(array $input):?array{
+    $keys=array_keys($input);sort($keys);$expected=UA_ACADEMIC_FIELDS;sort($expected);
+    if($keys!==$expected)return null;
+    foreach($input as $key=>$value){if($value!==null&&!is_string($value))return null;if($value==='')$input[$key]=null;}
+    if($input['university_id']!==null&&!in_array($input['university_id'],array_column(ua_student_academic_directory(),'id'),true))return null;
+    if($input['degree_level']!==null&&!in_array($input['degree_level'],UA_ACADEMIC_DEGREES,true))return null;
+    if($input['preferred_locale']!==null&&!in_array($input['preferred_locale'],UA_ACADEMIC_LOCALES,true))return null;
+    if($input['program_name']!==null){
+        $v=$input['program_name'];
+        if(strlen($v)>480||preg_match('//u',$v)!==1)return null;
+        $v=trim($v,' ');
+        if($v!==''&&(preg_match_all('/./us',$v)>120||!preg_match("~^[\\p{L}\\p{M}\\p{N} .,’'&()/+\\x{200C}\\x{200D}-]+$~uD",$v)||!preg_match('/[\\p{L}\\p{N}]/u',$v)))return null;
+        $input['program_name']=$v===''?null:$v;
+    }
+    return $input;
+}
+// A session-derived account ID is never accepted from the client.
+function ua_student_academic_read(PDO $db,string $token,array $emails):?array{
+    $digest=ua_student_session_digest_or_null($token);if($digest===null)return null;
+    $q=$db->prepare("SELECT a.email,p.university_id,p.program_name,p.degree_level,p.preferred_locale FROM ua_student_sessions s JOIN ua_student_accounts a ON a.id=s.account_id LEFT JOIN ua_student_academic_profiles p ON p.account_id=a.id WHERE s.digest=? AND s.expires_at>UTC_TIMESTAMP() AND a.status='active' AND a.email_verified_at IS NOT NULL");
+    $q->execute([$digest]);$row=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
+    if($row===false||!in_array($row['email'],$emails,true))return null;
+    unset($row['email']);return $row;
+}
+function ua_student_academic_write(PDO $db,string $token,array $emails,array $input):?array{
+    $digest=ua_student_session_digest_or_null($token);$profile=ua_student_academic_normalize($input);
+    if($digest===null||$profile===null)return null;
+    if($db->inTransaction())throw new LogicException('academic_transaction_active');
+    $db->beginTransaction();
+    try{
+        $q=$db->prepare("SELECT a.id,a.email FROM ua_student_sessions s JOIN ua_student_accounts a ON a.id=s.account_id WHERE s.digest=? AND s.expires_at>UTC_TIMESTAMP() AND a.status='active' AND a.email_verified_at IS NOT NULL FOR UPDATE");
+        $q->execute([$digest]);$account=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
+        if($account===false||!in_array($account['email'],$emails,true)){$db->rollBack();return null;}
+        $values=array_map(fn($k)=>$profile[$k],UA_ACADEMIC_FIELDS);
+        if(count(array_filter($values,fn($v)=>$v!==null))===0){
+            $q=$db->prepare('DELETE FROM ua_student_academic_profiles WHERE account_id=?');$q->execute([$account['id']]);
+        }else{
+            $q=$db->prepare('INSERT INTO ua_student_academic_profiles(account_id,university_id,program_name,degree_level,preferred_locale) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE university_id=?,program_name=?,degree_level=?,preferred_locale=?');
+            $q->execute([$account['id'],...$values,...$values]);
+        }
+        $db->commit();return array_combine(UA_ACADEMIC_FIELDS,$values);
+    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw new RuntimeException('academic_write_unavailable');}
 }
