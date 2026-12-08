@@ -78,7 +78,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             }elseif(ua_student_session_digest_or_null($token)!==null)ua_student_session_revoke(ua_student_db($root),$token);
             if(!setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600)))return [503,['error'=>'unavailable']];
             return [200,['signed_out'=>true]];
-        }catch(Throwable $e){return [503,['error'=>'unavailable']];}
+        }catch(Throwable $e){if(session_status()===PHP_SESSION_ACTIVE)session_abort();return [503,['error'=>'unavailable']];}
     }
     $pilot=ua_student_pilot_load($root);
     if($pilot===null)return [404,['error'=>'unavailable']];
