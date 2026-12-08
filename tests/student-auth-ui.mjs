@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../public/assets/student-auth.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../public/student-account.html',import.meta.url),'utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+async function fixture(lang,replies){
+  const nodes=new Map(ids.map(id=>[id,{hidden:true,disabled:false,textContent:'',clientWidth:330,handlers:{},addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){}}]));
+  const root={lang:'tr',dir:'ltr'},scripts=[],requests=[];
+  let reloads=0,googleCallback,captchaCallback,nonce;
+  const window={
+    addEventListener(){},
+    google:{accounts:{id:{initialize(c){nonce=c.nonce;googleCallback=c.callback;},renderButton(){}}}},
+    grecaptcha:{enterprise:{ready(f){f();},render(_,c){captchaCallback=c.callback;return 1;},reset(){}}}
+  };
+  const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
+  const location={href:'https://uniatlas.elahimiavagh.com/student-account.html?lang='+lang,assign(){},reload(){reloads++;}};
+  const ctx={window,document,location,navigator:{language:'en'},URL,AbortController,Date,fetch:async(path,opts)=>{
+    assert.equal(path,'/api/v1/student-auth.php');assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
+    requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
+    return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
+  },setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);id.unref();return id;},clearTimeout};
+  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,click:id=>nodes.get(id).handlers.click(),get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
+}
+for(const lang of ['tr','en','fa','ar','ru']){
+  const f=await fixture(lang,[[404,{}]]);
+  assert.equal(f.root.lang,lang);assert.equal(f.root.dir,['fa','ar'].includes(lang)?'rtl':'ltr');
+  assert.equal(f.nodes.get('guest-panel').hidden,true);assert.equal(f.nodes.get('guest-link').textContent.length>0,true);
+  assert.equal(f.scripts.length,0);assert.equal(f.requests.length,1);
+}
+const csrf='a'.repeat(64),nonce='b'.repeat(64);
+const f=await fixture('en',[[200,{account:null}],[200,{csrf,nonce,client_id:'fixture',site_key:'fixture'}],[200,{signed_in:true}]]);
+assert.equal(f.nodes.get('guest-panel').hidden,false);assert.equal(f.scripts.length,0);
+await f.click('start');
+assert.equal(f.scripts.length,2);assert.equal(f.nonce,nonce);assert.equal(f.nodes.get('submit').disabled,true);
+f.captcha('captcha-fixture');assert.equal(f.nodes.get('submit').disabled,true);
+f.google('abc.def.ghi');assert.equal(f.nodes.get('submit').disabled,false);
+await f.click('submit');
+assert.deepEqual(f.requests[2],{action:'login',csrf,credential:'abc.def.ghi',captcha:'captcha-fixture'});
+assert.equal(f.reloads,1);assert.equal(f.nodes.get('submit').disabled,true);
+const signed=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'}}],[200,{csrf}],[200,{signed_out:true}]]);
+assert.equal(signed.nodes.get('account-panel').hidden,false);
+await signed.click('logout');assert.equal(signed.reloads,1);assert.equal(signed.scripts.length,0);
+console.log('Student pilot UI mocked browser contract passed; real browser and providers pending');
