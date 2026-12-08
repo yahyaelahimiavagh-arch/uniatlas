@@ -21,6 +21,12 @@ ap_assert(ua_student_pilot_parse(json_encode($academic))===$academic,'academic e
 ap_assert(ua_student_pilot_parse(json_encode(['action'=>'academic_get','csrf'=>$csrf]))!==null,'academic read envelope');
 ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$academic))===null,'no client account ID');
 ap_assert(ua_student_pilot_parse(json_encode(['profile'=>['university_id'=>'unknown']+$academic['profile']]+$academic))===null,'unknown university denied');
+foreach(['sessions_list','sessions_revoke_others','sessions_revoke_all'] as $action){
+    $envelope=['action'=>$action,'csrf'=>$csrf];
+    ap_assert(ua_student_pilot_parse(json_encode($envelope))===$envelope,'session envelope');
+    ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$envelope))===null,'no client account ID');
+    ap_assert(ua_student_pilot_parse(json_encode(['csrf'=>'invalid']+$envelope))===null,'invalid session CSRF');
+}
 $login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
 ap_assert(ua_student_pilot_parse(json_encode($login))===$login,'valid login envelope');
 $adaptive=['action'=>'adaptive_login','csrf'=>$csrf,'credential'=>'abc.def.ghi','risk_token'=>'fixture-score'];
@@ -60,6 +66,12 @@ try{
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($academic))[0]===403,'guest academic write denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],json_encode($academic))[0]===403,'academic CSRF mismatch denied');
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($academic))[0]===403,'foreign academic request denied');
+    foreach(['sessions_list','sessions_revoke_others','sessions_revoke_all'] as $action){
+        $envelope=json_encode(['action'=>$action,'csrf'=>$csrf]);
+        ap_assert(ua_student_pilot_dispatch($root,$server,[],$envelope)[0]===403,'guest session action denied');
+        ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],$envelope)[0]===403,'wrong session CSRF denied');
+        ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],$envelope)[0]===403,'foreign session action denied');
+    }
     $probe=['action'=>'risk_probe','csrf'=>$csrf,'risk_token'=>'fixture-probe'];
     ap_assert(ua_student_pilot_parse(json_encode($probe))===null,'retired diagnostic rejected');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($probe))[0]===400,'retired diagnostic cannot reach provider');
