@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "648dc2cde4e43c99a19f5f0d2847f6e670f724d1ba38301493f314aa14c3bcf0",
+        "public/index.html": "1a9f670e19c9704d783fb3207da12560ce1b5d02a7ec4978502618b041bc7836",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "3004c895eefb83b8d68e720c7d3c3d1878d99f57a56d44b27bf76820529c9f05",
+        "public/version.json": "1dd8f98e11797aa3b65bd0b88d7f9d18b91480f43a2f56241a5ed97ce7fb129a",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -46,7 +46,7 @@
         "src/native-extras.php": "db6e83e734f5e528a1a2919081dccbd761d42218f1ef94856362e29266b5ceff",
         "public/prepare-share.php": "bd65891eeaeaf8748b0905ed0caa23f2dd44ddf6f529f2a116fce3e485e3ed99",
         "public/story-cover.php": "1f5d6f3df63f7aed41845bb920540cac4f47c19e6b228f865d87aeca847c95f9",
-        "public/privacy.html": "3a1fe4ae05f1cbf02dcf920417115e58286959350090c963b593b3530c04a22d",
+        "public/privacy.html": "e89755048a9e08c19a8e760145c06bfb0a7b466a3a7108d01cc9d76eee147518",
         "public/community-links.json": "51d6fd9affcf6c9f2672dcd5d1fcbd43806e87890284930877cb03254bd035fa",
         "public/telegram/index.html": "70b24852765097ea52c20955dbb6defe6e7b913dac474039f99f4ced88d30d33",
         "public/ru/index.html": "45c043a0d3993ae11df71f18f48f5cdafa28335a0dba2f64b84c4ad2f746a886",
@@ -64,6 +64,15 @@
         "src/student-accounts.php": "3b314352a7c36da343618a355e04d6e0ec4ceb327a3a0275b05d5ea9e71d9931",
         "tools/ua-student-schema.php": "4dba4ae7f7d90667b0e43c67ebc41308658f9427e0035bd13655bba580907e8c",
         "src/student-google.php": "a8ebbc4938292a0a0e8760d808160fdf00f4109b8d311aec9159f9bd9b0219b8",
-        "tools/ua-account-providers.php": "746e1d46b6a82b27f78cf05bd98d4adc10eb512404a2e50acee0502cf3e1a194"
+        "tools/ua-account-providers.php": "746e1d46b6a82b27f78cf05bd98d4adc10eb512404a2e50acee0502cf3e1a194",
+        "public/student-account.html": "5f850494eecca94e8fe61c557cf5a0559475511bd000e52772766f467e6f2ffa",
+        "public/assets/student-auth.js": "9f9a9fb5a9308f85bc22e93e8aea80f091a085acbc75ad8a76e3daa1b6f94bb8",
+        "public/assets/student-auth.css": "8070ff3e0c03639c64488fdd0e7990fa96778f0740cf580a255f39822a9f2de5",
+        "public/api/v1/student-auth.php": "309b66e9f6c5ef68d49e97e1730bfaea769ed0352258e5a6755c6a4bb7c848ab",
+        "src/student-google-identity.php": "61e76d37dc9e03bccdae511b26ba3ee0c65cf9a0b2d70cca1189ff4f39d5b208",
+        "src/student-sessions.php": "3208d56cbe7198df4d7865592df52c4067b30e434f9e830221e19419aefef948",
+        "src/student-auth-guard.php": "4652959b80ceb3acead0d56bf52ffe1bf7ad80a323f474b4b58f4c203959156b",
+        "src/student-auth-pilot.php": "7835076020a759846ff2d622f557cb388aa744607fd052b68a3b4860893303b5",
+        "src/student-provider-budget.php": "87adf1d5b791bb31facb32285533ed040011df077bfac08dfeff5cd0e098034d"
     }
 }
