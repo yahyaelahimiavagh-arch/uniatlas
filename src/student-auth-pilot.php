@@ -50,7 +50,9 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
     $token=is_string($cookies[UA_STUDENT_SESSION_COOKIE]??null)?$cookies[UA_STUDENT_SESSION_COOKIE]:'';
     try{
         if($p['action']==='status'){
-            $account=ua_student_session_digest_or_null($token)===null?null:ua_student_session_account(ua_student_db($root),$token);
+            if(ua_student_session_digest_or_null($token)===null)return [200,['account'=>null]];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
+            $account=ua_student_session_account(ua_student_db($root),$token);
             if($account!==null&&!in_array($account['email'],$pilot['emails'],true))$account=null;
             return [200,['account'=>$account]];
         }
