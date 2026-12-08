@@ -13,7 +13,7 @@ ap_assert(ua_student_pilot_transport($server),'HTTPS canonical host');
 ap_assert(!ua_student_pilot_transport(['HTTPS'=>'off','HTTP_X_FORWARDED_PROTO'=>'https']+$server),'do not trust proxy headers');
 ap_assert(!ua_student_pilot_transport(['HTTP_HOST'=>'other.example']+$server),'wrong host');
 foreach(['challenge','status'] as $action)ap_assert(ua_student_pilot_parse(json_encode(['action'=>$action]))===['action'=>$action],'valid '.$action);
-$profile=['action'=>'profile_name','csrf'=>$csrf,'display_name'=>'یحیی الهی میاوق'];
+$profile=['action'=>'profile_name','csrf'=>$csrf,'display_name'=>'علی رضایی'];
 ap_assert(ua_student_pilot_parse(json_encode($profile))===$profile,'valid profile envelope');
 foreach([['display_name'=>[]],['display_name'=>"<script>"],['display_name'=>str_repeat('x',121)],['csrf'=>'bad'],['account_id'=>'other']] as $override)ap_assert(ua_student_pilot_parse(json_encode($override+$profile))===null,'invalid profile envelope');
 $login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
