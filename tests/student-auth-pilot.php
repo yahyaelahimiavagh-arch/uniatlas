@@ -32,6 +32,10 @@ foreach(['delete_challenge','delete_confirm'] as $action){
     ap_assert(ua_student_pilot_parse(json_encode($envelope))===$envelope,'delete envelope');
     ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$envelope))===null,'no client delete target');
 }
+$tk=['action'=>'toolkit_save','csrf'=>$csrf,'revision'=>null,'snapshot'=>['check'=>[],'budget'=>[0,0,0,0,0,0,0],'saved'=>[],'dates'=>[]]];
+ap_assert(ua_student_pilot_parse(json_encode($tk))===$tk,'toolkit envelope');
+ap_assert(ua_student_pilot_parse(json_encode(['revision'=>'bad']+$tk))===null,'invalid revision');
+ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$tk))===null,'no toolkit client account ID');
 $login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
 ap_assert(ua_student_pilot_parse(json_encode($login))===$login,'valid login envelope');
 $adaptive=['action'=>'adaptive_login','csrf'=>$csrf,'credential'=>'abc.def.ghi','risk_token'=>'fixture-score'];
@@ -79,6 +83,7 @@ try{
     }
     ap_assert(!ua_student_delete_enabled($root),'delete disabled by default');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'delete_challenge','csrf'=>$csrf]))[0]===404,'disabled deletion');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($tk))[0]===403,'guest toolkit denied');
     $probe=['action'=>'risk_probe','csrf'=>$csrf,'risk_token'=>'fixture-probe'];
     ap_assert(ua_student_pilot_parse(json_encode($probe))===null,'retired diagnostic rejected');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($probe))[0]===400,'retired diagnostic cannot reach provider');
