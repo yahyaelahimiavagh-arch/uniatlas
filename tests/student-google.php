@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/src/student-google.php';
 require dirname(__DIR__).'/src/student-risk-assessment.php';
+require dirname(__DIR__).'/src/student-adaptive-policy.php';
 function sg_assert(bool $ok,string $name):void{if(!$ok)throw new RuntimeException($name);}
 function sg_reject(callable $fn):void{$bad=false;try{$fn();}catch(RuntimeException $e){$bad=true;}sg_assert($bad,'invalid settings rejected');}
 $oauth=['web'=>['project_id'=>UA_STUDENT_GOOGLE_PROJECT,'client_id'=>'12345-fixture.apps.googleusercontent.com','client_secret'=>str_repeat('s',24),'javascript_origins'=>['https://'.UA_STUDENT_GOOGLE_HOST]]];
@@ -47,4 +48,23 @@ try{
     sg_assert(ua_student_risk_config($root)===null,'checkbox key cannot be reused');
     sg_assert(ua_student_risk_probe($captcha,'')===null,'empty probe rejected without network');
 }finally{foreach(glob($root.'/*') as $file)unlink($file);rmdir($root);}
-echo "Google provider and offline risk fixtures passed; live tests pending\n";
+foreach([[0.9,true,false,'eligible'],[0.7,true,false,'eligible'],[0.3,true,false,'step_up'],[0.9,true,true,'step_up'],[0.9,false,false,'deny'],[null,true,false,'deny'],[NAN,true,false,'deny']] as [$score,$verified,$elevated,$expected]){
+    sg_assert(ua_student_adaptive_decision($score,$verified,$elevated)===$expected,'adaptive policy fixture');
+}
+$identity=['provider'=>'google','subject'=>'fixture-subject','email'=>'fixture@gmail.com','email_authoritative'=>true];
+$session=[];$now=1760000000;
+$proof=ua_student_stepup_start($session,$identity,$now);
+sg_assert(is_string($proof)&&strlen($proof)===64,'step-up proof created');
+sg_assert(!str_contains(json_encode($session),$proof),'only digest stored');
+$other=[];sg_assert(ua_student_stepup_take($other,$proof,$now)===null,'different session rejected');
+sg_assert(ua_student_stepup_take($session,str_repeat('0',64),$now)===null,'wrong proof rejected');
+sg_assert(ua_student_stepup_take($session,$proof,$now)===$identity,'same transaction identity');
+sg_assert(ua_student_stepup_take($session,$proof,$now)===null,'replay rejected');
+$proof=ua_student_stepup_start($session,$identity,$now);
+sg_assert(ua_student_stepup_take($session,$proof,$now+121)===null,'expired proof denied');
+$proof=ua_student_stepup_start($session,$identity,$now);
+ua_student_stepup_cancel($session);
+sg_assert(ua_student_stepup_take($session,$proof,$now)===null,'cancelled proof denied');
+$invalid=$identity;$invalid['email_authoritative']=false;
+sg_assert(ua_student_stepup_start($session,$invalid,$now)===null,'unverified email denied');
+echo "Google provider, risk and adaptive transaction fixtures passed; live tests pending\n";
