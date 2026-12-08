@@ -54,12 +54,18 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     }
     $initial=in_array($p['action'],['adaptive_login','smart_login'],true);
     $smart=$mode==='smart';
-    $stepDeadline=null;
+    $stepDeadline=null;$peerPressure=false;
     if($smart&&ua_student_adaptive_failures($_SESSION,time())>=15){session_write_close();return [429,['error'=>'try_later']];}
     if($initial){
         $nonce=ua_student_guard_take_challenge($_SESSION,$server,$p['csrf'],time());
         if($nonce===null){session_write_close();return [403,['error'=>'request_denied']];}
         $identity=null;
+        if($smart){
+            $peerCount=ua_student_smart_peer_attempt($root,$server,$pilot['rate_key'],time());
+            if($peerCount===null){session_write_close();return [503,['error'=>'unavailable']];}
+            if($peerCount>=15){session_write_close();return [429,['error'=>'try_later']];}
+            $peerPressure=$peerCount>=10;
+        }
     }else{
         $issued=$_SESSION['ua_student_stepup']['issued_at']??null;
         $stepDeadline=is_int($issued)?$issued+UA_STUDENT_STEPUP_TTL:null;
@@ -95,7 +101,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     }
     $verified=ua_student_adaptive_identity_allowed($identity,$current);
     if($initial){
-        $decision=$smart?ua_student_smart_finish($_SESSION,$generation,$verified,$risk['require_stepup'],time()):ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
+        $decision=$smart?ua_student_smart_finish($_SESSION,$generation,$verified,$risk['require_stepup']||$peerPressure,time()):ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
         if($decision==='step_up'){
             $proof=ua_student_stepup_start($_SESSION,$identity,time());
             if(!session_write_close())return [503,['error'=>'unavailable']];
