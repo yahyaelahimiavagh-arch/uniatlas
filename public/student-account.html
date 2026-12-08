@@ -22,6 +22,7 @@
     <h1 id="heading">My UniAtlas</h1>
     <p id="intro">Öğrenci hesabınıza güvenli giriş.</p>
     <p id="message" role="status" aria-live="polite"></p>
+    <div id="account-loading" class="ua-account-loading" aria-hidden="true"><div></div><div></div><div></div></div>
     <div id="guest-panel" hidden>
       <p id="consent-note"></p>
       <a href="privacy.html" id="privacy-link">Gizlilik</a>
@@ -167,10 +168,10 @@
     <div id="session-actions" hidden>
       <button id="logout" type="button" class="ua-secondary">Çıkış yap</button>
     </div>
-    <div class="ua-account-divider"></div>
-    <p id="manual-note">E-posta ile kayıt henüz etkin değil.</p>
-    <a href="./" class="ua-guest" id="guest-link">Misafir olarak devam et</a>
-    <p id="local-note"></p>
+    <div id="account-divider" class="ua-account-divider" hidden></div>
+    <p id="manual-note" hidden>E-posta ile kayıt henüz etkin değil.</p>
+    <a href="./" class="ua-guest" id="guest-link" hidden>Misafir olarak devam et</a>
+    <p id="local-note" hidden></p>
   </section>
   <footer>© 2026 UniAtlas</footer>
 </main>
