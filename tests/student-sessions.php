@@ -66,10 +66,21 @@ $overflow=['provider'=>'google','subject'=>'overflow-fixture','email'=>'overflow
 ss_assert(ua_student_public_candidate_session($db,$overflow,$publicPolicy)===null,'candidate rejects new identity at cap');
 ss_assert(is_array(ua_student_public_candidate_session($db,$publicFixture,$publicPolicy,$admitted['token'])),'existing identity can sign in at cap');
 ss_assert(ua_student_public_candidate_session($db,['email'=>'changed@gmail.com']+$publicFixture,$publicPolicy)===null,'changed email denied');
+$authRestricted=['emails'=>[$publicFixture['email']]];
+$authPublic=$authRestricted+['public'=>['enabled'=>true,'max_accounts'=>$baseCount+1,'enrollment_open'=>true]];
+$authClosed=$authRestricted+['public'=>['enabled'=>true,'max_accounts'=>$baseCount+1,'enrollment_open'=>false]];
+ss_assert(ua_student_auth_admit($db,$overflow,$authRestricted,'')===null,'restricted denies other identity');
+ss_assert(ua_student_auth_admit($db,$overflow,$authPublic,'')===null,'public cap includes pilot rows');
+ss_assert(ua_student_auth_admit($db,$overflow,$authClosed,'')===null,'closed enrollment denies new identity');
+$existing=ua_student_auth_admit($db,$publicFixture,$authClosed,'');
+ss_assert(is_array($existing),'closed enrollment allows existing identity');
+ss_assert(ua_student_auth_session_scope($db,$existing['token'],$authPublic)===[$publicFixture['email']],'public scope is own verified email only');
+ss_assert(ua_student_auth_session_scope($db,$existing['token'],['emails'=>[$overflow['email']]])===[],'restricted scope denies unlisted session');
+ss_assert(ua_student_auth_session_scope($db,'invalid',$authPublic)===[],'public scope rejects invalid token');
 $otherDb=new PDO('mysql:host=127.0.0.1;port=3306;dbname=ua_student_ci_fixture;charset=utf8mb4','ua_fixture','ci-fixture-only',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $lock='ua_student_admit_'.substr(hash('sha256','ua_student_ci_fixture'),0,32);
 $q=$otherDb->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);ss_assert((int)$q->fetchColumn()===1,'independent admission lock held');$q->closeCursor();
-try{ss_assert(ua_student_public_candidate_session($db,$publicFixture,$publicPolicy)===null,'independent lock contention denies');}finally{$q=$otherDb->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->closeCursor();}
+try{ss_assert(ua_student_public_candidate_session($db,$publicFixture,$publicPolicy)===null,'independent lock contention denies');ss_assert(ua_student_auth_admit($db,$publicFixture,$authRestricted,'')===null,'pilot shares admission lock');}finally{$q=$otherDb->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->closeCursor();}
 $db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$publicFixture['email']]);
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===$baseCount,'candidate fixture cleaned');
 $identity=['provider'=>'google','subject'=>'fixture-1','email'=>'fixture@gmail.com','email_authoritative'=>true];
