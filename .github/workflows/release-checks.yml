@@ -58,6 +58,9 @@ jobs:
           node --check public/assets/grade-calculator.js
           node --check public/assets/grade-ui.js
           node tests/grade-calculator.mjs
+          node --check public/assets/gpa-calculator.js
+          node --check public/assets/gpa-ui.js
+          node tests/gpa-calculator.mjs
           node --check public/assets/native-mini.js
           node --check public/assets/metro.js
           node --check public/assets/official-map.js
