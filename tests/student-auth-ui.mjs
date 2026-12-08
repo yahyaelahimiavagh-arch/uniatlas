@@ -21,7 +21,7 @@ async function fixture(lang,replies){
     requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
     return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
   },setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);id.unref();return id;},clearTimeout};
-  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,click:id=>nodes.get(id).handlers.click(),get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
+  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
 }
 for(const lang of ['tr','en','fa','ar','ru']){
   const f=await fixture(lang,[[404,{}]]);
@@ -51,6 +51,18 @@ assert.equal(signed.nodes.get('manual-note').hidden,true);
 assert.equal(signed.nodes.get('session-actions').hidden,false);
 await signed.click('logout');assert.equal(signed.reloads,1);assert.equal(signed.scripts.length,0);
 assert.deepEqual(signed.requests[1],{action:'logout'});
+const profile=await fixture('fa',[[200,{account:{email:'fixture@gmail.com',display_name:''},profile_csrf:csrf}],[200,{account:{email:'fixture@gmail.com',display_name:'علی'}}],[403,{}]]);
+assert.equal(profile.nodes.get('profile-editor').hidden,false);
+profile.nodes.get('display-name').value='علی';
+await profile.submit('profile-form');
+assert.deepEqual(profile.requests[1],{action:'profile_name',csrf,display_name:'علی'});
+assert.equal(profile.nodes.get('account-name').textContent,'علی');
+assert.equal(profile.scripts.length,0);
+await profile.submit('profile-form');
+assert.equal(profile.nodes.get('account-panel').hidden,true);
+assert.equal(profile.nodes.get('display-name').value,'');
+assert.equal(profile.nodes.get('session-actions').hidden,false);
+assert.equal(signed.nodes.get('profile-editor').hidden,true);
 const limited=await fixture('en',[[429,{}],[200,{signed_out:true}]]);
 assert.equal(limited.nodes.get('account-panel').hidden,true);
 assert.equal(limited.nodes.get('session-actions').hidden,false);

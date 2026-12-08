@@ -64,3 +64,26 @@ function ua_student_session_revoke(PDO $db,string $token):void{
     $digest=ua_student_session_digest_or_null($token);if($digest===null)return;
     $q=$db->prepare('DELETE FROM ua_student_sessions WHERE digest=?');$q->execute([$digest]);
 }
+
+ // Optional display name; no provider claim, role or verified identity changes.
+function ua_student_display_name(string $name):?string{
+    if(strlen($name)>480||preg_match('//u',$name)!==1)return null;
+    $name=trim($name,' ');
+    if($name==='')return '';
+    if(preg_match_all('/./us',$name)>120||!preg_match("/^[\\p{L}\\p{M}\\p{N} .’'\\x{200C}\\x{200D}-]+$/uD",$name)||!preg_match('/[\\p{L}\\p{N}]/u',$name))return null;
+    return $name;
+}
+function ua_student_profile_csrf(string $token):?string{
+    return ua_student_session_digest_or_null($token)===null?null:hash_hmac('sha256','ua-student-profile-v1',$token);
+}
+function ua_student_profile_name_update(PDO $db,string $token,array $allowedEmails,string $name):?array{
+    $digest=ua_student_session_digest_or_null($token);$normalized=ua_student_display_name($name);
+    if($digest===null||$normalized===null)return null;
+    $account=ua_student_session_account($db,$token);
+    if($account===null||!in_array($account['email'],$allowedEmails,true))return null;
+    // Check the live session and authorized email again in the write itself.
+    $q=$db->prepare("UPDATE ua_student_accounts a JOIN ua_student_sessions s ON s.account_id=a.id SET a.display_name=? WHERE s.digest=? AND s.expires_at>UTC_TIMESTAMP() AND a.status='active' AND a.email_verified_at IS NOT NULL AND a.email=? AND a.id=?");
+    $q->execute([$normalized,$digest,$account['email'],hex2bin($account['id'])]);
+    $current=ua_student_session_account($db,$token);
+    return $current!==null&&in_array($current['email'],$allowedEmails,true)?$current:null;
+}

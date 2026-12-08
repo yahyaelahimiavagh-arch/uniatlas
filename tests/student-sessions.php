@@ -6,6 +6,10 @@ function ss_assert(bool $ok,string $label):void{if(!$ok)throw new RuntimeExcepti
 ss_assert(ua_student_session_cookie_options(123)===['expires'=>123,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax'],'secure host-only cookie');
 ss_assert(ua_student_session_digest_or_null('invalid')===null,'invalid token');
 ss_assert(strlen(ua_student_session_digest_or_null(ua_student_secret()))===32,'digest');
+ss_assert(ua_student_display_name('  علی رضایی  ')==='علی رضایی','Persian name');
+ss_assert(ua_student_display_name('')===''&&ua_student_display_name('   ')==='','clear optional name');
+foreach(["<b>x</b>","bad\nname","\u{202E}abc",str_repeat('x',121),'---'] as $bad)ss_assert(ua_student_display_name($bad)===null,'invalid name');
+ss_assert(ua_student_profile_csrf('invalid')===null&&ua_student_profile_csrf(str_repeat('a',64))!==ua_student_profile_csrf(str_repeat('b',64)),'session bound CSRF');
 // Never connect to production. This fixed database must be empty and disposable.
 if(array_slice($argv,1)!==['--ci-mysql']){echo "Session offline fixtures passed\n";exit;}
 $db=new PDO('mysql:host=127.0.0.1;port=3306;dbname=ua_student_ci_fixture;charset=utf8mb4','ua_fixture','ci-fixture-only',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
@@ -17,11 +21,22 @@ $a=ua_student_google_account_session($db,$identity);
 ss_assert(is_array($a)&&$a['expires_in']===604800,'session created');
 $user=ua_student_session_account($db,$a['token']);
 ss_assert($user!==null&&$user['email']===$identity['email'],'session lookup');
+ss_assert(ua_student_profile_name_update($db,$a['token'],['other@gmail.com'],'Not allowed')===null,'allowlist enforced');
+ss_assert(ua_student_profile_name_update($db,$a['token'],[$identity['email']],'  علی  ')['display_name']==='علی','save profile');
+ss_assert(ua_student_session_account($db,$a['token'])['display_name']==='علی','persist name');
+ss_assert(ua_student_profile_name_update($db,$a['token'],[$identity['email']],'')['display_name']==='','clear profile');
 $stored=$db->query('SELECT digest FROM ua_student_sessions')->fetchColumn();
 ss_assert($stored===ua_student_digest($a['token'])&&$stored!==$a['token'],'only hash stored');
 $b=ua_student_google_account_session($db,$identity,$a['token']);
 ss_assert(is_array($b)&&$b['token']!==$a['token']&&ua_student_session_account($db,$a['token'])===null,'rotation');
 ss_assert(ua_student_session_account($db,$b['token'])['id']===$user['id'],'stable identity');
+ss_assert(ua_student_profile_name_update($db,$a['token'],[$identity['email']],'Revoked')===null,'rotated token denied');
+$other=['provider'=>'google','subject'=>'fixture-other','email'=>'other@gmail.com','email_authoritative'=>true];
+$second=ua_student_google_account_session($db,$other);
+ss_assert(is_array($second),'second account');
+ss_assert(ua_student_profile_name_update($db,$b['token'],[$identity['email'],$other['email']],'First')['display_name']==='First','own account updated');
+ss_assert(ua_student_session_account($db,$second['token'])['display_name']==='','other account unchanged');
+$db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$other['email']]);
 $collision=$identity;$collision['subject']='fixture-2';
 ss_assert(ua_student_google_account_session($db,$collision)===null,'no automatic linking');
 $changed=$identity;$changed['email']='other@gmail.com';
@@ -33,6 +48,7 @@ ss_assert(ua_student_session_account($db,$b['token'])===null&&ua_student_google_
 $db->exec("UPDATE ua_student_accounts SET status='active'");
 $db->exec("UPDATE ua_student_sessions SET expires_at=UTC_TIMESTAMP()");
 ss_assert(ua_student_session_account($db,$b['token'])===null,'expired session');
+ss_assert(ua_student_profile_name_update($db,$b['token'],[$identity['email']],'Expired')===null,'expired profile denied');
 $c=ua_student_google_account_session($db,$identity);
 ss_assert(is_array($c),'fresh session');
 ua_student_session_revoke($db,$c['token']);ua_student_session_revoke($db,$c['token']);

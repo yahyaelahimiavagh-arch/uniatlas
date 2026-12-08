@@ -31,3 +31,8 @@ The fixed-window shared budget currently allows 5 attempts per peer/minute, 60 t
 ## Alpha.71.5 restricted dashboard candidate
 
 Owner confirmed live Google login, refresh, logout and repeat login on the prior 71.4 release. UI now submits once automatically when both fresh credentials are present, in either callback order; no retry on failure. The authenticated dashboard uses only verified status data, text-rendered optional display name and a locally generated initial. Links open existing local toolkit routes in the selected language; no data is transferred to an account. Failed status hides the dashboard while keeping independent logout. Private flags, rate limits, provider budget, account storage and cookie contract are unchanged. Revised UI mock and live acceptance are required before wider rollout.
+
+
+## Alpha.71.6 optional display name
+
+Authenticated `status` adds `profile_csrf` bound to the current session secret; keep in page memory only. `profile_name` accepts exactly action, csrf and display_name. Exact origin, private allowlist, rate limit and active verified session are required. The write is scoped by session digest and server-derived account, not client-supplied account ID. Name is optional, explicitly saved or cleared, at most 120 Unicode code points, bounded bytes, letters/marks/numbers/spaces and limited name punctuation including Persian joiners. Email, Google identity, session, provider quota and local toolkit data are unchanged. The existing display_name column is used. Tests are fixtures pending CI and host acceptance.
