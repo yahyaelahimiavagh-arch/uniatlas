@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
-<link rel="stylesheet" href="assets/student-auth.css?v=b407f3cdd255">
-<script defer src="assets/student-auth.js?v=196f5715329b"></script>
+<link rel="stylesheet" href="assets/student-auth.css?v=217386c62b3c">
+<script defer src="assets/student-auth.js?v=c2b2f62a1bb5"></script>
 </head>
 <body>
 <main class="ua-account-shell" id="account-shell">
@@ -45,6 +45,19 @@
           <span class="ua-verified" id="verified-label"></span>
         </div>
       </div>
+      <div class="ua-dashboard-grid">
+        <section class="ua-tools-panel" aria-labelledby="tools-title">
+      <h2 class="ua-section-title" id="tools-title"></h2>
+      <p id="tools-note"></p>
+      <nav class="ua-tool-grid" aria-labelledby="tools-title">
+        <a id="tool-universities" href="./#universities"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v6c3 3 9 3 12 0v-6"/></svg></span><strong id="tool-universities-label"></strong></a>
+        <a id="tool-check" href="./#toolkit/check"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 12l2 2 5-5M8 17h8"/></svg></span><strong id="tool-check-label"></strong></a>
+        <a id="tool-budget" href="./#toolkit/budget"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M21 10h-6a3 3 0 0 0 0 6h6M15 13h.01"/></svg></span><strong id="tool-budget-label"></strong></a>
+        <a id="tool-dates" href="./#toolkit/dates"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg></span><strong id="tool-dates-label"></strong></a>
+        <a id="tool-saved" href="./#toolkit/saved"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><strong id="tool-saved-label"></strong></a>
+        <a id="tool-forms" href="./#forms"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg></span><strong id="tool-forms-label"></strong></a>
+      </nav>
+        </section>
       <section class="ua-overview" aria-labelledby="overview-title">
         <div class="ua-overview-head"><h2 id="overview-title"></h2><span id="completion-count" aria-live="polite"></span></div>
         <progress id="completion-progress" max="5" value="0" aria-labelledby="overview-title" hidden></progress>
@@ -58,6 +71,10 @@
           </div>
         </div>
       </section>
+      </div>
+      <details id="account-settings" class="ua-account-settings" hidden>
+        <summary id="settings-summary"></summary>
+        <div class="ua-settings-content">
       <section id="profile-editor" class="ua-profile-editor" hidden aria-labelledby="profile-title">
         <h2 id="profile-title" class="ua-section-title"></h2>
         <p id="profile-note"></p>
@@ -92,21 +109,13 @@
           <p id="handoff-message" role="status" aria-live="polite"></p>
         </section>
       </section>
-      <h2 class="ua-section-title" id="tools-title"></h2>
-      <p id="tools-note"></p>
-      <nav class="ua-tool-grid" aria-labelledby="tools-title">
-        <a id="tool-universities" href="./#universities"><span aria-hidden="true">▤</span><strong id="tool-universities-label"></strong></a>
-        <a id="tool-check" href="./#toolkit/check"><span aria-hidden="true">✓</span><strong id="tool-check-label"></strong></a>
-        <a id="tool-budget" href="./#toolkit/budget"><span aria-hidden="true">₺</span><strong id="tool-budget-label"></strong></a>
-        <a id="tool-dates" href="./#toolkit/dates"><span aria-hidden="true">◷</span><strong id="tool-dates-label"></strong></a>
-        <a id="tool-saved" href="./#toolkit/saved"><span aria-hidden="true">☆</span><strong id="tool-saved-label"></strong></a>
-        <a id="tool-forms" href="./#forms"><span aria-hidden="true">▧</span><strong id="tool-forms-label"></strong></a>
-      </nav>
       <section class="ua-security" aria-labelledby="security-title">
         <h2 id="security-title"></h2>
         <p id="security-note"></p>
         <a id="account-privacy" href="privacy.html"></a>
       </section>
+        </div>
+      </details>
     </div>
     <button id="status-retry" type="button" class="ua-secondary" hidden></button>
     <div id="session-actions" hidden>
