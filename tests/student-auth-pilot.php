@@ -16,6 +16,11 @@ foreach(['challenge','status'] as $action)ap_assert(ua_student_pilot_parse(json_
 $profile=['action'=>'profile_name','csrf'=>$csrf,'display_name'=>'علی رضایی'];
 ap_assert(ua_student_pilot_parse(json_encode($profile))===$profile,'valid profile envelope');
 foreach([['display_name'=>[]],['display_name'=>"<script>"],['display_name'=>str_repeat('x',121)],['csrf'=>'bad'],['account_id'=>'other']] as $override)ap_assert(ua_student_pilot_parse(json_encode($override+$profile))===null,'invalid profile envelope');
+$academic=['action'=>'academic_save','csrf'=>$csrf,'profile'=>['university_id'=>ua_student_academic_directory()[0]['id'],'program_name'=>'Aviation','degree_level'=>'bachelor','preferred_locale'=>'en']];
+ap_assert(ua_student_pilot_parse(json_encode($academic))===$academic,'academic envelope');
+ap_assert(ua_student_pilot_parse(json_encode(['action'=>'academic_get','csrf'=>$csrf]))!==null,'academic read envelope');
+ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$academic))===null,'no client account ID');
+ap_assert(ua_student_pilot_parse(json_encode(['profile'=>['university_id'=>'unknown']+$academic['profile']]+$academic))===null,'unknown university denied');
 $login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
 ap_assert(ua_student_pilot_parse(json_encode($login))===$login,'valid login envelope');
 ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout']))!==null,'logout envelope');
@@ -36,6 +41,9 @@ try{
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($profile))[0]===403,'guest profile write denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],json_encode($profile))[0]===403,'wrong session CSRF denied');
     ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($profile))[0]===403,'foreign profile write denied');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($academic))[0]===403,'guest academic write denied');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],json_encode($academic))[0]===403,'academic CSRF mismatch denied');
+    ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],json_encode($academic))[0]===403,'foreign academic request denied');
     chmod($root.'/student-auth-pilot.json',0644);
     ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"status"}')[0]===404,'unsafe file disabled');
 }finally{if(is_file($root.'/student-auth-pilot.json'))unlink($root.'/student-auth-pilot.json');rmdir($dir);rmdir($root);rmdir($parent);}
