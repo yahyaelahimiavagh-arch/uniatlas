@@ -34,7 +34,12 @@ function ua_student_google_identity_claims(array $claims,string $clientId,string
     // Never use email as an identity key; no automatic linking of existing accounts.
     return ['provider'=>'google','subject'=>$sub,'email'=>$email,'email_authoritative'=>$authoritative];
 }
-function ua_student_google_verify_identity(string $root,string $token,string $nonce,int $now):?array{
+// Only an explicit picture request uses the optional verified claim; never fetch this URL on the server.
+function ua_student_google_picture($value):?string{
+    if(!is_string($value)||strlen($value)>1024||!preg_match('~^https://lh[3-6]\\.googleusercontent\\.com/[A-Za-z0-9_./=+-]{1,950}$~D',$value)||str_contains($value,'..'))return null;
+    return $value;
+}
+function ua_student_google_verify_identity(string $root,string $token,string $nonce,int $now,bool $includePicture=false):?array{
     if(strlen($token)>16384||!preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/D',$token))return null;
     if(!preg_match('/^[a-f0-9]{64}$/D',$nonce))return null;
     try{
@@ -47,6 +52,8 @@ function ua_student_google_verify_identity(string $root,string $token,string $no
         $client=new \Google\Client(['client_id'=>$settings['client_id']]);
         $client->setHttpClient(new \GuzzleHttp\Client(['timeout'=>10,'connect_timeout'=>5,'verify'=>true,'allow_redirects'=>false]));
         $claims=$client->verifyIdToken($token);
-        return is_array($claims)?ua_student_google_identity_claims($claims,$settings['client_id'],$nonce,$now):null;
+        $identity=is_array($claims)?ua_student_google_identity_claims($claims,$settings['client_id'],$nonce,$now):null;
+        if($identity!==null&&$includePicture)$identity['picture']=ua_student_google_picture($claims['picture']??null);
+        return $identity;
     }catch(\Throwable $e){return null;} // Do not expose raw exceptions, tokens or secrets.
 }
