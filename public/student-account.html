@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
 <link rel="stylesheet" href="assets/student-auth.css?v=d3545a6e4ad1">
-<script defer src="assets/student-auth.js?v=765f5ab948c8"></script>
+<script defer src="assets/student-auth.js?v=ff655e07cb63"></script>
 </head>
 <body>
 <main class="ua-account-shell" id="account-shell">
@@ -28,10 +28,10 @@
       <button id="start" type="button" class="ua-primary">Google ile girişe hazırlan</button>
     </div>
     <div id="provider-panel" hidden>
-      <p id="captcha-label"></p>
-      <div id="captcha-box"></div>
       <p id="google-label"></p>
       <div id="google-box"></div>
+      <p id="captcha-label"></p>
+      <div id="captcha-box"></div>
       <button id="submit" class="ua-primary" type="button" hidden disabled>Giriş yap</button>
       <button id="restart" type="button" class="ua-secondary">Yeniden başlat</button>
     </div>
@@ -70,6 +70,14 @@
           <button id="academic-clear" class="ua-secondary" type="button"></button>
         </form>
         <p id="academic-message" role="status" aria-live="polite"></p>
+        <section id="academic-handoff" class="ua-security" hidden aria-labelledby="handoff-title">
+          <h2 id="handoff-title"></h2>
+          <p id="handoff-university" dir="auto"></p>
+          <p id="handoff-note"></p>
+          <a id="handoff-profile" class="ua-guest" href="./#universities"></a>
+          <button id="handoff-apply" type="button" class="ua-secondary"></button>
+          <p id="handoff-message" role="status" aria-live="polite"></p>
+        </section>
       </section>
       <h2 class="ua-section-title" id="tools-title"></h2>
       <p id="tools-note"></p>
@@ -87,6 +95,7 @@
         <a id="account-privacy" href="privacy.html"></a>
       </section>
     </div>
+    <button id="status-retry" type="button" class="ua-secondary" hidden></button>
     <div id="session-actions" hidden>
       <button id="logout" type="button" class="ua-secondary">Çıkış yap</button>
     </div>

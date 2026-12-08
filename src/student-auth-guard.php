@@ -24,29 +24,34 @@ function ua_student_guard_peer(array $server):?string{
     // Group IPv6 addresses by /64 to limit simple address rotation.
     return bin2hex(strlen($packed)===16?substr($packed,0,8):$packed);
 }
-function ua_student_guard_decision(array &$state,string $peerKey,int $now):bool{
+function ua_student_guard_decision(array &$state,string $peerKey,int $now,string $scope='login'):bool{
+    if(!in_array($scope,['login','account'],true))return false;
+    [$peerMax,$minuteMax,$dayMax]=$scope==='account'?[30,120,3000]:[5,60,200];
     if($now<0||!preg_match('/^[a-f0-9]{64}$/D',$peerKey))return false;
     $minute=intdiv($now,60);$day=intdiv($now,86400);
     if($state===[])$state=['minute'=>$minute,'day'=>$day,'total'=>0,'daily'=>0,'peers'=>[]];
     if(!is_int($state['minute']??null)||!is_int($state['day']??null)||!is_int($state['total']??null)||!is_int($state['daily']??null)||!is_array($state['peers']??null)
-        ||$state['minute']>$minute||$state['day']>$day||$state['minute']<0||$state['day']<0||$state['total']<0||$state['total']>60||$state['daily']<0||$state['daily']>200||count($state['peers'])>60)return false;
-    foreach($state['peers'] as $k=>$n){if(!is_string($k)||!preg_match('/^[a-f0-9]{64}$/D',$k)||!is_int($n)||$n<1||$n>5)return false;}
+        ||$state['minute']>$minute||$state['day']>$day||$state['minute']<0||$state['day']<0||$state['total']<0||$state['total']>$minuteMax||$state['daily']<0||$state['daily']>$dayMax||count($state['peers'])>$minuteMax)return false;
+    foreach($state['peers'] as $k=>$n){if(!is_string($k)||!preg_match('/^[a-f0-9]{64}$/D',$k)||!is_int($n)||$n<1||$n>$peerMax)return false;}
     if(array_sum($state['peers'])!==$state['total'])return false;
     if($state['day']!==$day){$state['day']=$day;$state['daily']=0;}
     if($state['minute']!==$minute){$state['minute']=$minute;$state['total']=0;$state['peers']=[];}
     $count=$state['peers'][$peerKey]??0;
-    if($count>=5||$state['total']>=60||$state['daily']>=200)return false;
+    if($count>=$peerMax||$state['total']>=$minuteMax||$state['daily']>=$dayMax)return false;
     $state['peers'][$peerKey]=$count+1;$state['total']++;$state['daily']++;
     return true;
 }
-// Charge one shared budget before each expensive provider attempt (including failures).
+// Separate budgets for expensive login attempts and ordinary account requests.
+// Preserve the existing login counters and files across upgrades.
 // HMAC keys are not stored; no raw IPs, credentials or tokens are recorded.
-function ua_student_guard_allow(string $root,array $server,string $key,int $now):bool{
+function ua_student_guard_allow(string $root,array $server,string $key,int $now,string $scope='login'):bool{
+    if(!in_array($scope,['login','account'],true))return false;
     if(strlen($key)<32||($peer=ua_student_guard_peer($server))===null)return false;
     $lock=null;$tmp=null;
     try{
         $dir=ua_student_guard_directory($root);
-        $lockPath=$dir.'/rate.lock';$statePath=$dir.'/rate.json';
+        $prefix=$scope==='account'?'account-rate':'rate';
+        $lockPath=$dir.'/'.$prefix.'.lock';$statePath=$dir.'/'.$prefix.'.json';
         if(is_link($lockPath)||is_link($statePath))return false;
         $lock=@fopen($lockPath,'c+b');
         if($lock===false||!@chmod($lockPath,0600)||!flock($lock,LOCK_EX|LOCK_NB))return false;
@@ -61,8 +66,8 @@ function ua_student_guard_allow(string $root,array $server,string $key,int $now)
             $state=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
             if(!is_array($state)||$state===[])return false;
         }
-        $peerKey=hash_hmac('sha256','ua-student-peer:'.$peer,$key);
-        if(!ua_student_guard_decision($state,$peerKey,$now))return false;
+        $peerKey=hash_hmac('sha256',($scope==='account'?'ua-student-account-peer:':'ua-student-peer:').$peer,$key);
+        if(!ua_student_guard_decision($state,$peerKey,$now,$scope))return false;
         $data=json_encode($state,JSON_THROW_ON_ERROR);
         $tmp=tempnam($dir,'rate-');
         if($tmp===false||dirname($tmp)!==$dir||!chmod($tmp,0600)||file_put_contents($tmp,$data)!==strlen($data)||!rename($tmp,$statePath))return false;

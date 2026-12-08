@@ -1,11 +1,11 @@
 'use strict';
 (() => {
 const copy={
-tr:['Dil','Sınırlı test','Öğrenci hesabınıza güvenli giriş.','Google ile girişe hazırlan','Giriş sırasında Google Kimlik Hizmetleri ve reCAPTCHA yüklenir. Google cihaz ve bağlantı verilerini işleyebilir. Yalnızca onaylı test hesapları giriş yapabilir.','Gizlilik','Önce güvenlik kontrolünü tamamlayın.','Ardından Google hesabınızı seçin.','Giriş yap','Yeniden başlat','Giriş yaptınız.','Çıkış yap','E-posta ile kayıt henüz etkin değil.','Misafir olarak devam et','Cihazdaki mevcut araç verileri hesabınıza aktarılmaz.','Kontrol ediliyor…','Hesap testi şu anda kullanılamıyor.','Çok fazla istek. Daha sonra yeniden deneyin.','Giriş tamamlanamadı. Yeni bir deneme başlatın.','Çıkış doğrulanamadı. Yeniden deneyin.','Giriş bilgileri hazır.','Oturum sona erdi. Yeni bir deneme başlatın.','İşlem tamamlanıyor…'],
-en:['Language','Restricted pilot','Secure access to your student account.','Prepare Google sign-in','Sign-in loads Google Identity Services and reCAPTCHA. Google may process device and connection data. Only approved test accounts may sign in.','Privacy','First complete the security check.','Then select your Google account.','Sign in','Start over','You are signed in.','Sign out','Email registration is not enabled yet.','Continue as a guest','Existing toolkit data on this device is not transferred to your account.','Checking…','Account testing is currently unavailable.','Too many requests. Try again later.','Sign-in could not be completed. Start a new attempt.','Sign-out could not be confirmed. Try again.','Sign-in details are ready.','The challenge expired. Start a new attempt.','Finishing…'],
-fa:['زبان','آزمایش محدود','ورود امن به حساب دانشجویی شما.','آماده‌سازی ورود با گوگل','برای ورود، سرویس هویت گوگل و reCAPTCHA بارگذاری می‌شوند. گوگل ممکن است داده‌های دستگاه و اتصال را پردازش کند. فقط حساب‌های آزمایشی تأییدشده مجاز به ورود هستند.','حریم خصوصی','ابتدا بررسی امنیتی را تکمیل کنید.','سپس حساب گوگل خود را انتخاب کنید.','ورود','شروع دوباره','شما وارد شده‌اید.','خروج از حساب','ثبت‌نام با ایمیل هنوز فعال نیست.','ادامه به‌عنوان مهمان','اطلاعات فعلی ابزارهای این دستگاه به حساب شما منتقل نمی‌شود.','در حال بررسی…','آزمایش حساب کاربری فعلاً در دسترس نیست.','تعداد درخواست‌ها زیاد است. بعداً دوباره امتحان کنید.','ورود کامل نشد. تلاش جدیدی آغاز کنید.','خروج تأیید نشد. دوباره امتحان کنید.','اطلاعات ورود آماده است.','مهلت چالش تمام شد. دوباره شروع کنید.','در حال تکمیل…'],
-ar:['اللغة','اختبار محدود','دخول آمن إلى حسابك الطلابي.','التحضير للدخول عبر Google','يتم تحميل خدمات الهوية من Google وreCAPTCHA عند الدخول. قد تعالج Google بيانات الجهاز والاتصال. الدخول متاح للحسابات التجريبية المعتمدة فقط.','الخصوصية','أكمل فحص الأمان أولاً.','ثم اختر حساب Google الخاص بك.','تسجيل الدخول','ابدأ من جديد','تم تسجيل الدخول.','تسجيل الخروج','التسجيل بالبريد الإلكتروني غير متاح بعد.','المتابعة كضيف','لا تُنقل بيانات الأدوات الحالية على هذا الجهاز إلى حسابك.','جارٍ التحقق…','اختبار الحساب غير متاح حالياً.','طلبات كثيرة. حاول لاحقاً.','تعذر إكمال الدخول. ابدأ محاولة جديدة.','تعذر تأكيد الخروج. حاول مجدداً.','بيانات الدخول جاهزة.','انتهت صلاحية التحدي. ابدأ من جديد.','جارٍ الإكمال…'],
-ru:['Язык','Ограниченный тест','Безопасный вход в студенческий аккаунт.','Подготовить вход через Google','При входе загружаются Google Identity Services и reCAPTCHA. Google может обрабатывать данные устройства и подключения. Вход разрешён только одобренным тестовым аккаунтам.','Конфиденциальность','Сначала пройдите проверку безопасности.','Затем выберите аккаунт Google.','Войти','Начать заново','Вы вошли в аккаунт.','Выйти','Регистрация по электронной почте пока недоступна.','Продолжить как гость','Данные инструментов на этом устройстве не переносятся в аккаунт.','Проверка…','Тестирование аккаунта сейчас недоступно.','Слишком много запросов. Попробуйте позже.','Вход не завершён. Начните новую попытку.','Не удалось подтвердить выход. Повторите попытку.','Данные для входа готовы.','Срок проверки истёк. Начните заново.','Завершение…']
+tr:['Dil','Sınırlı test','Öğrenci hesabınıza güvenli giriş.','Google ile girişe hazırlan','Giriş sırasında Google Kimlik Hizmetleri ve reCAPTCHA yüklenir. Google cihaz ve bağlantı verilerini işleyebilir. Yalnızca onaylı test hesapları giriş yapabilir.','Gizlilik','Ardından güvenlik kontrolünü tamamlayın.','Önce Google hesabınızı seçin.','Giriş yap','Yeniden başlat','Giriş yaptınız.','Çıkış yap','E-posta ile kayıt henüz etkin değil.','Misafir olarak devam et','Cihazdaki mevcut araç verileri hesabınıza aktarılmaz.','Kontrol ediliyor…','Hesap testi şu anda kullanılamıyor.','Çok fazla istek. Daha sonra yeniden deneyin.','Giriş tamamlanamadı. Yeni bir deneme başlatın.','Çıkış doğrulanamadı. Yeniden deneyin.','Giriş bilgileri hazır.','Oturum sona erdi. Yeni bir deneme başlatın.','İşlem tamamlanıyor…'],
+en:['Language','Restricted pilot','Secure access to your student account.','Prepare Google sign-in','Sign-in loads Google Identity Services and reCAPTCHA. Google may process device and connection data. Only approved test accounts may sign in.','Privacy','Then complete the security check.','First select your Google account.','Sign in','Start over','You are signed in.','Sign out','Email registration is not enabled yet.','Continue as a guest','Existing toolkit data on this device is not transferred to your account.','Checking…','Account testing is currently unavailable.','Too many requests. Try again later.','Sign-in could not be completed. Start a new attempt.','Sign-out could not be confirmed. Try again.','Sign-in details are ready.','The challenge expired. Start a new attempt.','Finishing…'],
+fa:['زبان','آزمایش محدود','ورود امن به حساب دانشجویی شما.','آماده‌سازی ورود با گوگل','برای ورود، سرویس هویت گوگل و reCAPTCHA بارگذاری می‌شوند. گوگل ممکن است داده‌های دستگاه و اتصال را پردازش کند. فقط حساب‌های آزمایشی تأییدشده مجاز به ورود هستند.','حریم خصوصی','سپس بررسی امنیتی را تکمیل کنید.','ابتدا حساب گوگل خود را انتخاب کنید.','ورود','شروع دوباره','شما وارد شده‌اید.','خروج از حساب','ثبت‌نام با ایمیل هنوز فعال نیست.','ادامه به‌عنوان مهمان','اطلاعات فعلی ابزارهای این دستگاه به حساب شما منتقل نمی‌شود.','در حال بررسی…','آزمایش حساب کاربری فعلاً در دسترس نیست.','تعداد درخواست‌ها زیاد است. بعداً دوباره امتحان کنید.','ورود کامل نشد. تلاش جدیدی آغاز کنید.','خروج تأیید نشد. دوباره امتحان کنید.','اطلاعات ورود آماده است.','مهلت چالش تمام شد. دوباره شروع کنید.','در حال تکمیل…'],
+ar:['اللغة','اختبار محدود','دخول آمن إلى حسابك الطلابي.','التحضير للدخول عبر Google','يتم تحميل خدمات الهوية من Google وreCAPTCHA عند الدخول. قد تعالج Google بيانات الجهاز والاتصال. الدخول متاح للحسابات التجريبية المعتمدة فقط.','الخصوصية','ثم أكمل فحص الأمان.','اختر حساب Google الخاص بك أولاً.','تسجيل الدخول','ابدأ من جديد','تم تسجيل الدخول.','تسجيل الخروج','التسجيل بالبريد الإلكتروني غير متاح بعد.','المتابعة كضيف','لا تُنقل بيانات الأدوات الحالية على هذا الجهاز إلى حسابك.','جارٍ التحقق…','اختبار الحساب غير متاح حالياً.','طلبات كثيرة. حاول لاحقاً.','تعذر إكمال الدخول. ابدأ محاولة جديدة.','تعذر تأكيد الخروج. حاول مجدداً.','بيانات الدخول جاهزة.','انتهت صلاحية التحدي. ابدأ من جديد.','جارٍ الإكمال…'],
+ru:['Язык','Ограниченный тест','Безопасный вход в студенческий аккаунт.','Подготовить вход через Google','При входе загружаются Google Identity Services и reCAPTCHA. Google может обрабатывать данные устройства и подключения. Вход разрешён только одобренным тестовым аккаунтам.','Конфиденциальность','Затем пройдите проверку безопасности.','Сначала выберите аккаунт Google.','Войти','Начать заново','Вы вошли в аккаунт.','Выйти','Регистрация по электронной почте пока недоступна.','Продолжить как гость','Данные инструментов на этом устройстве не переносятся в аккаунт.','Проверка…','Тестирование аккаунта сейчас недоступно.','Слишком много запросов. Попробуйте позже.','Вход не завершён. Начните новую попытку.','Не удалось подтвердить выход. Повторите попытку.','Данные для входа готовы.','Срок проверки истёк. Начните заново.','Завершение…']
 };
 const dashboardCopy={
 tr:['Doğrulanmış e-posta','Öğrenci araçlarım','Araç verileri bu tarayıcıda kalır; henüz hesabınızla eşitlenmez.','Üniversiteler','Kontrol listesi','Bütçe','Tarihler','Kaydedilenler','Formlar','Hesap güvenliği','Google ile giriş doğrulandı. Bu tarayıcıdaki oturumunuzu aşağıdan kapatabilirsiniz.','UniAtlas’a dön','Hesap'],
@@ -27,6 +27,13 @@ en:['My academic profile','All fields are optional and stored in your account. T
 fa:['پروفایل تحصیلی من','تمام فیلدها اختیاری هستند و در حساب شما ذخیره می‌شوند. این اطلاعات تأیید دانشجویی نیستند و داده‌های ابزارهای محلی منتقل نمی‌شوند.','باز کردن اطلاعات تحصیلی','دانشگاه','رشته تحصیلی','مقطع تحصیلی','زبان ترجیحی','انتخاب نشده','کاردانی','کارشناسی','کارشناسی ارشد','دکتری','سایر','ذخیره اطلاعات','خالی کردن فیلدها','اطلاعات ذخیره شد.','پروفایل تحصیلی فعلاً در دسترس نیست.','ذخیره ناموفق بود؛ فیلدها را بررسی و دوباره امتحان کنید.','فیلدها خالی شدند؛ برای حذف اطلاعات ذخیره‌شده دکمه ذخیره را بزنید.','دانشگاه قبلی دیگر در فهرست نیست؛ آن را تغییر دهید یا پاک کنید.'],
 ar:['ملفي الدراسي','كل الحقول اختيارية وتُحفظ في حسابك. لا تثبت التسجيل الجامعي ولا تُنقل بيانات الأدوات المحلية.','فتح البيانات الدراسية','الجامعة','التخصص','الدرجة الدراسية','اللغة المفضلة','غير محدد','دبلوم','بكالوريوس','ماجستير','دكتوراه','أخرى','حفظ البيانات','إفراغ الحقول','تم حفظ البيانات.','الملف الدراسي غير متاح حالياً.','تعذر الحفظ؛ تحقق من الحقول وحاول مجدداً.','تم إفراغ الحقول. احفظ لحذف البيانات المخزنة.','الجامعة السابقة غير مدرجة؛ اختر جامعة أخرى أو امسحها.'],
 ru:['Мой учебный профиль','Все поля необязательны и сохраняются в аккаунте. Это не подтверждение зачисления; локальные данные не передаются.','Открыть учебные данные','Университет','Специальность','Уровень обучения','Предпочтительный язык','Не выбрано','Младшая степень','Бакалавриат','Магистратура','Докторантура','Другое','Сохранить данные','Очистить поля','Данные сохранены.','Учебный профиль сейчас недоступен.','Не удалось сохранить. Проверьте поля и повторите попытку.','Поля очищены. Сохраните, чтобы удалить данные.','Прежнего университета нет в списке; выберите другой или очистите поле.']
+};
+const handoffCopy={
+tr:['Üniversitemin hizmetleri','Üniversite profilini aç','Bu tarayıcının üniversite seçimini değiştir ve ana sayfaya dön','Hesapta kayıtlı üniversitenizi bu tarayıcıdaki My UniAtlas seçimi olarak kullanabilirsiniz. Mevcut yerel seçiminiz değiştirilir ve çıkıştan sonra da kalır. Diğer veriler aktarılmaz.','Tarayıcı seçimi kaydedilemedi.'],
+en:['My university services','Open university profile','Replace this browser’s university selection and return home','Use your saved account university as the My UniAtlas selection in this browser. It replaces the current local selection and remains after sign-out. No other data is transferred.','Could not save the browser selection.'],
+fa:['خدمات دانشگاه من','مشاهده پروفایل دانشگاه','جایگزینی دانشگاه این مرورگر و بازگشت به خانه','می‌توانید دانشگاه ذخیره‌شده در حساب را به‌عنوان دانشگاه My UniAtlas در همین مرورگر انتخاب کنید. انتخاب محلی قبلی جایگزین می‌شود و پس از خروج باقی می‌ماند. هیچ داده دیگری منتقل نمی‌شود.','ذخیره انتخاب در مرورگر انجام نشد.'],
+ar:['خدمات جامعتي','فتح ملف الجامعة','استبدال اختيار الجامعة في هذا المتصفح والعودة للرئيسية','يمكنك استخدام الجامعة المحفوظة في حسابك كاختيار My UniAtlas في هذا المتصفح. يحل محل الاختيار المحلي ويبقى بعد تسجيل الخروج. لا تُنقل بيانات أخرى.','تعذر حفظ اختيار المتصفح.'],
+ru:['Услуги моего университета','Открыть профиль университета','Заменить выбор университета в браузере и вернуться на главную','Используйте университет из аккаунта в My UniAtlas этого браузера. Текущий локальный выбор заменится и останется после выхода. Другие данные не передаются.','Не удалось сохранить выбор в браузере.']
 };
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
@@ -51,13 +58,23 @@ $('academic-save').textContent=ac[13];$('academic-clear').textContent=ac[14];
 const academicFields={university_id:'academic-university',program_name:'academic-program',degree_level:'academic-degree',preferred_locale:'academic-locale'};
 const academicDegrees=['associate','bachelor','master','doctorate','other'];
 const academicLocales=[['tr','Türkçe'],['en','English'],['fa','فارسی'],['ar','العربية'],['ru','Русский']];
-let academicLoaded=false,academicUniversities=[];
+let academicLoaded=false,academicUniversities=[],savedUniversity='';
+const handoff=handoffCopy[lang];
+['handoff-title','handoff-profile','handoff-apply','handoff-note'].forEach((id,i)=>{$(id).textContent=handoff[i];});
+function renderHandoff(id){
+  const entry=academicUniversities.find(x=>x.id===id);
+  savedUniversity=entry?entry.id:'';
+  $('academic-handoff').hidden=!savedUniversity;
+  $('handoff-university').textContent=entry?entry.name:'';
+  $('handoff-profile').href=entry?'./?lang='+encodeURIComponent(lang)+'#university/'+encodeURIComponent(entry.id):'./#universities';
+  $('handoff-message').textContent='';
+}
 function options(id,entries){
   const select=$(id);select.replaceChildren();
   for(const [value,label] of [['',ac[7]],...entries]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
 }
 function academicReset(){
-  academicLoaded=false;academicUniversities=[];$('academic-editor').hidden=true;$('academic-form').hidden=true;$('academic-load').hidden=false;
+  academicLoaded=false;academicUniversities=[];renderHandoff(null);$('academic-editor').hidden=true;$('academic-form').hidden=true;$('academic-load').hidden=false;
   $('academic-message').textContent='';$('academic-university').replaceChildren();
   for(const id of Object.values(academicFields))$(id).value='';
 }
@@ -71,7 +88,7 @@ function academicFill(p){
 }
 function academicBusy(on){
   busy=on;
-  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','profile-save','display-name','logout'])$(id).disabled=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','handoff-apply','profile-save','display-name','logout'])$(id).disabled=on;
 }
 let profileCsrf='',profileEmail='';
 function showName(account){
@@ -106,8 +123,10 @@ function load(src,ready){
     document.head.append(s);
   });
 }
+$('status-retry').textContent={tr:'Tekrar kontrol et',en:'Check again',fa:'بررسی دوباره نشست',ar:'إعادة التحقق',ru:'Проверить снова'}[lang];
+$('status-retry').addEventListener('click',()=>location.reload());
 async function status(){
-  message(15);
+  $('status-retry').hidden=true;message(15);
   try{
     const r=await api({action:'status'});
     if(r.account&&typeof r.account.email==='string'&&r.account.email.length>0){
@@ -123,7 +142,7 @@ async function status(){
     else if(r.account===null){panels(true,false,false);}
     else throw new Error('bad response');
     message(null);
-  }catch(e){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(e.status===429?17:16);}
+  }catch(e){clearAccount();panels(false,false,false);$('session-actions').hidden=false;$('status-retry').hidden=e.status!==429;message(e.status===429?17:16);}
 }
 $('start').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('start').disabled=true;message(15);
@@ -179,13 +198,22 @@ $('academic-load').addEventListener('click',async()=>{
     if(profileCsrf!==current)return;
     if(!Array.isArray(r.universities)||r.universities.length<1||r.universities.length>500||r.universities.some(x=>!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(x.id)||typeof x.name!=='string'||!x.name||x.name.length>300))throw new Error('invalid directory');
     academicUniversities=[...r.universities].sort((a,b)=>a.name.localeCompare(b.name,lang));
-    const missing=academicFill(r.profile);academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
+    const missing=academicFill(r.profile);renderHandoff(r.profile.university_id);academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
     $('academic-message').textContent=missing?ac[19]:'';
   }catch(e){
     if(profileCsrf!==current)return;
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
     else $('academic-message').textContent=e.status===429?t[17]:ac[16];
   }finally{academicBusy(false);}
+});
+$('handoff-apply').addEventListener('click',()=>{
+  if(busy||!profileCsrf||!academicLoaded||!savedUniversity||$('account-panel').hidden)return;
+  if(!academicUniversities.some(x=>x.id===savedUniversity))return;
+  try{
+    localStorage.setItem('ua-my-university-v1',savedUniversity);
+    if(localStorage.getItem('ua-my-university-v1')!==savedUniversity)throw new Error('not saved');
+    location.assign('./?lang='+encodeURIComponent(lang)+'#home');
+  }catch{$('handoff-message').textContent=handoff[4];}
 });
 $('academic-clear').addEventListener('click',()=>{
   if(busy||!academicLoaded||!profileCsrf)return;
@@ -200,7 +228,7 @@ $('academic-form').addEventListener('submit',async e=>{
   try{
     const r=await api({action:'academic_save',csrf:current,profile});
     if(profileCsrf!==current)return;
-    academicFill(r.profile);$('academic-message').textContent=ac[15];
+    academicFill(r.profile);renderHandoff(r.profile.university_id);$('academic-message').textContent=ac[15];
   }catch(e){
     if(profileCsrf!==current)return;
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
