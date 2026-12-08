@@ -12,9 +12,9 @@ This release is diagnostic and preparatory only. It does not enable public login
 
 ## Implementation boundary
 
-Candidate admission caps all account rows at a chosen limit of 1–100; an existing verified identity can still sign in at capacity, subject to all existing identity checks. The advisory lock serializes candidate callers only, not legacy pilot callers. Before public rollout all account creation paths must share the same boundary. The candidate must never accept identity claims from the browser without verified Google signature, nonce and CAPTCHA. A global account count is not a lifetime user limit. No HTTP route uses this candidate yet.
+Candidate admission caps all account rows at a chosen limit of 1–100; an existing verified identity can still sign in at capacity, subject to all existing identity checks. Alpha.72.4 wires both HTTP login paths to the same advisory lock. Direct test persistence helpers remain internal. The candidate must never accept identity claims from the browser without verified Google signature, nonce and CAPTCHA. A global account count is not a lifetime user limit. HTTP public mode is still hard-disabled by the release latch; private configuration cannot enable it.
 
-Next reviewed changes: integrate explicit private public-mode configuration and shared admission lock, narrowly scope signed-in operations to server-resolved account identity, retain fail-closed origin/CSRF/nonce/step-up and quota controls, test disabled/closed enrollment versus existing account access, prepare privacy notices and safe data export/deletion, verify operational rollback. Public login remains disabled until live acceptance and operator approval.
+Alpha.72.4 adds private policy parsing, shared admission lock, own-session scope and policy-bound challenge; the latch remains false. Next: real pilot regression, review export/deletion/retention, privacy notices, real concurrent login, operational rollback and operator sign-off. Do not create public settings on host yet. Public login remains disabled until live acceptance and operator approval.
 
 References:
 - https://developers.google.com/identity/verification/authentication-verification
