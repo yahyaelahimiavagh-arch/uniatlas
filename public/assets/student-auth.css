@@ -59,3 +59,14 @@
 @media(max-width:900px){.ua-dashboard-grid{grid-template-columns:1fr}.ua-settings-content{grid-template-columns:1fr}.ua-dashboard-shell .ua-profile-avatar{width:56px;height:56px;flex-basis:56px}}
 @media(max-width:600px){.ua-tools-panel{padding:14px}.ua-tools-panel .ua-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ua-settings-content{padding:12px;gap:12px}.ua-dashboard-shell .ua-profile{min-height:100px}}
 @media(max-width:300px){.ua-tools-panel .ua-tool-grid{grid-template-columns:1fr}}
+
+#session-center{border-top:1px solid #dce4ed;margin-top:18px;padding-top:16px}
+#session-center h3{font-size:16px;color:#163e73;margin:0 0 8px}
+.ua-session-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;max-height:340px;overflow:auto}
+.ua-session-list li{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #dce4ed;background:#fff;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.ua-session-list strong{color:#17447f}
+.ua-session-list span{color:#44566b}
+#sessions-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sessions-controls button{margin-top:0}
+.ua-danger{color:#9c2424;border-color:#d9a4a4}
+@media(max-width:600px){#sessions-controls{grid-template-columns:1fr}}
