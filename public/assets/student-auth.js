@@ -7,6 +7,13 @@ fa:['زبان','آزمایش محدود','ورود امن به حساب دانش
 ar:['اللغة','اختبار محدود','دخول آمن إلى حسابك الطلابي.','التحضير للدخول عبر Google','يتم تحميل خدمات الهوية من Google وreCAPTCHA عند الدخول. قد تعالج Google بيانات الجهاز والاتصال. الدخول متاح للحسابات التجريبية المعتمدة فقط.','الخصوصية','أكمل فحص الأمان أولاً.','ثم اختر حساب Google الخاص بك.','تسجيل الدخول','ابدأ من جديد','تم تسجيل الدخول.','تسجيل الخروج','التسجيل بالبريد الإلكتروني غير متاح بعد.','المتابعة كضيف','لا تُنقل بيانات الأدوات الحالية على هذا الجهاز إلى حسابك.','جارٍ التحقق…','اختبار الحساب غير متاح حالياً.','طلبات كثيرة. حاول لاحقاً.','تعذر إكمال الدخول. ابدأ محاولة جديدة.','تعذر تأكيد الخروج. حاول مجدداً.','بيانات الدخول جاهزة.','انتهت صلاحية التحدي. ابدأ من جديد.','جارٍ الإكمال…'],
 ru:['Язык','Ограниченный тест','Безопасный вход в студенческий аккаунт.','Подготовить вход через Google','При входе загружаются Google Identity Services и reCAPTCHA. Google может обрабатывать данные устройства и подключения. Вход разрешён только одобренным тестовым аккаунтам.','Конфиденциальность','Сначала пройдите проверку безопасности.','Затем выберите аккаунт Google.','Войти','Начать заново','Вы вошли в аккаунт.','Выйти','Регистрация по электронной почте пока недоступна.','Продолжить как гость','Данные инструментов на этом устройстве не переносятся в аккаунт.','Проверка…','Тестирование аккаунта сейчас недоступно.','Слишком много запросов. Попробуйте позже.','Вход не завершён. Начните новую попытку.','Не удалось подтвердить выход. Повторите попытку.','Данные для входа готовы.','Срок проверки истёк. Начните заново.','Завершение…']
 };
+const dashboardCopy={
+tr:['Doğrulanmış e-posta','Öğrenci araçlarım','Araç verileri bu tarayıcıda kalır; henüz hesabınızla eşitlenmez.','Üniversiteler','Kontrol listesi','Bütçe','Tarihler','Kaydedilenler','Formlar','Hesap güvenliği','Google ile giriş doğrulandı. Bu tarayıcıdaki oturumunuzu aşağıdan kapatabilirsiniz.','UniAtlas’a dön','Hesap'],
+en:['Verified email','My student tools','Tool data stays in this browser; it is not synced to your account yet.','Universities','Checklist','Budget','Dates','Saved items','Forms','Account security','Google sign-in verified. You can sign out of this browser below.','Back to UniAtlas','Account'],
+fa:['ایمیل تأییدشده','ابزارهای دانشجویی من','اطلاعات ابزارها در همین مرورگر باقی می‌ماند و هنوز با حساب شما همگام نمی‌شود.','دانشگاه‌ها','چک‌لیست','بودجه','تاریخ‌های مهم','ذخیره‌شده‌ها','فرم‌ها','امنیت حساب','ورود با گوگل تأیید شده است. می‌توانید نشست این مرورگر را از پایین ببندید.','بازگشت به UniAtlas','حساب کاربری'],
+ar:['بريد إلكتروني مؤكد','أدواتي الطلابية','تبقى بيانات الأدوات في هذا المتصفح ولا تتم مزامنتها مع حسابك بعد.','الجامعات','قائمة المهام','الميزانية','المواعيد','المحفوظات','النماذج','أمان الحساب','تم التحقق من الدخول عبر Google. يمكنك تسجيل الخروج من هذا المتصفح أدناه.','العودة إلى UniAtlas','الحساب'],
+ru:['Почта подтверждена','Мои учебные инструменты','Данные инструментов остаются в этом браузере и пока не синхронизируются с аккаунтом.','Университеты','Список дел','Бюджет','Даты','Сохранённое','Формы','Безопасность аккаунта','Вход через Google подтверждён. Ниже можно выйти из аккаунта в этом браузере.','Вернуться в UniAtlas','Аккаунт']
+};
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
 const selected=url.searchParams.get('lang') || (navigator.language||'tr').split('-')[0];
@@ -15,12 +22,21 @@ document.documentElement.lang=lang;document.documentElement.dir=['fa','ar'].incl
 $('language').value=lang;
 $('language').addEventListener('change',()=>{location.assign('student-account.html?lang='+encodeURIComponent($('language').value));});
 ['language-label','pilot-label','intro','start','consent-note','privacy-link','captcha-label','google-label','submit','restart','signed-in-label','logout','manual-note','guest-link','local-note'].forEach((id,i)=>{$(id).textContent=t[i];});
+const d=dashboardCopy[lang];
+const routeLinks={universities:'universities',check:'toolkit/check',budget:'toolkit/budget',dates:'toolkit/dates',saved:'toolkit/saved',forms:'forms'};
+['verified-label','tools-title','tools-note','tool-universities-label','tool-check-label','tool-budget-label','tool-dates-label','tool-saved-label','tool-forms-label','security-title','security-note'].forEach((id,i)=>{$(id).textContent=d[i];});
+for(const [key,route] of Object.entries(routeLinks))$('tool-'+key).href='./?lang='+encodeURIComponent(lang)+'#'+route;
+$('guest-link').href='./?lang='+encodeURIComponent(lang);
+$('account-privacy').textContent=t[5];
+$('account-privacy').href='privacy.html?lang='+encodeURIComponent(lang);
 const message=i=>{$('message').textContent=i===null?'':t[i];};
-const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;};
+const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
+function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 const clear=()=>{csrf='';credential='';captcha='';deadline=0;clearTimeout(expiryTimer);$('submit').disabled=true;};
 const fresh=()=>deadline>Date.now();
 const update=()=>{$('submit').disabled=busy||!csrf||!credential||!captcha||!fresh();};
+const maybeSubmit=()=>{update();if(!$('submit').disabled)void submitLogin();};
 function failure(i){clear();$('google-box').replaceChildren();if(widget!==null){try{window.grecaptcha.enterprise.reset(widget);}catch{}}$('captcha-box').hidden=true;message(i);}
 async function api(body){
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
@@ -43,11 +59,18 @@ async function status(){
   message(15);
   try{
     const r=await api({action:'status'});
-    if(r.account&&typeof r.account.email==='string'){$('signed-in-label').hidden=false;$('account-email').textContent=r.account.email;panels(false,false,true);}
+    if(r.account&&typeof r.account.email==='string'&&r.account.email.length>0){
+      const name=typeof r.account.display_name==='string'?r.account.display_name.trim():'';
+      $('signed-in-label').hidden=false;
+      $('account-email').textContent=r.account.email;
+      $('account-name').textContent=name;$('account-name').hidden=!name;
+      $('account-avatar').textContent=Array.from(name||r.account.email)[0].toLocaleUpperCase(lang);
+      panels(false,false,true);
+    }
     else if(r.account===null){panels(true,false,false);}
     else throw new Error('bad response');
     message(null);
-  }catch(e){$('signed-in-label').hidden=true;$('account-email').textContent='';panels(false,false,true);message(e.status===429?17:16);}
+  }catch(e){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(e.status===429?17:16);}
 }
 $('start').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('start').disabled=true;message(15);
@@ -62,29 +85,30 @@ $('start').addEventListener('click',async()=>{
       load('https://www.google.com/recaptcha/enterprise.js?render=explicit&hl='+encodeURIComponent(lang),done=>window.grecaptcha.enterprise.ready(done))
     ]);
     if(!fresh())throw new Error('expired');
-    widget=window.grecaptcha.enterprise.render($('captcha-box'),{sitekey:c.site_key,size:$('captcha-box').clientWidth<304?'compact':'normal',callback:value=>{captcha=typeof value==='string'?value:'';update();},'expired-callback':()=>{captcha='';update();},'error-callback':()=>failure(18)});
-    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:r=>{if(!fresh()||busy)return;credential=typeof r.credential==='string'?r.credential:'';update();if(credential)message(20);}});
+    widget=window.grecaptcha.enterprise.render($('captcha-box'),{sitekey:c.site_key,size:$('captcha-box').clientWidth<304?'compact':'normal',callback:value=>{if(!fresh()||busy)return;captcha=typeof value==='string'?value:'';maybeSubmit();},'expired-callback':()=>{captcha='';update();},'error-callback':()=>failure(18)});
+    window.google.accounts.id.initialize({client_id:c.client_id,nonce:c.nonce,auto_select:false,callback:r=>{if(!fresh()||busy)return;credential=typeof r.credential==='string'?r.credential:'';if(credential)message(20);maybeSubmit();}});
     window.google.accounts.id.renderButton($('google-box'),{theme:'outline',size:'large',text:'continue_with',locale:lang,width:Math.min(320,Math.max(200,$('google-box').clientWidth))});
     message(null);
   }catch(e){panels(false,true,false);failure(e.status===429?17:16);}
-  finally{busy=false;update();}
+  finally{busy=false;maybeSubmit();}
 });
-$('submit').addEventListener('click',async()=>{
+async function submitLogin(){
   if(busy||!csrf||!credential||!captcha||!fresh())return;
   busy=true;update();message(22);
   const payload={action:'login',csrf,credential,captcha};clear();$('google-box').replaceChildren();$('captcha-box').hidden=true;
   try{const r=await api(payload);if(r.signed_in!==true)throw new Error('not confirmed');location.reload();}
   catch(e){failure(e.status===429?17:18);}
   finally{payload.csrf='';payload.credential='';payload.captcha='';busy=false;}
-});
+}
+$('submit').addEventListener('click',submitLogin);
 $('restart').addEventListener('click',()=>location.reload());
 $('logout').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('logout').disabled=true;message(22);
-  try{const r=await api({action:'logout'});if(r.signed_out!==true)throw new Error('not confirmed');$('account-email').textContent='';location.reload();}
+  try{const r=await api({action:'logout'});if(r.signed_out!==true)throw new Error('not confirmed');clearAccount();location.reload();}
   catch{message(19);$('logout').disabled=false;}
   finally{busy=false;}
 });
-window.addEventListener('pagehide',()=>{clear();$('account-email').textContent='';});
+window.addEventListener('pagehide',()=>{clear();clearAccount();});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 status();
 })();
