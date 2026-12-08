@@ -43,11 +43,11 @@ async function status(){
   message(15);
   try{
     const r=await api({action:'status'});
-    if(r.account&&typeof r.account.email==='string'){$('account-email').textContent=r.account.email;panels(false,false,true);}
+    if(r.account&&typeof r.account.email==='string'){$('signed-in-label').hidden=false;$('account-email').textContent=r.account.email;panels(false,false,true);}
     else if(r.account===null){panels(true,false,false);}
     else throw new Error('bad response');
     message(null);
-  }catch(e){panels(false,false,false);message(e.status===429?17:16);}
+  }catch(e){$('signed-in-label').hidden=true;$('account-email').textContent='';panels(false,false,true);message(e.status===429?17:16);}
 }
 $('start').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('start').disabled=true;message(15);
@@ -80,7 +80,7 @@ $('submit').addEventListener('click',async()=>{
 $('restart').addEventListener('click',()=>location.reload());
 $('logout').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('logout').disabled=true;message(22);
-  try{const c=await api({action:'challenge'});const r=await api({action:'logout',csrf:c.csrf});if(r.signed_out!==true)throw new Error('not confirmed');$('account-email').textContent='';location.reload();}
+  try{const r=await api({action:'logout'});if(r.signed_out!==true)throw new Error('not confirmed');$('account-email').textContent='';location.reload();}
   catch{message(19);$('logout').disabled=false;}
   finally{busy=false;}
 });
