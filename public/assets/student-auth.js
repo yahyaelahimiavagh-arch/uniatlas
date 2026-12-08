@@ -475,7 +475,16 @@ function showName(account){
   $('display-name').value=name;overviewName=name;$('signed-in-label').textContent=overviewText[5];renderOverview();
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
-const panels=(guest,provider,account)=>{$('pilot-label').hidden=account;$('intro').hidden=account;$('account-loading').hidden=true;$('account-divider').hidden=false;$('guest-link').hidden=false;$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
+
+const modeCopy={"tr":["Google ile giriş","Yeni kayıtlar geçici olarak kapalı","Google Kimlik Hizmetleri giriş için yüklenir; reCAPTCHA yalnızca ek doğrulama gerektiğinde kullanılır. Google cihaz ve bağlantı verilerini işleyebilir.","Yalnızca onaylı test hesapları giriş yapabilir."],"en":["Google sign-in","New registrations temporarily closed","Google Identity Services is loaded for sign-in; reCAPTCHA is used only when additional verification is required. Google may process device and connection data.","Only approved test accounts may sign in."],"fa":["ورود با گوگل","ثبت‌نام جدید موقتاً بسته است","سرویس هویت گوگل برای ورود بارگذاری می‌شود؛ reCAPTCHA فقط در صورت نیاز به بررسی تکمیلی استفاده می‌شود. گوگل ممکن است داده‌های دستگاه و اتصال را پردازش کند.","فقط حساب‌های آزمایشی تأییدشده مجاز به ورود هستند."],"ar":["الدخول عبر Google","التسجيل الجديد مغلق مؤقتاً","تُحمّل خدمة هوية Google للدخول؛ ولا تُستخدم reCAPTCHA إلا عند الحاجة إلى تحقق إضافي. قد تعالج Google بيانات الجهاز والاتصال.","الدخول متاح للحسابات التجريبية المعتمدة فقط."],"ru":["Вход через Google","Новая регистрация временно закрыта","Для входа загружается Google Identity Services; reCAPTCHA используется только при необходимости дополнительной проверки. Google может обрабатывать данные устройства и подключения.","Вход разрешён только одобренным тестовым аккаунтам."]}[lang];
+let accountMode='pilot';
+function applyAccountMode(mode){
+  accountMode=['public_open','public_closed'].includes(mode)?mode:'pilot';
+  $('pilot-label').textContent=accountMode==='public_closed'?modeCopy[1]:accountMode==='public_open'?modeCopy[0]:t[1];
+  $('consent-note').textContent=modeCopy[2]+(accountMode==='pilot'?' '+modeCopy[3]:'');
+}
+applyAccountMode('pilot');
+const panels=(guest,provider,account)=>{$('pilot-label').hidden=account||accountMode==='public_open';$('intro').hidden=account;$('account-loading').hidden=true;$('account-divider').hidden=false;$('guest-link').hidden=false;$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('account-settings').hidden=!account;if(!account)$('account-settings').open=false;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
 function clearAccount(){$('export-center').hidden=true;$('export-message').textContent='';resetAvatar();showAvatar(null);$('avatar-center').hidden=true;resetSync();$('toolkit-sync').hidden=true;resetDelete();$('delete-center').hidden=true;resetSessions();$('session-center').hidden=true;$('account-settings').open=false;$('account-settings').hidden=true;for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';overviewProfile=null;overviewUniversity=null;overviewName='';renderOverview();$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 let loginMode='checkbox',scoreKey='',checkboxKey='',stepProof='',generation=0;
@@ -532,6 +541,7 @@ async function status(){
   try{
     const r=await api({action:'status'});
     if(epoch!==statusEpoch)return;
+    applyAccountMode(r.account_mode);
     if(r.account&&typeof r.account.email==='string'&&r.account.email.length>0){
       $('signed-in-label').hidden=false;
       $('account-email').textContent=r.account.email;
@@ -567,6 +577,7 @@ $('start').addEventListener('click',async()=>{
   const current=generation;
   try{
     const c=await api({action:'challenge'});
+    applyAccountMode(c.account_mode);
     if(current!==generation)return;
     if(!/^[a-f0-9]{64}$/.test(c.csrf)||!/^[a-f0-9]{64}$/.test(c.nonce)||typeof c.client_id!=='string'||typeof c.site_key!=='string')throw new Error('bad challenge');
     if(c.login_mode!==undefined&&!['adaptive','smart'].includes(c.login_mode))throw new Error('bad login mode');

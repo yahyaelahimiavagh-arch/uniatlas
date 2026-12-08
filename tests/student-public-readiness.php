@@ -42,3 +42,14 @@ pr_assert(in_array('local_assessment_headroom',ua_student_rollout_blockers(['pro
 pr_assert(in_array('initial_account_headroom',ua_student_rollout_blockers(['database'=>['account_count'=>10]]+$ready),true),'initial ten total accounts');
 pr_assert(in_array('database_constraints',ua_student_rollout_blockers(['constraints'=>null]+$ready),true),'missing constraint evidence');
 pr_assert(!$report['local_preflight_pass']&&$report['public_http_latch']===false,'failed local preflight cannot activate');
+
+pr_assert(ua_student_public_mode($restricted)==='pilot','pilot mode');
+pr_assert(ua_student_public_mode($public)==='public_open','public mode');
+pr_assert(ua_student_public_mode($restricted+['public'=>['enrollment_open'=>false]+$pub])==='public_closed','closed enrollment mode');
+pr_assert(ua_student_public_mode($restricted+['public'=>['enabled'=>false]+$pub])==='pilot','invalid policy not public');
+
+require_once dirname(__DIR__).'/tools/ua-public-account-launch.php';
+$approval=['backup_restore'=>'fixture restore','peer_and_concurrency'=>'fixture peers','privacy_retention'=>'fixture policy','google_production'=>'fixture brand','disposable_trial'=>'fixture trial'];
+pr_assert(ua_student_launch_approval($approval),'complete operator evidence shape');
+pr_assert(!ua_student_launch_approval(['backup_restore'=>'']+$approval),'empty evidence rejected');
+pr_assert(!ua_student_launch_approval($approval+['extra'=>'unexpected']),'unexpected evidence rejected');

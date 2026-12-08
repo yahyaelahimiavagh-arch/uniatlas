@@ -72,6 +72,7 @@ $authClosed=$authRestricted+['public'=>['enabled'=>true,'max_accounts'=>$baseCou
 ss_assert(ua_student_auth_admit($db,$overflow,$authRestricted,'')===null,'restricted denies other identity');
 ss_assert(ua_student_auth_admit($db,$overflow,$authPublic,'')===null,'public cap includes pilot rows');
 ss_assert(ua_student_auth_admit($db,$overflow,$authClosed,'')===null,'closed enrollment denies new identity');
+ss_assert(ua_student_auth_admit($db,$publicFixture,$authPublic,'',fn()=>false)===null,'changed policy under admission lock denies issuance');
 $existing=ua_student_auth_admit($db,$publicFixture,$authClosed,'');
 ss_assert(is_array($existing),'closed enrollment allows existing identity');
 ss_assert(ua_student_auth_session_scope($db,$existing['token'],$authPublic)===[$publicFixture['email']],'public scope is own verified email only');
