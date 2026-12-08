@@ -20,3 +20,5 @@ References:
 - https://developers.google.com/identity/verification/authentication-verification
 - https://developers.google.com/identity/siwg/best-practices
 - https://docs.cloud.google.com/recaptcha/docs/billing-information
+
+Alpha.72.5: see docs/account-data-handling.md for account export scope and remaining operator gates. No public latch change, no retention automation or production deletion.
