@@ -117,7 +117,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     if(!$authorized){session_write_close();return [403,['error'=>'login_denied']];}
     // Final session issuance is still delegated to the existing identity-safe persistence layer.
     $db=ua_student_db($root);
-    $session=ua_student_auth_admit($db,$identity,$current,$previousToken);
+    $session=ua_student_auth_admit($db,$identity,$current,$previousToken,fn()=>ua_student_pilot_load($root)===$current);
     if($session===null){
         ua_student_adaptive_record_failure($_SESSION,time());session_write_close();
         return [403,['error'=>'login_denied']];

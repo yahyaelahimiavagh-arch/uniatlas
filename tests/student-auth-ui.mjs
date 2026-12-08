@@ -307,3 +307,9 @@ smartStep.google('abc.def.ghi');await tick();assert.equal(smartStep.scripts.leng
 smartStep.captcha('checkbox-fixture-token');await tick();assert.deepEqual(smartStep.requests[3],{action:'adaptive_stepup',proof,captcha:'checkbox-fixture-token'});assert.equal(smartStep.reloads,1);
 const smartDenied=await fixture('en',[[200,{account:null}],[200,smartChallenge],[403,{}]]);
 await smartDenied.click('start');smartDenied.google('abc.def.ghi');await tick();assert.equal(smartDenied.scripts.length,1);assert.equal(smartDenied.reloads,0);
+
+for(const mode of ['public_open','public_closed']){
+ const e=await fixture('en',[[200,{account:null,account_mode:mode}]]);
+ assert.equal(e.nodes.get('pilot-label').hidden,mode==='public_open');
+ assert.ok(!e.nodes.get('consent-note').textContent.includes('Only approved test'));
+}

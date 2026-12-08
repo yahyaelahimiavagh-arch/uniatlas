@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/student-sessions.php';
 require_once __DIR__.'/student-provider-budget.php';
 
-// Release latch stays false until public privacy, retention, deletion and operator acceptance are reviewed.
+// Release latch stays false until the remaining operator acceptance checks are complete.
 const UA_STUDENT_PUBLIC_HTTP_READY=false;
 function ua_student_public_policy(array $s):?array{
     $keys=array_keys($s);sort($keys);
@@ -29,6 +29,11 @@ function ua_student_public_settings(array $s):?array{
     $policy=ua_student_public_policy(['enabled'=>$s['enabled'],'max_accounts'=>$s['max_accounts']]);
     return $policy===null?null:$policy+['enrollment_open'=>$s['enrollment_open']];
 }
+function ua_student_public_mode(array $auth):string{
+    $p=$auth['public']??null;
+    if(!is_array($p)||ua_student_public_settings($p)===null)return 'pilot';
+    return $p['enrollment_open']?'public_open':'public_closed';
+}
 function ua_student_public_load(string $root):?array{
     if(!UA_STUDENT_PUBLIC_HTTP_READY)return null;
     try{return ua_student_public_settings(ua_student_private_json($root.'/student-public-settings.json'));}catch(Throwable $e){return null;}
@@ -44,7 +49,7 @@ function ua_student_auth_session_scope(PDO $db,string $token,array $auth):array{
 }
 // Serialize both old pilot and public creation paths. No cap change in restricted pilot.
 // Closed enrollment permits existing linked identities only, even when pilot-listed.
-function ua_student_admit_locked(PDO $db,array $identity,string $previousToken,?int $maxAccounts,bool $enrollmentOpen):?array{
+function ua_student_admit_locked(PDO $db,array $identity,string $previousToken,?int $maxAccounts,bool $enrollmentOpen,?callable $recheck=null):?array{
     if(!ua_student_public_identity($identity)||$db->inTransaction())return null;
     if($maxAccounts!==null&&($maxAccounts<1||$maxAccounts>100))return null;
     $name=(string)$db->query('SELECT DATABASE()')->fetchColumn();
@@ -53,7 +58,7 @@ function ua_student_admit_locked(PDO $db,array $identity,string $previousToken,?
     $held=false;
     try{
         $q=$db->prepare('SELECT GET_LOCK(?,3)');$q->execute([$lock]);$held=(int)$q->fetchColumn()===1;$q->closeCursor();
-        if(!$held)return null;
+        if(!$held||($recheck!==null&&!$recheck()))return null;
         $q=$db->prepare("SELECT account_id FROM ua_student_identities WHERE provider='google' AND subject=?");$q->execute([$identity['subject']]);$existing=$q->fetchColumn();$q->closeCursor();
         if($existing===false&&(!$enrollmentOpen||($maxAccounts!==null&&(int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()>=$maxAccounts)))return null;
         return ua_student_google_account_session($db,$identity,$previousToken);
@@ -61,15 +66,15 @@ function ua_student_admit_locked(PDO $db,array $identity,string $previousToken,?
         if($held){$q=$db->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->closeCursor();}
     }
 }
-function ua_student_auth_admit(PDO $db,array $identity,array $auth,string $previousToken):?array{
+function ua_student_auth_admit(PDO $db,array $identity,array $auth,string $previousToken,?callable $recheck=null):?array{
     if(!ua_student_public_identity($identity))return null;
     $public=$auth['public']??null;
     if($public!==null){
         if(!is_array($public)||ua_student_public_settings($public)===null)return null;
-        return ua_student_admit_locked($db,$identity,$previousToken,$public['max_accounts'],$public['enrollment_open']);
+        return ua_student_admit_locked($db,$identity,$previousToken,$public['max_accounts'],$public['enrollment_open'],$recheck);
     }
     if(!in_array($identity['email'],$auth['emails'],true))return null;
-    return ua_student_admit_locked($db,$identity,$previousToken,null,true);
+    return ua_student_admit_locked($db,$identity,$previousToken,null,true,$recheck);
 }
 // Return bounded aggregate budget only, without mutating/resetting the private counter.
 function ua_student_budget_summary(array $state,int $now):?array{
