@@ -73,10 +73,25 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
         if($p['action']==='status'){
             if(ua_student_session_digest_or_null($token)===null)return [200,['account'=>null]];
             if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
-            $account=ua_student_session_account(ua_student_db($root),$token);
+            $db=ua_student_db($root);
+            $account=ua_student_session_account($db,$token);
             if($account!==null&&!in_array($account['email'],$pilot['emails'],true))$account=null;
             if($account===null)return [200,['account'=>null]];
-            return [200,['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token)]];
+            $body=['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token)];
+            // Optional read-only overview, never block a valid account on missing academic data.
+            try{
+                if(ua_student_academic_state($db)==='present'){
+                    $profile=ua_student_academic_read($db,$token,$pilot['emails']);
+                    if($profile!==null){
+                        $university=null;
+                        foreach(ua_student_academic_directory() as $entry){
+                            if($entry['id']===$profile['university_id']){$university=$entry;break;}
+                        }
+                        $body['academic_overview']=['profile'=>$profile,'university'=>$university];
+                    }
+                }
+            }catch(Throwable $e){/* optional overview remains unavailable */}
+            return [200,$body];
         }
         if($p['action']==='profile_name'){
             $expected=ua_student_profile_csrf($token);
