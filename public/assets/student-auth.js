@@ -46,7 +46,8 @@ $('language').addEventListener('change',()=>{location.assign('student-account.ht
 const d=dashboardCopy[lang];
 const routeLinks={universities:'universities',check:'toolkit/check',budget:'toolkit/budget',dates:'toolkit/dates',saved:'toolkit/saved',forms:'forms'};
 ['verified-label','tools-title','tools-note','tool-universities-label','tool-check-label','tool-budget-label','tool-dates-label','tool-saved-label','tool-forms-label','security-title','security-note'].forEach((id,i)=>{$(id).textContent=d[i];});
-for(const [key,route] of Object.entries(routeLinks))$('tool-'+key).href='./?lang='+encodeURIComponent(lang)+'#'+route;
+function accountToolHref(route){return './?'+new URLSearchParams({lang,ua_account_entry:route}).toString()+'#'+route;}
+for(const [key,route] of Object.entries(routeLinks))$('tool-'+key).href=accountToolHref(route);
 $('guest-link').href='./?lang='+encodeURIComponent(lang);
 $('account-privacy').textContent=t[5];
 $('account-privacy').href='privacy.html?lang='+encodeURIComponent(lang);
@@ -85,7 +86,7 @@ function renderOverview(){
   $('overview-program').textContent=u&&p.program_name?p.program_name:'';
   $('overview-degree').textContent=u&&academicDegrees.includes(p.degree_level)?ac[8+academicDegrees.indexOf(p.degree_level)]:'';
   $('overview-locale').textContent=u?(academicLocales.find(x=>x[0]===p.preferred_locale)?.[1]||''):'';
-  $('overview-link').href=u?'./?lang='+encodeURIComponent(lang)+'#university/'+encodeURIComponent(u.id):'./#universities';
+  $('overview-link').href=accountToolHref(u?'university/'+u.id:'universities');
   $('overview-monogram').textContent=u?Array.from(u.name).slice(0,2).join('').toLocaleUpperCase(lang):'';
   const img=$('overview-logo'),logo=u&&Object.hasOwn(dashboardLogos,u.id)?dashboardLogos[u.id]:'';
   img.hidden=true;$('overview-monogram').hidden=false;img.onload=null;img.onerror=null;
@@ -108,7 +109,7 @@ function renderHandoff(id){
   savedUniversity=entry?entry.id:'';
   $('academic-handoff').hidden=!savedUniversity;
   $('handoff-university').textContent=entry?entry.name:'';
-  $('handoff-profile').href=entry?'./?lang='+encodeURIComponent(lang)+'#university/'+encodeURIComponent(entry.id):'./#universities';
+  $('handoff-profile').href=accountToolHref(entry?'university/'+entry.id:'universities');
   $('handoff-message').textContent='';
 }
 function options(id,entries){
