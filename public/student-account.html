@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
-<link rel="stylesheet" href="assets/student-auth.css?v=5578dec578eb">
-<script defer src="assets/student-auth.js?v=139f0ed04e61"></script>
+<link rel="stylesheet" href="assets/student-auth.css?v=d3545a6e4ad1">
+<script defer src="assets/student-auth.js?v=765f5ab948c8"></script>
 </head>
 <body>
 <main class="ua-account-shell" id="account-shell">
@@ -54,6 +54,22 @@
           <button id="profile-save" class="ua-primary" type="submit"></button>
           <p id="profile-message" role="status" aria-live="polite"></p>
         </form>
+      </section>
+      <section id="academic-editor" class="ua-profile-editor" hidden aria-labelledby="academic-title">
+        <h2 id="academic-title" class="ua-section-title"></h2>
+        <p id="academic-note"></p>
+        <button id="academic-load" type="button" class="ua-secondary"></button>
+        <form id="academic-form" hidden>
+          <div class="ua-academic-grid">
+            <div><label for="academic-university" id="academic-university-label"></label><select id="academic-university"></select></div>
+            <div><label for="academic-program" id="academic-program-label"></label><input id="academic-program" type="text" maxlength="120" dir="auto" autocomplete="off"></div>
+            <div><label for="academic-degree" id="academic-degree-label"></label><select id="academic-degree"></select></div>
+            <div><label for="academic-locale" id="academic-locale-label"></label><select id="academic-locale"></select></div>
+          </div>
+          <button id="academic-save" class="ua-primary" type="submit"></button>
+          <button id="academic-clear" class="ua-secondary" type="button"></button>
+        </form>
+        <p id="academic-message" role="status" aria-live="polite"></p>
       </section>
       <h2 class="ua-section-title" id="tools-title"></h2>
       <p id="tools-note"></p>

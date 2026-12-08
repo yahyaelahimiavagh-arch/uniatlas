@@ -21,6 +21,13 @@ fa:['پروفایل من','نام نمایشی اختیاری در حساب شم
 ar:['ملفي الشخصي','يُحفظ اسم العرض الاختياري في حسابك. اتركه فارغاً لإزالته؛ لا يتغير البريد الإلكتروني.','اسم العرض','حفظ','تم حفظ الاسم.','تعذر الحفظ. تحقق من الاسم أو حدّث الصفحة.'],
 ru:['Мой профиль','Необязательное отображаемое имя сохраняется в аккаунте. Оставьте поле пустым, чтобы удалить имя; почта не меняется.','Отображаемое имя','Сохранить','Имя сохранено.','Не удалось сохранить. Проверьте имя или обновите страницу.']
 };
+const academicCopy={
+tr:['Öğrenim profilim','Tüm alanlar isteğe bağlıdır ve hesabınızda saklanır. Öğrencilik doğrulaması değildir; yerel araç verileri aktarılmaz.','Bilgileri aç','Üniversite','Bölüm / program','Öğrenim düzeyi','Tercih edilen dil','Seçilmedi','Ön lisans','Lisans','Yüksek lisans','Doktora','Diğer','Bilgileri kaydet','Alanları temizle','Bilgiler kaydedildi.','Öğrenim profili şu anda kullanılamıyor.','Kaydedilemedi. Alanları kontrol edip tekrar deneyin.','Alanlar temizlendi. Silmek için kaydedin.','Önceki üniversite artık listede yok; değiştirmek veya temizlemek için seçin.'],
+en:['My academic profile','All fields are optional and stored in your account. This does not verify enrollment; local toolkit data is not transferred.','Open academic details','University','Program / field','Degree level','Preferred language','Not selected','Associate','Bachelor','Master','Doctorate','Other','Save details','Clear fields','Details saved.','Academic profile is currently unavailable.','Could not save. Check the fields and try again.','Fields cleared. Save to remove stored details.','Your previous university is no longer listed; select another or clear it.'],
+fa:['پروفایل تحصیلی من','تمام فیلدها اختیاری هستند و در حساب شما ذخیره می‌شوند. این اطلاعات تأیید دانشجویی نیستند و داده‌های ابزارهای محلی منتقل نمی‌شوند.','باز کردن اطلاعات تحصیلی','دانشگاه','رشته تحصیلی','مقطع تحصیلی','زبان ترجیحی','انتخاب نشده','کاردانی','کارشناسی','کارشناسی ارشد','دکتری','سایر','ذخیره اطلاعات','خالی کردن فیلدها','اطلاعات ذخیره شد.','پروفایل تحصیلی فعلاً در دسترس نیست.','ذخیره ناموفق بود؛ فیلدها را بررسی و دوباره امتحان کنید.','فیلدها خالی شدند؛ برای حذف اطلاعات ذخیره‌شده دکمه ذخیره را بزنید.','دانشگاه قبلی دیگر در فهرست نیست؛ آن را تغییر دهید یا پاک کنید.'],
+ar:['ملفي الدراسي','كل الحقول اختيارية وتُحفظ في حسابك. لا تثبت التسجيل الجامعي ولا تُنقل بيانات الأدوات المحلية.','فتح البيانات الدراسية','الجامعة','التخصص','الدرجة الدراسية','اللغة المفضلة','غير محدد','دبلوم','بكالوريوس','ماجستير','دكتوراه','أخرى','حفظ البيانات','إفراغ الحقول','تم حفظ البيانات.','الملف الدراسي غير متاح حالياً.','تعذر الحفظ؛ تحقق من الحقول وحاول مجدداً.','تم إفراغ الحقول. احفظ لحذف البيانات المخزنة.','الجامعة السابقة غير مدرجة؛ اختر جامعة أخرى أو امسحها.'],
+ru:['Мой учебный профиль','Все поля необязательны и сохраняются в аккаунте. Это не подтверждение зачисления; локальные данные не передаются.','Открыть учебные данные','Университет','Специальность','Уровень обучения','Предпочтительный язык','Не выбрано','Младшая степень','Бакалавриат','Магистратура','Докторантура','Другое','Сохранить данные','Очистить поля','Данные сохранены.','Учебный профиль сейчас недоступен.','Не удалось сохранить. Проверьте поля и повторите попытку.','Поля очищены. Сохраните, чтобы удалить данные.','Прежнего университета нет в списке; выберите другой или очистите поле.']
+};
 const $=id=>document.getElementById(id);
 const url=new URL(location.href);
 const selected=url.searchParams.get('lang') || (navigator.language||'tr').split('-')[0];
@@ -38,6 +45,34 @@ $('account-privacy').textContent=t[5];
 $('account-privacy').href='privacy.html?lang='+encodeURIComponent(lang);
 const profileText=profileCopy[lang];
 ['profile-title','profile-note','display-name-label','profile-save'].forEach((id,i)=>{$(id).textContent=profileText[i];});
+const ac=academicCopy[lang];
+['academic-title','academic-note','academic-load','academic-university-label','academic-program-label','academic-degree-label','academic-locale-label'].forEach((id,i)=>{$(id).textContent=ac[i];});
+$('academic-save').textContent=ac[13];$('academic-clear').textContent=ac[14];
+const academicFields={university_id:'academic-university',program_name:'academic-program',degree_level:'academic-degree',preferred_locale:'academic-locale'};
+const academicDegrees=['associate','bachelor','master','doctorate','other'];
+const academicLocales=[['tr','Türkçe'],['en','English'],['fa','فارسی'],['ar','العربية'],['ru','Русский']];
+let academicLoaded=false,academicUniversities=[];
+function options(id,entries){
+  const select=$(id);select.replaceChildren();
+  for(const [value,label] of [['',ac[7]],...entries]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
+}
+function academicReset(){
+  academicLoaded=false;academicUniversities=[];$('academic-editor').hidden=true;$('academic-form').hidden=true;$('academic-load').hidden=false;
+  $('academic-message').textContent='';$('academic-university').replaceChildren();
+  for(const id of Object.values(academicFields))$(id).value='';
+}
+function academicFill(p){
+  if(!p||Object.keys(p).length!==4||Object.keys(academicFields).some(k=>!Object.hasOwn(p,k)||(p[k]!==null&&typeof p[k]!=='string')))throw new Error('invalid profile');
+  const missing=p.university_id&&!academicUniversities.some(x=>x.id===p.university_id);
+  options('academic-university',academicUniversities.map(x=>[x.id,x.name]).concat(missing?[[p.university_id,p.university_id+' — '+ac[19]]]:[]));
+  options('academic-degree',academicDegrees.map((x,i)=>[x,ac[i+8]]));options('academic-locale',academicLocales);
+  for(const [k,id] of Object.entries(academicFields))$(id).value=p[k]||'';
+  return missing;
+}
+function academicBusy(on){
+  busy=on;
+  for(const id of [...Object.values(academicFields),'academic-load','academic-save','academic-clear','profile-save','display-name','logout'])$(id).disabled=on;
+}
 let profileCsrf='',profileEmail='';
 function showName(account){
   const name=typeof account.display_name==='string'?account.display_name.trim():'';
@@ -47,7 +82,7 @@ function showName(account){
 }
 const message=i=>{$('message').textContent=i===null?'':t[i];};
 const panels=(guest,provider,account)=>{$('guest-panel').hidden=!guest;$('provider-panel').hidden=!provider;$('account-panel').hidden=!account;$('session-actions').hidden=!account;$('account-shell').className='ua-account-shell'+(account?' ua-dashboard-shell':'');$('manual-note').hidden=account;$('guest-link').textContent=account?d[11]:t[13];$('local-note').hidden=account;};
-function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;}
+function clearAccount(){for(const id of ['account-email','account-name','account-avatar'])$(id).textContent='';$('account-name').hidden=true;profileCsrf='';profileEmail='';$('display-name').value='';$('profile-message').textContent='';$('profile-editor').hidden=true;academicReset();}
 let csrf='',credential='',captcha='',deadline=0,busy=false,expiryTimer=0,widget=null;
 const clear=()=>{csrf='';credential='';captcha='';deadline=0;clearTimeout(expiryTimer);$('submit').disabled=true;};
 const fresh=()=>deadline>Date.now();
@@ -82,6 +117,7 @@ async function status(){
       profileEmail=r.account.email;
       profileCsrf=typeof r.profile_csrf==='string'&&/^[a-f0-9]{64}$/.test(r.profile_csrf)?r.profile_csrf:'';
       $('profile-editor').hidden=!profileCsrf;
+      $('academic-editor').hidden=!profileCsrf;
       panels(false,false,true);
     }
     else if(r.account===null){panels(true,false,false);}
@@ -133,6 +169,43 @@ $('profile-form').addEventListener('submit',async e=>{
     $('profile-message').textContent=e.status===429?t[17]:profileText[5];
     if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
   }finally{busy=false;$('profile-save').disabled=false;$('display-name').disabled=false;$('logout').disabled=false;}
+});
+$('academic-load').addEventListener('click',async()=>{
+  if(busy||!profileCsrf||$('account-panel').hidden)return;
+  academicBusy(true);$('academic-message').textContent=t[15];
+  const current=profileCsrf;
+  try{
+    const r=await api({action:'academic_get',csrf:current});
+    if(profileCsrf!==current)return;
+    if(!Array.isArray(r.universities)||r.universities.length<1||r.universities.length>500||r.universities.some(x=>!x||typeof x.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(x.id)||typeof x.name!=='string'||!x.name||x.name.length>300))throw new Error('invalid directory');
+    academicUniversities=[...r.universities].sort((a,b)=>a.name.localeCompare(b.name,lang));
+    const missing=academicFill(r.profile);academicLoaded=true;$('academic-form').hidden=false;$('academic-load').hidden=true;
+    $('academic-message').textContent=missing?ac[19]:'';
+  }catch(e){
+    if(profileCsrf!==current)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else $('academic-message').textContent=e.status===429?t[17]:ac[16];
+  }finally{academicBusy(false);}
+});
+$('academic-clear').addEventListener('click',()=>{
+  if(busy||!academicLoaded||!profileCsrf)return;
+  for(const id of Object.values(academicFields))$(id).value='';
+  $('academic-message').textContent=ac[18];
+});
+$('academic-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(busy||!academicLoaded||!profileCsrf||$('account-panel').hidden)return;
+  const profile=Object.fromEntries(Object.entries(academicFields).map(([k,id])=>[k,$(id).value||null]));
+  const current=profileCsrf;academicBusy(true);$('academic-message').textContent=t[22];
+  try{
+    const r=await api({action:'academic_save',csrf:current,profile});
+    if(profileCsrf!==current)return;
+    academicFill(r.profile);$('academic-message').textContent=ac[15];
+  }catch(e){
+    if(profileCsrf!==current)return;
+    if(e.status===403||e.status===404){clearAccount();panels(false,false,false);$('session-actions').hidden=false;message(16);}
+    else $('academic-message').textContent=e.status===429?t[17]:ac[17];
+  }finally{academicBusy(false);}
 });
 $('logout').addEventListener('click',async()=>{
   if(busy)return;busy=true;$('logout').disabled=true;message(22);
