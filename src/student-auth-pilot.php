@@ -5,6 +5,7 @@ require_once __DIR__.'/student-sessions.php';
 require_once __DIR__.'/student-provider-budget.php';
 require_once __DIR__.'/student-academic-profile.php';
 require_once __DIR__.'/student-risk-assessment.php';
+require_once __DIR__.'/student-adaptive-http.php';
 
 // Disabled by default. Separate, private allowlist configuration is required.
 // Never expose allowlisted addresses, the HMAC key or provider secrets.
@@ -29,6 +30,7 @@ function ua_student_pilot_parse(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
+    if(in_array($action,['adaptive_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
     if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save','risk_probe'],true))return null;
     $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],'risk_probe'=>['action','csrf','risk_token'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
@@ -44,8 +46,7 @@ function ua_student_pilot_parse(string $raw):?array{
     if($action==='risk_probe'&&(!is_string($p['risk_token'])||strlen($p['risk_token'])<1||strlen($p['risk_token'])>16384||preg_match('/[\x00-\x20\x7f]/',$p['risk_token'])))return null;
     return $p;
 }
-// Shared limits are deliberately stricter for this allowlisted pilot. Every login
-// can make at most one CAPTCHA assessment and one Google identity verification.
+// Existing login limits and shared provider budget apply to both login modes.
 function ua_student_pilot_dispatch(string $root,array $server,array $cookies,string $raw):array{
     if(!ua_student_pilot_transport($server)||!ua_student_guard_same_origin($server))return [403,['error'=>'request_denied']];
     if(strtolower(trim(explode(';',(string)($server['CONTENT_TYPE']??''),2)[0]))!=='application/json')return [415,['error'=>'json_required']];
@@ -55,6 +56,12 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
     // It remains available when login is disabled or its budget is exhausted.
     if(($p['action']??null)==='logout'){
         try{
+            if(isset($cookies['UAStudentChallenge'])&&is_string($cookies['UAStudentChallenge'])){
+                if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
+                ua_student_adaptive_cancel($_SESSION);
+                unset($_SESSION['ua_google_challenge'],$_SESSION['ua_student_login_mode']);
+                if(!session_write_close())return [503,['error'=>'unavailable']];
+            }
             if(ua_student_session_digest_or_null($token)!==null)ua_student_session_revoke(ua_student_db($root),$token);
             if(!setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600)))return [503,['error'=>'unavailable']];
             return [200,['signed_out'=>true]];
@@ -109,17 +116,32 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if($profile===null)return [403,['error'=>'request_denied']];
             return [200,$p['action']==='academic_get'?['profile'=>$profile,'universities'=>ua_student_academic_directory()]:['profile'=>$profile]];
         }
+        if(in_array($p['action'],['adaptive_login','adaptive_stepup'],true)){
+            return ua_student_adaptive_http($root,$server,$pilot,$p,$token);
+        }
         if($p['action']==='challenge'){
             // Charge before creating a disk-backed PHP session to bound anonymous storage.
             if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
             $cfg=ua_student_google_config($root);
             if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
+            $risk=ua_student_adaptive_config($root);
+            if($risk===null&&(file_exists($root.'/student-adaptive-settings.json')||is_link($root.'/student-adaptive-settings.json'))){
+                session_write_close();return [503,['error'=>'unavailable']];
+            }
+            ua_student_adaptive_cancel($_SESSION);
+            $_SESSION['ua_student_login_mode']=$risk===null?'checkbox':'adaptive';
             $c=ua_student_guard_new_challenge($_SESSION,time());
             if(!session_write_close())return [503,['error'=>'unavailable']];
-            return [200,['nonce'=>$c['nonce'],'csrf'=>$c['csrf'],'client_id'=>$cfg['oauth']['client_id'],'site_key'=>$cfg['captcha']['site_key']]];
+            $body=['nonce'=>$c['nonce'],'csrf'=>$c['csrf'],'client_id'=>$cfg['oauth']['client_id'],'site_key'=>$cfg['captcha']['site_key']];
+            if($risk!==null){$body['login_mode']='adaptive';$body['risk_site_key']=$risk['site_key'];}
+            return [200,$body];
         }
         if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
         if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
+        if(($_SESSION['ua_student_login_mode']??'checkbox')!=='checkbox'
+            ||file_exists($root.'/student-adaptive-settings.json')||is_link($root.'/student-adaptive-settings.json')){
+            session_write_close();return [403,['error'=>'request_denied']];
+        }
         $nonce=ua_student_guard_take_challenge($_SESSION,$server,$p['csrf'],time());
         if(!session_write_close())return [503,['error'=>'unavailable']];
         if($nonce===null)return [403,['error'=>'request_denied']];
