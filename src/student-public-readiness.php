@@ -36,7 +36,8 @@ function ua_student_public_load(string $root):?array{
 // No wildcard list: public-mode account operations get precisely the server-resolved session email.
 function ua_student_account_scope(?array $account,array $auth):array{
     if($account===null||!is_string($account['email']??null)||ua_student_email($account['email'])!==$account['email'])return [];
-    return in_array($account['email'],$auth['emails'],true)||isset($auth['public'])?[$account['email']]:[];
+    $public=$auth['public']??null;
+    return in_array($account['email'],$auth['emails'],true)||(is_array($public)&&ua_student_public_settings($public)!==null)?[$account['email']]:[];
 }
 function ua_student_auth_session_scope(PDO $db,string $token,array $auth):array{
     return ua_student_account_scope(ua_student_session_account($db,$token),$auth);
