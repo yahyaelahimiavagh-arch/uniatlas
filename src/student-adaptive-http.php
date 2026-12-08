@@ -4,6 +4,7 @@ require_once __DIR__.'/student-adaptive-policy.php';
 require_once __DIR__.'/student-risk-assessment.php';
 require_once __DIR__.'/student-provider-budget.php';
 require_once __DIR__.'/student-sessions.php';
+require_once __DIR__.'/student-public-readiness.php';
 
 // Explicit private rollout gate. Existing diagnostic settings alone never enable this.
 function ua_student_adaptive_config(string $root):?array{
@@ -18,7 +19,8 @@ function ua_student_adaptive_config(string $root):?array{
 function ua_student_adaptive_identity_allowed(?array $identity,array $pilot):bool{
     return $identity!==null&&($identity['provider']??null)==='google'
         &&($identity['email_authoritative']??null)===true
-        &&is_string($identity['email']??null)&&in_array($identity['email'],$pilot['emails'],true);
+        &&ua_student_public_identity($identity)
+        &&(isset($pilot['public'])||in_array($identity['email'],$pilot['emails'],true));
 }
 function ua_student_adaptive_envelope(array $p):bool{
     $action=$p['action']??null;
@@ -45,7 +47,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     if($risk===null)return [404,['error'=>'unavailable']];
     if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
     if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
-    if(($_SESSION['ua_student_login_mode']??null)!=='adaptive'){
+    if(($_SESSION['ua_student_login_mode']??null)!=='adaptive'||($_SESSION['ua_student_auth_policy']??null)!==hash('sha256',json_encode($pilot,JSON_THROW_ON_ERROR))){
         session_write_close();return [403,['error'=>'request_denied']];
     }
     $initial=$p['action']==='adaptive_login';
@@ -82,7 +84,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     $current=ua_student_pilot_load($root);
     $currentRisk=ua_student_adaptive_config($root);
     if($current===null||$currentRisk===null||$currentRisk!==$risk
-        ||!hash_equals($pilot['rate_key'],$current['rate_key'])
+        ||$current!==$pilot
         ||($_SESSION['ua_student_login_mode']??null)!=='adaptive'){
         session_write_close();return [403,['error'=>'request_denied']];
     }
@@ -103,14 +105,14 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     if(!$authorized){session_write_close();return [403,['error'=>'login_denied']];}
     // Final session issuance is still delegated to the existing identity-safe persistence layer.
     $db=ua_student_db($root);
-    $session=ua_student_google_account_session($db,$identity,$previousToken);
+    $session=ua_student_auth_admit($db,$identity,$current,$previousToken);
     if($session===null){
         ua_student_adaptive_record_failure($_SESSION,time());session_write_close();
         return [403,['error'=>'login_denied']];
     }
     ua_student_adaptive_clear_failure($_SESSION);
     ua_student_adaptive_cancel($_SESSION);
-    unset($_SESSION['ua_student_login_mode']);
+    unset($_SESSION['ua_student_login_mode'],$_SESSION['ua_student_auth_policy']);
     ua_student_issuance_remember($_SESSION,$session['token'],$previousToken,time());
     if(!session_write_close()){
         ua_student_session_revoke($db,$session['token']);return [503,['error'=>'unavailable']];
