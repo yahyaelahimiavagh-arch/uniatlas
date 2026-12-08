@@ -72,6 +72,13 @@ $authClosed=$authRestricted+['public'=>['enabled'=>true,'max_accounts'=>$baseCou
 ss_assert(ua_student_auth_admit($db,$overflow,$authRestricted,'')===null,'restricted denies other identity');
 ss_assert(ua_student_auth_admit($db,$overflow,$authPublic,'')===null,'public cap includes pilot rows');
 ss_assert(ua_student_auth_admit($db,$overflow,$authClosed,'')===null,'closed enrollment denies new identity');
+$unlimitedAuth=['emails'=>[],'public'=>['enabled'=>true,'max_accounts'=>null,'enrollment_open'=>true]];
+$unlimitedClosed=['emails'=>[],'public'=>['enabled'=>true,'max_accounts'=>null,'enrollment_open'=>false]];
+ss_assert(ua_student_auth_admit($db,$overflow,$unlimitedClosed,'')===null,'uncapped closed still denies new identity');
+$extraAdmission=ua_student_auth_admit($db,$overflow,$unlimitedAuth,'');
+ss_assert(is_array($extraAdmission),'uncapped public accepts new verified identity beyond former cap');
+ss_assert(is_array(ua_student_auth_admit($db,$overflow,$unlimitedClosed,$extraAdmission['token'])),'paused uncapped mode permits existing account');
+$db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$overflow['email']]);
 ss_assert(ua_student_auth_admit($db,$publicFixture,$authPublic,'',fn()=>false)===null,'changed policy under admission lock denies issuance');
 $existing=ua_student_auth_admit($db,$publicFixture,$authClosed,'');
 ss_assert(is_array($existing),'closed enrollment allows existing identity');
@@ -225,6 +232,14 @@ ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_account_extras')->fetchColumn()===0,'toolkit cascades on account deletion');
 require_once dirname(__DIR__).'/src/student-rollout-preflight.php';
 ss_assert(ua_student_rollout_constraints_pass(ua_student_rollout_constraints($db)),'actual cascade and unique constraints');
+require_once dirname(__DIR__).'/tools/ua-account-retention.php';
+$beforeAccounts=(int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn();
+$beforeActive=(int)$db->query('SELECT COUNT(*) FROM ua_student_sessions WHERE expires_at>UTC_TIMESTAMP()')->fetchColumn();
+$pruned=ua_student_retention_prune($db);
+ss_assert(is_int($pruned['expired_sessions_removed'])&&is_int($pruned['expired_email_actions_removed']),'bounded retention maintenance');
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===$beforeAccounts,'retention preserves accounts');
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_sessions WHERE expires_at>UTC_TIMESTAMP()')->fetchColumn()===$beforeActive,'retention preserves active sessions');
+
 $preview=ua_student_retention_preview($db);
 ss_assert($preview['writes']===false&&$preview['proposed_expired_record_days']===30,'retention preview read-only');
 $db->exec('ALTER TABLE ua_student_accounts DROP INDEX uq_ua_student_email');

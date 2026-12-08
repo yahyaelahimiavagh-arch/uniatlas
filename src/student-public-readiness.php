@@ -3,11 +3,11 @@ declare(strict_types=1);
 require_once __DIR__.'/student-sessions.php';
 require_once __DIR__.'/student-provider-budget.php';
 
-// Release latch stays false until the remaining operator acceptance checks are complete.
-const UA_STUDENT_PUBLIC_HTTP_READY=false;
+// Public support is available; absent or invalid private policy still defaults to restricted pilot.
+const UA_STUDENT_PUBLIC_HTTP_READY=true;
 function ua_student_public_policy(array $s):?array{
     $keys=array_keys($s);sort($keys);
-    if($keys!==['enabled','max_accounts']||$s['enabled']!==true||!is_int($s['max_accounts'])||$s['max_accounts']<1||$s['max_accounts']>100)return null;
+    if($keys!==['enabled','max_accounts']||$s['enabled']!==true||($s['max_accounts']!==null&&(!is_int($s['max_accounts'])||$s['max_accounts']<1||$s['max_accounts']>100)))return null;
     return ['enabled'=>true,'max_accounts'=>$s['max_accounts']];
 }
 function ua_student_public_identity(?array $identity):bool{

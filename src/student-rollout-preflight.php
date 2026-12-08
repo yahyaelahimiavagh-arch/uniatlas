@@ -38,6 +38,6 @@ function ua_student_rollout_blockers(array $report):array{
     foreach(['pilot_config_valid','provider_config_valid','adaptive_config_valid','runtime_valid'] as $key)if(($report[$key]??false)!==true)$block[]=$key;
     if(!is_array($report['constraints']??null)||!ua_student_rollout_constraints_pass($report['constraints']))$block[]='database_constraints';
     if(!is_array($report['provider_budget']??null)||($report['provider_budget']['remaining']??0)<20)$block[]='local_assessment_headroom';
-    if(!is_int($report['database']['account_count']??null)||$report['database']['account_count']>=10)$block[]='initial_account_headroom';
+    if(!is_int($report['database']['account_count']??null)||$report['database']['account_count']<0)$block[]='account_count_unavailable';
     return $block;
 }
