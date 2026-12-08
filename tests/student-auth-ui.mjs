@@ -13,11 +13,12 @@ async function fixture(lang,replies){
   const root={lang:'tr',dir:'ltr'},scripts=[],requests=[],storage=new Map(),navigations=[];
   let reloads=0,googleCallback,captchaCallback,nonce;
   const window={
+    confirm:()=>true,
     addEventListener(){},
     google:{accounts:{id:{initialize(c){nonce=c.nonce;googleCallback=c.callback;},renderButton(){}}}},
     grecaptcha:{enterprise:{ready(f){f();},execute:async()=> 'risk-fixture-token',render(_,c){captchaCallback=c.callback;return 1;},reset(){}}}
   };
-  const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
+  const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){},append(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
   const location={href:'https://uniatlas.elahimiavagh.com/student-account.html?lang='+lang,assign(url){navigations.push(url);},reload(){reloads++;}};
   const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL,AbortController,Date,fetch:async(path,opts)=>{
     assert.equal(path,'/api/v1/student-auth.php');assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
@@ -137,4 +138,21 @@ assert.equal(limited.nodes.get('status-retry').hidden,false);
 assert.equal(limited.nodes.get('session-actions').hidden,false);
 assert.equal(limited.nodes.get('account-email').textContent,'');
 await limited.click('logout');assert.deepEqual(limited.requests[1],{action:'logout'});
+const sessionList={sessions:[{current:true,created_at:'2026-12-08T10:00:00Z',expires_at:'2026-12-15T10:00:00Z'},{current:false,created_at:'2026-12-07T10:00:00Z',expires_at:'2026-12-14T10:00:00Z'}],truncated:false};
+const security=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf}],[200,sessionList],[200,{revoked:true,signed_out:false}],[200,{sessions:[sessionList.sessions[0]],truncated:false}],[200,{revoked:true,signed_out:true}]]);
+assert.equal(security.requests.length,1,'no automatic session list');
+assert.equal(security.nodes.get('session-center').hidden,false);
+await security.click('sessions-load');
+assert.deepEqual(security.requests[1],{action:'sessions_list',csrf});
+assert.equal(security.nodes.get('sessions-list').hidden,false);
+assert.equal(security.nodes.get('sessions-others').hidden,false);
+await security.click('sessions-others');
+assert.deepEqual(security.requests[2],{action:'sessions_revoke_others',csrf});
+assert.equal(security.nodes.get('sessions-list').hidden,true);
+await security.click('sessions-load');
+assert.equal(security.nodes.get('sessions-others').hidden,true);
+await security.click('sessions-all');
+assert.deepEqual(security.requests[4],{action:'sessions_revoke_all',csrf});
+assert.equal(security.reloads,1);
+assert.equal(security.nodes.get('session-center').hidden,true);
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
