@@ -241,7 +241,7 @@ function resetSync(){
 function syncValid(p){
   if(!p||typeof p!=='object'||Object.keys(p).sort().join(',')!=='budget,check,dates,saved')return false;
   const title=(v,n)=>typeof v==='string'&&v.trim()&&Array.from(v).length<=n&&!/[\x00-\x1f\x7f]/.test(v);
-  const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+  const date=v=>typeof v==='string'&&/^(20[0-9]{2}|2100)-\d{2}-\d{2}$/.test(v)&&v.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
   if(!Array.isArray(p.check)||p.check.length>9||new Set(p.check).size!==p.check.length||p.check.some(x=>!Number.isInteger(x)||x<0||x>8))return false;
   if(!Array.isArray(p.budget)||p.budget.length!==7||p.budget.some(x=>!Number.isSafeInteger(x)||x<0||x>10000000000))return false;
   if(!Array.isArray(p.saved)||p.saved.length>100||p.saved.some(x=>!x||Object.keys(x).length!==2||typeof x.path!=='string'||!/^(article\/[a-z0-9-]{1,100}|university\/[a-z0-9-]{1,60})$/.test(x.path)||!title(x.title,250))||new Set(p.saved.map(x=>x.path)).size!==p.saved.length)return false;
@@ -268,6 +268,13 @@ async function syncAction(mode){
     }
     if(mode==='download'){
       if(syncSnapshot===null||!window.confirm(syncText[9]))return;
+      const priorLocal=localStorage.getItem('ua-toolkit-v1'),revision=syncRevision;
+      academicBusy(true);$('sync-message').textContent=t[15];
+      const fresh=await api({action:'toolkit_get',csrf:current});
+      if(profileCsrf!==current)return;
+      if(fresh.revision!==revision||localStorage.getItem('ua-toolkit-v1')!==priorLocal){resetSync();$('sync-message').textContent=syncText[12];return;}
+      showSync(fresh);
+      if(syncSnapshot===null)throw new Error('copy unavailable');
       const encoded=JSON.stringify(syncSnapshot);localStorage.setItem('ua-toolkit-v1',encoded);
       if(localStorage.getItem('ua-toolkit-v1')!==encoded)throw new Error('not saved');
       $('sync-message').textContent=syncText[11];return;
@@ -401,7 +408,7 @@ async function status(){
       $('profile-editor').hidden=!profileCsrf;
       $('academic-editor').hidden=!profileCsrf;
       $('session-center').hidden=!profileCsrf;
-      $('toolkit-sync').hidden=!profileCsrf;
+      $('toolkit-sync').hidden=!(profileCsrf&&r.toolkit_available===true);
       $('avatar-center').hidden=!(profileCsrf&&r.avatar_available===true);showAvatar(profileCsrf&&r.avatar_available===true?r.avatar_url:null);
       $('delete-center').hidden=!(profileCsrf&&r.delete_enabled===true);
       if(profileCsrf&&r.academic_overview)setOverview(r.academic_overview.profile,r.academic_overview.university);
