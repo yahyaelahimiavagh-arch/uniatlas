@@ -22,8 +22,14 @@ function ua_student_pilot_load(string $root):?array{
     }catch(Throwable $e){return null;}
 }
 // Destructive feature remains separately disabled until a disposable-account trial.
-function ua_student_delete_enabled(string $root):bool{
-    try{return ua_student_private_json($root.'/student-delete-settings.json')===['enabled'=>true];}catch(Throwable $e){return false;}
+function ua_student_delete_settings(array $settings):?string{
+    $keys=array_keys($settings);sort($keys);
+    if($keys!==['enabled','test_email']||($settings['enabled']??null)!==true||!is_string($settings['test_email']??null)||ua_student_email($settings['test_email'])!==$settings['test_email'])return null;
+    return $settings['test_email'];
+}
+function ua_student_delete_enabled(string $root,?string $email=null):bool{
+    if($email===null)return false;
+    try{$allowed=ua_student_delete_settings(ua_student_private_json($root.'/student-delete-settings.json'));return $allowed!==null&&hash_equals($allowed,$email);}catch(Throwable $e){return false;}
 }
 function ua_student_pilot_transport(array $server):bool{
     return ($server['HTTP_HOST']??null)===UA_STUDENT_GOOGLE_HOST
@@ -83,7 +89,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             $account=ua_student_session_account($db,$token);
             if($account!==null&&!in_array($account['email'],$pilot['emails'],true))$account=null;
             if($account===null)return [200,['account'=>null]];
-            $body=['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token),'delete_enabled'=>ua_student_delete_enabled($root)];
+            $body=['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token),'delete_enabled'=>ua_student_delete_enabled($root,$account['email'])];
             // Optional read-only overview, never block a valid account on missing academic data.
             try{
                 if(ua_student_academic_state($db)==='present'){
@@ -100,9 +106,10 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             try{
                 if(ua_student_toolkit_state($db)==='present'){
                     $body['avatar_available']=true;
+                    $body['toolkit_available']=true;
                     $body['avatar_url']=ua_student_avatar_read($db,$token,$pilot['emails']);
                 }
-            }catch(Throwable $e){unset($body['avatar_available'],$body['avatar_url']);}
+            }catch(Throwable $e){unset($body['avatar_available'],$body['avatar_url'],$body['toolkit_available']);}
             return [200,$body];
         }
         if(in_array($p['action'],['avatar_challenge','avatar_confirm','avatar_clear'],true)){
@@ -147,7 +154,6 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             return [200,$result];
         }
         if(in_array($p['action'],['delete_challenge','delete_confirm'],true)){
-            if(!ua_student_delete_enabled($root))return [404,['error'=>'unavailable']];
             $expected=ua_student_profile_csrf($token);
             if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
             // Provider verification is limited by the existing login guard.
@@ -155,6 +161,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             $db=ua_student_db($root);
             $account=ua_student_session_account($db,$token);
             if($account===null||!in_array($account['email'],$pilot['emails'],true))return [403,['error'=>'request_denied']];
+            if(!ua_student_delete_enabled($root,$account['email']))return [404,['error'=>'unavailable']];
             if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
             if($p['action']==='delete_challenge'){
                 $nonce=ua_student_delete_challenge($_SESSION,$token,$account['id'],time());
@@ -167,7 +174,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if($challenge===null||$challenge['account']!==$account['id'])return [403,['error'=>'request_denied']];
             $identity=ua_student_google_verify_identity($root,$p['credential'],$challenge['nonce'],time());
             $current=ua_student_pilot_load($root);
-            if($identity===null||$current===null||!ua_student_delete_enabled($root)||time()>$challenge['issued']+180)return [403,['error'=>'request_denied']];
+            if($identity===null||$current===null||!ua_student_delete_enabled($root,$account['email'])||time()>$challenge['issued']+180)return [403,['error'=>'request_denied']];
             if(!ua_student_delete_verified($db,$token,$current['emails'],$identity,$challenge['account']))return [403,['error'=>'request_denied']];
             setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600));
             return [200,['deleted'=>true]];
