@@ -23,6 +23,7 @@ jobs:
           php tests/student-google-identity.php
           php tests/student-sessions.php
           php tests/student-auth-guard.php
+          php tests/student-auth-pilot.php
           php -d disable_functions=link tests/host-media.php
           php -d disable_functions=link tests/official-logo-staging.php
           php tests/smoke.php
