@@ -2,6 +2,7 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
 require dirname(__DIR__).'/src/student-sessions.php';
+require dirname(__DIR__).'/src/student-academic-profile.php';
 function ss_assert(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);}
 ss_assert(ua_student_session_cookie_options(123)===['expires'=>123,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax'],'secure host-only cookie');
 ss_assert(ua_student_session_digest_or_null('invalid')===null,'invalid token');
@@ -54,4 +55,21 @@ ss_assert(is_array($c),'fresh session');
 ua_student_session_revoke($db,$c['token']);ua_student_session_revoke($db,$c['token']);
 ss_assert(ua_student_session_account($db,$c['token'])===null,'idempotent logout');
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===1,'no duplicate accounts');
+ss_assert(ua_student_academic_state($db)==='missing','academic schema initially missing');
+ss_assert(ua_student_academic_apply($db)==='present','academic schema created');
+ss_assert(ua_student_academic_apply($db)==='present','academic schema idempotent');
+ss_assert(count(ua_student_schema_state($db))===4&&!in_array('mismatch',ua_student_schema_state($db),true),'base schema unchanged');
+$fixture=['provider'=>'google','subject'=>'academic-fixture','email'=>'academic@gmail.com','email_authoritative'=>true];
+$session=ua_student_google_account_session($db,$fixture);
+$academic=ua_student_session_account($db,$session['token']);
+$id=hex2bin($academic['id']);
+$db->prepare('INSERT INTO ua_student_academic_profiles(account_id,university_id,program_name,degree_level,preferred_locale) VALUES(?,?,?,?,?)')->execute([$id,'fixture-university','مهندسی','bachelor','fa']);
+$rejected=false;try{$db->prepare('INSERT INTO ua_student_academic_profiles(account_id) VALUES(?)')->execute([$id]);}catch(PDOException $e){$rejected=$e->getCode()==='23000';}
+ss_assert($rejected,'one academic row per account');
+$db->prepare('DELETE FROM ua_student_accounts WHERE id=?')->execute([$id]);
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->fetchColumn()===0,'academic profile cascades on account deletion');
+$db->exec('ALTER TABLE ua_student_academic_profiles ADD COLUMN unexpected INT NULL');
+ss_assert(ua_student_academic_state($db)==='mismatch','unexpected schema detected');
+$rejected=false;try{ua_student_academic_apply($db);}catch(RuntimeException $e){$rejected=true;}
+ss_assert($rejected,'mismatched schema not modified');
 echo "Disposable MySQL student account/session integration passed\n";
