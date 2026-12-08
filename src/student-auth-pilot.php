@@ -36,6 +36,7 @@ function ua_student_delete_settings(array $settings):?string{
 }
 function ua_student_delete_enabled(string $root,?string $email=null):bool{
     if($email===null)return false;
+    if(ua_student_public_load($root)!==null)return true;
     try{
         $base=ua_student_pilot_settings(ua_student_private_json($root.'/student-auth-pilot.json'));
         if($base!==null){
@@ -99,14 +100,16 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
     if($p===null)return [400,['error'=>'invalid_request']];
     try{
         if($p['action']==='status'){
-            if(ua_student_session_digest_or_null($token)===null)return [200,['account'=>null]];
+            $mode=ua_student_public_mode($pilot);
+            $modeData=$mode==='pilot'?[]:['account_mode'=>$mode];
+            if(ua_student_session_digest_or_null($token)===null)return [200,['account'=>null]+$modeData];
             if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
             $db=ua_student_db($root);
             $account=ua_student_session_account($db,$token);
             $scope=ua_student_account_scope($account,$pilot);
             if($scope===[])$account=null;
-            if($account===null)return [200,['account'=>null]];
-            $body=['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token),'delete_enabled'=>ua_student_delete_enabled($root,$account['email'])];
+            if($account===null)return [200,['account'=>null]+$modeData];
+            $body=['account'=>$account,'profile_csrf'=>ua_student_profile_csrf($token),'delete_enabled'=>ua_student_delete_enabled($root,$account['email'])]+$modeData;
             // Optional read-only overview, never block a valid account on missing academic data.
             try{
                 if(ua_student_academic_state($db)==='present'){
@@ -263,6 +266,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if(!session_write_close())return [503,['error'=>'unavailable']];
             $body=['nonce'=>$c['nonce'],'csrf'=>$c['csrf'],'client_id'=>$cfg['oauth']['client_id'],'site_key'=>$cfg['captcha']['site_key']];
             if($risk!==null){$body['login_mode']='smart';}
+            $mode=ua_student_public_mode($pilot);if($mode!=='pilot')$body['account_mode']=$mode;
             return [200,$body];
         }
         if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
