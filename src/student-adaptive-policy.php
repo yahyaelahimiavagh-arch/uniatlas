@@ -35,3 +35,52 @@ function ua_student_stepup_take(array &$session,string $proof,int $now):?array{
 function ua_student_stepup_cancel(array &$session):void{
     unset($session['ua_student_stepup']);
 }
+
+// Track recent unsuccessful attempts in the server-owned challenge session.
+// The independent transport-peer/global login guard remains mandatory.
+// Session signals are supplementary, not proof that a browser is trustworthy.
+const UA_STUDENT_FAILURE_WINDOW=900;
+const UA_STUDENT_ADAPTIVE_ATTEMPT_TTL=300;
+function ua_student_adaptive_failures(array $session,int $now):int{
+    $state=$session['ua_student_recent_failures']??null;
+    if(!is_array($state)||!is_int($state['since']??null)||!is_int($state['count']??null)
+        ||$state['since']<0||$state['since']>$now||$state['count']<1||$state['count']>20)return 0;
+    return $now-$state['since']<UA_STUDENT_FAILURE_WINDOW?$state['count']:0;
+}
+function ua_student_adaptive_record_failure(array &$session,int $now):void{
+    if($now<0)return;
+    $count=ua_student_adaptive_failures($session,$now);
+    $session['ua_student_recent_failures']=['since'=>$count===0?$now:$session['ua_student_recent_failures']['since'],'count'=>min(20,$count+1)];
+}
+function ua_student_adaptive_clear_failure(array &$session):void{
+    unset($session['ua_student_recent_failures']);
+}
+// An opaque server-side generation binds provider work to a single attempt.
+// Call with the challenge session locked; persist before doing provider I/O.
+function ua_student_adaptive_begin(array &$session,int $now):string{
+    ua_student_stepup_cancel($session);
+    $generation=bin2hex(random_bytes(32));
+    $session['ua_student_adaptive_attempt']=['digest'=>hash('sha256',$generation),'issued_at'=>$now];
+    return $generation;
+}
+function ua_student_adaptive_consume(array &$session,string $generation,int $now):bool{
+    $state=$session['ua_student_adaptive_attempt']??null;
+    if(!is_array($state)||!preg_match('/^[a-f0-9]{64}$/D',$generation)||!is_string($state['digest']??null)
+        ||!hash_equals($state['digest'],hash('sha256',$generation)))return false;
+    unset($session['ua_student_adaptive_attempt']);
+    $issued=$state['issued_at']??null;
+    return is_int($issued)&&$issued>=0&&$issued<=$now&&$now-$issued<=UA_STUDENT_ADAPTIVE_ATTEMPT_TTL;
+}
+function ua_student_adaptive_cancel(array &$session):void{
+    unset($session['ua_student_adaptive_attempt']);
+    ua_student_stepup_cancel($session);
+}
+// These results are internal policy data only. They do not issue sessions.
+// The adapter must independently verify provider results and the current allowlist.
+function ua_student_adaptive_finish(array &$session,string $generation,?float $score,bool $verified,bool $otherRisk,int $now):string{
+    if(!ua_student_adaptive_consume($session,$generation,$now))return 'deny';
+    $decision=ua_student_adaptive_decision($score,$verified,$otherRisk||ua_student_adaptive_failures($session,$now)>=2);
+    if($decision==='deny')ua_student_adaptive_record_failure($session,$now);
+    // Clear failures only after a fully verified login has actually succeeded.
+    return $decision;
+}
