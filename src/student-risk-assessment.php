@@ -32,13 +32,19 @@ function ua_student_risk_config(string $root):?array{
         return ['site_key'=>$key,'api_key'=>$existing['api_key']];
     }catch(Throwable $e){return null;}
 }
+const UA_STUDENT_RISK_LOGIN_ACTION='student_login';
 function ua_student_risk_probe(array $cfg,string $token):?float{
+    return ua_student_risk_assess($cfg,$token,UA_STUDENT_RISK_PROBE_ACTION);
+}
+// Caller must charge the existing provider budget before calling this transport.
+function ua_student_risk_assess(array $cfg,string $token,string $expectedAction):?float{
+    if(!in_array($expectedAction,[UA_STUDENT_RISK_PROBE_ACTION,UA_STUDENT_RISK_LOGIN_ACTION],true))return null;
     if(strlen($token)<1||strlen($token)>16384||preg_match('/[\x00-\x20\x7f]/',$token))return null;
     try{
         $cfg=ua_student_captcha_settings($cfg);
         if(!function_exists('curl_init'))return null;
         $url='https://recaptchaenterprise.googleapis.com/v1/projects/'.UA_STUDENT_GOOGLE_PROJECT.'/assessments';
-        $body=json_encode(['event'=>['token'=>$token,'siteKey'=>$cfg['site_key'],'expectedAction'=>UA_STUDENT_RISK_PROBE_ACTION]],JSON_THROW_ON_ERROR);
+        $body=json_encode(['event'=>['token'=>$token,'siteKey'=>$cfg['site_key'],'expectedAction'=>$expectedAction]],JSON_THROW_ON_ERROR);
         $c=curl_init($url);if($c===false)return null;
         $reply='';
         try{
@@ -51,6 +57,6 @@ function ua_student_risk_probe(array $cfg,string $token):?float{
         }finally{curl_close($c);}
         if($ok===false||$status!==200)return null;
         $parsed=json_decode($reply,true,32,JSON_THROW_ON_ERROR);
-        return is_array($parsed)?ua_student_risk_score($parsed,UA_STUDENT_RISK_PROBE_ACTION,time()):null;
+        return is_array($parsed)?ua_student_risk_score($parsed,$expectedAction,time()):null;
     }catch(Throwable $e){return null;}
 }
