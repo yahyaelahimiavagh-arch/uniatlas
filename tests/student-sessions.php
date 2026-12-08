@@ -11,6 +11,16 @@ ss_assert(ua_student_display_name('  علی رضایی  ')==='علی رضایی'
 ss_assert(ua_student_display_name('')===''&&ua_student_display_name('   ')==='','clear optional name');
 foreach(["<b>x</b>","bad\nname","\u{202E}abc",str_repeat('x',121),'---'] as $bad)ss_assert(ua_student_display_name($bad)===null,'invalid name');
 ss_assert(ua_student_profile_csrf('invalid')===null&&ua_student_profile_csrf(str_repeat('a',64))!==ua_student_profile_csrf(str_repeat('b',64)),'session bound CSRF');
+$directory=ua_student_academic_directory();
+$source=file_get_contents(dirname(__DIR__).'/public/assets/app.js');
+ss_assert(preg_match('/^const UA_UNIVERSITIES=(.+);$/m',$source,$match)===1,'public directory found');
+$records=json_decode($match[1],true,512,JSON_THROW_ON_ERROR)['records'];
+ss_assert($directory===array_map(fn($r)=>['id'=>$r['id'],'name'=>$r['name']],$records),'academic directory matches public directory exactly');
+$blank=array_fill_keys(UA_ACADEMIC_FIELDS,null);
+$valid=['university_id'=>$directory[0]['id'],'program_name'=>'  مهندسی هوافضا  ','degree_level'=>'bachelor','preferred_locale'=>'fa'];
+ss_assert(ua_student_academic_normalize($valid)['program_name']==='مهندسی هوافضا','normalized academic program');
+foreach([['university_id'=>'nonexistent'],['degree_level'=>'admin'],['preferred_locale'=>'xx'],['program_name'=>'<script>'],['program_name'=>str_repeat('a',121)],['account_id'=>'other'],['program_name'=>[]]] as $bad)ss_assert(ua_student_academic_normalize($bad+$valid)===null,'invalid academic profile');
+ss_assert(ua_student_academic_normalize($blank)===$blank,'empty profile accepted');
 // Never connect to production. This fixed database must be empty and disposable.
 if(array_slice($argv,1)!==['--ci-mysql']){echo "Session offline fixtures passed\n";exit;}
 $db=new PDO('mysql:host=127.0.0.1;port=3306;dbname=ua_student_ci_fixture;charset=utf8mb4','ua_fixture','ci-fixture-only',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
@@ -63,6 +73,20 @@ $fixture=['provider'=>'google','subject'=>'academic-fixture','email'=>'academic@
 $session=ua_student_google_account_session($db,$fixture);
 $academic=ua_student_session_account($db,$session['token']);
 $id=hex2bin($academic['id']);
+ss_assert(ua_student_academic_read($db,$session['token'],[$fixture['email']])===$blank,'new profile empty');
+ss_assert(ua_student_academic_write($db,$session['token'],['wrong@gmail.com'],$valid)===null,'academic allowlist');
+ss_assert(ua_student_academic_write($db,$session['token'],[$fixture['email']],$valid)['program_name']==='مهندسی هوافضا','academic saved');
+ss_assert(ua_student_academic_read($db,$session['token'],[$fixture['email']])['degree_level']==='bachelor','academic persisted');
+$peer=['provider'=>'google','subject'=>'academic-peer','email'=>'peer@gmail.com','email_authoritative'=>true];
+$peerSession=ua_student_google_account_session($db,$peer);
+ss_assert(ua_student_academic_read($db,$peerSession['token'],[$peer['email'],$fixture['email']])===$blank,'no cross-account read');
+ss_assert(ua_student_academic_write($db,$peerSession['token'],[$peer['email']],$valid)!==null,'peer own profile');
+ss_assert(ua_student_academic_write($db,$session['token'],[$fixture['email']],$blank)===$blank,'clear profile');
+ss_assert(ua_student_academic_read($db,$peerSession['token'],[$peer['email']])['degree_level']==='bachelor','peer profile untouched');
+ua_student_session_revoke($db,$peerSession['token']);
+ss_assert(ua_student_academic_write($db,$peerSession['token'],[$peer['email']],$blank)===null,'revoked academic session denied');
+$db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$peer['email']]);
+
 $db->prepare('INSERT INTO ua_student_academic_profiles(account_id,university_id,program_name,degree_level,preferred_locale) VALUES(?,?,?,?,?)')->execute([$id,'fixture-university','مهندسی','bachelor','fa']);
 $rejected=false;try{$db->prepare('INSERT INTO ua_student_academic_profiles(account_id) VALUES(?)')->execute([$id]);}catch(PDOException $e){$rejected=$e->getCode()==='23000';}
 ss_assert($rejected,'one academic row per account');
