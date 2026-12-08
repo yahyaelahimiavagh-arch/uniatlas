@@ -3,6 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/student-google.php';
 require dirname(__DIR__).'/src/student-risk-assessment.php';
 require dirname(__DIR__).'/src/student-adaptive-policy.php';
+require dirname(__DIR__).'/src/student-adaptive-http.php';
 function sg_assert(bool $ok,string $name):void{if(!$ok)throw new RuntimeException($name);}
 function sg_reject(callable $fn):void{$bad=false;try{$fn();}catch(RuntimeException $e){$bad=true;}sg_assert($bad,'invalid settings rejected');}
 $oauth=['web'=>['project_id'=>UA_STUDENT_GOOGLE_PROJECT,'client_id'=>'12345-fixture.apps.googleusercontent.com','client_secret'=>str_repeat('s',24),'javascript_origins'=>['https://'.UA_STUDENT_GOOGLE_HOST]]];
@@ -44,6 +45,14 @@ try{
     $riskFile=$root.'/student-risk-settings.json';
     file_put_contents($riskFile,json_encode(['enabled'=>true,'site_key'=>str_repeat('r',40)]));chmod($riskFile,0600);
     sg_assert(ua_student_risk_config($root)===['site_key'=>str_repeat('r',40),'api_key'=>$captcha['api_key']],'separate key shares existing API configuration');
+    $adaptiveFile=$root.'/student-adaptive-settings.json';
+    sg_assert(ua_student_adaptive_config($root)===null,'diagnostic alone does not activate adaptive login');
+    file_put_contents($adaptiveFile,json_encode(['enabled'=>true,'require_stepup'=>true]));chmod($adaptiveFile,0600);
+    sg_assert(ua_student_adaptive_config($root)['require_stepup']===true,'explicit stronger-only acceptance mode');
+    file_put_contents($adaptiveFile,json_encode(['enabled'=>true,'require_stepup'=>false]));
+    sg_assert(ua_student_adaptive_config($root)===null,'unexpected gate shape rejected');
+    file_put_contents($adaptiveFile,json_encode(['enabled'=>true]));
+    sg_assert(ua_student_adaptive_config($root)['require_stepup']===false,'normal adaptive configuration');
     file_put_contents($riskFile,json_encode(['enabled'=>true,'site_key'=>$captcha['site_key']]));
     sg_assert(ua_student_risk_config($root)===null,'checkbox key cannot be reused');
     sg_assert(ua_student_risk_probe($captcha,'')===null,'empty probe rejected without network');
