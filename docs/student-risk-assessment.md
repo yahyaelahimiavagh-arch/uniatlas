@@ -27,3 +27,11 @@ Google Essentials documentation updated 2026-12-03 states 10,000 monthly assessm
 - https://docs.cloud.google.com/recaptcha/docs/billing-information
 - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 - https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html
+
+## Owner setup checkpoint
+
+Existing project: `uniatlas-517022`. In Google Cloud Fraud Defense / reCAPTCHA, create a separate Website score-based (v3) key, with label `UniAtlas Student Risk` and allowed domain `uniatlas.elahimiavagh.com`. Keep domain verification enabled, do not use a testing score in production, keep the current checkbox key unchanged, and do not attach a billing account. No new project or API key is requested at this checkpoint. Confirm the new key's type, project, domain and the existing no-billing status; never share a secret or backend API key. Site key alone is public configuration, not proof of successful setup. No changes to the live private files are needed until a reviewed integration is ready.
+
+Official console instructions: https://docs.cloud.google.com/recaptcha/docs/create-key-website . Score-based client integration: https://docs.cloud.google.com/recaptcha/docs/instrument-web-pages . Essentials quota: https://docs.cloud.google.com/recaptcha/docs/billing-information .
+
+71.8 deployment PR #111 merged. 71.9 offline validation CI run 48026988668 passed. Risk policy and live transaction design are not activated. Owner key setup and real environment confirmation remain prerequisites.
