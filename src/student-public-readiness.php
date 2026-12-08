@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/student-sessions.php';
 require_once __DIR__.'/student-provider-budget.php';
 
-// Release latch stays false until public privacy, retention, deletion and operator acceptance are reviewed.
+// Release latch stays false until the remaining operator acceptance checks are complete.
 const UA_STUDENT_PUBLIC_HTTP_READY=false;
 function ua_student_public_policy(array $s):?array{
     $keys=array_keys($s);sort($keys);
@@ -28,6 +28,11 @@ function ua_student_public_settings(array $s):?array{
     if($keys!==['enabled','enrollment_open','max_accounts']||!is_bool($s['enrollment_open']))return null;
     $policy=ua_student_public_policy(['enabled'=>$s['enabled'],'max_accounts'=>$s['max_accounts']]);
     return $policy===null?null:$policy+['enrollment_open'=>$s['enrollment_open']];
+}
+function ua_student_public_mode(array $auth):string{
+    $p=$auth['public']??null;
+    if(!is_array($p)||ua_student_public_settings($p)===null)return 'pilot';
+    return $p['enrollment_open']?'public_open':'public_closed';
 }
 function ua_student_public_load(string $root):?array{
     if(!UA_STUDENT_PUBLIC_HTTP_READY)return null;
