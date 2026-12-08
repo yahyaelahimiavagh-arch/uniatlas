@@ -36,4 +36,15 @@ foreach([-0.1,1.1,'0.9',NAN,INF,null] as $score){
     sg_assert(ua_student_risk_score($fixture,'student_login',$now)===null,'invalid score rejected');
 }
 sg_assert(ua_student_risk_score([],'student_login',$now)===null,'missing assessment rejected');
+$root=sys_get_temp_dir().'/ua-risk-fixture-'.bin2hex(random_bytes(8));mkdir($root,0700);
+try{
+    sg_assert(ua_student_risk_config($root)===null,'diagnostic disabled by default');
+    file_put_contents($root.'/account-provider-settings.json',json_encode($captcha));chmod($root.'/account-provider-settings.json',0600);
+    $riskFile=$root.'/student-risk-settings.json';
+    file_put_contents($riskFile,json_encode(['enabled'=>true,'site_key'=>str_repeat('r',40)]));chmod($riskFile,0600);
+    sg_assert(ua_student_risk_config($root)===['site_key'=>str_repeat('r',40),'api_key'=>$captcha['api_key']],'separate key shares existing API configuration');
+    file_put_contents($riskFile,json_encode(['enabled'=>true,'site_key'=>$captcha['site_key']]));
+    sg_assert(ua_student_risk_config($root)===null,'checkbox key cannot be reused');
+    sg_assert(ua_student_risk_probe($captcha,'')===null,'empty probe rejected without network');
+}finally{foreach(glob($root.'/*') as $file)unlink($file);rmdir($root);}
 echo "Google provider and offline risk fixtures passed; live tests pending\n";
