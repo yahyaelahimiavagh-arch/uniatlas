@@ -20,7 +20,7 @@ async function fixture(lang,replies){
   };
   const document={documentElement:root,getElementById:id=>nodes.get(id),createElement:()=>({remove(){},append(){}}),head:{append(s){scripts.push(s.src);queueMicrotask(()=>s.onload());}}};
   const location={href:'https://uniatlas.elahimiavagh.com/student-account.html?lang='+lang,assign(url){navigations.push(url);},reload(){reloads++;}};
-  const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL,AbortController,Date,TextEncoder,fetch:async(path,opts)=>{
+  const ctx={window,document,location,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{language:'en'},URL,URLSearchParams,AbortController,Date,TextEncoder,fetch:async(path,opts)=>{
     assert.equal(path,'/api/v1/student-auth.php');assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
     requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
     return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
@@ -70,7 +70,7 @@ await malformed.click('start');assert.equal(malformed.scripts.length,0);assert.e
 const signed=await fixture('fa',[[200,{account:{email:'fixture@gmail.com',display_name:'<b>Fixture</b>'}}],[200,{signed_out:true}]]);
 assert.equal(signed.nodes.get('account-panel').hidden,false);
 assert.equal(signed.nodes.get('account-name').textContent,'<b>Fixture</b>');
-assert.equal(signed.nodes.get('tool-budget').href,'./?lang=fa#toolkit/budget');
+assert.equal(signed.nodes.get('tool-budget').href,'./?lang=fa&ua_account_entry=toolkit%2Fbudget#toolkit/budget');
 assert.equal(signed.nodes.get('manual-note').hidden,true);
 assert.equal(signed.nodes.get('session-actions').hidden,false);
 await signed.click('logout');assert.equal(signed.reloads,1);assert.equal(signed.scripts.length,0);
@@ -102,7 +102,7 @@ for(const [k,v] of [['university','fixture-university'],['program','مهندسی
 await academic.submit('academic-form');
 assert.deepEqual(academic.requests[2],{action:'academic_save',csrf,profile:{university_id:'fixture-university',program_name:'مهندسی',degree_level:'bachelor',preferred_locale:'fa'}});
 assert.equal(academic.nodes.get('academic-handoff').hidden,false);
-assert.equal(academic.nodes.get('handoff-profile').href,'./?lang=fa#university/fixture-university');
+assert.equal(academic.nodes.get('handoff-profile').href,'./?lang=fa&ua_account_entry=university%2Ffixture-university#university/fixture-university');
 assert.equal(academic.storage.size,0,'no automatic local preference write');
 academic.nodes.get('academic-university').value='unsaved-change';
 await academic.click('handoff-apply');
@@ -125,7 +125,7 @@ assert.equal(dashboard.nodes.get('completion-progress').value,5);
 assert.equal(dashboard.nodes.get('overview-university').hidden,false);
 assert.equal(dashboard.nodes.get('overview-university-name').textContent,'İstanbul Üniversitesi');
 assert.equal(dashboard.nodes.get('overview-program').textContent,'Aviation');
-assert.equal(dashboard.nodes.get('overview-link').href,'./?lang=fa#university/istanbul');
+assert.equal(dashboard.nodes.get('overview-link').href,'./?lang=fa&ua_account_entry=university%2Fistanbul#university/istanbul');
 assert.match(dashboard.nodes.get('overview-logo').src,/^assets\/university-logos\/istanbul-[a-f0-9]{12}\.png$/);
 assert.equal(dashboard.requests.length,1,'overview piggybacks on authenticated status');
 assert.equal(dashboard.scripts.length,0,'no provider scripts on dashboard');
@@ -257,4 +257,22 @@ assert.equal(navigation.nodes.get('guest-link').hidden,false);
 const guestBack=await fixture('fa',[[200,{account:null}]]);
 guestBack.event('pagehide');guestBack.event('pageshow',{persisted:true});
 assert.equal(guestBack.reloads,1,'guest/login restore restarts safely');
+const app=fs.readFileSync(new URL('../public/assets/app.js',import.meta.url),'utf8');
+const routeBlock=app.slice(app.indexOf('function accountEntry(search)'),app.indexOf('function validAppRoute(raw)'));
+assert.ok(routeBlock.includes('function navigateBack('));
+const navCalls=[],locationMock={href:'https://uniatlas.elahimiavagh.com/?ua_account_entry=universities#universities',search:'?ua_account_entry=universities',hash:'#universities',assign(v){navCalls.push(v)}};
+const routeCtx={URL,URLSearchParams,location:locationMock,language:'fa',route:()=>locationMock.hash.slice(1),validAppRoute:v=>v,uaLaunchRoute:null,renderRoute(){}};
+vm.runInNewContext(routeBlock,routeCtx);
+for(const entry of ['universities','university/istanbul','toolkit/check','toolkit/budget','toolkit/dates','toolkit/saved','forms']){
+  const query='?ua_account_entry='+encodeURIComponent(entry);
+  assert.equal(routeCtx.accountBackTarget(query,entry),'account');
+  assert.equal(routeCtx.accountBackTarget('',entry),null);
+  assert.equal(routeCtx.accountBackTarget(query,'topics'),null);
+}
+assert.equal(routeCtx.accountBackTarget('?ua_account_entry=universities','university/istanbul'),'universities');
+assert.equal(routeCtx.accountBackTarget('?ua_account_entry=https://evil.example','universities'),null);
+routeCtx.navigateBack('topics');assert.equal(navCalls.pop(),'student-account.html?lang=fa');
+locationMock.hash='#university/istanbul';routeCtx.navigateBack('home');assert.equal(locationMock.hash,'#universities');
+routeCtx.go('topics');assert.equal(navCalls.pop(),'/#topics','leave account context on unrelated navigation');
+locationMock.search='';locationMock.hash='#universities';routeCtx.navigateBack('topics');assert.equal(locationMock.hash,'#topics','ordinary university back stays unchanged');
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
