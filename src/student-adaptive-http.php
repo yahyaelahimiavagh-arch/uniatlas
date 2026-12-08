@@ -111,6 +111,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     ua_student_adaptive_clear_failure($_SESSION);
     ua_student_adaptive_cancel($_SESSION);
     unset($_SESSION['ua_student_login_mode']);
+    ua_student_issuance_remember($_SESSION,$session['token'],$previousToken,time());
     if(!session_write_close()){
         ua_student_session_revoke($db,$session['token']);return [503,['error'=>'unavailable']];
     }
