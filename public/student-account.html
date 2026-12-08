@@ -10,7 +10,7 @@
 <script defer src="assets/student-auth.js?v=06a8c0952df3"></script>
 </head>
 <body>
-<main class="ua-account-shell" id="account-shell">
+<main class="ua-account-shell ua-dashboard-shell ua-account-checking" id="account-shell">
   <header class="ua-account-header">
     <a class="ua-account-brand" href="./"><span class="ua-brand-mark" aria-hidden="true">UA</span> UniAtlas</a>
     <label class="ua-locale"><span id="language-label">Dil</span>
@@ -18,11 +18,18 @@
     </label>
   </header>
   <section class="ua-account-card" aria-labelledby="heading">
-    <span class="ua-pilot-label" id="pilot-label">Sınırlı test</span>
+    <span class="ua-pilot-label" id="pilot-label" hidden>Sınırlı test</span>
     <h1 id="heading">My UniAtlas</h1>
-    <p id="intro">Öğrenci hesabınıza güvenli giriş.</p>
+    <p id="intro" hidden>Öğrenci hesabınıza güvenli giriş.</p>
     <p id="message" role="status" aria-live="polite"></p>
-    <div id="account-loading" class="ua-account-loading" aria-hidden="true"><div></div><div></div><div></div></div>
+    <div id="account-loading" class="ua-account-loading ua-dashboard-placeholder" aria-hidden="true">
+      <div class="ua-placeholder-profile"><span></span><div><i></i><i></i></div></div>
+      <div class="ua-dashboard-grid">
+        <div class="ua-placeholder-tools"><i></i><div class="ua-placeholder-grid"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div class="ua-placeholder-overview"><i></i><i></i><span></span></div>
+      </div>
+      <div class="ua-placeholder-section"><i></i><span></span></div>
+    </div>
     <div id="guest-panel" hidden>
       <p id="consent-note"></p>
       <a href="privacy.html" id="privacy-link">Gizlilik</a>
