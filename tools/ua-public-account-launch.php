@@ -3,7 +3,7 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once __DIR__.'/ua-public-account-readiness.php';
 
-// Private operator control. This release cannot activate public HTTP because the code latch is false.
+// Private operator control. Deploying this code alone does not open enrollment.
 // The explicit approval record is operator evidence, not a replacement for actually completing the checks.
 function ua_student_launch_approval(array $record):bool{
     $expected=['backup_restore','peer_and_concurrency','privacy_retention','google_production','disposable_trial'];
@@ -43,7 +43,7 @@ function ua_student_launch_command(string $root,array $args):array{
             if(file_exists($root.'/student-disposable-trial.json')||is_link($root.'/student-disposable-trial.json'))throw new RuntimeException('close_trial_first');
             $report=ua_student_public_readiness($root);
             if(!$report['local_preflight_pass'])throw new RuntimeException('local_preflight_failed');
-            $next=['enabled'=>true,'max_accounts'=>10,'enrollment_open'=>true];
+            $next=['enabled'=>true,'max_accounts'=>null,'enrollment_open'=>true];
         }else{
             if($existing===null)throw new RuntimeException('invalid_policy');
             $next=$existing;$next['enrollment_open']=false;
