@@ -1,0 +1,33 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/student-auth-pilot.php';
+function ap_assert(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);}
+$key=str_repeat('a',64);$csrf=str_repeat('b',64);
+$settings=['enabled'=>true,'rate_key'=>$key,'emails'=>['pilot@gmail.com']];
+ap_assert(ua_student_pilot_settings($settings)!==null,'explicit pilot');
+foreach([[],['enabled'=>false]+$settings,['rate_key'=>'short']+$settings,['emails'=>[]]+$settings,['emails'=>['Pilot@gmail.com']]+$settings] as $bad){
+    ap_assert(ua_student_pilot_settings($bad)===null,'disabled or malformed pilot');
+}
+$server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'CONTENT_TYPE'=>'application/json'];
+ap_assert(ua_student_pilot_transport($server),'HTTPS canonical host');
+ap_assert(!ua_student_pilot_transport(['HTTPS'=>'off','HTTP_X_FORWARDED_PROTO'=>'https']+$server),'do not trust proxy headers');
+ap_assert(!ua_student_pilot_transport(['HTTP_HOST'=>'other.example']+$server),'wrong host');
+foreach(['challenge','status'] as $action)ap_assert(ua_student_pilot_parse(json_encode(['action'=>$action]))===['action'=>$action],'valid '.$action);
+$login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
+ap_assert(ua_student_pilot_parse(json_encode($login))===$login,'valid login envelope');
+ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout','csrf'=>$csrf]))!==null,'logout envelope');
+foreach(['','[]','{}','{"action":"other"}','{"action":"status","email":"a@example.com"}',json_encode(['csrf'=>'wrong']+$login),json_encode(['credential'=>'bad']+$login),json_encode(['captcha'=>"bad\n"]+$login),str_repeat('x',24577)] as $raw)ap_assert(ua_student_pilot_parse($raw)===null,'invalid envelope');
+$parent=sys_get_temp_dir().'/ua-pilot-'.bin2hex(random_bytes(8));$root=$parent.'/uniatlas_private';$dir=$root.'/student-auth-runtime';mkdir($dir,0700,true);
+try{
+    chmod($dir,0700);
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"challenge"}')[0]===404,'default disabled');
+    file_put_contents($root.'/student-auth-pilot.json',json_encode($settings));chmod($root.'/student-auth-pilot.json',0600);
+    ap_assert(ua_student_pilot_load($root)!==null,'private settings accepted');
+    ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],'{"action":"status"}')[0]===403,'foreign origin denied');
+    ap_assert(ua_student_pilot_dispatch($root,['CONTENT_TYPE'=>'text/plain']+$server,[],'{"action":"status"}')[0]===415,'non-JSON denied');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"status"}')===[200,['account'=>null]],'guest status without database');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"login"}')[0]===400,'reject invalid login before provider');
+    chmod($root.'/student-auth-pilot.json',0644);
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],'{"action":"status"}')[0]===404,'unsafe file disabled');
+}finally{if(is_file($root.'/student-auth-pilot.json'))unlink($root.'/student-auth-pilot.json');rmdir($dir);rmdir($root);rmdir($parent);}
+echo "Student auth pilot envelope and fail-closed fixtures passed; live providers and browser pending\n";
