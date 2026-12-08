@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/student-auth-guard.php';
 require_once __DIR__.'/student-sessions.php';
+require_once __DIR__.'/student-provider-budget.php';
 
 // Disabled by default. Separate, private allowlist configuration is required.
 // Never expose allowlisted addresses, the HMAC key or provider secrets.
@@ -27,9 +28,9 @@ function ua_student_pilot_parse(string $raw):?array{
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
     if(!in_array($action,['challenge','login','logout','status'],true))return null;
-    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'logout'=>['action','csrf'],default=>['action']};
+    $fields=match($action){'login'=>['action','csrf','credential','captcha'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
-    if($action==='login'||$action==='logout'){
+    if($action==='login'){
         if(!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf']))return null;
     }
     if($action==='login'){
@@ -43,11 +44,20 @@ function ua_student_pilot_parse(string $raw):?array{
 function ua_student_pilot_dispatch(string $root,array $server,array $cookies,string $raw):array{
     if(!ua_student_pilot_transport($server)||!ua_student_guard_same_origin($server))return [403,['error'=>'request_denied']];
     if(strtolower(trim(explode(';',(string)($server['CONTENT_TYPE']??''),2)[0]))!=='application/json')return [415,['error'=>'json_required']];
+    $p=ua_student_pilot_parse($raw);
+    $token=is_string($cookies[UA_STUDENT_SESSION_COOKIE]??null)?$cookies[UA_STUDENT_SESSION_COOKIE]:'';
+    // Logout is protected by exact Origin, HTTPS and JSON-only POST (no CORS).
+    // It remains available when login is disabled or its budget is exhausted.
+    if(($p['action']??null)==='logout'){
+        try{
+            if(ua_student_session_digest_or_null($token)!==null)ua_student_session_revoke(ua_student_db($root),$token);
+            if(!setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600)))return [503,['error'=>'unavailable']];
+            return [200,['signed_out'=>true]];
+        }catch(Throwable $e){return [503,['error'=>'unavailable']];}
+    }
     $pilot=ua_student_pilot_load($root);
     if($pilot===null)return [404,['error'=>'unavailable']];
-    $p=ua_student_pilot_parse($raw);
     if($p===null)return [400,['error'=>'invalid_request']];
-    $token=is_string($cookies[UA_STUDENT_SESSION_COOKIE]??null)?$cookies[UA_STUDENT_SESSION_COOKIE]:'';
     try{
         if($p['action']==='status'){
             if(ua_student_session_digest_or_null($token)===null)return [200,['account'=>null]];
@@ -70,12 +80,8 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
         $nonce=ua_student_guard_take_challenge($_SESSION,$server,$p['csrf'],time());
         if(!session_write_close())return [503,['error'=>'unavailable']];
         if($nonce===null)return [403,['error'=>'request_denied']];
-        if($p['action']==='logout'){
-            if(ua_student_session_digest_or_null($token)!==null)ua_student_session_revoke(ua_student_db($root),$token);
-            if(!setcookie(UA_STUDENT_SESSION_COOKIE,'',ua_student_session_cookie_options(time()-3600)))return [503,['error'=>'unavailable']];
-            return [200,['signed_out'=>true]];
-        }
         $cfg=ua_student_google_config($root);
+        if(!ua_student_provider_budget_charge($root,time()))return [429,['error'=>'try_later']];
         if(!ua_student_captcha_verify($cfg['captcha'],$p['captcha']))return [403,['error'=>'login_denied']];
         $identity=ua_student_google_verify_identity($root,$p['credential'],$nonce,time());
         if($identity===null||!in_array($identity['email'],$pilot['emails'],true))return [403,['error'=>'login_denied']];
