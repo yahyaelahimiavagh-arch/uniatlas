@@ -27,8 +27,8 @@ foreach(['sessions_list','sessions_revoke_others','sessions_revoke_all'] as $act
     ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$envelope))===null,'no client account ID');
     ap_assert(ua_student_pilot_parse(json_encode(['csrf'=>'invalid']+$envelope))===null,'invalid session CSRF');
 }
-foreach(['delete_challenge','delete_confirm'] as $action){
-    $envelope=['action'=>$action,'csrf'=>$csrf]+($action==='delete_confirm'?['credential'=>'abc.def.ghi']:[]);
+foreach(['delete_challenge','delete_confirm','avatar_challenge','avatar_confirm','avatar_clear'] as $action){
+    $envelope=['action'=>$action,'csrf'=>$csrf]+(in_array($action,['delete_confirm','avatar_confirm'],true)?['credential'=>'abc.def.ghi']:[]);
     ap_assert(ua_student_pilot_parse(json_encode($envelope))===$envelope,'delete envelope');
     ap_assert(ua_student_pilot_parse(json_encode(['account_id'=>'other']+$envelope))===null,'no client delete target');
 }
@@ -84,6 +84,7 @@ try{
     ap_assert(!ua_student_delete_enabled($root),'delete disabled by default');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'delete_challenge','csrf'=>$csrf]))[0]===404,'disabled deletion');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($tk))[0]===403,'guest toolkit denied');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'avatar_clear','csrf'=>$csrf]))[0]===403,'guest avatar denied');
     $probe=['action'=>'risk_probe','csrf'=>$csrf,'risk_token'=>'fixture-probe'];
     ap_assert(ua_student_pilot_parse(json_encode($probe))===null,'retired diagnostic rejected');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($probe))[0]===400,'retired diagnostic cannot reach provider');
