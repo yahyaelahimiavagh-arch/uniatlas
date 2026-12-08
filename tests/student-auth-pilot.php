@@ -15,7 +15,8 @@ ap_assert(!ua_student_pilot_transport(['HTTP_HOST'=>'other.example']+$server),'w
 foreach(['challenge','status'] as $action)ap_assert(ua_student_pilot_parse(json_encode(['action'=>$action]))===['action'=>$action],'valid '.$action);
 $login=['action'=>'login','csrf'=>$csrf,'credential'=>'abc.def.ghi','captcha'=>'fixture-token'];
 ap_assert(ua_student_pilot_parse(json_encode($login))===$login,'valid login envelope');
-ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout','csrf'=>$csrf]))!==null,'logout envelope');
+ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout']))!==null,'logout envelope');
+ap_assert(ua_student_pilot_parse(json_encode(['action'=>'logout','csrf'=>$csrf]))===null,'unexpected logout field');
 foreach(['','[]','{}','{"action":"other"}','{"action":"status","email":"a@example.com"}',json_encode(['csrf'=>'wrong']+$login),json_encode(['credential'=>'bad']+$login),json_encode(['captcha'=>"bad\n"]+$login),str_repeat('x',24577)] as $raw)ap_assert(ua_student_pilot_parse($raw)===null,'invalid envelope');
 $parent=sys_get_temp_dir().'/ua-pilot-'.bin2hex(random_bytes(8));$root=$parent.'/uniatlas_private';$dir=$root.'/student-auth-runtime';mkdir($dir,0700,true);
 try{
