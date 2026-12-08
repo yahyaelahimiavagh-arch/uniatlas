@@ -11,10 +11,10 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture(lang,replies){
   const nodes=new Map(ids.map(id=>[id,{hidden:true,disabled:false,textContent:'',clientWidth:330,handlers:{},addEventListener(k,f){this.handlers[k]=f;},replaceChildren(){},append(){}}]));
   const root={lang:'tr',dir:'ltr'},scripts=[],requests=[],storage=new Map(),navigations=[];
-  let reloads=0,googleCallback,captchaCallback,nonce;const autoTimers=new Map();
+  let reloads=0,googleCallback,captchaCallback,nonce;const autoTimers=new Map(),events=new Map();
   const window={
     confirm:()=>true,
-    addEventListener(){},
+    addEventListener(k,f){events.set(k,f);},
     google:{accounts:{id:{initialize(c){nonce=c.nonce;googleCallback=c.callback;},renderButton(){}}}},
     grecaptcha:{enterprise:{ready(f){f();},execute:async()=> 'risk-fixture-token',render(_,c){captchaCallback=c.callback;return 1;},reset(){}}}
   };
@@ -25,7 +25,7 @@ async function fixture(lang,replies){
     requests.push(JSON.parse(opts.body));const r=replies.shift();assert.ok(r,'unexpected request');
     return {ok:r[0]===200,status:r[0],json:async()=>r[1]};
   },setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms);id.unref();if(ms===120000)autoTimers.set(id,fn);return id;},clearTimeout:id=>{autoTimers.delete(id);clearTimeout(id);}};
-  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,storage,navigations,click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),async pulse(){const entry=autoTimers.entries().next().value;assert.ok(entry,'auto timer scheduled');const [id,fn]=entry;autoTimers.delete(id);clearTimeout(id);await fn();},get autoTimers(){return autoTimers.size;},get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
+  vm.runInNewContext(source,ctx);await tick();return {nodes,root,scripts,requests,storage,navigations,event:(k,e={})=>events.get(k)(e),click:id=>nodes.get(id).handlers.click(),submit:id=>nodes.get(id).handlers.submit({preventDefault(){}}),async pulse(){const entry=autoTimers.entries().next().value;assert.ok(entry,'auto timer scheduled');const [id,fn]=entry;autoTimers.delete(id);clearTimeout(id);await fn();},get autoTimers(){return autoTimers.size;},get reloads(){return reloads;},get nonce(){return nonce;},google:value=>googleCallback({credential:value}),captcha:value=>captchaCallback(value)};
 }
 for(const lang of ['tr','en','fa','ar','ru']){
   const f=await fixture(lang,[[404,{}]]);
@@ -230,4 +230,27 @@ autoStop.storage.set('ua-toolkit-v1',JSON.stringify(snapshot));
 await autoStop.click('auto-sync-toggle');
 await autoStop.click('auto-sync-toggle');
 assert.equal(autoStop.autoTimers,0,'explicit stop cancels polling');
+const returnAccount={account:{email:'fixture@gmail.com',display_name:'Fixture'},profile_csrf:csrf,toolkit_available:true};
+const navigation=await fixture('fa',[[200,returnAccount],[200,returnAccount],[200,{account:null}]]);
+assert.equal(navigation.nodes.get('account-panel').hidden,false);
+navigation.event('pagehide');
+assert.equal(navigation.nodes.get('account-email').textContent,'','private data cleared');
+assert.equal(navigation.nodes.get('account-panel').hidden,true);
+assert.equal(navigation.nodes.get('guest-link').hidden,true,'no guest flash');
+assert.equal(navigation.nodes.get('account-loading').hidden,false);
+navigation.event('pageshow',{persisted:true});
+assert.equal(navigation.nodes.get('guest-link').hidden,true,'no guest controls while checking');
+await tick();
+assert.equal(navigation.reloads,0,'idle authenticated restore does not reload');
+assert.equal(navigation.nodes.get('account-panel').hidden,false);
+assert.equal(navigation.nodes.get('account-loading').hidden,true);
+assert.equal(navigation.scripts.length,0,'no Google reauthentication on history restore');
+assert.deepEqual(navigation.requests,[{action:'status'},{action:'status'}]);
+navigation.event('pagehide');navigation.event('pageshow',{persisted:true});await tick();
+assert.equal(navigation.nodes.get('account-panel').hidden,true,'revoked session remains hidden');
+assert.equal(navigation.nodes.get('guest-panel').hidden,false);
+assert.equal(navigation.nodes.get('guest-link').hidden,false);
+const guestBack=await fixture('fa',[[200,{account:null}]]);
+guestBack.event('pagehide');guestBack.event('pageshow',{persisted:true});
+assert.equal(guestBack.reloads,1,'guest/login restore restarts safely');
 console.log('Student pilot UI mocked browser contract passed; live acceptance required for this UI revision');
