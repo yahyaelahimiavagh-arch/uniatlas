@@ -26,6 +26,7 @@ function ua_student_adaptive_envelope(array $p):bool{
     $action=$p['action']??null;
     $fields=match($action){
         'adaptive_login'=>['action','csrf','credential','risk_token'],
+        'smart_login'=>['action','csrf','credential'],
         'adaptive_stepup'=>['action','proof','captcha'],
         default=>null
     };
@@ -47,11 +48,14 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     if($risk===null)return [404,['error'=>'unavailable']];
     if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
     if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
-    if(($_SESSION['ua_student_login_mode']??null)!=='adaptive'||($_SESSION['ua_student_auth_policy']??null)!==hash('sha256',json_encode($pilot,JSON_THROW_ON_ERROR))){
+    $mode=$_SESSION['ua_student_login_mode']??null;
+    if(!in_array($mode,['adaptive','smart'],true)||($p['action']==='smart_login'&&$mode!=='smart')||($p['action']==='adaptive_login'&&$mode!=='adaptive')||($_SESSION['ua_student_auth_policy']??null)!==hash('sha256',json_encode($pilot,JSON_THROW_ON_ERROR))){
         session_write_close();return [403,['error'=>'request_denied']];
     }
-    $initial=$p['action']==='adaptive_login';
+    $initial=in_array($p['action'],['adaptive_login','smart_login'],true);
+    $smart=$mode==='smart';
     $stepDeadline=null;
+    if($smart&&ua_student_adaptive_failures($_SESSION,time())>=15){session_write_close();return [429,['error'=>'try_later']];}
     if($initial){
         $nonce=ua_student_guard_take_challenge($_SESSION,$server,$p['csrf'],time());
         if($nonce===null){session_write_close();return [403,['error'=>'request_denied']];}
@@ -68,10 +72,11 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     $generation=ua_student_adaptive_begin($_SESSION,time());
     if(!session_write_close())return [503,['error'=>'unavailable']];
     // No provider work under the PHP file lock.
-    if(!ua_student_provider_budget_charge($root,time()))return [429,['error'=>'try_later']];
+    // Ordinary smart login verifies Google identity without a CAPTCHA assessment.
+    if((!$smart||!$initial)&&!ua_student_provider_budget_charge($root,time()))return [429,['error'=>'try_later']];
     if($initial){
-        $score=ua_student_risk_assess($risk,$p['risk_token'],UA_STUDENT_RISK_LOGIN_ACTION);
-        $identity=$score===null?null:ua_student_google_verify_identity($root,$p['credential'],$nonce,time());
+        $score=$smart?null:ua_student_risk_assess($risk,$p['risk_token'],UA_STUDENT_RISK_LOGIN_ACTION);
+        $identity=($smart||$score!==null)?ua_student_google_verify_identity($root,$p['credential'],$nonce,time()):null;
         $checkboxOk=false;
     }else{
         $cfg=ua_student_google_config($root);
@@ -85,12 +90,12 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     $currentRisk=ua_student_adaptive_config($root);
     if($current===null||$currentRisk===null||$currentRisk!==$risk
         ||$current!==$pilot
-        ||($_SESSION['ua_student_login_mode']??null)!=='adaptive'){
+        ||($_SESSION['ua_student_login_mode']??null)!==$mode){
         session_write_close();return [403,['error'=>'request_denied']];
     }
     $verified=ua_student_adaptive_identity_allowed($identity,$current);
     if($initial){
-        $decision=ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
+        $decision=$smart?ua_student_smart_finish($_SESSION,$generation,$verified,$risk['require_stepup'],time()):ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
         if($decision==='step_up'){
             $proof=ua_student_stepup_start($_SESSION,$identity,time());
             if(!session_write_close())return [503,['error'=>'unavailable']];
