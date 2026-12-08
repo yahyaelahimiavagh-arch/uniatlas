@@ -44,3 +44,6 @@ This draft adds `academic_get` (action and session-bound csrf) and `academic_sav
 
 
 Alpha.71.7 release candidate UI: open academic details explicitly to avoid automatic extra rate-budget use. Save all fields or clear then save; missing schema leaves sign-in/name/tools available. University labels use existing directory names, five locale labels and RTL preserved; preferred locale is stored only, no automatic locale switch. No local toolkit transfer. After fresh CI and deployment, run private `tools/ua-student-academic-schema.php --check`, then `--apply --backup-confirmed` only after a current independent backup; repeat check and verify save/refresh/clear and logout. No automatic migration. Public signup remains disabled.
+
+
+Alpha.71.8 draft: after explicit academic profile load/save, show the server-confirmed saved university (only if still in directory) and existing university profile link. A separate labeled action replaces the local `ua-my-university-v1` value and returns to home, only after verified local storage write; it survives sign-out and is independently changeable locally. Unsaved edits, clearing cloud profile, and ordinary reads do not update local preference. No other fields copied, no new provider or API calls. Five locale disclosure updated. Require predecessor release and live acceptance before publication.
