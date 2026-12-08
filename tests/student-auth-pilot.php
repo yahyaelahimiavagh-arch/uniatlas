@@ -81,8 +81,11 @@ try{
         ap_assert(ua_student_pilot_dispatch($root,$server,[UA_STUDENT_SESSION_COOKIE=>str_repeat('c',64)],$envelope)[0]===403,'wrong session CSRF denied');
         ap_assert(ua_student_pilot_dispatch($root,['HTTP_ORIGIN'=>'https://other.example']+$server,[],$envelope)[0]===403,'foreign session action denied');
     }
-    ap_assert(!ua_student_delete_enabled($root),'delete disabled by default');
-    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'delete_challenge','csrf'=>$csrf]))[0]===404,'disabled deletion');
+    ap_assert(!ua_student_delete_enabled($root,'pilot@gmail.com'),'delete disabled by default');
+    ap_assert(ua_student_delete_settings(['enabled'=>true])===null,'global delete gate rejected');
+    ap_assert(ua_student_delete_settings(['enabled'=>true,'test_email'=>'pilot@gmail.com'])==='pilot@gmail.com','single test email required');
+    ap_assert(ua_student_delete_settings(['enabled'=>true,'test_email'=>'Pilot@gmail.com'])===null,'noncanonical test email rejected');
+    ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'delete_challenge','csrf'=>$csrf]))[0]===403,'guest deletion denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($tk))[0]===403,'guest toolkit denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'avatar_clear','csrf'=>$csrf]))[0]===403,'guest avatar denied');
     $probe=['action'=>'risk_probe','csrf'=>$csrf,'risk_token'=>'fixture-probe'];
