@@ -32,7 +32,7 @@ function ua_student_pilot_parse(string $raw):?array{
     $action=$p['action']??null;
     if(in_array($action,['adaptive_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
     if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save'],true))return null;
-    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile']=>['action','csrf','risk_token'],default=>['action']};
+    $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
     if(in_array($action,['login','profile_name','academic_get','academic_save'],true)){
         if(!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf']))return null;
