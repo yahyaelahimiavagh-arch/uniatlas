@@ -85,6 +85,15 @@ try{
     ap_assert(ua_student_delete_settings(['enabled'=>true])===null,'global delete gate rejected');
     ap_assert(ua_student_delete_settings(['enabled'=>true,'test_email'=>'pilot@gmail.com'])==='pilot@gmail.com','single test email required');
     ap_assert(ua_student_delete_settings(['enabled'=>true,'test_email'=>'Pilot@gmail.com'])===null,'noncanonical test email rejected');
+    $deleteGate=$root.'/student-delete-settings.json';
+    try{
+        file_put_contents($deleteGate,json_encode(['enabled'=>true,'test_email'=>'pilot@gmail.com']));chmod($deleteGate,0600);
+        ap_assert(ua_student_delete_enabled($root,'pilot@gmail.com'),'only named deletion test enabled');
+        ap_assert(!ua_student_delete_enabled($root,'other@gmail.com'),'other pilot accounts protected');
+        ap_assert(!ua_student_delete_enabled($root),'no anonymous deletion permission');
+        chmod($deleteGate,0644);
+        ap_assert(!ua_student_delete_enabled($root,'pilot@gmail.com'),'unsafe gate permissions denied');
+    }finally{if(is_file($deleteGate))unlink($deleteGate);}
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'delete_challenge','csrf'=>$csrf]))[0]===403,'guest deletion denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode($tk))[0]===403,'guest toolkit denied');
     ap_assert(ua_student_pilot_dispatch($root,$server,[],json_encode(['action'=>'avatar_clear','csrf'=>$csrf]))[0]===403,'guest avatar denied');
