@@ -88,3 +88,9 @@
 .ua-auto-sync h3{font-size:16px;color:#163e73;margin:0 0 8px}
 #auto-sync-toggle[aria-pressed="true"]{border-color:#276749;color:#276749}
 #auto-sync-status{font-size:13px;overflow-wrap:anywhere}
+
+/* Neutral loading state, no account identity or guest controls before verification. */
+.ua-account-loading{display:grid;gap:12px;padding:14px 0 6px}
+.ua-account-loading div{height:12px;border-radius:8px;background:#e7edf5;width:100%}
+.ua-account-loading div:first-child{height:58px;border-radius:14px}
+.ua-account-loading div:last-child{width:65%}
