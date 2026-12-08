@@ -234,3 +234,7 @@ details.ua-my-panel{display:block;padding:12px}
 .ua-my-deadline time{grid-column:1/-1}
 @media(max-width:320px){.ua-my-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ua-my-links{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.ua-my-chevron{transition:none}}
+
+/* Public account entry: always available for guests and signed-in users, no session polling. */
+.ua-header-actions .ua-account-entry{box-sizing:border-box;text-decoration:none;position:relative;stroke-linejoin:round}.ua-header-actions .ua-account-entry:focus-visible{outline:2px solid #2462ad;outline-offset:2px}.ua-header-actions .ua-account-entry:hover{background:var(--top)}
+@media(max-width:390px){.ua-app-brandtext{flex:1;min-width:0}.ua-app-wordmark{max-width:100%}.ua-header-actions{gap:4px}.ua-header-actions .ua-account-entry{flex:none}}

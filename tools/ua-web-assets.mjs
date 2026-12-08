@@ -15,6 +15,9 @@ let next=old.replace(/((?:src|href)=")(assets\/[a-zA-Z0-9_.-]+\.(?:js|css))\?v=[
   count++;return a+p+'?v='+h.slice(0,12)+z;
 });
 if(count<5)throw Error('Missing versioned assets');
+const header=next.match(/<header class="ua-app-header">[\s\S]*?<\/header>/)?.[0]||'';
+if(!/<a id="ua-account-entry"[^>]*href="student-account\.html\?lang=tr"[^>]*aria-label="[^"]+"[^>]*>/.test(header)||/id="ua-account-entry"[^>]*\bhidden\b/.test(header))throw Error('Missing public account header link');
+
 const releasePath=resolve(root,'public/version.json');
 const versionRaw=readFileSync(releasePath,'utf8');
 const version=JSON.parse(versionRaw).version;
