@@ -37,7 +37,7 @@
     </div>
     <div id="account-panel" hidden>
       <div class="ua-profile">
-        <span id="account-avatar" class="ua-profile-avatar" aria-hidden="true"></span>
+        <span class="ua-avatar-frame"><span id="account-avatar" class="ua-profile-avatar" aria-hidden="true"></span><img id="account-photo" alt="" referrerpolicy="no-referrer" hidden></span>
         <div class="ua-profile-info">
           <p id="signed-in-label"></p>
           <h2 id="account-name" dir="auto" hidden></h2>
@@ -97,6 +97,14 @@
           <button id="profile-save" class="ua-primary" type="submit"></button>
           <p id="profile-message" role="status" aria-live="polite"></p>
         </form>
+        <section id="avatar-center" hidden aria-labelledby="avatar-title">
+          <h3 id="avatar-title"></h3><p id="avatar-note"></p>
+          <button type="button" id="avatar-start" class="ua-secondary"></button>
+          <div id="avatar-google" hidden></div>
+          <button type="button" id="avatar-cancel" class="ua-secondary" hidden></button>
+          <button type="button" id="avatar-clear" class="ua-secondary" hidden></button>
+          <p id="avatar-message" role="status" aria-live="polite"></p>
+        </section>
       </section>
       <section id="academic-editor" class="ua-profile-editor" hidden aria-labelledby="academic-title">
         <h2 id="academic-title" class="ua-section-title"></h2>
