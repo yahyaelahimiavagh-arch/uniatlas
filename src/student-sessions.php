@@ -87,3 +87,40 @@ function ua_student_profile_name_update(PDO $db,string $token,array $allowedEmai
     $current=ua_student_session_account($db,$token);
     return $current!==null&&in_array($current['email'],$allowedEmails,true)?$current:null;
 }
+
+// Session overview exposes only dates and current-session flag, never a token or digest.
+function ua_student_sessions_list(PDO $db,string $token,array $emails):?array{
+    $digest=ua_student_session_digest_or_null($token);
+    if($digest===null)return null;
+    $q=$db->prepare("SELECT a.email,s.created_at,s.expires_at,(s.digest=c.digest) AS is_current FROM ua_student_sessions c JOIN ua_student_accounts a ON a.id=c.account_id JOIN ua_student_sessions s ON s.account_id=a.id WHERE c.digest=? AND c.expires_at>UTC_TIMESTAMP() AND s.expires_at>UTC_TIMESTAMP() AND a.status='active' AND a.email_verified_at IS NOT NULL ORDER BY is_current DESC,s.created_at DESC,s.digest LIMIT 101");
+    $q->execute([$digest]);$rows=$q->fetchAll(PDO::FETCH_ASSOC);$q->closeCursor();
+    if(!$rows||!in_array($rows[0]['email'],$emails,true))return null;
+    $truncated=count($rows)>100;
+    $items=[];
+    foreach(array_slice($rows,0,100) as $row){
+        $items[]=['created_at'=>str_replace(' ','T',$row['created_at']).'Z','expires_at'=>str_replace(' ','T',$row['expires_at']).'Z','current'=>(bool)$row['is_current']];
+    }
+    return ['sessions'=>$items,'truncated'=>$truncated];
+}
+// Revalidate the acting session after obtaining the account lock used by sign-in.
+// Revoke sessions existing at this transaction, not future sign-ins.
+function ua_student_sessions_revoke_group(PDO $db,string $token,array $emails,bool $includeCurrent):bool{
+    $digest=ua_student_session_digest_or_null($token);
+    if($digest===null)return false;
+    $account=ua_student_session_account($db,$token);
+    if($account===null||!in_array($account['email'],$emails,true))return false;
+    $id=hex2bin($account['id']);
+    if($db->inTransaction())throw new LogicException('student_transaction_already_active');
+    $db->beginTransaction();
+    try{
+        $q=$db->prepare("SELECT email FROM ua_student_accounts WHERE id=? AND status='active' AND email_verified_at IS NOT NULL FOR UPDATE");
+        $q->execute([$id]);$email=$q->fetchColumn();$q->closeCursor();
+        if(!is_string($email)||!in_array($email,$emails,true)){$db->rollBack();return false;}
+        $q=$db->prepare("SELECT digest FROM ua_student_sessions WHERE digest=? AND account_id=? AND expires_at>UTC_TIMESTAMP() FOR UPDATE");
+        $q->execute([$digest,$id]);$present=$q->fetchColumn();$q->closeCursor();
+        if($present===false){$db->rollBack();return false;}
+        $q=$db->prepare($includeCurrent?'DELETE FROM ua_student_sessions WHERE account_id=?':'DELETE FROM ua_student_sessions WHERE account_id=? AND digest<>?');
+        $q->execute($includeCurrent?[$id]:[$id,$digest]);
+        $db->commit();return true;
+    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw new RuntimeException('student_session_group_unavailable');}
+}
