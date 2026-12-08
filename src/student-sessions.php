@@ -167,3 +167,27 @@ function ua_student_delete_take(array &$state,string $token,int $now,string $pur
         ||!is_string($c['account']??null)||!preg_match('/^[a-f0-9]{32}$/D',$c['account']))return null;
     return $c;
 }
+
+// Short-lived browser-bound receipt for an issuance racing with logout.
+// Only digests are retained, never a usable session secret.
+function ua_student_issuance_remember(array &$state,string $newToken,string $previousToken,int $now):void{
+    $new=ua_student_session_digest_or_null($newToken);
+    if($new===null)throw new LogicException('invalid_issued_session');
+    $old=ua_student_session_digest_or_null($previousToken);
+    $state['ua_student_issuance']=['digest'=>bin2hex($new),'previous'=>$old===null?null:bin2hex($old),'issued'=>$now];
+}
+function ua_student_issuance_take(array &$state,string $presented,int $now):?string{
+    $r=$state['ua_student_issuance']??null;
+    unset($state['ua_student_issuance']);
+    if(!is_array($r)||!is_int($r['issued']??null)||$r['issued']>$now||$now-$r['issued']>60
+        ||!is_string($r['digest']??null)||!preg_match('/^[a-f0-9]{64}$/D',$r['digest'])
+        ||!array_key_exists('previous',$r))return null;
+    $old=ua_student_session_digest_or_null($presented);
+    $hex=$old===null?null:bin2hex($old);
+    if($hex!==$r['previous']&&$hex!==$r['digest'])return null;
+    return hex2bin($r['digest']);
+}
+function ua_student_revoke_issuance(PDO $db,string $digest):void{
+    if(strlen($digest)!==32)throw new LogicException('invalid_digest');
+    $q=$db->prepare('DELETE FROM ua_student_sessions WHERE digest=?');$q->execute([$digest]);
+}
