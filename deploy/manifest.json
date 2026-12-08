@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "91dab46baf307648acc71f95d4a86dbea4fb0b52e44af2bfbfd80267adcfb1a6",
+        "public/index.html": "5fd3ce3b1ff8d8f662a62bad4175175baeb110a2d0632459c1a0b91e2f126f00",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "06bea6a02815a64baac306ec3665328153a132fd480065e09aa193aec417a8e7",
+        "public/version.json": "fa2baaab68f30f2519874a85bb29051cb2a310a03dd1a32d886b9f7ebe4a5cf3",
         "public/webhook.php": "9ac6438dbf243992f309447af4af8b50145907e2cb1e4d0f86ca23197de7a8d7",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -87,6 +87,8 @@
         "public/assets/gpa-calculator.js": "1c87d47d2858dbafd40697d24f132837bac5c78f62cf6aca58a8bb418969329e",
         "public/assets/gpa-ui.js": "ce472343b9e8ba4db9851cdc5973e532aa753e30b80bb41c7421d878d4a74cdf",
         "public/gpa-calculator.html": "7c27ae2051bd7fe77dc834ce4bfe169b885de400a2bcdaf121b9d5778f1cfb52",
-        "public/assets/gpa-calculator.css": "862d7404f621662c8127a6f03eba49dbf8a709f01f5d5e6f4acd6eca06dc7809"
+        "public/assets/gpa-calculator.css": "862d7404f621662c8127a6f03eba49dbf8a709f01f5d5e6f4acd6eca06dc7809",
+        "src/student-public-readiness.php": "febf06604876c65ad43358d7b3feef92d4f3549f7a0a78e38084e5b5ae204529",
+        "tools/ua-public-account-readiness.php": "e5c3cf331f86f3ed862e954be4df0565fce57bb2cc1e6ef2a9c2047b4df1d9aa"
     }
 }
