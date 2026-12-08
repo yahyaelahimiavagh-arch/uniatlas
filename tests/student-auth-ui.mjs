@@ -166,14 +166,15 @@ assert.deepEqual(deletion.requests[2],{action:'delete_confirm',csrf,credential:'
 assert.equal(deletion.reloads,1);
 assert.equal(deletion.nodes.get('delete-center').hidden,true);
 const snapshot={check:[1],budget:[0,100,0,0,0,0,0],saved:[],dates:[]};
-const sync=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf}],[200,{revision:null,snapshot:null}],[200,{revision:'d'.repeat(32),snapshot}],[409,{}]]);
+const sync=await fixture('fa',[[200,{account:{email:'fixture@gmail.com'},profile_csrf:csrf,toolkit_available:true}],[200,{revision:null,snapshot:null}],[200,{revision:'d'.repeat(32),snapshot}],[200,{revision:'d'.repeat(32),snapshot}],[409,{}]]);
 assert.equal(sync.requests.length,1,'no automatic toolkit transfer');
 sync.storage.set('ua-toolkit-v1',JSON.stringify(snapshot));
 await sync.click('sync-load');assert.deepEqual(sync.requests[1],{action:'toolkit_get',csrf});
 await sync.click('sync-upload');assert.deepEqual(sync.requests[2],{action:'toolkit_save',csrf,revision:null,snapshot});
 sync.storage.set('ua-toolkit-v1','local changed');
 await sync.click('sync-download');assert.equal(sync.storage.get('ua-toolkit-v1'),JSON.stringify(snapshot));
-assert.equal(sync.requests.length,3,'restore only local');
+assert.deepEqual(sync.requests[3],{action:'toolkit_get',csrf},'recheck server revision before restore');
+assert.equal(sync.requests.length,4,'restore never writes to server');
 await sync.click('sync-clear');assert.equal(sync.nodes.get('sync-controls').hidden,true,'conflict requires refresh');
 assert.equal(sync.storage.get('ua-toolkit-v1'),JSON.stringify(snapshot),'conflict leaves local copy');
 const photo='https://lh3.googleusercontent.com/a-/fixture=s96-c';
