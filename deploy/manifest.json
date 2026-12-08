@@ -78,7 +78,7 @@
         "src/student-academic-directory.php": "f09740f25784d47ce8656b7ab9dbf59390d07cdb4a15a1c5b20c3bfeecf52118",
         "tools/ua-student-academic-schema.php": "b902034c78cfff1e624096d97d5107613ff0e5ff3c9334e4a856b2f7ce690bbf",
         "src/student-risk-assessment.php": "77001cdc07e90920a1b4c61987e8cb0e578b99ea140229108a8886a117e09078",
-        "src/student-adaptive-http.php": "365af0ad013b5706f5dcd85df344b2dd77e5deb061bc961136530abb07bb9489",
+        "src/student-adaptive-http.php": "02dcaafeafeeb3bad772b0ca9f093589b64b16fb4cddc3d16b73bec6ba22f787",
         "src/student-adaptive-policy.php": "3a22fcb06f2dc3928f7f5ef8ceaa358aa23a2198a9def6aa52a5852d52c0ce83"
     }
 }
