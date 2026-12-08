@@ -9,8 +9,10 @@ require_once __DIR__.'/student-sessions.php';
 function ua_student_adaptive_config(string $root):?array{
     try{
         $settings=ua_student_private_json($root.'/student-adaptive-settings.json');
-        if($settings!==['enabled'=>true])return null;
-        return ua_student_risk_config($root);
+        if($settings!==['enabled'=>true]&&$settings!==['enabled'=>true,'require_stepup'=>true])return null;
+        $config=ua_student_risk_config($root);
+        if($config===null)return null;
+        return $config+['require_stepup'=>($settings['require_stepup']??false)===true];
     }catch(Throwable $e){return null;}
 }
 function ua_student_adaptive_identity_allowed(?array $identity,array $pilot):bool{
@@ -57,6 +59,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
             session_write_close();return [403,['error'=>'request_denied']];
         }
     }
+    $challengeSessionId=session_id();
     $generation=ua_student_adaptive_begin($_SESSION,time());
     if(!session_write_close())return [503,['error'=>'unavailable']];
     // No provider work under the PHP file lock.
@@ -71,6 +74,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
         $score=null;
     }
     if(!ua_student_guard_open_session($root))return [503,['error'=>'unavailable']];
+    if($challengeSessionId===''||!hash_equals($challengeSessionId,session_id())){session_write_close();return [403,['error'=>'request_denied']];}
     // A different challenge or logout invalidates any in-flight provider result.
     $current=ua_student_pilot_load($root);
     $currentRisk=ua_student_adaptive_config($root);
@@ -81,7 +85,7 @@ function ua_student_adaptive_http(string $root,array $server,array $pilot,array 
     }
     $verified=ua_student_adaptive_identity_allowed($identity,$current);
     if($initial){
-        $decision=ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,false,time());
+        $decision=ua_student_adaptive_finish($_SESSION,$generation,$score,$verified,$risk['require_stepup'],time());
         if($decision==='step_up'){
             $proof=ua_student_stepup_start($_SESSION,$identity,time());
             if(!session_write_close())return [503,['error'=>'unavailable']];
