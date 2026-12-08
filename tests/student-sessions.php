@@ -72,6 +72,13 @@ $authClosed=$authRestricted+['public'=>['enabled'=>true,'max_accounts'=>$baseCou
 ss_assert(ua_student_auth_admit($db,$overflow,$authRestricted,'')===null,'restricted denies other identity');
 ss_assert(ua_student_auth_admit($db,$overflow,$authPublic,'')===null,'public cap includes pilot rows');
 ss_assert(ua_student_auth_admit($db,$overflow,$authClosed,'')===null,'closed enrollment denies new identity');
+$unlimitedAuth=['emails'=>[],'public'=>['enabled'=>true,'max_accounts'=>null,'enrollment_open'=>true]];
+$unlimitedClosed=['emails'=>[],'public'=>['enabled'=>true,'max_accounts'=>null,'enrollment_open'=>false]];
+ss_assert(ua_student_auth_admit($db,$overflow,$unlimitedClosed,'')===null,'uncapped closed still denies new identity');
+$extraAdmission=ua_student_auth_admit($db,$overflow,$unlimitedAuth,'');
+ss_assert(is_array($extraAdmission),'uncapped public accepts new verified identity beyond former cap');
+ss_assert(is_array(ua_student_auth_admit($db,$overflow,$unlimitedClosed,$extraAdmission['token'])),'paused uncapped mode permits existing account');
+$db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$overflow['email']]);
 ss_assert(ua_student_auth_admit($db,$publicFixture,$authPublic,'',fn()=>false)===null,'changed policy under admission lock denies issuance');
 $existing=ua_student_auth_admit($db,$publicFixture,$authClosed,'');
 ss_assert(is_array($existing),'closed enrollment allows existing identity');
