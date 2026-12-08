@@ -94,3 +94,20 @@
 .ua-account-loading div{height:12px;border-radius:8px;background:#e7edf5;width:100%}
 .ua-account-loading div:first-child{height:58px;border-radius:14px}
 .ua-account-loading div:last-child{width:65%}
+
+/* Match the signed-in dashboard layout while session verification is pending. */
+.ua-account-checking #message{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.ua-dashboard-placeholder.ua-account-loading{display:block;padding:0}
+.ua-dashboard-placeholder div{height:auto;width:auto;background:none;border-radius:0}
+.ua-dashboard-placeholder .ua-placeholder-profile{display:flex;align-items:center;gap:16px;min-height:124px;padding:24px;background:#e8eef6;border-radius:22px;margin:22px 0 26px}
+.ua-placeholder-profile>span{width:72px;height:72px;flex:0 0 72px;border-radius:50%;background:#d2deed}
+.ua-placeholder-profile>div{flex:1;display:grid;gap:10px}
+.ua-dashboard-placeholder i{display:block;width:62%;height:14px;border-radius:8px;background:#dce5f1}
+.ua-placeholder-profile i:first-child{width:42%;height:20px}
+.ua-dashboard-placeholder .ua-placeholder-tools,.ua-dashboard-placeholder .ua-placeholder-overview,.ua-dashboard-placeholder .ua-placeholder-section{border:1px solid #dce4ed;border-radius:18px;padding:20px;background:#f8fafd;margin-bottom:24px}
+.ua-dashboard-placeholder .ua-placeholder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.ua-placeholder-grid>span{display:block;height:98px;background:#e8eef6;border-radius:14px}
+.ua-placeholder-overview>i+ i{width:95%;margin:16px 0}
+.ua-placeholder-overview>span,.ua-placeholder-section>span{display:block;height:72px;background:#e8eef6;border-radius:12px;margin-top:16px}
+.ua-dashboard-placeholder .ua-placeholder-section{margin:0}
+@media(max-width:600px){.ua-dashboard-placeholder .ua-placeholder-profile{min-height:100px;padding:16px;gap:12px}.ua-placeholder-profile>span{width:56px;height:56px;flex-basis:56px}.ua-dashboard-placeholder .ua-placeholder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ua-dashboard-placeholder .ua-placeholder-tools,.ua-dashboard-placeholder .ua-placeholder-overview,.ua-dashboard-placeholder .ua-placeholder-section{padding:14px}.ua-placeholder-grid>span{height:90px}}
