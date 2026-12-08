@@ -20,6 +20,7 @@ jobs:
           php tests/account-preflight.php
           php tests/student-accounts.php
           php tests/student-google.php
+          php tests/student-google-identity.php
           php -d disable_functions=link tests/host-media.php
           php -d disable_functions=link tests/official-logo-staging.php
           php tests/smoke.php
