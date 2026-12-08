@@ -45,7 +45,7 @@ function ua_student_pilot_parse(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
-    if(in_array($action,['adaptive_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
+    if(in_array($action,['adaptive_login','smart_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
     if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save','account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge','delete_confirm','toolkit_get','toolkit_save','avatar_challenge','avatar_confirm','avatar_clear'],true))return null;
     $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],'account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge'=>['action','csrf'],'delete_confirm'=>['action','csrf','credential'],'toolkit_get'=>['action','csrf'],'toolkit_save'=>['action','csrf','revision','snapshot'],'avatar_challenge','avatar_clear'=>['action','csrf'],'avatar_confirm'=>['action','csrf','credential'],default=>['action']};
     $keys=array_keys($p);sort($keys);sort($fields);if($keys!==$fields)return null;
@@ -234,7 +234,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if($profile===null)return [403,['error'=>'request_denied']];
             return [200,$p['action']==='academic_get'?['profile'=>$profile,'universities'=>ua_student_academic_directory()]:['profile'=>$profile]];
         }
-        if(in_array($p['action'],['adaptive_login','adaptive_stepup'],true)){
+        if(in_array($p['action'],['adaptive_login','smart_login','adaptive_stepup'],true)){
             return ua_student_adaptive_http($root,$server,$pilot,$p,$token);
         }
         if($p['action']==='challenge'){
@@ -248,12 +248,12 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             }
             ua_student_adaptive_cancel($_SESSION);
             unset($_SESSION['ua_delete_challenge'],$_SESSION['ua_avatar_challenge']);
-            $_SESSION['ua_student_login_mode']=$risk===null?'checkbox':'adaptive';
+            $_SESSION['ua_student_login_mode']=$risk===null?'checkbox':'smart';
             $_SESSION['ua_student_auth_policy']=hash('sha256',json_encode($pilot,JSON_THROW_ON_ERROR));
             $c=ua_student_guard_new_challenge($_SESSION,time());
             if(!session_write_close())return [503,['error'=>'unavailable']];
             $body=['nonce'=>$c['nonce'],'csrf'=>$c['csrf'],'client_id'=>$cfg['oauth']['client_id'],'site_key'=>$cfg['captcha']['site_key']];
-            if($risk!==null){$body['login_mode']='adaptive';$body['risk_site_key']=$risk['site_key'];}
+            if($risk!==null){$body['login_mode']='smart';}
             return [200,$body];
         }
         if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time()))return [429,['error'=>'try_later']];
