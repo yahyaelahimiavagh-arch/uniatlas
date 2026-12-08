@@ -20,6 +20,9 @@ ss_assert(ua_student_delete_take($ds,$dt,281)===null,'expired deletion denied');
 ua_student_delete_challenge($ds,$dt,$di,100);
 ss_assert(ua_student_delete_take($ds,$dt,101)['account']===$di,'own challenge accepted');
 ss_assert(ua_student_delete_take($ds,$dt,102)===null,'replay denied');
+$tk=['check'=>[0,2],'budget'=>[0,12345,0,0,0,0,0],'saved'=>[['path'=>'article/fixture','title'=>'راهنما']],'dates'=>[['id'=>'fixture','title'=>'Test','date'=>'2026-12-08']]];
+ss_assert(ua_student_toolkit_normalize($tk)===$tk,'valid toolkit snapshot');
+foreach([['check'=>[0,0]],['budget'=>[1]],['saved'=>[['path'=>'https://example.com','title'=>'x']]],['dates'=>[['id'=>'bad','title'=>'x','date'=>'2026-02-30']]],['account_id'=>'other']] as $bad)ss_assert(ua_student_toolkit_normalize($bad+$tk)===null,'invalid toolkit snapshot');
 $directory=ua_student_academic_directory();
 $source=file_get_contents(dirname(__DIR__).'/public/assets/app.js');
 ss_assert(preg_match('/^const UA_UNIVERSITIES=(.+);$/m',$source,$match)===1,'public directory found');
@@ -108,6 +111,21 @@ ss_assert(ua_student_academic_write($db,$session['token'],[$fixture['email']],$v
 ss_assert(ua_student_academic_read($db,$session['token'],[$fixture['email']])['degree_level']==='bachelor','academic persisted');
 $peer=['provider'=>'google','subject'=>'academic-peer','email'=>'peer@gmail.com','email_authoritative'=>true];
 $peerSession=ua_student_google_account_session($db,$peer);
+ss_assert(ua_student_toolkit_state($db)==='missing','toolkit initially missing');
+ss_assert(ua_student_toolkit_apply($db)==='present','toolkit schema created');
+ss_assert(ua_student_toolkit_apply($db)==='present','toolkit schema idempotent');
+ss_assert(ua_student_toolkit_read($db,$session['token'],[$fixture['email']])===['revision'=>null,'snapshot'=>null],'no initial copy');
+$firstCopy=ua_student_toolkit_write($db,$session['token'],[$fixture['email']],null,$tk);
+ss_assert($firstCopy['snapshot']===$tk&&strlen($firstCopy['revision'])===32,'save copy');
+ss_assert(ua_student_toolkit_read($db,$session['token'],[$fixture['email']])===$firstCopy,'persist copy');
+ss_assert(ua_student_toolkit_read($db,$peerSession['token'],[$fixture['email'],$peer['email']])===['revision'=>null,'snapshot'=>null],'peer isolated');
+ss_assert(ua_student_toolkit_write($db,$session['token'],[$fixture['email']],null,$tk)===['conflict'=>true],'stale upload denied');
+ss_assert(ua_student_toolkit_write($db,$peerSession['token'],[$fixture['email']],null,$tk)===null,'allowlist');
+$cleared=ua_student_toolkit_write($db,$session['token'],[$fixture['email']],$firstCopy['revision'],null);
+ss_assert($cleared['snapshot']===null&&$cleared['revision']!==$firstCopy['revision'],'clear revision retained');
+ss_assert(ua_student_toolkit_write($db,$session['token'],[$fixture['email']],$firstCopy['revision'],$tk)===['conflict'=>true],'stale revision after clear');
+$lastCopy=ua_student_toolkit_write($db,$session['token'],[$fixture['email']],$cleared['revision'],$tk);
+ss_assert($lastCopy['snapshot']===$tk,'copy saved for account delete cascade');
 ss_assert(ua_student_academic_read($db,$peerSession['token'],[$peer['email'],$fixture['email']])===$blank,'no cross-account read');
 ss_assert(ua_student_academic_write($db,$peerSession['token'],[$peer['email']],$valid)!==null,'peer own profile');
 ss_assert(ua_student_academic_write($db,$session['token'],[$fixture['email']],$blank)===$blank,'clear profile');
@@ -129,6 +147,7 @@ ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],
 ss_assert(ua_student_session_account($db,$b['token'])===null,'unrelated prior expired session stays expired');
 
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->fetchColumn()===0,'academic profile cascades on account deletion');
+ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_toolkit_snapshots')->fetchColumn()===0,'toolkit cascades on account deletion');
 $db->exec('ALTER TABLE ua_student_academic_profiles ADD COLUMN unexpected INT NULL');
 ss_assert(ua_student_academic_state($db)==='mismatch','unexpected schema detected');
 $rejected=false;try{ua_student_academic_apply($db);}catch(RuntimeException $e){$rejected=true;}
