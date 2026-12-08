@@ -94,6 +94,7 @@ finally:
 # Private fixture tests PHP's actual files-session reopen/consume behavior.
 # It is not a deployed route and never invokes Google or touches an account DB.
 from http.cookies import SimpleCookie
+from concurrent.futures import ThreadPoolExecutor
 with tempfile.TemporaryDirectory(prefix='ua-adaptive-http-') as tmp:
     private=Path(tmp)/'uniatlas_private'
     (private/'student-auth-runtime').mkdir(parents=True,mode=0o700)
@@ -104,8 +105,9 @@ with tempfile.TemporaryDirectory(prefix='ua-adaptive-http-') as tmp:
     base=f'http://127.0.0.1:{port}'
     fixture_env=dict(env,UA_ADAPTIVE_HTTP_FIXTURE='1',UA_ADAPTIVE_HTTP_ROOT=str(private))
     process=subprocess.Popen(['php','-S',f'127.0.0.1:{port}',str(ROOT/'tests/student-adaptive-session-http.php')],cwd=ROOT,env=fixture_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    def fixture(path,cookie=''):
-        request=urllib.request.Request(base+path,headers={'Cookie':cookie} if cookie else {})
+    second_process=None
+    def fixture(path,cookie='',endpoint=base):
+        request=urllib.request.Request(endpoint+path,headers={'Cookie':cookie} if cookie else {})
         with urllib.request.urlopen(request,timeout=5) as response:
             assert response.status==200
             data=json.loads(response.read())
@@ -137,8 +139,45 @@ with tempfile.TemporaryDirectory(prefix='ua-adaptive-http-') as tmp:
         ok,first=fixture('/begin',first)
         assert ok and fixture('/cancel',first)[0]
         assert not fixture('/reopen',first)[0], 'cancelled state remains invalid after reopen'
-        print('Adaptive PHP files-session reopen, isolation, cancellation and replay checks passed')
+        # Two independent PHP servers share the same private files-session directory.
+        # A fixture barrier pauses the first request outside the session lock.
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1',0))
+            second_port=sock.getsockname()[1]
+        second=f'http://127.0.0.1:{second_port}'
+        second_process=subprocess.Popen(['php','-S',f'127.0.0.1:{second_port}',str(ROOT/'tests/student-adaptive-session-http.php')],cwd=ROOT,env=fixture_env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        for _ in range(40):
+            try:
+                assert fixture('/begin',endpoint=second)[0]
+                break
+            except OSError:
+                time.sleep(.1)
+        else:raise RuntimeError('Second PHP fixture server did not start')
+        for competing in ['/cancel','/begin']:
+            assert fixture('/begin',first)[0]
+            ready=private/'fixture-ready'
+            release=private/'fixture-release'
+            ready.unlink(missing_ok=True)
+            release.unlink(missing_ok=True)
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                delayed=executor.submit(fixture,'/hold-reopen',first)
+                try:
+                    deadline=time.monotonic()+2
+                    while not ready.exists() and time.monotonic()<deadline:
+                        time.sleep(.02)
+                    assert ready.exists(), 'delayed request released session lock'
+                    assert fixture(competing,first,second)[0], 'competing request completed'
+                finally:
+                    release.touch()
+                assert not delayed.result(timeout=5)[0], 'overlapping cancellation or supersession invalidates delayed result'
+            if competing=='/begin':
+                assert fixture('/finish',first)[0], 'newer generation remains usable'
+        print('Adaptive PHP files-session reopen, isolation, cancellation, replay and overlapping-request checks passed')
     finally:
+        if second_process is not None:
+            second_process.terminate()
+            try:second_process.wait(timeout=5)
+            except subprocess.TimeoutExpired:second_process.kill();second_process.wait()
         process.terminate()
         try:process.wait(timeout=5)
         except subprocess.TimeoutExpired:process.kill();process.wait()

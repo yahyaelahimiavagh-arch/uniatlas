@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
-<link rel="stylesheet" href="assets/student-auth.css?v=3896a7bde9fd">
-<script defer src="assets/student-auth.js?v=22561f9c6142"></script>
+<link rel="stylesheet" href="assets/student-auth.css?v=f45ba90243fb">
+<script defer src="assets/student-auth.js?v=100bbac5d5c0"></script>
 </head>
 <body>
 <main class="ua-account-shell" id="account-shell">
@@ -37,7 +37,7 @@
     </div>
     <div id="account-panel" hidden>
       <div class="ua-profile">
-        <span id="account-avatar" class="ua-profile-avatar" aria-hidden="true"></span>
+        <span class="ua-avatar-frame"><span id="account-avatar" class="ua-profile-avatar" aria-hidden="true"></span><img id="account-photo" alt="" referrerpolicy="no-referrer" hidden></span>
         <div class="ua-profile-info">
           <p id="signed-in-label"></p>
           <h2 id="account-name" dir="auto" hidden></h2>
@@ -72,6 +72,25 @@
         </div>
       </section>
       </div>
+      <section id="toolkit-sync" class="ua-security" hidden aria-labelledby="sync-title">
+        <h2 id="sync-title"></h2><p id="sync-note"></p>
+        <button type="button" id="sync-load" class="ua-secondary"></button>
+        <div id="sync-controls" hidden>
+          <p id="sync-summary" dir="auto"></p>
+          <div class="ua-sync-actions">
+            <button type="button" id="sync-upload" class="ua-primary"></button>
+            <button type="button" id="sync-download" class="ua-secondary"></button>
+            <button type="button" id="sync-clear" class="ua-secondary ua-danger"></button>
+          </div>
+        </div>
+        <p id="sync-message" role="status" aria-live="polite"></p>
+        <div class="ua-auto-sync">
+          <h3 id="auto-sync-title"></h3>
+          <p id="auto-sync-note"></p>
+          <button type="button" id="auto-sync-toggle" class="ua-secondary" aria-pressed="false"></button>
+          <p id="auto-sync-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
       <details id="account-settings" class="ua-account-settings" hidden>
         <summary id="settings-summary"></summary>
         <div class="ua-settings-content">
@@ -84,6 +103,14 @@
           <button id="profile-save" class="ua-primary" type="submit"></button>
           <p id="profile-message" role="status" aria-live="polite"></p>
         </form>
+        <section id="avatar-center" hidden aria-labelledby="avatar-title">
+          <h3 id="avatar-title"></h3><p id="avatar-note"></p>
+          <button type="button" id="avatar-start" class="ua-secondary"></button>
+          <div id="avatar-google" hidden></div>
+          <button type="button" id="avatar-cancel" class="ua-secondary" hidden></button>
+          <button type="button" id="avatar-clear" class="ua-secondary" hidden></button>
+          <p id="avatar-message" role="status" aria-live="polite"></p>
+        </section>
       </section>
       <section id="academic-editor" class="ua-profile-editor" hidden aria-labelledby="academic-title">
         <h2 id="academic-title" class="ua-section-title"></h2>
@@ -124,6 +151,14 @@
           </div>
           <p id="sessions-message" role="status" aria-live="polite"></p>
         </div>
+        <section id="delete-center" hidden aria-labelledby="delete-title">
+          <h3 id="delete-title"></h3>
+          <p id="delete-note"></p>
+          <button type="button" id="delete-start" class="ua-secondary ua-danger"></button>
+          <div id="delete-google" hidden></div>
+          <button type="button" id="delete-cancel" class="ua-secondary" hidden></button>
+          <p id="delete-message" role="status" aria-live="polite"></p>
+        </section>
       </section>
         </div>
       </details>

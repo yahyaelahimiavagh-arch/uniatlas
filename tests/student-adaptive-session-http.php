@@ -19,6 +19,16 @@ if($action==='/begin'){
     $id=session_id();
     if(!session_write_close()||!ua_student_guard_open_session($root)){http_response_code(503);exit;}
     $result=$id!==''&&hash_equals($id,session_id())&&is_string($generation)&&ua_student_adaptive_consume($_SESSION,$generation,time());
+}elseif($action==='/hold-reopen'){
+    // Simulated provider delay with a private fixture-only barrier.
+    $generation=$_SESSION['fixture_generation']??'';
+    $id=session_id();
+    if(!session_write_close()){http_response_code(503);exit;}
+    if(file_put_contents($root.'/fixture-ready','ready')!==5){http_response_code(503);exit;}
+    $deadline=microtime(true)+4;
+    while(!is_file($root.'/fixture-release')&&microtime(true)<$deadline){clearstatcache();usleep(20000);}
+    if(!is_file($root.'/fixture-release')||!ua_student_guard_open_session($root)){http_response_code(503);exit;}
+    $result=$id!==''&&hash_equals($id,session_id())&&is_string($generation)&&ua_student_adaptive_consume($_SESSION,$generation,time());
 }elseif($action==='/cancel'){
     ua_student_adaptive_cancel($_SESSION);$result=true;
 }elseif($action==='/finish'){
