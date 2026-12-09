@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/ua-ai-cafe*.php'
       - 'tools/ai-cafe-trivia-import.php'
+      - 'tools/ai-cafe-pilot-smoke.sh'
       - 'tools/ai-cafe-deps/composer.json'
       - '.github/workflows/ai-cafe-pilot.yml'
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - 'tools/ua-ai-cafe*.php'
       - 'tools/ai-cafe-trivia-import.php'
+      - 'tools/ai-cafe-pilot-smoke.sh'
       - 'tools/ai-cafe-deps/composer.json'
       - '.github/workflows/ai-cafe-pilot.yml'
 permissions:
@@ -33,6 +35,7 @@ jobs:
           php tools/ua-ai-cafe.php --self-test
           php -l tools/ua-ai-cafe-social.php
           php tools/ua-ai-cafe-social.php --self-test
+          bash tools/ai-cafe-pilot-smoke.sh
   optional-language-library:
     runs-on: ubuntu-latest
     timeout-minutes: 5
