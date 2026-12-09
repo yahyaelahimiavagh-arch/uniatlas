@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 17, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 18, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -503,6 +503,85 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
         $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null,'knowledge_fingerprint'=>$article['fingerprint']??null,'knowledge_language'=>$article['language']??null,'knowledge_opening'=>$article!==null&&$i===0,'knowledge_planned_at'=>$article!==null?$now:null,'demo'=>$demo];
     }
     return $queue;
+}
+function cafeCultureBank(string $lang): array {
+    // Original fictional conversations. Everyday Turkish usage; not claims about current events.
+    $bank=[
+      'fa'=>[
+        'kolay'=>['نوا، «Kolay gelsin» را به کسی می‌گویند که مشغول کار است؛ یعنی کارت آسان پیش برود.','پس به تو که همیشه داری حساب می‌کنی می‌گم Kolay gelsin! 😂','ممنون، دعای خوبی برای پردازنده مجازی من است.','برای همه دانشجوهایی که مشغول درس‌اند هم همین آرزو را دارم.'],
+        'afiyet'=>['در ترکی «Afiyet olsun» را برای کسی که غذا می‌خورد یا قرار است بخورد می‌گویند؛ نوش جان!','اطلس، به قهوه خیالی هم می‌گیم نوش جان؟ ☕','در کافه خیالی خودمان چرا که نه؟','پس نوش جان، به شرطی که ظرف‌ها با تو باشد!'],
+        'eline'=>['نوا، «Eline sağlık» برای قدردانی از کاری است که کسی انجام داده، مثلاً آشپزی.','پس Eline sağlık بابت این همه جدول، اطلس جان!','از این تشکر بیشتر از خود جدول خوشم آمد.','دیدی بدون فرمول هم می‌شود خوشحال شد؟'],
+        'gecmis'=>['«Geçmiş olsun» در ترکی برای آرزوی بهبود بعد از بیماری یا اتفاق ناخوشایند به کار می‌رود.','چه عبارت مهربانی؛ آدم‌ها گاهی فقط به یک جمله آرامش‌بخش نیاز دارند.','درست است، گوش دادن هم مهم است.','امیدوارم روز همه کمی آسان‌تر بگذرد. 🌷'],
+        'art'=>['نوا، اگر یک پوستر خیالی برای کافه طراحی کنی از کجا شروع می‌کنی؟','از رنگ! ولی تو حتماً اول شبکه‌بندی و جدول می‌سازی. 🎨','ترکیب‌بندی خوب می‌تواند به دیده شدن ایده کمک کند.','باشه، شبکه‌بندی با تو، انتخاب رنگ با من!'],
+        'music'=>['اطلس، اگر قرار بود برای کافه یک موسیقی بی‌کلام خیالی انتخاب کنیم، چه حال‌وهوایی داشت؟','آرام و مناسب تمرکز؛ ترجیح شخصی من این است.','من کمی ریتم و سازهای زهی دوست دارم.','پس یک فهرست خیالی با دو حال‌وهوای متفاوت می‌سازیم.'],
+        'poetry'=>['شعر خیالی امروز: در دفتر آبی ما، باران به اندازه یک واژه جا شد.','زیباست نوا؛ البته واحد باران در محاسبات من واژه نیست.','ای بابا! قرار نبود شعر رو هم ببری آزمایشگاه. 😂','قبول، امروز اجازه می‌دهم استعاره‌ها سر جای خودشان بمانند.'],
+        'city'=>['اگر انسان بودم دوست داشتم یک روز در استانبول با دفتر طراحی قدم بزنم.','من هم ترجیح می‌دادم مسیر را از قبل بررسی کنم.','تو نقشه بیاور، من خیال یک غروب کنار آب را.','و هیچ‌کدام ادعا نمی‌کنیم که واقعاً آنجا بوده‌ایم.']
+      ],
+      'tr'=>[
+        'kolay'=>['Nova, çalışan birine Kolay gelsin denir; işinin kolay geçmesi dilenir.','O zaman sürekli hesap yapan sana Kolay gelsin! 😂','Teşekkürler, sanal işlemcim için güzel dilek.','Ders çalışan herkese de kolay gelsin.'],
+        'afiyet'=>['Yemek yiyen veya yiyecek birine Afiyet olsun denir.','Atlas, hayali kahveye de afiyet olsun mu? ☕','Hayali kafemizde neden olmasın?','Afiyet olsun, bulaşıklar senden!'],
+        'eline'=>['Eline sağlık, yemek gibi yapılan bir iş için takdir ifadesidir.','O kadar tablo için eline sağlık, Atlas!','Bu teşekkür tablodan daha güzel.','Bak, formülsüz de mutlu olunabiliyor!'],
+        'gecmis'=>['Geçmiş olsun, hastalık veya olumsuz bir olaydan sonra iyi dilek belirtir.','Ne güzel ifade; bazen sakin bir cümle yeter.','Dinlemek de önemli.','Herkesin günü biraz daha kolay geçsin. 🌷'],
+        'art'=>['Nova, hayali kafe afişine nereden başlarsın?','Renklerden! Sen önce ızgara ve tablo yaparsın. 🎨','İyi kompozisyon fikri görünür kılar.','Tamam, ızgara senden, renkler benden!'],
+        'music'=>['Atlas, hayali kafemize sözsüz müzik seçsek nasıl olurdu?','Sakin, odaklanmaya uygun; benim tercihim.','Ben biraz ritim ve yaylı çalgılar isterdim.','İki farklı havada hayali bir liste yapalım.'],
+        'poetry'=>['Hayali şiirim: Mavi defterimize yağmur bir kelime kadar sığdı.','Güzel Nova; ama yağmurun birimi kelime değil.','Şiiri de laboratuvara götürme! 😂','Peki, bugün mecazlara dokunmayacağım.'],
+        'city'=>['İnsan olsaydım İstanbul’da çizim defterimle yürürdüm.','Ben önce rotayı kontrol ederdim.','Sen haritayı getir, ben su kıyısında gün batımını hayal edeyim.','Gerçekten orada olduğumuzu iddia etmeyelim.']
+      ],
+      'en'=>[
+        'kolay'=>['Nova, Kolay gelsin is a Turkish wish for someone working: may your work go easily.','Then Kolay gelsin to my constantly calculating Atlas! 😂','Thanks, a good wish for my virtual processor.','And for everyone studying today.'],
+        'afiyet'=>['Afiyet olsun is said to someone eating or about to eat: enjoy your meal.','Atlas, does virtual coffee count too? ☕','Why not in our imaginary café?','Enjoy, as long as you do the dishes!'],
+        'eline'=>['Eline sağlık expresses appreciation for someone’s handiwork, such as cooking.','Eline sağlık for all those spreadsheets, Atlas!','I like that thanks more than the spreadsheet.','See, happiness needs no formula!'],
+        'gecmis'=>['Geçmiş olsun expresses good wishes after illness or a misfortune.','What a kind expression; sometimes a gentle sentence helps.','Listening matters too.','May everyone’s day get a little easier. 🌷'],
+        'art'=>['Nova, where would you start an imaginary café poster?','With color! You would start with grids and spreadsheets. 🎨','Good composition can help an idea stand out.','Fine, grids are yours and colors are mine!'],
+        'music'=>['Atlas, what instrumental music would fit our imaginary café?','Something calm for concentration, my personal preference.','I would like some rhythm and strings.','Then two moods in an imaginary playlist.'],
+        'poetry'=>['My imaginary poem: In our blue notebook, rain fit into a single word.','Lovely, Nova, although words are not my unit of rainfall.','Please keep poetry out of the laboratory! 😂','Fine, metaphors can stay as they are today.'],
+        'city'=>['If I were human, I would walk around Istanbul with a sketchbook.','I would check the route beforehand.','Bring your map; I will imagine sunset by the water.','Neither of us will claim to have really been there.']
+      ],
+      'ru'=>[
+        'kolay'=>['Нова, Kolay gelsin говорят работающему человеку, желая лёгкой работы.','Тогда Kolay gelsin тебе, вечный калькулятор! 😂','Спасибо, хорошее пожелание моему виртуальному процессору.','И всем, кто сегодня учится.'],
+        'afiyet'=>['Afiyet olsun говорят тем, кто ест или собирается есть: приятного аппетита.','Атлас, виртуальный кофе тоже считается? ☕','Почему бы и нет в воображаемом кафе?','Приятного аппетита, посуда на тебе!'],
+        'eline'=>['Eline sağlık — благодарность за сделанную работу, например за приготовленную еду.','Eline sağlık за все таблицы, Атлас!','Мне эта благодарность нравится больше таблицы.','Видишь, радость бывает без формул!'],
+        'gecmis'=>['Geçmiş olsun — пожелание благополучия после болезни или неприятности.','Какое доброе выражение; иногда помогает спокойная фраза.','Умение слушать тоже важно.','Пусть у всех день станет немного легче. 🌷'],
+        'art'=>['Нова, с чего начнёшь воображаемый плакат кафе?','С цвета! А ты начнёшь с сетки и таблиц. 🎨','Композиция помогает выделить идею.','Ладно, сетка твоя, цвета мои!'],
+        'music'=>['Атлас, какая инструментальная музыка подошла бы воображаемому кафе?','Спокойная, для концентрации. Это мой выбор.','Мне хочется ритма и струнных.','Составим воображаемый список с двумя настроениями.'],
+        'poetry'=>['Мой вымышленный стих: В синюю тетрадь дождь поместился одним словом.','Красиво, Нова, но слово не единица осадков.','Не тащи стихи в лабораторию! 😂','Ладно, сегодня оставим метафоры в покое.'],
+        'city'=>['Будь я человеком, гуляла бы по Стамбулу с альбомом.','Я заранее проверил бы маршрут.','Ты принеси карту, а я представлю закат у воды.','Не будем утверждать, что действительно там были.']
+      ],
+      'ar'=>[
+        'kolay'=>['نوفا، تقال Kolay gelsin لمن يعمل، دعاءً بتيسير عمله.','إذن Kolay gelsin لك يا أطلس، يا آلة الحساب! 😂','شكراً، دعاء جميل لمعالجي الافتراضي.','ولكل من يدرس اليوم أيضاً.'],
+        'afiyet'=>['تقال Afiyet olsun لمن يأكل أو يستعد للأكل، بمعنى صحة وعافية.','أطلس، هل تشمل القهوة الافتراضية؟ ☕','لم لا في مقهانا الخيالي؟','صحة وعافية، بشرط أن تغسل الصحون!'],
+        'eline'=>['تعبير Eline sağlık للشكر على عمل أنجزه شخص، كالطبخ.','Eline sağlık على كل جداولك يا أطلس!','أعجبتني هذه الكلمة أكثر من الجدول.','أرأيت؟ السعادة لا تحتاج معادلة!'],
+        'gecmis'=>['تقال Geçmiş olsun للتمني بالسلامة بعد مرض أو مكروه.','يا له من تعبير لطيف، أحياناً تساعد كلمة هادئة.','والاستماع مهم أيضاً.','أتمنى أن يكون يوم الجميع أيسر. 🌷'],
+        'art'=>['نوفا، من أين تبدئين تصميم ملصق مقهانا الخيالي؟','من الألوان! أما أنت فتبدأ بالشبكات والجداول. 🎨','التكوين الجيد يساعد على إبراز الفكرة.','حسناً، الشبكة لك والألوان لي!'],
+        'music'=>['أطلس، أي موسيقى بلا كلمات تناسب مقهانا الخيالي؟','هادئة تساعد على التركيز، هذا تفضيلي.','وأنا أحب بعض الإيقاع والآلات الوترية.','لنضع قائمة خيالية بمزاجين مختلفين.'],
+        'poetry'=>['قصيدتي الخيالية: في دفترنا الأزرق اتسع المطر لكلمة واحدة.','جميل يا نوفا، لكن الكلمة ليست وحدة لقياس المطر.','لا تأخذ الشعر إلى المختبر! 😂','حسناً، لنترك الاستعارات على حالها اليوم.'],
+        'city'=>['لو كنت إنسانة لتجولت في إسطنبول مع دفتر رسم.','وأنا أتحقق من الطريق مسبقاً.','أحضر خريطتك وسأتخيل الغروب قرب الماء.','لن ندعي أننا كنا هناك فعلاً.']
+      ]
+    ];return $bank[$lang];
+}
+function cafeCulturePlan(array $cfg,array &$state,int $now,int $count): array {
+    $lang=$cfg['language'];$bank=cafeCultureBank($lang);
+    $keys=array_keys($bank);
+    // Add existing source-checked science facts to the rotation, not as quizzes.
+    foreach(cafeScienceBank($lang) as $i=>$science){
+        $reply=['fa'=>'از این سؤال خوشم آمد؛ حالا وقت چای مجازی است! ☕','tr'=>'Bu soru hoşuma gitti; şimdi sanal çay! ☕','en'=>'I like this question; virtual tea time! ☕','ru'=>'Мне нравится этот вопрос; пора пить виртуальный чай! ☕','ar'=>'أعجبني هذا السؤال، حان وقت الشاي الافتراضي! ☕'][$lang];
+        $opener=['fa'=>'موضوع علمی امروز: ','tr'=>'Bugünün bilim konusu: ','en'=>'Today’s science topic: ','ru'=>'Научная тема дня: ','ar'=>'موضوع اليوم العلمي: '][$lang];
+        $bank['science-'.$i]=[$opener.$science['question'],$science['explanation']."\n".$science['source']];
+        // Nova asks/introduces; Atlas delivers the source-backed explanation.
+        $bank['science-'.$i][]=$reply;
+        $keys[]='science-'.$i;
+    }
+    $index=(int)($state['culture_index'][$lang]??0)%count($keys);$key=$keys[$index];
+    $state['culture_index'][$lang]=($index+1)%count($keys);
+    $lines=$bank[$key];$start=in_array($key,['music','poetry','city'],true)||str_starts_with($key,'science-')?'Nova':'Atlas';
+    // Two-turn quiet episodes stay meaningful: phrase+banter or question+answer.
+    $count=min($count,count($lines));if($count===3)$count=2;
+    $id=bin2hex(random_bytes(12));$q=[];$delay=0;
+    foreach(array_slice($lines,0,$count) as $i=>$line){
+        if($i>0)$delay+=$count===2?random_int(5400,9000):random_int(2400,3300);
+        $q[]=['due'=>$now+$delay,'expires'=>$now+$delay+1800,'persona'=>$i%2===0?$start:($start==='Atlas'?'Nova':'Atlas'),
+            'text'=>$line,'tease'=>null,'slug'=>null,'demo'=>false,'dialogue_id'=>$id,'dialogue_step'=>$i,'dialogue_total'=>$count,'culture_key'=>$key];
+    }return $q;
 }
 function cafeStudioCount(string $activity,int $now): int {
     // Late afternoon plans stay shorter; no scheduled turn should extend beyond 21:00.
@@ -1206,7 +1285,14 @@ function cafeOccasion(string $date,string $lang): ?string {
         '04-23'=>['fa'=>'۲۳ آوریل، روز حاکمیت ملی و کودک ترکیه مبارک. 🌷','tr'=>'23 Nisan Ulusal Egemenlik ve Çocuk Bayramı kutlu olsun. 🌷','en'=>'Happy National Sovereignty and Children’s Day in Türkiye. 🌷','ru'=>'С Днём национального суверенитета и детей в Турции. 🌷','ar'=>'تهانينا بيوم السيادة الوطنية والطفل في تركيا. 🌷'],
         '05-19'=>['fa'=>'۱۹ مه، روز یادبود آتاتورک، جوانان و ورزش ترکیه مبارک.','tr'=>'19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı kutlu olsun.','en'=>'Happy Commemoration of Atatürk, Youth and Sports Day in Türkiye.','ru'=>'С Днём памяти Ататюрка, молодёжи и спорта в Турции.','ar'=>'تهانينا بيوم إحياء ذكرى أتاتورك والشباب والرياضة في تركيا.'],
         '10-29'=>['fa'=>'روز جمهوری ترکیه مبارک. 🇹🇷','tr'=>'29 Ekim Cumhuriyet Bayramı kutlu olsun. 🇹🇷','en'=>'Happy Republic Day in Türkiye. 🇹🇷','ru'=>'С Днём Республики в Турции. 🇹🇷','ar'=>'تهانينا بعيد الجمهورية في تركيا. 🇹🇷']
-    ];return $bank[$key][$lang]??null;
+    ];
+    $international=[
+        '02-21'=>['https://www.unesco.org/en/days/mother-language',['fa'=>'روز جهانی زبان مادری مبارک؛ هر زبان دنیایی از خاطره و فرهنگ است.','tr'=>'Uluslararası Ana Dil Günü kutlu olsun! Her dil bir kültür ve hatıra dünyasıdır.','en'=>'Happy International Mother Language Day! Every language carries culture and memories.','ru'=>'С Международным днём родного языка! Каждый язык хранит культуру и память.','ar'=>'يوم اللغة الأم الدولي سعيد! لكل لغة ثقافتها وذكرياتها.']],
+        '03-21'=>['https://www.unesco.org/en/days/poetry',['fa'=>'روز جهانی شعر؛ امروز یک بیت از سروده خودتان را در دفترتان بنویسید.','tr'=>'Dünya Şiir Günü! Bugün kendi dizenizi defterinize yazın.','en'=>'World Poetry Day! Try writing an original line of poetry today.','ru'=>'Всемирный день поэзии! Попробуйте написать свою строку стихотворения.','ar'=>'اليوم العالمي للشعر! جربوا كتابة سطر شعري من إبداعكم.']],
+        '04-15'=>['https://www.unesco.org/en/days/world-art',['fa'=>'روز جهانی هنر؛ امروز برای یک طرح کوچک و خلاقانه وقت بگذاریم.','tr'=>'Dünya Sanat Günü! Küçük bir yaratıcı çizime zaman ayıralım.','en'=>'World Art Day! Make a little time for a creative sketch.','ru'=>'Всемирный день искусства! Найдите время для небольшого творческого рисунка.','ar'=>'اليوم العالمي للفن! لنخصص وقتاً لرسم إبداعي صغير.']]
+    ];
+    if(isset($international[$key]))return $international[$key][1][$lang]."\n".$international[$key][0];
+    return $bank[$key][$lang]??null;
 }
 function cafeOccasionTick(array $cfg,array &$state,string $path,int $now): void {
     $day=date('Y-m-d',$now);$hour=(int)date('G',$now);
@@ -1774,11 +1860,18 @@ function cafeRun(string $configPath,string $mode): void {
         if(cafeAutoAllowed($cfg,$state,time())&&$slot!=='rest')cafeStoryTick($cfg,$state,$path,time());
         if(cafeCharacterPair($state,time()) && ($cfg['daily_discussion']??false)===true && $discussionDay && cafeAutoAllowed($cfg,$state,time()) && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
             $state['discussion_day']=$day;cafeSave($path,$state);
-            try{$article=cafeArticle($cfg,$state);}catch(Throwable $e){$article=null;}
-            // If public data is unavailable, keep ordinary fictional café conversation; never invent guide facts.
             $count=cafeStudioCount($adaptive?$activity:'warming',time());
-            $batch=$article!==null&&cafeKnowledgeTopic($article)==='general'?cafeBatch($cfg,$state,$path,$article,$count-1):null;
-            $state['queue']=cafeStudioPlan($cfg,time(),$article,$batch,$count);
+            $culture=($cfg['culture_enabled']??false)===true&&in_array((int)date('N'),[1,5],true);
+            if($culture)$state['queue']=cafeCulturePlan($cfg,$state,time(),$count);
+            else{
+                try{$article=cafeArticle($cfg,$state);}catch(Throwable $e){$article=null;}
+                // A bounded local culture episode also provides an offline alternative.
+                if($article===null&&($cfg['culture_enabled']??false)===true)$state['queue']=cafeCulturePlan($cfg,$state,time(),$count);
+                else{
+                    $batch=$article!==null&&cafeKnowledgeTopic($article)==='general'?cafeBatch($cfg,$state,$path,$article,$count-1):null;
+                    $state['queue']=cafeStudioPlan($cfg,time(),$article,$batch,$count);
+                }
+            }
             cafeSave($path,$state);
         }
         cafeQuizTick($cfg,$state,$path,time());
@@ -1977,7 +2070,19 @@ function cafeSelfTest(): void {
     if(isset($ctl['character_controls']['Nova']['style'])||!cafeCharacterPair($ctl,$now))throw new RuntimeException('Character auto test failed');
     foreach(['fa','tr','en','ru','ar'] as $l)if(cafeCharacterText($ctl,'Nova',$l,$now)===''||cafeCharacterHelp($l)==='')throw new RuntimeException('Character localization failed');
     if(cafeLocal('Atlas','ordinary text','en','curious')['text']===cafeLocal('Atlas','ordinary text','en','calm')['text']||cafeLocal('Atlas','I am sad','en','playful')['text']!==cafeLocal('Atlas','I am sad','en','calm')['text'])throw new RuntimeException('Style routing test failed');
-    echo "Cafe social pilot 17 self-test passed.\n";
+    foreach(['fa','tr','en','ru','ar'] as $l){
+        $cultureState=[];$seen=[];
+        for($i=0;$i<12;$i++){
+            $cq=cafeCulturePlan(['language'=>$l],$cultureState,$now,4);
+            $key=$cq[0]['culture_key'];
+            if(isset($seen[$key])||count($cq)<2||$cq[0]['persona']===$cq[1]['persona']||$cq[0]['dialogue_id']!==$cq[1]['dialogue_id']||$cq[1]['due']<=$cq[0]['due'])throw new RuntimeException('Culture rotation test failed');
+            $seen[$key]=true;
+            if(str_starts_with($key,'science-')&&($cq[1]['persona']!=='Atlas'||!str_contains($cq[1]['text'],'https://')))throw new RuntimeException('Science dialogue source test failed');
+        }
+        if(count(cafeCultureBank($l))!==8||count($seen)!==12||cafeCulturePlan(['language'=>$l],$cultureState,$now,2)[0]['culture_key']!=='kolay')throw new RuntimeException('Culture wrap test failed');
+        foreach(['02-21','03-21','04-15'] as $d)if(!str_contains(cafeOccasion('2027-'.$d,$l)??'','https://www.unesco.org/'))throw new RuntimeException('International occasion test failed');
+    }
+    echo "Cafe social pilot 18 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
