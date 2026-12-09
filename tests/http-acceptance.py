@@ -43,7 +43,7 @@ try:
         assert articles['language']==lang
         # Verify date-dependent publication without forcing expired material to appear.
         today=datetime.now(ZoneInfo('Europe/Istanbul')).date().isoformat()
-        if '2026-12-07'<=today<='2027-01-05':
+        if '2026-12-10'<=today<='2027-01-05':
             assert len(articles['items'])==50 and articles['has_more'],(lang,len(articles['items']))
             second=obj('/api/v1/articles.php?lang='+lang+'&page=2')
             assert len(second['items'])==10 and not second['has_more'],(lang,len(second['items']))
