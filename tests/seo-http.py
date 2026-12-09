@@ -56,7 +56,7 @@ def check(u,listed):
     assert any(a.get('name')=='twitter:card' and a.get('content')=='summary' for a in page.meta)
     assert alt==groups[u],u
     if q.get('page',['home'])[0]=='guide':
-        assert len(re.findall(rb'<time datetime="\\d{4}-\\d{2}-\\d{2}">',b))>=2
+        assert len(re.findall(rb'<time datetime="[0-9]{4}-[0-9]{2}-[0-9]{2}">',b))>=2
         article=next(x for x in schemas if x.get('@type')=='Article')
         assert article.get('citation') and 'datePublished' not in article and 'dateModified' not in article
     return alt
@@ -85,7 +85,7 @@ try:
         for target in alt.values():assert groups[target]==alt,(u,target)
     assert get('/sitemap.php','HEAD')[2]==b''
     status,h,icon=get('/favicon.php')
-    assert status==200 and h.get('Content-Type')=='image/png' and icon[:8]==b'\\x89PNG\\r\\n\\x1a\\n'
+    assert status==200 and h.get('Content-Type')=='image/png' and icon[:8]==bytes.fromhex('89504e470d0a1a0a')
     assert int.from_bytes(icon[16:20],'big')==96 and int.from_bytes(icon[20:24],'big')==96
     import struct,zlib
     offset=8;ended=False
