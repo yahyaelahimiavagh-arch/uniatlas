@@ -3,12 +3,14 @@ on:
   pull_request:
     paths:
       - 'tools/ua-ai-cafe*.php'
+      - 'tools/ai-cafe-trivia-import.php'
       - 'tools/ai-cafe-deps/composer.json'
       - '.github/workflows/ai-cafe-pilot.yml'
   push:
     branches: ['dev/ai-cafe-pilot']
     paths:
       - 'tools/ua-ai-cafe*.php'
+      - 'tools/ai-cafe-trivia-import.php'
       - 'tools/ai-cafe-deps/composer.json'
       - '.github/workflows/ai-cafe-pilot.yml'
 permissions:
@@ -25,6 +27,8 @@ jobs:
         run: php --version
       - name: Lint and offline self-tests
         run: |
+          php -l tools/ai-cafe-trivia-import.php
+          php tools/ai-cafe-trivia-import.php --self-test
           php -l tools/ua-ai-cafe.php
           php tools/ua-ai-cafe.php --self-test
           php -l tools/ua-ai-cafe-social.php
