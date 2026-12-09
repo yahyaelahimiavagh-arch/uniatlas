@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 05, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 06, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -223,11 +223,17 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $tease=($cfg['typing_tease']??true)===true?$job['tease']:null;
-    if($tease!==null){
-        $state['relationship']['tension']=min(3,(int)($state['relationship']['tension']??0)+1);
-        $state['relationship']['last_tease']=$now;
-    }elseif($job['persona']==='Nova'&&($state['relationship']['tension']??0)>0){
-        $state['relationship']['tension']--;
+    if(($cfg['relationship_enabled']??false)===true){
+        $event=cafeRelationship($state,$now,$tease!==null);
+        if($event==='quiet')$tease=null;
+        elseif($event==='quarrel'||$event==='reconcile'){
+            // Preserve sourced guide link; replace only a fictional Nova follow-up.
+            $state['relationship']['pending_line']=$event;$tease=null;
+        }
+        if($job['persona']==='Nova'&&isset($state['relationship']['pending_line'])&&empty($job['slug'])){
+            $job['text']=cafeRelationshipLine($cfg['language'],$state['relationship']['pending_line']);
+            unset($state['relationship']['pending_line']);
+        }
     }
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
     cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
@@ -240,7 +246,35 @@ function cafeMood(array &$state,string $day): void {
     if(($state['mood_day']??'')===$day)return;
     $state['mood_day']=$day;
     foreach(['Atlas','Nova'] as $p)$state['mood'][$p]=['energy'=>100,'style'=>['calm','playful','curious'][random_int(0,2)]];
-    $state['relationship']=['tension'=>0,'last_tease'=>0];
+    $state['relationship']=$state['relationship']??['tension'=>0,'last_tease'=>0];
+    $state['relationship']['tension']=max(0,(int)($state['relationship']['tension']??0)-1);
+    $state['relationship']['days']=min(365,(int)($state['relationship']['days']??0)+1);
+    $state['relationship']['reconciliations']=$state['relationship']['reconciliations']??0;
+}
+function cafeRelationship(array &$state,int $now,bool $tease): string {
+    $r=$state['relationship']??[];
+    if(($r['quarrel_until']??0)>0 && $r['quarrel_until']<=$now){
+        $r['quarrel_until']=0;$r['tension']=0;
+        $r['reconciliations']=min(1000,(int)($r['reconciliations']??0)+1);
+        $state['relationship']=$r;return 'reconcile';
+    }
+    if(($r['quarrel_until']??0)>$now)return 'quiet';
+    if($tease){
+        $r['tension']=min(3,(int)($r['tension']??0)+1);$r['last_tease']=$now;
+        if($r['tension']>=2){
+            $r['quarrel_until']=$now+random_int(1200,3600);
+            $state['relationship']=$r;return 'quarrel';
+        }
+    }
+    $state['relationship']=$r;return 'normal';
+}
+function cafeRelationshipLine(string $lang,string $kind): string {
+    $lines=[
+        'fa'=>['quarrel'=>'اطلس، فعلاً باهات قهرم. برو با اکسل حرف بزن! 😒','reconcile'=>'باشه اطلس، آشتی! ولی قهوه مجازی بعدی با تو. ☕'],
+        'tr'=>['quarrel'=>'Atlas, sana biraz küstüm. Git Excel ile konuş! 😒','reconcile'=>'Barıştık Atlas! Ama sanal kahve senden. ☕'],
+        'en'=>['quarrel'=>'Atlas, I’m taking a break from our banter. Go talk to Excel! 😒','reconcile'=>'Truce, Atlas! Next virtual coffee is on you. ☕'],
+        'ru'=>['quarrel'=>'Атлас, я пока обиделась. Иди разговаривай с Excel! 😒','reconcile'=>'Мир, Атлас! Следующий виртуальный кофе за тобой. ☕']
+    ];return $lines[$lang][$kind];
 }
 function cafeSpend(array &$state,string $p,int $amount): void {
     $state['mood'][$p]['energy']=max(0,(int)($state['mood'][$p]['energy']??100)-$amount);
@@ -325,6 +359,25 @@ function cafeModerate(array $m,array $cfg,array &$state,string $path): bool {
     cafeSend($cfg,$step===2?'Atlas':'Nova',cafeWarnText($cfg['language'],$step,$admin),(int)$m['message_id'],false);
     return true;
 }
+function cafeFun(string $lang,string $kind,int $variant): string {
+    $bank=[
+        'fa'=>['joke'=>['اطلس: برای استراحت هم جدول اکسل لازم داریم؟ نوا: خدا به دادت برسه. 😂','خبر فوری کافه: قهوه مجازی هنوز کالری ندارد! ☕','نوا: ماشین حساب عزیز، امروز استراحت کن. 😎'],'quiz'=>['معمای کافه: چه چیزی هرچه از آن برداری بزرگ‌تر می‌شود؟ 🤔 جواب: چاله!','سؤال کوچک: اگر سه درس را هرکدام نیم ساعت بخوانی، چند دقیقه مطالعه کرده‌ای؟ جواب: نود دقیقه.']],
+        'tr'=>['joke'=>['Atlas: Mola için de Excel tablosu lazım mı? Nova: Eyvah! 😂','Kafe haberi: Sanal kahve hâlâ kalorisiz! ☕','Nova: Sevgili hesap makinesi, bugün dinlen. 😎'],'quiz'=>['Bilmece: İçinden aldıkça büyüyen şey nedir? Cevap: Çukur!','Üç ders, her biri yarım saat: toplam kaç dakika? Cevap: Doksan.']],
+        'en'=>['joke'=>['Atlas: Do we need a spreadsheet for breaks? Nova: Oh dear. 😂','Café news: Virtual coffee still has zero calories! ☕','Nova: Dear calculator, take a break today. 😎'],'quiz'=>['Riddle: What gets bigger the more you take away? A hole!','Three subjects, half an hour each: how many minutes? Ninety.']],
+        'ru'=>['joke'=>['Атлас: Для перерыва нужна таблица? Нова: Ой. 😂','Новости кафе: виртуальный кофе без калорий! ☕','Нова: Дорогой калькулятор, отдохни сегодня. 😎'],'quiz'=>['Загадка: Что растёт, когда из него убирают? Яма!','Три предмета по полчаса: сколько минут? Девяносто.']]
+    ];$items=$bank[$lang][$kind];return $items[$variant%count($items)];
+}
+function cafeFunTick(array $cfg,array &$state,string $path,int $now): void {
+    if(($cfg['fun_enabled']??false)!==true||($state['fun_day']??'')===date('Y-m-d',$now)
+        ||!empty($state['queue'])||$now-(int)($state['last_reply']??0)<900)return;
+    $hour=(int)date('G',$now);if($hour<15||$hour>=20)return;
+    $state['fun_day']=date('Y-m-d',$now);
+    if(random_int(1,100)>30){cafeSave($path,$state);return;}
+    $kind=random_int(0,1)?'joke':'quiz';
+    $state['fun_index'][$kind]=($state['fun_index'][$kind]??-1)+1;
+    $state['last_reply']=$now;cafeSpend($state,'Nova',3);cafeSave($path,$state);
+    cafeSend($cfg,'Nova',cafeFun($cfg['language'],$kind,$state['fun_index'][$kind]));
+}
 function cafePrune(array &$state,int $now): void {
     foreach(['welcomes','warnings'] as $field)foreach($state[$field]??[] as $key=>$item)
         if((int)($item['expires']??0)<$now)unset($state[$field][$key]);
@@ -354,11 +407,17 @@ function cafeRun(string $configPath,string $mode): void {
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         if($mode==='--status'){
-            echo json_encode(['queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['paused'=>$state['paused']??false,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+        }
+        if($mode==='--pause'||$mode==='--resume'){
+            $state['paused']=$mode==='--pause';
+            if($state['paused'])$state['queue']=[];
+            cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
             $state['queue']=[];cafeSave($path,$state);echo "Queue cleared.\n";return;
         }
+        if(($state['paused']??false)===true){echo "Cafe paused.\n";return;}
         if($mode==='--demo'){
             if(!empty($state['queue']))throw new RuntimeException('Queue already populated');
             $state['queue']=cafePlan($cfg,time(),true);cafeSave($path,$state);
@@ -409,6 +468,7 @@ function cafeRun(string $configPath,string $mode): void {
         }
         cafeWelcomeTick($cfg,$state,$path,time());
         cafeQueueTick($cfg,$state,$path);
+        cafeFunTick($cfg,$state,$path,time());
         if(($cfg['rest_messages_enabled']??false)===true&&empty($state['rest_announced'])
             &&($state['ai_blocked']??false)&&$hour>=10&&$hour<21&&time()-(int)($state['last_reply']??0)>=15){
             $state['rest_announced']=true;$state['last_reply']=time();cafeSave($path,$state);
@@ -445,11 +505,14 @@ function cafeSelfTest(): void {
     if(cafeBatchValidate($sample)!==['Coffee?','Read the guide.','Fair enough!'])throw new RuntimeException('Batch test failed');
     $sample['turns'][0]['text']='Visit https://example.org';if(cafeBatchValidate($sample)!==null)throw new RuntimeException('Batch safety test failed');
     if(cafeLocal('Nova','مرسی','fa')['reaction']!=='❤️'||cafeLocal('Atlas','hello','en')['reaction']!=='❤️')throw new RuntimeException('Reflex test failed');
-    echo "Cafe social pilot 05 self-test passed.\n";
+    $rel=['relationship'=>['tension'=>1]];
+    if(cafeRelationship($rel,1000,true)!=='quarrel'||cafeRelationship($rel,1001,false)!=='quiet'||cafeRelationship($rel,5000,false)!=='reconcile')throw new RuntimeException('Relationship test failed');
+    if(cafeFun('fa','joke',0)===cafeFun('fa','joke',1))throw new RuntimeException('Fun rotation test failed');
+    echo "Cafe social pilot 06 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
     if(($argv[1]??'')==='--self-test'){cafeSelfTest();exit;}
-    if(!in_array($argv[1]??'',['--check','--tick','--demo','--status','--clear-queue'],true)||empty($argv[2]))throw new RuntimeException('Usage: php ua-ai-cafe-social.php --self-test | --check/--tick/--demo/--status/--clear-queue /private/config.php');
+    if(!in_array($argv[1]??'',['--check','--tick','--demo','--status','--clear-queue','--pause','--resume'],true)||empty($argv[2]))throw new RuntimeException('Usage: php ua-ai-cafe-social.php --self-test | --check/--tick/--demo/--status/--clear-queue/--pause/--resume /private/config.php');
     cafeRun($argv[2],$argv[1]);
 }catch(Throwable $e){fwrite(STDERR,"Cafe failed; inspect configuration and connectivity. No message content or secrets logged.\n");exit(1);}
