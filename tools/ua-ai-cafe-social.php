@@ -1473,9 +1473,12 @@ function cafeAiAdminText(array &$state,array $cfg,string $action,string $lang,in
     if($action==='aihelp')return $labels[4];
     if($action==='aireject'){unset($state['ai_draft']);return $labels[3];}
     if(!cafeAiReady($cfg,$now)||!cafeAiDraftValid($state,$now)){unset($state['ai_draft']);return $labels[1];}
-    if($action==='aiapprove')return cafeAiDraftApprove($state,$now)?$labels[2]:$labels[1];
-    $out=$labels[0];foreach($state['ai_draft']['lines'] as $i=>$line)$out.="\n".($i%2===0?'Nova: ':'Atlas: ').$line;
-    return $out;
+    if($action==='aiapprove'){
+        if(($state['ai_draft']['private_previewed']??false)!==true)return $labels[1];
+        return cafeAiDraftApprove($state,$now)?$labels[2]:$labels[1];
+    }
+    return $labels[0]."\n".count($state['ai_draft']['lines'])." turns | private CLI: --ai-preview";
+
 }
 function cafeAdminAlias(string $text): ?array {
     $aliases=[
@@ -1829,18 +1832,24 @@ function cafeRun(string $configPath,string $mode): void {
         if(isset($state['dialogue_receipt'])&&time()-(int)($state['dialogue_receipt']['at']??0)>86400)unset($state['dialogue_receipt']);
         if(isset($state['story']['events']))cafeMemoryPrune($state,time());
         if(isset($state['story']['friendly_days']))foreach($state['story']['friendly_days'] as $d=>$v)if($d<date('Y-m-d',strtotime('-13 days')))unset($state['story']['friendly_days'][$d]);
+        if($mode==='--ai-preview'){
+            if(!cafeAiReady($cfg,time())||!cafeAiDraftValid($state,time())){echo "No valid AI draft.\n";return;}
+            $d=$state['ai_draft'];
+            echo json_encode(['id'=>$d['id'],'language'=>$d['language'],'expires'=>$d['expires'],'lines'=>$d['lines']],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
+            $state['ai_draft']['private_previewed']=true;cafeSave($path,$state);return;
+        }
         if($mode==='--status'){
             echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
             $poll=$state['native_quiz']??null;
-            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz']);}else $state['sleep_until']=0;
+            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft']);}else $state['sleep_until']=0;
             if($state['paused']){cafeSave($path,$state);cafeNativeClose($cfg,$poll);}
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
-            $state['queue']=[];cafeSave($path,$state);echo "Queue cleared.\n";return;
+            $state['queue']=[];unset($state['ai_draft']);cafeSave($path,$state);echo "Queue cleared.\n";return;
         }
         if($mode==='--demo'){
             if(($state['paused']??false)||($state['sleep_until']??0)>time())throw new RuntimeException('Cafe inactive');
@@ -1865,7 +1874,7 @@ function cafeRun(string $configPath,string $mode): void {
                     cafePollAggregate($u['poll'],$state,time());cafeSave($path,$state);continue;
                 }
                 $m=$u['message']??[];
-                if(!($state['paused']??false)&&($state['sleep_until']??0)<=time()&&cafeStudioYield($state,$m,$cfg,time()))cafeSave($path,$state);
+                if(!($state['paused']??false)&&($state['sleep_until']??0)<=time()&&cafeStudioYield($state,$m,$cfg,time())){unset($state['ai_draft']);cafeSave($path,$state);}
                 if($persona==='Atlas'&&!($state['paused']??false)&&($state['sleep_until']??0)<=time()){
                     cafeActivityObserve($m,$cfg,$state,time());cafeSave($path,$state);
                 }
@@ -2175,6 +2184,9 @@ function cafeSelfTest(): void {
     $draftState=['queue'=>cafeStudioPlan(['language'=>'en','site_url'=>'https://example.org'],$now,$card,null,4)];
     $before=$draftState['queue'][1]['text'];
     cafeAiDraftStore($draftState,$draftState['queue'],['One','Two','Three'],$now);
+    $preview=cafeAiAdminText($draftState,$aiCfg,'aipreview','en',$now);
+    if(str_contains($preview,'One')||str_contains($preview,'Two')||cafeAiAdminText($draftState,$aiCfg,'aiapprove','en',$now)==='Draft approved; queued followups updated.')throw new RuntimeException('Private preview gate failed');
+    $draftState['ai_draft']['private_previewed']=true;
     if($draftState['queue'][1]['text']!==$before||!cafeAiDraftValid($draftState,$now)||!cafeAiDraftApprove($draftState,$now)||$draftState['queue'][1]['text']!=='One'||empty($draftState['queue'][1]['ai_reviewed'])||isset($draftState['ai_draft']))throw new RuntimeException('AI draft approval test failed');
     cafeAiDraftStore($draftState,$draftState['queue'],['One','Two','Three'],$now);
     $draftState['queue'][1]['dialogue_id']='different';
@@ -2184,6 +2196,6 @@ function cafeSelfTest(): void {
 date_default_timezone_set('Europe/Istanbul');
 try{
     if(($argv[1]??'')==='--self-test'){cafeSelfTest();exit;}
-    if(!in_array($argv[1]??'',['--check','--tick','--demo','--status','--clear-queue','--pause','--resume'],true)||empty($argv[2]))throw new RuntimeException('Usage: php ua-ai-cafe-social.php --self-test | --check/--tick/--demo/--status/--clear-queue/--pause/--resume /private/config.php');
+    if(!in_array($argv[1]??'',['--check','--tick','--demo','--status','--clear-queue','--pause','--resume','--ai-preview'],true)||empty($argv[2]))throw new RuntimeException('Usage: php ua-ai-cafe-social.php --self-test | --check/--tick/--demo/--status/--clear-queue/--pause/--resume/--ai-preview /private/config.php');
     cafeRun($argv[2],$argv[1]);
 }catch(Throwable $e){fwrite(STDERR,"Cafe failed; inspect configuration and connectivity. No message content or secrets logged.\n");exit(1);}
