@@ -230,7 +230,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
             // Preserve sourced guide link; replace only a fictional Nova follow-up.
             $state['relationship']['pending_line']=$event;$tease=null;
         }
-        if($job['persona']==='Nova'&&isset($state['relationship']['pending_line'])&&empty($job['slug'])){
+        if($job['persona']==='Nova'&&isset($state['relationship']['pending_line'])){
             $job['text']=cafeRelationshipLine($cfg['language'],$state['relationship']['pending_line']);
             unset($state['relationship']['pending_line']);
         }
@@ -247,7 +247,7 @@ function cafeMood(array &$state,string $day): void {
     $state['mood_day']=$day;
     foreach(['Atlas','Nova'] as $p)$state['mood'][$p]=['energy'=>100,'style'=>['calm','playful','curious'][random_int(0,2)]];
     $state['relationship']=$state['relationship']??['tension'=>0,'last_tease'=>0];
-    $state['relationship']['tension']=max(0,(int)($state['relationship']['tension']??0)-1);
+    $state['relationship']['tension']=max(0,(int)($state['relationship']['tension']??0));
     $state['relationship']['days']=min(365,(int)($state['relationship']['days']??0)+1);
     $state['relationship']['reconciliations']=$state['relationship']['reconciliations']??0;
 }
@@ -367,6 +367,17 @@ function cafeFun(string $lang,string $kind,int $variant): string {
         'ru'=>['joke'=>['Атлас: Для перерыва нужна таблица? Нова: Ой. 😂','Новости кафе: виртуальный кофе без калорий! ☕','Нова: Дорогой калькулятор, отдохни сегодня. 😎'],'quiz'=>['Загадка: Что растёт, когда из него убирают? Яма!','Три предмета по полчаса: сколько минут? Девяносто.']]
     ];$items=$bank[$lang][$kind];return $items[$variant%count($items)];
 }
+function cafeRelationshipTick(array $cfg,array &$state,string $path,int $now): void {
+    if(($cfg['relationship_enabled']??false)!==true||!empty($state['queue'])||!cafeAwake('Nova',(int)date('G',$now))
+        ||$now-(int)($state['last_reply']??0)<900)return;
+    $event=cafeRelationship($state,$now,false);
+    if($event==='reconcile')$state['relationship']['pending_line']=$event;
+    $line=$state['relationship']['pending_line']??null;
+    if(!in_array($line,['quarrel','reconcile'],true))return;
+    unset($state['relationship']['pending_line']);
+    $state['last_reply']=$now;cafeSpend($state,'Nova',2);cafeSave($path,$state);
+    cafeSend($cfg,'Nova',cafeRelationshipLine($cfg['language'],$line));
+}
 function cafeFunTick(array $cfg,array &$state,string $path,int $now): void {
     if(($cfg['fun_enabled']??false)!==true||($state['fun_day']??'')===date('Y-m-d',$now)
         ||!empty($state['queue'])||$now-(int)($state['last_reply']??0)<900)return;
@@ -468,6 +479,7 @@ function cafeRun(string $configPath,string $mode): void {
         }
         cafeWelcomeTick($cfg,$state,$path,time());
         cafeQueueTick($cfg,$state,$path);
+        cafeRelationshipTick($cfg,$state,$path,time());
         cafeFunTick($cfg,$state,$path,time());
         if(($cfg['rest_messages_enabled']??false)===true&&empty($state['rest_announced'])
             &&($state['ai_blocked']??false)&&$hour>=10&&$hour<21&&time()-(int)($state['last_reply']??0)>=15){
