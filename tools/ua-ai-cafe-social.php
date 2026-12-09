@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 04, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 05, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -58,7 +58,22 @@ function cafeLocale(string $s, string $default): string {
     if (preg_match('/[ğüşöçıİ]|\b(merhaba|sınav|ders|nasıl|öğrenci|bugün)\b/iu',$s)) return 'tr';
     return $default;
 }
-function cafeLocal(string $persona,string $body,string $lang): array {
+function cafeLocal(string $persona,string $body,string $lang,string $style='calm'): array {
+    $thanks=preg_match('/^(مرسی|ممنون|تشکر|thanks|thank you|teşekkürler|sağ ol|спасибо)[! .]*$/iu',trim($body));
+    $greeting=preg_match('/^(سلام|درود|hello|hi|merhaba|selam|привет)[! .]*$/iu',trim($body));
+    if($thanks||$greeting){
+        $v=[
+            'fa'=>[['خواهش می‌کنم!','قربونت، قهوه مجازی مهمون من! ☕'],['سلام! خوشحالم اینجایی.','سلام سلام! چه خبرا؟ 😄']],
+            'tr'=>[['Rica ederim!','Ne demek, sanal kahve benden! ☕'],['Merhaba, hoş geldin!','Selam selam! Neler oluyor? 😄']],
+            'en'=>[['You’re welcome!','Anytime! Virtual coffee on me. ☕'],['Hello, glad you’re here!','Hey hey! What’s up? 😄']],
+            'ru'=>[['Пожалуйста!','Всегда пожалуйста, виртуальный кофе за мной! ☕'],['Привет, рад тебя видеть!','Привет-привет! Как дела? 😄']]
+        ][$lang];
+        return ['text'=>$v[$greeting?1:0][$persona==='Nova'?1:0],'reaction'=>'❤️'];
+    }
+    if(preg_match('/خودکشی|خودم را بکشم|kill myself|suicide|intihar|самоубийств/iu',$body)){
+        $help=['fa'=>'این موضوع جدی است. اگر در خطر فوری هستی با ۱۱۲ تماس بگیر و از یک فرد مورد اعتماد کمک بخواه.','tr'=>'Bu ciddi bir konu. Acil tehlikedeysen 112’yi ara ve güvendiğin birinden destek iste.','en'=>'This is serious. If you are in immediate danger, call 112 in Türkiye and reach out to someone you trust.','ru'=>'Это серьёзно. При непосредственной опасности в Турции звоните 112 и обратитесь к близкому человеку.'];
+        return ['text'=>$help[$lang],'reaction'=>'❤️'];
+    }
     $exam=preg_match('/امتحان|درس|sınav|exam|экзамен/iu',$body);
     $sad=preg_match('/ناراحت|غمگین|üzgün|sad|груст/iu',$body);
     $lines=[
@@ -76,6 +91,10 @@ function cafeLocal(string $persona,string $body,string $lang): array {
             'Nova'=>['Виртуальный кофе готов! ☕','Мозг ушёл в отпуск? 😂 25 минут учёбы, затем перерыв!','Сегодня не до шуток. Надеюсь, станет легче. ❤️']]
     ];
     $i=$sad?2:($exam?1:0);
+    if(!$sad&&!$exam&&$persona==='Nova'&&$style==='playful'){
+        $j=['fa'=>'نوا حاضره! اطلس فعلاً مشغول محاسبه جهان هستیه. 😂','tr'=>'Nova burada! Atlas evreni hesaplamakla meşgul. 😂','en'=>'Nova reporting in! Atlas is busy calculating the universe. 😂','ru'=>'Нова на связи! Атлас вычисляет вселенную. 😂'];
+        return ['text'=>$j[$lang],'reaction'=>'😂'];
+    }
     return ['text'=>$lines[$lang][$persona][$i], 'reaction'=>$sad?'❤️':($exam?'👍':'👋')];
 }
 function cafeBudgetReserve(array &$state,array $cfg,int $estimate): bool {
@@ -204,6 +223,12 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $tease=($cfg['typing_tease']??true)===true?$job['tease']:null;
+    if($tease!==null){
+        $state['relationship']['tension']=min(3,(int)($state['relationship']['tension']??0)+1);
+        $state['relationship']['last_tease']=$now;
+    }elseif($job['persona']==='Nova'&&($state['relationship']['tension']??0)>0){
+        $state['relationship']['tension']--;
+    }
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
     cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
     echo "Scheduled turn sent: ".$job['persona']."\n";
@@ -329,7 +354,7 @@ function cafeRun(string $configPath,string $mode): void {
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         if($mode==='--status'){
-            echo json_encode(['queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--clear-queue'){
             $state['queue']=[];cafeSave($path,$state);echo "Queue cleared.\n";return;
@@ -366,9 +391,9 @@ function cafeRun(string $configPath,string $mode): void {
                 cafeSpend($state,$persona,5);
                 $state['count']++;$state['last_reply']=time();cafeSave($path,$state);
                 $body=$request['body']; $lang=cafeLocale($body,$cfg['language']);
-                $result=cafeLocal($persona,$body,$lang);
+                $result=cafeLocal($persona,$body,$lang,$state['mood'][$persona]['style']??'calm');
                 if($request['mode']==='cafe_ai'){
-                    $result=['text'=>'External user AI is disabled in social pilot 04; local replies only.','reaction'=>'👍'];
+                    $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
                 }
                 cafeSend($cfg,$persona,$result['text'],$request['message_id']);
                 if(!empty($cfg['reactions']))try{
@@ -419,7 +444,8 @@ function cafeSelfTest(): void {
     $sample=['turns'=>[['speaker'=>'Nova','text'=>'Coffee?'],['speaker'=>'Atlas','text'=>'Read the guide.'],['speaker'=>'Nova','text'=>'Fair enough!']]];
     if(cafeBatchValidate($sample)!==['Coffee?','Read the guide.','Fair enough!'])throw new RuntimeException('Batch test failed');
     $sample['turns'][0]['text']='Visit https://example.org';if(cafeBatchValidate($sample)!==null)throw new RuntimeException('Batch safety test failed');
-    echo "Cafe social pilot 04 self-test passed.\n";
+    if(cafeLocal('Nova','مرسی','fa')['reaction']!=='❤️'||cafeLocal('Atlas','hello','en')['reaction']!=='❤️')throw new RuntimeException('Reflex test failed');
+    echo "Cafe social pilot 05 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
