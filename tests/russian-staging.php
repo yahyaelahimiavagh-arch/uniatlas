@@ -29,4 +29,5 @@ foreach(['facts'=>'student-facts.json','opportunities'=>'student-opportunities.j
 }
 $ui=json_decode(file_get_contents($root.'/content-review/ru-core-ui.json'),true,512,JSON_THROW_ON_ERROR);
 checkRu(count($ui['dictionaries'])===10,'Core UI coverage');
-echo "Russian staging coverage: 60 guides, 155 discovery records, 10 UI dictionaries; translation review and source-validity gates retained.\n";
+$total=0;foreach(['facts','opportunities','notices','calendar'] as $kind)$total+=count($draft[$kind]);
+echo "Russian staging coverage: 60 guides, ".$total." discovery records, 10 UI dictionaries; translation review and source-validity gates retained.\n";
