@@ -44,6 +44,7 @@ jobs:
           php tests/webhook-bootstrap.php
           php tests/public-guides.php
           php tests/seo-date-boundaries.php
+          php tools/ua-indexnow.php --self-test
           php tools/ua-seo-freshness.php > /tmp/ua-seo-freshness.json
           php tests/russian-staging.php
           php tests/archive-pagination.php
@@ -53,6 +54,7 @@ jobs:
         run: |
           python3 tests/http-acceptance.py
           python3 tests/seo-http.py
+          python3 tests/seo-performance.py
           python3 tests/desktop-layout.py
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
