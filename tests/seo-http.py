@@ -83,7 +83,17 @@ try:
         if 'tr' in alt:assert alt['x-default']==alt['tr']
     for u,alt in groups.items():
         for target in alt.values():assert groups[target]==alt,(u,target)
-    assert get('/sitemap.php','HEAD')[2]==b''
+    status,h,sitemap=get('/sitemap.php');assert status==200
+    sitemap_tag=h.get('ETag');assert sitemap_tag and 'must-revalidate' in h.get('Cache-Control','')
+    status,h,unchanged=get('/sitemap.php',headers={'If-None-Match':sitemap_tag})
+    assert status==304 and unchanged==b'' and h.get('ETag')==sitemap_tag
+    status,h,unchanged=get('/sitemap.php',headers={'If-None-Match':sitemap_tag[2:]})
+    assert status==304 and unchanged==b''
+    status,h,changed=get('/sitemap.php',headers={'If-None-Match':'"old"'})
+    assert status==200 and changed==sitemap
+    status,h,empty=get('/sitemap.php','HEAD')
+    assert status==200 and empty==b'' and h.get('ETag')==sitemap_tag
+    print('Sitemap transfer bytes:',len(sitemap),'conditional:',len(unchanged))
     status,h,icon=get('/favicon.php')
     assert status==200 and h.get('Content-Type')=='image/png' and icon[:8]==bytes.fromhex('89504e470d0a1a0a')
     assert int.from_bytes(icon[16:20],'big')==96 and int.from_bytes(icon[20:24],'big')==96
