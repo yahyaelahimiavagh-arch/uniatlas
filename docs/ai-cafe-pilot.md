@@ -99,3 +99,18 @@ Candidate only. No installation or merge requested yet.
 - Private CLI --pause clears dialogue queue and stops subsequent ticks; --resume reopens processing, --status includes pause state, --clear-queue remains available. These operate under the shared lock; no Telegram admin commands yet. Membership/warning records expire under normal processing, and pause does not delete them. Existing configuration enabled=false remains the primary emergency stop. A tick already running cannot be canceled by another process holding the same lock.
 - Added isolated .github/workflows/ai-cafe-pilot.yml for PHP lint and offline self-tests, with read-only permissions and no credentials passed to PHP. A successful CI run has not yet been observed.
 Still pending: Arabic content, richer bank and non-repetition, optional harmless self-editing, interactive quiz scheduling, contextual opt-in user AI (disabled), semantic output moderation, mock HTTP integration tests, successful CI/host acceptance and production approval.
+
+## Social pilot 07 — multilingual Telegram administrator controls
+Candidate only, no production or host changes. Atlas alone processes bang commands and acknowledges in the command's language. Both bots ignore unauthorized bang commands and legacy slash commands; direct ordinary replies/mentions remain public. This supersedes the pilot 02–06 public /cafe behavior. The older installed pilot is unchanged until replaced.
+
+Private config: add 'admin_user_ids' => ['YOUR_NUMERIC_TELEGRAM_USER_ID'], using the actual positive numeric Telegram user ID, not a username or group ID. Empty or missing allowlist disables remote commands. Each command also requires a live successful getChatMember result showing that exact user as an administrator or creator in the pinned test supergroup; fail closed on lookup error. Anonymous admins, forwarded, via-bot, stale, wrong-topic and bot-origin commands are ignored. No arbitrary text execution or admin rights granted by these commands. Only Atlas handles management, with persisted message-ID deduplication.
+
+English: !start !stop !status !demo !clear !sleep !wake !help
+Persian: !استارت !توقف !وضعیت !تست !پاکسازی !خواب !بیدار !راهنما
+Turkish: !başlat !durdur !durum !test !temizle !uyu !uyan !yardım
+Russian: !старт !стоп !статус !тест !очистить !сон !проснись !помощь
+Arabic: !ابدأ !توقف !الحالة !اختبار !مسح !نوم !استيقظ !مساعدة
+
+Start resumes both bots and clears forced sleep; stop pauses and clears dialogue queue; sleep pauses ordinary behavior for eight hours and clears dialogue queue; wake ends forced sleep without overriding an explicit stop; status exposes only aggregate queue/AI token counts and activity; demo queues existing four-turn local test; clear cancels queued dialogue; help shows commands. Unknown commands and unauthorized commands receive no response. Remote start requires enabled=true and a running tick/cron; enabled=false remains a host-side emergency stop. Paused/sleeping ticks still poll for admin commands but skip other behavior. Old events consumed while paused are not replayed. CLI controls remain available under the private host account. User-facing Arabic conversational content is not yet implemented; Arabic admin aliases and responses are supported.
+
+Added offline parser, sender allowlist and state transition self-tests; live getChatMember, paused/resume reception, authorization bypass attempts and real Telegram delivery still require acceptance. No secrets or user IDs should be committed.
