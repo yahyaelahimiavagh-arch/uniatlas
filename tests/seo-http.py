@@ -43,6 +43,12 @@ def check(u,listed):
     assert 'https://t.me/UniAtlasBot?start='+lang in page.href
     assert not any(a.get('name')=='robots' and 'noindex' in a.get('content','') for a in page.meta)
     q=parse_qs(urlsplit(u).query)
+    all_schemas=[json.loads(x) for x in re.findall(rb'<script type="application/ld[+]json">(.*?)</script>',b,re.S)]
+    nodes=next(x['@graph'] for x in all_schemas if '@graph' in x)
+    web=next(x for x in nodes if x.get('@id')==u+'#webpage')
+    assert web['url']==u and web['inLanguage']==lang and web['isPartOf']['@id']==HOST+'#website'
+    assert web['publisher']['@id']==HOST+'#organization'
+    assert HOST+'seo.php?lang='+lang+'&page=about' in page.href
     if q.get('page',['home'])[0]!='home':
         schemas=[json.loads(x) for x in re.findall(rb'<script type="application/ld\+json">(.*?)</script>',b,re.S)]
         crumbs=next(x for x in schemas if x.get('@type')=='BreadcrumbList')['itemListElement']
@@ -59,6 +65,7 @@ def check(u,listed):
         assert len(re.findall(rb'<time datetime="[0-9]{4}-[0-9]{2}-[0-9]{2}">',b))>=2
         article=next(x for x in schemas if x.get('@type')=='Article')
         assert article.get('citation') and 'datePublished' not in article and 'dateModified' not in article
+        assert article['@id']==u+'#article' and web['mainEntity']['@id']==article['@id'] and article['mainEntityOfPage']['@id']==web['@id']
     return alt
 try:
     for _ in range(40):
@@ -114,7 +121,7 @@ try:
     assert all(u==HOST or u.startswith(HOST+'seo.php?lang=') for u in listed)
     for l in LOCALES:
         home=HOST+'seo.php?lang='+l
-        for u in [home]+[home+'&page='+page for page in ('guides','telegram','universities')]:
+        for u in [home]+[home+'&page='+page for page in ('guides','telegram','universities','about')]:
             assert u in listed
             assert set(check(u,listed))==set(LOCALES)|{'x-default'}
         for page in ('guide','topic','university'):
@@ -204,6 +211,15 @@ try:
         for key in ('f3','b2','unknown'):
             assert HOST+'seo.php?lang='+l+'&page=line&id='+key not in listed
             assert get('/seo.php?lang='+l+'&page=line&id='+key)[0]==404
+    for l in LOCALES:
+        u=HOST+'seo.php?lang='+l+'&page=about'
+        status,h,html=get(local(u));assert status==200
+        page=Page(html);assert 'https://elahimiavagh.com/' in page.href and 'https://t.me/YahyaElahi' in page.href
+        assert 'seo.php?lang='+l+'&page=about' in root.href
+        graph=next(x['@graph'] for x in [json.loads(x) for x in re.findall(rb'<script type="application/ld[+]json">(.*?)</script>',html,re.S)] if '@graph' in x)
+        node=next(x for x in graph if x.get('@type')=='AboutPage')
+        assert node['mainEntity']['@id']==HOST+'#organization'
+        assert get('/seo.php?lang='+l+'&page=about&id=invalid')[0]==404
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
