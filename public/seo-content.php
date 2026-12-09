@@ -162,9 +162,11 @@ function uaSeoAvailable(string $l,string $p,string $id): bool {
     return false;
 }
 function uaSeoAlternates(string $p,string $id): array {
+    static $cache=[]; $key=$p.':'.$id;
+    if(isset($cache[$key]))return $cache[$key];
     $a=[];foreach(UA_SEO_LOCALES as $v)if(uaSeoAvailable($v,$p,$id))$a[$v]=uaSeoUrl($v,$p,$id);
     if(isset($a['tr']))$a['x-default']=$a['tr'];
-    return $a;
+    return $cache[$key]=$a;
 }
 function uaSeoEntries(string $l): array {
     $a=[];foreach(['home','guides','universities','telegram','tools'] as $p)$a[]=[$p,''];
