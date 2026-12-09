@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 15, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 16, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -346,6 +346,78 @@ function cafeKnowledgeTopic(array $article): string {
     if($category==='courses')return 'course';
     if(in_array($category,['residence','transport'],true))return $category;
     return cafeIstanbulTopic((string)$article['title']);
+}
+function cafeIntentKey(string $text): string {
+    $text=str_replace(["\u{200C}","\u{200D}",'ي','ك','ى'],[' ',' ','ی','ک','ی'],$text);
+    $text=trim(preg_replace('/[\s؟?!.,،]+/u',' ',$text));
+    return function_exists('mb_strtolower')?mb_strtolower($text,'UTF-8'):strtolower($text);
+}
+function cafeGuideIntent(string $text,string $lang): ?string {
+    // Only explicit public guide queries. No inference about the student's status.
+    $aliases=[
+      'fa'=>[
+        'ismek-free-courses-2026'=>['ismek','دوره های رایگان ismek','دوره های رایگان ایسمک','دوره رایگان در استانبول','کلاس های رایگان استانبول'],
+        'student-istanbulkart-online'=>['استانبول کارت دانشجویی','استانبول کارت دانشجویی چطور بگیرم','چگونه کارت دانشجویی بگیرم'],
+        'ibb-library-membership-guide'=>['عضویت کتابخانه استانبول','عضویت کتابخانه ibb','چگونه عضو کتابخانه بشوم'],
+        'student-certificate-edevlet'=>['گواهی دانشجویی','چگونه گواهی دانشجویی بگیرم','گواهی دانشجویی از دولت الکترونیک'],
+        'kent-lokantalari'=>['kent lokantaları','kent lokantalari','رستوران های شهری استانبول'],
+        'github-education-students'=>['github education','گیت هاب دانشجویی']],
+      'tr'=>[
+        'ismek-free-courses-2026'=>['ismek','ücretsiz ismek kursları','ücretsiz kurslar'],
+        'student-istanbulkart-online'=>['öğrenci istanbulkart','öğrenci istanbulkart nasıl alınır'],
+        'ibb-library-membership-guide'=>['ibb kütüphane üyeliği','kütüphaneye nasıl üye olurum'],
+        'student-certificate-edevlet'=>['öğrenci belgesi','öğrenci belgesi nasıl alınır'],
+        'kent-lokantalari'=>['kent lokantaları','kent lokantalari'],
+        'github-education-students'=>['github education','github öğrenci']],
+      'en'=>[
+        'ismek-free-courses-2026'=>['ismek','free ismek courses','free courses in istanbul'],
+        'student-istanbulkart-online'=>['student istanbulkart','how to get a student istanbulkart'],
+        'ibb-library-membership-guide'=>['ibb library membership','how to join an ibb library'],
+        'student-certificate-edevlet'=>['student certificate','how to get a student certificate'],
+        'kent-lokantalari'=>['kent lokantalari','kent lokantaları','istanbul municipal restaurants'],
+        'github-education-students'=>['github education','github student benefits']],
+      'ru'=>[
+        'ismek-free-courses-2026'=>['ismek','бесплатные курсы ismek','бесплатные курсы в стамбуле'],
+        'student-istanbulkart-online'=>['студенческий istanbulkart','как получить студенческий istanbulkart'],
+        'ibb-library-membership-guide'=>['запись в библиотеку ibb','как записаться в библиотеку ibb'],
+        'student-certificate-edevlet'=>['справка студента','как получить справку студента'],
+        'kent-lokantalari'=>['kent lokantaları','kent lokantalari'],
+        'github-education-students'=>['github education','github для студентов']],
+      'ar'=>[
+        'ismek-free-courses-2026'=>['ismek','دورات ismek المجانية','دورات مجانية في إسطنبول'],
+        'student-istanbulkart-online'=>['بطاقة اسطنبول للطلاب','كيف أحصل على بطاقة اسطنبول للطلاب'],
+        'ibb-library-membership-guide'=>['عضوية مكتبة ibb','كيف أسجل في مكتبة ibb'],
+        'student-certificate-edevlet'=>['شهادة الطالب','كيف أحصل على شهادة الطالب'],
+        'kent-lokantalari'=>['kent lokantaları','kent lokantalari','مطاعم البلدية في إسطنبول'],
+        'github-education-students'=>['github education','github للطلاب']]
+    ][$lang]??[];
+    $key=cafeIntentKey($text);
+    foreach($aliases as $slug=>$phrases)foreach($phrases as $phrase)if($key===cafeIntentKey($phrase))return $slug;
+    return null;
+}
+function cafeGuideReply(array $cfg,string $lang,string $persona,string $slug): ?array {
+    // Request only the fixed slug and language, never user text, profile or question.
+    $local=$cfg;$local['language']=$lang;
+    try{$card=cafeKnowledgeDetail($local,$slug,time());}catch(Throwable $e){return null;}
+    if($card===null)return null;
+    $intro=['fa'=>'رفتم سراغ راهنمای خودمان؛ این بخش مستند است. ☕','tr'=>'Kendi rehberimize baktım; kaynak burada. ☕','en'=>'I checked our guide; here is the sourced part. ☕','ru'=>'Проверила наш справочник; вот источник. ☕','ar'=>'راجعت دليلنا، وهذا الجزء موثق. ☕'][$lang];
+    return ['text'=>($persona==='Nova'?$intro."\n":'').cafeKnowledgeOpening($local,$card),'reaction'=>'👍'];
+}
+function cafeUnknownReply(string $lang,string $persona,bool $unavailable=false): array {
+    $bank=[
+      'fa'=>['پاسخ مطمئنی برای این سؤال ندارم. می‌توانی موضوع را دقیق‌تر بگویی؟','ماشین‌حساب سخنگو هم همیشه جواب ندارد! 😅 من هم نمی‌خواهم حدس بزنم. موضوع را دقیق‌تر بگو.','فعلاً نتوانستم راهنمای معتبر و به‌روز را دریافت کنم. ترجیح می‌دهم حدس نزنم.'],
+      'tr'=>['Bu soruya güvenilir bir yanıtım yok. Konuyu biraz daha açıklar mısın?','Konuşan hesap makinesi bile her şeyi bilemez! 😅 Tahmin etmeyeyim; konuyu açar mısın?','Şu anda güncel ve doğrulanmış rehbere ulaşamadım. Tahmin etmeyeceğim.'],
+      'en'=>['I do not have a reliable answer. Could you clarify the topic?','Even the talking calculator cannot know everything! 😅 I would rather not guess. Could you clarify?','I could not retrieve a current verified guide. I would rather not guess.'],
+      'ru'=>['У меня нет надёжного ответа. Можешь уточнить тему?','Даже говорящий калькулятор не знает всего! 😅 Не буду гадать. Уточни тему?','Не удалось получить актуальный проверенный справочник. Не буду гадать.'],
+      'ar'=>['لا أملك إجابة موثوقة. هل يمكنك توضيح الموضوع؟','حتى آلة الحساب الناطقة لا تعرف كل شيء! 😅 لن أخمن؛ هل يمكنك التوضيح؟','لم أتمكن من الحصول على دليل حديث وموثوق. لن أخمن.']
+    ][$lang];
+    return ['text'=>$bank[$unavailable?2:($persona==='Nova'?1:0)],'reaction'=>'👍'];
+}
+function cafeSeriousTopic(string $text): bool {
+    return preg_match('/خودکشی|خودم را بکشم|kill myself|suicide|intihar|самоубийств|انتحار|أقتل نفسي|ناراحت|غمگین|üzgün|\bsad\b|груст|حزين|مكتئب/iu',$text)===1;
+}
+function cafeQuestionLike(string $text): bool {
+    return preg_match('/[?؟]|\b(how|what|where|when|why|can i|ne zaman|nasıl|nerede|neden)\b|چطور|چگونه|چرا|کجا|چقدر|چه زمانی|как|почему|где|когда|كيف|لماذا|أين|متى/iu',$text)===1;
 }
 function cafeKnowledgeOpening(array $cfg,array $article): string {
     $lang=$cfg['language'];$intro=[
@@ -1565,9 +1637,15 @@ function cafeRun(string $configPath,string $mode): void {
                     $result['reaction']=in_array($kind,['thanks','greeting'],true)?'❤️':($kind==='laugh'?'😂':($kind==='study'?'👍':'👋'));
                     cafeSave($path,$state);
                 }
-                if($kind===null&&($cfg['science_replies_enabled']??false)===true){
-                    $science=cafeScienceReply($clean,$lang,$persona);
+                if($kind===null&&!cafeSeriousTopic($clean)&&$request['mode']!=='cafe_ai'){
+                    $science=($cfg['science_replies_enabled']??false)===true?cafeScienceReply($clean,$lang,$persona):null;
                     if($science!==null)$result=$science;
+                    elseif(($cfg['knowledge_replies_enabled']??false)===true){
+                        $slug=cafeGuideIntent($clean,$lang);
+                        if($slug!==null){
+                            $result=cafeGuideReply($cfg,$lang,$persona,$slug)??cafeUnknownReply($lang,$persona,true);
+                        }elseif(cafeQuestionLike($clean))$result=cafeUnknownReply($lang,$persona);
+                    }
                 }
                 if($request['mode']==='cafe_ai'){
                     $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
@@ -1765,7 +1843,12 @@ function cafeSelfTest(): void {
     foreach(['fa','tr','en','ru','ar'] as $l)foreach(['general','course','residence','transport','cafe'] as $t)if(count(cafeStudioLocal($l,$t))!==2)throw new RuntimeException('Studio local language test failed');
     $fallback=cafeStudioPlan(['language'=>'fa'],$at,null,null,4);
     if(count($fallback)!==4||$fallback[0]['slug']!==null||$fallback[0]['persona']===$fallback[1]['persona']||$fallback[2]['persona']===$fallback[3]['persona'])throw new RuntimeException('Studio offline fallback test failed');
-    echo "Cafe social pilot 15 self-test passed.\n";
+    if(cafeGuideIntent('دوره‌های رایگان İSMEK؟','fa')!=='ismek-free-courses-2026'&&cafeGuideIntent('دوره‌های رایگان ismek؟','fa')!=='ismek-free-courses-2026')throw new RuntimeException('Persian intent test failed');
+    foreach(['fa'=>'گواهی دانشجویی','tr'=>'öğrenci belgesi','en'=>'student certificate','ru'=>'справка студента','ar'=>'شهادة الطالب'] as $l=>$query){
+        if(cafeGuideIntent($query,$l)!=='student-certificate-edevlet'||cafeGuideIntent($query.' extra',$l)!==null||cafeUnknownReply($l,'Atlas')['text']===cafeUnknownReply($l,'Nova')['text'])throw new RuntimeException('Guide intent test failed');
+    }
+    if(!cafeSeriousTopic('I am sad')||!cafeQuestionLike('چطور؟')||cafeQuestionLike('hello'))throw new RuntimeException('Interaction priority test failed');
+    echo "Cafe social pilot 16 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
