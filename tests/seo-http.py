@@ -139,6 +139,23 @@ try:
                 if href and href.startswith(HOST+'seo.php?'):assert href in listed,(u,href)
             guide=HOST+'seo.php?lang='+l+'&page=guide&id=student-certificate-edevlet'
             if guide in listed:assert guide in page.href,u
+    tools={'final-grade':'grade-calculator.html','gpa':'gpa-calculator.html','budget':'toolkit/budget','forms':'forms','metro':'metro','checklist':'toolkit/check','deadlines':'toolkit/dates'}
+    for l in LOCALES:
+        hub=HOST+'seo.php?lang='+l+'&page=tools'
+        assert hub in listed
+        assert set(check(hub,listed))==set(LOCALES)|{'x-default'}
+        for key,target in tools.items():
+            u=HOST+'seo.php?lang='+l+'&page=tool&id='+key
+            assert u in listed
+            assert set(check(u,listed))==set(LOCALES)|{'x-default'}
+            status,h,html=get(local(u));assert status==200
+            page=Page(html)
+            expected=HOST+target+'?lang='+l if target.endswith('.html') else HOST+'?lang='+l+'&ua_route='+target.replace('/','%2F')
+            assert expected in page.href,(u,expected)
+            if target.endswith('.html'):
+                status,h,raw=get('/'+target+'?lang='+l)
+                assert status==200 and any(x.get('name')=='robots' and 'noindex' in x.get('content','') for x in Page(raw).meta)
+        assert get('/seo.php?lang='+l+'&page=tool&id=invalid')[0]==404
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
