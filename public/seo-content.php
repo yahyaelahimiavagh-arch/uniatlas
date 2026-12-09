@@ -25,6 +25,7 @@ function uaSeoBreadcrumbs(string $l,string $p,string $id,string $title): array {
         $cat=uaSeoPublished($l)[$id]['category_id'];
         if(uaSeoAvailable($l,'topic',$cat))$crumbs[]=['name'=>uaSeoTopics($l)[$cat]['title'],'url'=>uaSeoUrl($l,'topic',$cat)];
     }
+    if($p==='form')$crumbs[]=['name'=>uaSeoToolData()['forms']['text'][$l][0],'url'=>uaSeoUrl($l,'tool','forms')];
     if($p==='tool')$crumbs[]=['name'=>uaSeoToolWords($l)['hub'][0],'url'=>uaSeoUrl($l,'tools')];
     if($p==='university')$crumbs[]=['name'=>$w[5],'url'=>uaSeoUrl($l,'universities')];
     $crumbs[]=['name'=>$title,'url'=>uaSeoUrl($l,$p,$id)];return $crumbs;
@@ -62,9 +63,15 @@ function uaSeoSafe(string $u): bool {return str_starts_with($u,'https://')&&filt
 function uaSeoA(string $u,string $label): string {return uaSeoSafe($u)?'<a href="'.uaSeoH($u).'">'.uaSeoH($label).'</a>':uaSeoH($label);}
 function uaSeoCatalog(string $l): array {return array_column(catalog($l),'title','id');}
 function uaSeoTopics(string $l): array {static $cache=[];return $cache[$l]??=array_column(catalog($l),null,'id');}
+function uaSeoAppSource(): string {
+    static $raw=null;if($raw!==null)return $raw;
+    $s=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
+    if(!is_string($s)||strlen($s)>8000000)throw new RuntimeException('Public catalog unavailable');
+    return $raw=$s;
+}
 function uaSeoUniversities(): array {
     static $records=null;if($records!==null)return $records;
-    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
+    $raw=uaSeoAppSource();
     if(!is_string($raw)||strlen($raw)>8000000||preg_match('/^const UA_UNIVERSITIES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('University directory unavailable');
     $d=json_decode($m[1],true,512,JSON_THROW_ON_ERROR);
     return $records=array_column($d['records'],null,'id');
@@ -153,8 +160,59 @@ function uaSeoToolGuideLinks(string $l,array $ids): string {
     $guides=[];foreach($ids as $id)if(uaSeoAvailable($l,'guide',$id))$guides[]=uaSeoPublished($l)[$id];
     return $guides?'<h2>'.uaSeoH(uaSeoWords($l)[18]).'</h2>'.uaSeoGuides($l,$guides):'';
 }
+// Only existing editable templates, not official service URLs or personal form data.
+function uaSeoFormCatalog(): array {
+    static $data=null;if($data!==null)return $data;
+    if(preg_match('/^const UA_FORMS=(.+);$/m',uaSeoAppSource(),$m)!==1)throw new RuntimeException('Form catalog unavailable');
+    $d=json_decode($m[1],true,512,JSON_THROW_ON_ERROR);
+    $d['templates']=array_column($d['templates'],null,'id');
+    return $data=$d;
+}
+function uaSeoFormWords(string $l): array {
+    static $w=null;
+    if($w===null)$w=json_decode(<<<'UA_SEO_FORM_WORDS'
+{"tr":["örneği ve doldurma","Türkçe hazırlanabilen örnek belge: %s. İçerik, alanlar ve yazdırma seçeneğini inceleyin; resmî form değildir.","Bu örneği aç","Belgenin alanları","Belge metni (önizleme)","Diğer form örnekleri","Kaynak / referans","Doldur ve yazdır veya HTML olarak kaydet. Tarayıcı yazdırma seçeneğiyle PDF oluşturabilirsin."],"en":["template and how to fill it","Editable Turkish sample: %s. Review the fields, preview and print option; this is not an official form.","Open this template","Fields in the template","Sample document text","Other form templates","Source / reference","Fill and print, or save as HTML. Your browser print option can create a PDF."],"fa":["؛ نمونه و نحوه تکمیل","نمونه قابل تکمیل به زبان ترکی: %s. فیلدها، پیش‌نمایش و امکان چاپ را ببینید؛ فرم رسمی نیست.","باز کردن همین قالب","فیلدهای نمونه فرم","پیش‌نمایش متن نمونه","سایر نمونه فرم‌ها","منبع و مرجع","فرم را تکمیل و چاپ کنید یا HTML ذخیره کنید. با گزینه چاپ مرورگر می‌توانید PDF بسازید."],"ar":["— نموذج وطريقة التعبئة","نموذج تركي قابل للتعبئة: %s. راجع الحقول والمعاينة وخيار الطباعة؛ ليس نموذجاً رسمياً.","افتح هذا النموذج","حقول النموذج","معاينة نص الوثيقة","نماذج أخرى","المصدر / المرجع","املأ النموذج واطبعه أو احفظه بصيغة HTML. يمكن إنشاء PDF من خيار الطباعة في المتصفح."],"ru":["— образец и заполнение","Заполняемый турецкий образец: %s. Посмотрите поля, текст и печать; это не официальный бланк.","Открыть этот образец","Поля образца","Текст образца","Другие образцы","Источник / справка","Заполните и распечатайте или сохраните HTML. PDF можно создать через печать браузера."]}
+UA_SEO_FORM_WORDS
+,true,512,JSON_THROW_ON_ERROR);
+    return $w[$l];
+}
+function uaSeoFormTitle(string $l,array $f): string {
+    return $f['title'][$l].($l==='fa'?'':' ').uaSeoFormWords($l)[0];
+}
+function uaSeoFormAvailable(string $l,string $id): bool {
+    $d=uaSeoFormCatalog();$f=$d['templates'][$id]??null;
+    if(!is_array($f)||empty($f['title'][$l])||!uaSeoSafe($f['source']??'')||empty($f['fields'])||empty($f['bodyUi']))return false;
+    foreach($f['fields'] as $field)if(empty($field['ui'][$l]))return false;
+    foreach($f['bodyUi'] as $line)if(empty($line[$l]))return false;
+    return true;
+}
+function uaSeoFormCards(string $l,string $exclude=''): string {
+    $out='<div class="cards">';
+    foreach(uaSeoFormCatalog()['templates'] as $id=>$f)if($id!==$exclude&&uaSeoFormAvailable($l,$id)){
+        $out.='<article><h3>'.uaSeoA(uaSeoUrl($l,'form',$id),uaSeoFormTitle($l,$f)).'</h3><p>'.uaSeoH(implode(' · ',array_map(fn($v)=>$v['ui'][$l],array_slice($f['fields'],-3)))).'</p></article>';
+    }
+    return $out.'</div>';
+}
+function uaSeoFormRelated(string $id): array {
+    static $r=null;
+    if($r===null)$r=json_decode('{"rent":["rental-deposit-limit","address-change-deadline"],"handover":["rental-deposit-limit"],"deposit":["rental-deposit-limit"],"repair":["rental-deposit-limit"],"general":["student-certificate-edevlet"],"makeup":["student-certificate-edevlet"],"freeze":["student-certificate-edevlet"],"grade":["transcript-edevlet"],"exemption":["transcript-edevlet"],"registration":["student-certificate-edevlet"],"internship":["mandatory-internship-exemption","student-work-permit"],"internship-exempt":["mandatory-internship-exemption"],"refund":["consumer-complaint-tubis"]}',true,512,JSON_THROW_ON_ERROR);
+    return $r[$id]??[];
+}
+function uaSeoFormBody(string $l,array $f): string {
+    $w=uaSeoFormWords($l);$copy=uaSeoFormCatalog()['copy'];
+    $out='<p>'.uaSeoH(sprintf($w[1],$f['title'][$l])).'</p><p>'.uaSeoH($copy['notice'][$l]).'</p><p>'.uaSeoH($w[7].' '.$copy['privacy'][$l].' '.$copy['lang'][$l]).'</p>';
+    if($f['cat']==='housing')$out.='<p>'.uaSeoH($copy['rentnote'][$l]).'</p>';
+    $out.='<h2>'.uaSeoH($w[3]).'</h2><ul>';
+    foreach($f['fields'] as $field)$out.='<li>'.uaSeoH($field['ui'][$l]).'</li>';
+    $out.='</ul><h2>'.uaSeoH($w[4]).'</h2><p lang="tr" dir="ltr"><strong>'.uaSeoH($f['subject']).'</strong></p>';
+    foreach($f['bodyUi'] as $line)$out.='<p>'.uaSeoH($line[$l]).'</p>';
+    $out.='<p>'.uaSeoH($copy['entry'][$l]).'</p><h2>'.uaSeoH($w[6]).'</h2><p>'.uaSeoA($f['source'],$w[6]).'</p>';
+    $out.=uaSeoToolGuideLinks($l,uaSeoFormRelated($f['id']));
+    return $out.'<h2>'.uaSeoH($w[5]).'</h2>'.uaSeoFormCards($l,$f['id']);
+}
 function uaSeoAvailable(string $l,string $p,string $id): bool {
     if(in_array($p,['home','guides','universities','telegram','tools'],true))return $id==='';
+    if($p==='form')return uaSeoFormAvailable($l,$id);
     if($p==='tool')return isset(uaSeoToolData()[$id]['text'][$l]);
     if($p==='guide')return isset(uaSeoPublished($l)[$id]);
     if($p==='topic')return isset(uaSeoTopics($l)[$id])&&count(uaSeoCategoryGuides($l,$id))>0;
@@ -171,6 +229,7 @@ function uaSeoAlternates(string $p,string $id): array {
 function uaSeoEntries(string $l): array {
     $a=[];foreach(['home','guides','universities','telegram','tools'] as $p)$a[]=[$p,''];
     foreach(uaSeoToolData() as $id=>$t)if(uaSeoAvailable($l,'tool',$id))$a[]=['tool',$id];
+    foreach(uaSeoFormCatalog()['templates'] as $id=>$f)if(uaSeoFormAvailable($l,$id))$a[]=['form',$id];
     foreach(uaSeoTopics($l) as $id=>$x)if(uaSeoAvailable($l,'topic',$id))$a[]=['topic',$id];
     foreach(uaSeoPublished($l) as $id=>$x)$a[]=['guide',$id];
     foreach(uaSeoUniversities() as $id=>$x)if(uaSeoAvailable($l,'university',$id))$a[]=['university',$id];
@@ -203,9 +262,12 @@ function uaSeoRender(string $l,string $p,string $id): array {
         $body='<p>'.uaSeoH($desc).'</p><h2>'.uaSeoH($w[4]).'</h2>'.uaSeoTopicsHtml($l).'<p>'.uaSeoH($w[14]).'</p><h2>'.uaSeoH($w[3]).'</h2>'.uaSeoGuides($l,array_slice(uaSeoPublished($l),0,8)).'<p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).'</p><h2>'.uaSeoH($w[20]).'</h2><p>'.uaSeoA(uaSeoUrl($l,'tools'),uaSeoToolWords($l)['hub'][0]).'</p>';
     }elseif($p==='tools'){
         [$title,$desc]=uaSeoToolWords($l)['hub'];$body='<p>'.uaSeoH($desc).'</p>'.uaSeoToolCards($l);
+    }elseif($p==='form'){
+        $f=uaSeoFormCatalog()['templates'][$id];$title=uaSeoFormTitle($l,$f);$desc=sprintf(uaSeoFormWords($l)[1],$f['title'][$l]);$route='forms/'.$id;$body=uaSeoFormBody($l,$f);
     }elseif($p==='tool'){
         $t=uaSeoToolData()[$id];[$title,$desc,$instructions,$example]=$t['text'][$l];$words=uaSeoToolWords($l);
         $body='<p>'.uaSeoH($desc).'</p><p>'.uaSeoH($instructions).'</p><p>'.uaSeoH($example).'</p>';
+        if($id==='forms')$body.=uaSeoFormCards($l);
         if($id==='metro')$body.='<p>'.uaSeoA('https://www.metro.istanbul/resim/resimad/agharitasi2',$words['source']).'</p>';
         $body.=uaSeoToolGuideLinks($l,$t['guides']).'<h2>'.uaSeoH($words['other']).'</h2>'.uaSeoToolCards($l,$id);
     }elseif($p==='guides'){
