@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'tools/ua-ai-cafe*.php'
+      - 'tools/ai-cafe-deps/composer.json'
       - '.github/workflows/ai-cafe-pilot.yml'
   push:
     branches: ['dev/ai-cafe-pilot']
     paths:
       - 'tools/ua-ai-cafe*.php'
+      - 'tools/ai-cafe-deps/composer.json'
       - '.github/workflows/ai-cafe-pilot.yml'
 permissions:
   contents: read
@@ -27,3 +29,18 @@ jobs:
           php tools/ua-ai-cafe.php --self-test
           php -l tools/ua-ai-cafe-social.php
           php tools/ua-ai-cafe-social.php --self-test
+  optional-language-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install exact optional dependency
+        run: composer install --working-dir=tools/ai-cafe-deps --no-dev --no-interaction --no-scripts --no-plugins --prefer-dist
+      - name: Audit dependencies
+        run: composer audit --working-dir=tools/ai-cafe-deps --no-dev --no-interaction
+      - name: Exercise real upstream API and core regression tests
+        run: |
+          php -r 'require "tools/ai-cafe-deps/vendor/autoload.php"; $detector = new LanguageDetection\Language(["fa","ar","tr","en","ru"]); $scores = $detector->detect("This is a reasonably long English sentence about university studies and the preparation of a student for an examination.")->close(); if (!is_array($scores) || !isset($scores["en"])) exit(1); echo "Upstream API smoke test passed.\n";'
+          php -d auto_prepend_file=tools/ai-cafe-deps/vendor/autoload.php tools/ua-ai-cafe-social.php --self-test
