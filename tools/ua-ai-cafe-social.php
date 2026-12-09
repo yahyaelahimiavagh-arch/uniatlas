@@ -2294,9 +2294,14 @@ function cafeSelfTest(): void {
         cafeSave($p,['queue'=>[['persona'=>'Unknown']]]);
         $failed=false;try{cafeReadState($p);}catch(RuntimeException $e){$failed=true;}
         if(!$failed)throw new RuntimeException('Corrupt queue accepted');
-        unlink($p);symlink($tmpDir.'/nonexistent',$p);
-        $failed=false;try{cafeSave($p,[]);}catch(RuntimeException $e){$failed=true;}
-        if(!$failed)throw new RuntimeException('State symlink accepted');
+        if(function_exists('symlink')){
+            unlink($p);
+            if(!symlink($tmpDir.'/nonexistent',$p))throw new RuntimeException('Unable to create symlink test fixture');
+            $failed=false;try{cafeSave($p,[]);}catch(RuntimeException $e){$failed=true;}
+            if(!$failed)throw new RuntimeException('State symlink accepted');
+        }else{
+            echo "SKIP symlink fixture: symlink() unavailable; runtime is_link guards remain enabled.\n";
+        }
     }finally{if(is_link($p)||is_file($p))unlink($p);rmdir($tmpDir);}
     echo "Cafe social pilot 20 self-test passed.\n";
 }
