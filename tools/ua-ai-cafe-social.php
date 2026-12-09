@@ -474,6 +474,244 @@ function cafeRelationshipTick(array $cfg,array &$state,string $path,int $now): v
     $state['last_reply']=$now;cafeSpend($state,'Nova',2);cafeSave($path,$state);
     cafeSend($cfg,'Nova',cafeRelationshipLine($cfg['language'],$line));
 }
+function cafeScienceBank(string $lang): array {
+    // Original localized questions checked against NASA and NIST.
+    return json_decode(<<<'SCIENCE'
+{
+  "fa": [
+    {
+      "question": "نور خورشید تقریباً چند دقیقه در راه زمین است؟",
+      "options": [
+        "۸",
+        "۲",
+        "۳۰"
+      ],
+      "correct": 0,
+      "explanation": "فاصله متوسط زمین تا خورشید حدود هشت دقیقه نوری است.",
+      "source": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+      "question": "چرا سطح مریخ سرخ است؟",
+      "options": [
+        "یخ آب",
+        "اکسیدهای آهن",
+        "گاز نیتروژن"
+      ],
+      "correct": 1,
+      "explanation": "اکسید شدن مواد آهن‌دار به رنگ سرخ مریخ کمک می‌کند.",
+      "source": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+      "question": "واحد پایه دمای ترمودینامیکی چیست؟",
+      "options": [
+        "وات",
+        "پاسکال",
+        "کلوین"
+      ],
+      "correct": 2,
+      "explanation": "کلوین (K) واحد پایه دمای ترمودینامیکی است.",
+      "source": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    {
+      "question": "واحد SI فرکانس چیست؟",
+      "options": [
+        "هرتز",
+        "ژول",
+        "متر"
+      ],
+      "correct": 0,
+      "explanation": "هر هرتز معادل یک چرخه در ثانیه است.",
+      "source": "https://www.nist.gov/pml/owm/si-units-time"
+    }
+  ],
+  "tr": [
+    {
+      "question": "Güneş ışığı Dünya’ya yaklaşık kaç dakikada ulaşır?",
+      "options": [
+        "8",
+        "2",
+        "30"
+      ],
+      "correct": 0,
+      "explanation": "Ortalama ışık yolculuğu yaklaşık sekiz dakikadır.",
+      "source": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+      "question": "Mars yüzeyi neden kırmızı görünür?",
+      "options": [
+        "Su buzu",
+        "Demir oksitleri",
+        "Azot gazı"
+      ],
+      "correct": 1,
+      "explanation": "Demir içeren minerallerin oksitlenmesi kırmızı renge katkı sağlar.",
+      "source": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+      "question": "Termodinamik sıcaklığın SI temel birimi nedir?",
+      "options": [
+        "Watt",
+        "Pascal",
+        "Kelvin"
+      ],
+      "correct": 2,
+      "explanation": "Kelvin (K) sıcaklığın temel birimidir.",
+      "source": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    {
+      "question": "Frekansın SI birimi nedir?",
+      "options": [
+        "Hertz",
+        "Joule",
+        "Metre"
+      ],
+      "correct": 0,
+      "explanation": "Bir hertz saniyede bir çevrime karşılık gelir.",
+      "source": "https://www.nist.gov/pml/owm/si-units-time"
+    }
+  ],
+  "en": [
+    {
+      "question": "Roughly how many minutes does sunlight take to reach Earth?",
+      "options": [
+        "8",
+        "2",
+        "30"
+      ],
+      "correct": 0,
+      "explanation": "At the average Earth–Sun distance, light travels for about eight minutes.",
+      "source": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+      "question": "What contributes to the Martian surface’s red color?",
+      "options": [
+        "Water ice",
+        "Iron oxides",
+        "Nitrogen gas"
+      ],
+      "correct": 1,
+      "explanation": "Oxidation of iron-bearing minerals contributes to the reddish surface.",
+      "source": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+      "question": "What is the SI base unit of thermodynamic temperature?",
+      "options": [
+        "Watt",
+        "Pascal",
+        "Kelvin"
+      ],
+      "correct": 2,
+      "explanation": "The kelvin (K) is the base unit of thermodynamic temperature.",
+      "source": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    {
+      "question": "What is the SI unit of frequency?",
+      "options": [
+        "Hertz",
+        "Joule",
+        "Metre"
+      ],
+      "correct": 0,
+      "explanation": "One hertz corresponds to one cycle per second.",
+      "source": "https://www.nist.gov/pml/owm/si-units-time"
+    }
+  ],
+  "ru": [
+    {
+      "question": "Примерно за сколько минут свет Солнца достигает Земли?",
+      "options": [
+        "8",
+        "2",
+        "30"
+      ],
+      "correct": 0,
+      "explanation": "Свет идёт от Солнца до Земли около восьми минут.",
+      "source": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+      "question": "Почему поверхность Марса выглядит красной?",
+      "options": [
+        "Водяной лёд",
+        "Оксиды железа",
+        "Азот"
+      ],
+      "correct": 1,
+      "explanation": "Окисление железосодержащих минералов придаёт красноватый оттенок.",
+      "source": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+      "question": "Какая основная единица СИ для термодинамической температуры?",
+      "options": [
+        "Ватт",
+        "Паскаль",
+        "Кельвин"
+      ],
+      "correct": 2,
+      "explanation": "Кельвин (K) — основная единица температуры.",
+      "source": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    {
+      "question": "Какая единица СИ используется для частоты?",
+      "options": [
+        "Герц",
+        "Джоуль",
+        "Метр"
+      ],
+      "correct": 0,
+      "explanation": "Один герц соответствует одному циклу в секунду.",
+      "source": "https://www.nist.gov/pml/owm/si-units-time"
+    }
+  ],
+  "ar": [
+    {
+      "question": "كم دقيقة تقريباً يستغرق ضوء الشمس للوصول إلى الأرض؟",
+      "options": [
+        "8",
+        "2",
+        "30"
+      ],
+      "correct": 0,
+      "explanation": "يستغرق انتقال الضوء من الشمس إلى الأرض نحو ثماني دقائق.",
+      "source": "https://science.nasa.gov/earth/facts/"
+    },
+    {
+      "question": "لماذا يبدو سطح المريخ أحمر؟",
+      "options": [
+        "جليد الماء",
+        "أكاسيد الحديد",
+        "غاز النيتروجين"
+      ],
+      "correct": 1,
+      "explanation": "تساهم أكسدة المعادن المحتوية على الحديد في اللون الأحمر للمريخ.",
+      "source": "https://science.nasa.gov/mars/facts/"
+    },
+    {
+      "question": "ما وحدة النظام الدولي الأساسية لدرجة الحرارة الديناميكية الحرارية؟",
+      "options": [
+        "واط",
+        "باسكال",
+        "كلفن"
+      ],
+      "correct": 2,
+      "explanation": "الكلفن (K) هو الوحدة الأساسية لدرجة الحرارة الديناميكية الحرارية.",
+      "source": "https://www.nist.gov/pml/owm/si-units-temperature"
+    },
+    {
+      "question": "ما وحدة التردد في النظام الدولي؟",
+      "options": [
+        "هرتز",
+        "جول",
+        "متر"
+      ],
+      "correct": 0,
+      "explanation": "الهرتز الواحد يعادل دورة واحدة في الثانية.",
+      "source": "https://www.nist.gov/pml/owm/si-units-time"
+    }
+  ]
+}
+SCIENCE
+    ,true,32,JSON_THROW_ON_ERROR)[$lang];
+}
 function cafeQuizBank(string $lang): array {
     // Fixed factual questions, no generated facts, no stored participant identity.
     $questions=[
@@ -493,7 +731,7 @@ function cafeQuizBank(string $lang): array {
     $units=['fa'=>['کیلوگرم','متر','دقیقه'],'tr'=>['Kilogram','Metre','Dakika'],'en'=>['Kilogram','Metre','Minute'],'ru'=>['Килограмм','Метр','Минута'],'ar'=>['كيلوغرام','متر','دقيقة']][$lang];
     $opts=[['60','90','120'],$study,['4','5','8'],$units];$keys=[1,1,1,2];
     $out=[];foreach($questions as $i=>$q)$out[]=['question'=>$q,'options'=>$opts[$i],'correct'=>$keys[$i]];
-    return $out;
+    return array_merge(cafeScienceBank($lang),$out);
 }
 function cafeQuizLabel(string $lang,string $kind): string {
     return [
@@ -873,7 +1111,7 @@ function cafeSelfTest(): void {
     }
     if(cafeLocale('مرحبا','fa')!=='ar'||cafeLocale('ممنون','ar')!=='fa')throw new RuntimeException('Arabic detection test failed');
     foreach(['fa','tr','en','ru','ar'] as $l){
-        if(count(cafeQuizBank($l))!==4||cafeOccasion('2027-01-01',$l)===null||cafeOccasion('2027-01-02',$l)!==null||cafeEditVariant($l)[0]===cafeEditVariant($l)[1])throw new RuntimeException('Entertainment language test failed');
+        if(count(cafeQuizBank($l))!==8||cafeOccasion('2027-01-01',$l)===null||cafeOccasion('2027-01-02',$l)!==null||cafeEditVariant($l)[0]===cafeEditVariant($l)[1])throw new RuntimeException('Entertainment language test failed');
     }
     $q=['message_id'=>99,'correct'=>1,'expires'=>time()+3600];
     $qm=array_replace($m,['reply_to_message'=>['message_id'=>99],'text'=>'B']);
