@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 06, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 07, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -38,7 +38,7 @@ function cafeEligible(array $m, array $cfg, string $username, int $botId=0): ?ar
         if(strcasecmp($a[2],$username)!==0)return null;
         return ['mode'=>$a[1],'body'=>trim($a[3]??''),'message_id'=>(int)$m['message_id']];
     }
-    if(str_starts_with($text,'/') || ($cfg['social_replies']??true)!==true)return null;
+    if(str_starts_with($text,'/') || str_starts_with($text,'!') || ($cfg['social_replies']??true)!==true)return null;
     $reply=$m['reply_to_message']['from']??[];
     if(!empty($reply['is_bot'])){
         if($botId<1 || (int)($reply['id']??0)!==$botId)return null;
@@ -393,6 +393,80 @@ function cafePrune(array &$state,int $now): void {
     foreach(['welcomes','warnings'] as $field)foreach($state[$field]??[] as $key=>$item)
         if((int)($item['expires']??0)<$now)unset($state[$field][$key]);
 }
+function cafeAdminAlias(string $text): ?array {
+    $aliases=[
+        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake'],
+        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake'],
+        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake'],
+        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake'],
+        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake']
+    ];
+    $text=trim($text);if(!str_starts_with($text,'!')||strlen($text)>80)return null;
+    $key=substr($text,1);
+    $key=function_exists('mb_strtolower')?mb_strtolower($key,'UTF-8'):strtolower($key);
+    foreach($aliases as $lang=>$map)if(isset($map[$key]))return ['action'=>$map[$key],'lang'=>$lang];
+    return null;
+}
+function cafeAdminSender(array $m,array $cfg,int $now): bool {
+    $id=(string)($m['from']['id']??'');
+    return (string)($m['chat']['id']??'')===(string)$cfg['chat_id']
+        && (int)($m['message_thread_id']??0)===(int)$cfg['topic_id']
+        && ($m['chat']['type']??'')==='supergroup'
+        && !($m['from']['is_bot']??true) && !isset($m['sender_chat'])
+        && !isset($m['forward_origin']) && !isset($m['via_bot'])
+        && (int)($m['message_id']??0)>0 && (int)($m['date']??0)>=$now-180 && (int)($m['date']??0)<=$now+10
+        && in_array($id,array_map('strval',$cfg['admin_user_ids']??[]),true);
+}
+function cafeAdminVerified(array $m,array $cfg): bool {
+    if(!cafeAdminSender($m,$cfg,time()))return false;
+    try{
+        $member=cafeTg($cfg['bots']['Atlas'],'getChatMember',['chat_id'=>$cfg['chat_id'],'user_id'=>(int)$m['from']['id']]);
+        return in_array($member['status']??'',['creator','administrator'],true)
+            && (string)($member['user']['id']??'')===(string)$m['from']['id'];
+    }catch(Throwable $e){return false;}
+}
+function cafeAdminApply(array &$state,array $cfg,string $action,int $now): string {
+    switch($action){
+        case 'start':$state['paused']=false;$state['sleep_until']=0;return 'started';
+        case 'stop':$state['paused']=true;$state['queue']=[];return 'stopped';
+        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];return 'sleeping';
+        case 'wake':$state['sleep_until']=0;return 'awake';
+        case 'clear':$state['queue']=[];return 'cleared';
+        case 'demo':
+            if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
+            if(!empty($state['queue']))return 'busy';
+            $state['queue']=cafePlan($cfg,$now,true);return 'demo';
+        case 'status':return 'status';
+        default:return 'help';
+    }
+}
+function cafeAdminText(string $lang,string $result,array $state): string {
+    $labels=[
+        'en'=>['started'=>'Café started.','stopped'=>'Café paused; dialogue queue cleared.','sleeping'=>'Sleep mode for eight hours; dialogue queue cleared.','awake'=>'Sleep mode ended.','cleared'=>'Dialogue queue cleared.','inactive'=>'Start or wake the café first.','busy'=>'A dialogue is already queued.','demo'=>'Demo queued.','status'=>'Café status','help'=>'Admin commands: !start !stop !status !demo !clear !sleep !wake !help'],
+        'fa'=>['started'=>'کافه شروع به کار کرد. ☕','stopped'=>'کافه متوقف شد؛ صف گفتگو پاک شد.','sleeping'=>'هشت ساعت حالت خواب؛ صف گفتگو پاک شد. 😴','awake'=>'حالت خواب پایان یافت.','cleared'=>'صف گفتگو پاک شد.','inactive'=>'اول کافه را روشن یا بیدار کن.','busy'=>'یک گفتگو در صف داریم.','demo'=>'گفتگوی آزمایشی وارد صف شد.','status'=>'وضعیت کافه','help'=>'دستورات مدیر: !استارت !توقف !وضعیت !تست !پاکسازی !خواب !بیدار !راهنما'],
+        'tr'=>['started'=>'Kafe başladı. ☕','stopped'=>'Kafe durdu; sohbet kuyruğu temizlendi.','sleeping'=>'Sekiz saat uyku modu; sohbet kuyruğu temizlendi.','awake'=>'Uyku modu sona erdi.','cleared'=>'Sohbet kuyruğu temizlendi.','inactive'=>'Önce kafeyi başlat veya uyandır.','busy'=>'Zaten sırada bir sohbet var.','demo'=>'Test sohbeti sıraya alındı.','status'=>'Kafe durumu','help'=>'Yönetici komutları: !başlat !durdur !durum !test !temizle !uyu !uyan !yardım'],
+        'ru'=>['started'=>'Кафе запущено.','stopped'=>'Кафе на паузе, очередь очищена.','sleeping'=>'Режим сна на восемь часов, очередь очищена.','awake'=>'Режим сна завершён.','cleared'=>'Очередь очищена.','inactive'=>'Сначала запустите или разбудите кафе.','busy'=>'Диалог уже в очереди.','demo'=>'Тестовый диалог в очереди.','status'=>'Состояние кафе','help'=>'Команды: !старт !стоп !статус !тест !очистить !сон !проснись !помощь'],
+        'ar'=>['started'=>'تم تشغيل المقهى.','stopped'=>'تم إيقاف المقهى ومسح طابور الحوار.','sleeping'=>'وضع النوم لثماني ساعات؛ تم مسح الطابور.','awake'=>'انتهى وضع النوم.','cleared'=>'تم مسح طابور الحوار.','inactive'=>'شغّل المقهى أو أيقظه أولاً.','busy'=>'يوجد حوار في الطابور.','demo'=>'تمت جدولة حوار تجريبي.','status'=>'حالة المقهى','help'=>'أوامر المدير: !ابدأ !توقف !الحالة !اختبار !مسح !نوم !استيقظ !مساعدة']
+    ];
+    $text=$labels[$lang][$result];
+    if($result==='status'){
+        $status=['en'=>['paused','sleeping','active','Queue','AI tokens'],'fa'=>['متوقف','خواب','فعال','صف','توکن AI'],'tr'=>['duraklatıldı','uykuda','aktif','Kuyruk','AI token'],'ru'=>['пауза','сон','активно','Очередь','Токены ИИ'],'ar'=>['متوقف','نائم','نشط','الطابور','رموز الذكاء الاصطناعي']][$lang];
+        $text.=': '.$status[($state['paused']??false)?0:(($state['sleep_until']??0)>time()?1:2)]
+            ."\n".$status[3].': '.count($state['queue']??[])."\n".$status[4].': '.(int)($state['ai_tokens']??0);
+    }
+    return $text;
+}
+function cafeAdminHandle(array $m,array $cfg,array &$state,string $path): void {
+    $cmd=cafeAdminAlias((string)($m['text']??''));
+    if($cmd===null||!cafeAdminVerified($m,$cfg))return;
+    $now=time();
+    // Only Atlas processes bang commands. Reject stale/duplicate message IDs before effects.
+    if((int)$m['message_id']<=(int)($state['last_admin_message_id']??0))return;
+    $state['last_admin_message_id']=(int)$m['message_id'];
+    $result=cafeAdminApply($state,$cfg,$cmd['action'],$now);cafeSave($path,$state);
+    try{cafeSend($cfg,'Atlas',cafeAdminText($cmd['lang'],$result,$state),(int)$m['message_id'],false);}
+    catch(Throwable $e){/* persisted action is not retried if acknowledgement fails */}
+}
 function cafeRun(string $configPath,string $mode): void {
     $real=realpath($configPath);
     if($real===false || !is_file($real)) throw new RuntimeException('Private config missing');
@@ -406,6 +480,10 @@ function cafeRun(string $configPath,string $mode): void {
     foreach(['Atlas','Nova'] as $name) if(!preg_match('/^\d+:[A-Za-z0-9_-]+$/D',$cfg['bots'][$name]??'')) throw new RuntimeException('Invalid token');
     if($cfg['bots']['Atlas']===$cfg['bots']['Nova']) throw new RuntimeException('Bots must be distinct');
     if((string)$cfg['chat_id']!=='-1005686736411'||(int)$cfg['topic_id']!==49)throw new RuntimeException('Pilot destination blocked');
+    if(isset($cfg['admin_user_ids'])){
+        if(!is_array($cfg['admin_user_ids'])||count($cfg['admin_user_ids'])>10)throw new RuntimeException('Invalid administrator allowlist');
+        foreach($cfg['admin_user_ids'] as $id)if((!is_int($id)&&!is_string($id))||!preg_match('/^[1-9][0-9]{0,15}$/D',(string)$id))throw new RuntimeException('Invalid administrator ID');
+    }
     if($mode==='--check'){echo "Test destination and configuration valid; no network requests made.\n";return;}
     if(($cfg['enabled']??false)!==true) {echo "Cafe disabled.\n";return;}
     umask(0077);
@@ -418,18 +496,18 @@ function cafeRun(string $configPath,string $mode): void {
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         if($mode==='--status'){
-            echo json_encode(['paused'=>$state['paused']??false,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
-            if($state['paused'])$state['queue']=[];
+            if($state['paused'])$state['queue']=[];else $state['sleep_until']=0;
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
             $state['queue']=[];cafeSave($path,$state);echo "Queue cleared.\n";return;
         }
-        if(($state['paused']??false)===true){echo "Cafe paused.\n";return;}
         if($mode==='--demo'){
+            if(($state['paused']??false)||($state['sleep_until']??0)>time())throw new RuntimeException('Cafe inactive');
             if(!empty($state['queue']))throw new RuntimeException('Queue already populated');
             $state['queue']=cafePlan($cfg,time(),true);cafeSave($path,$state);
             echo "Four demo turns queued; use --tick to deliver due turns.\n";return;
@@ -446,6 +524,15 @@ function cafeRun(string $configPath,string $mode): void {
                 $state['offsets'][$persona]=(int)$u['update_id']+1;
                 // Persist offset before side effects: at-most-once delivery on failure.
                 cafeSave($path,$state);
+                $m=$u['message']??[];
+                $text=is_string($m['text']??null)?trim($m['text']):'';
+                if(str_starts_with($text,'!')){
+                    if($persona==='Atlas')cafeAdminHandle($m,$cfg,$state,$path);
+                    continue;
+                }
+                if(($state['paused']??false)||($state['sleep_until']??0)>time())continue;
+                // Legacy slash commands are also owner/admin only; natural replies stay public.
+                if(str_starts_with($text,'/')&&!cafeAdminVerified($m,$cfg))continue;
                 if($persona==='Atlas'){
                     cafeCollectWelcome($u,$cfg,$state,time());cafeSave($path,$state);
                     if(cafeModerate($u['message']??[],$cfg,$state,$path))continue;
@@ -471,6 +558,7 @@ function cafeRun(string $configPath,string $mode): void {
                 }catch(Throwable $e){/* chat may disallow the emoji */}
             }
         }
+        if(($state['paused']??false)||($state['sleep_until']??0)>time())return;
         $hour=(int)date('G');
         if(($cfg['daily_discussion']??false)===true && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
             $state['discussion_day']=$day;cafeSave($path,$state);
@@ -520,7 +608,14 @@ function cafeSelfTest(): void {
     $rel=['relationship'=>['tension'=>1]];
     if(cafeRelationship($rel,1000,true)!=='quarrel'||cafeRelationship($rel,1001,false)!=='quiet'||cafeRelationship($rel,5000,false)!=='reconcile')throw new RuntimeException('Relationship test failed');
     if(cafeFun('fa','joke',0)===cafeFun('fa','joke',1))throw new RuntimeException('Fun rotation test failed');
-    echo "Cafe social pilot 06 self-test passed.\n";
+    foreach(['!استارت','!start','!başlat','!старт','!ابدأ'] as $alias)if(cafeAdminAlias($alias)['action']!=='start')throw new RuntimeException('Admin alias test failed');
+    if(cafeAdminAlias('!start now')!==null||cafeAdminAlias('!unknown')!==null||cafeAdminAlias('start')!==null)throw new RuntimeException('Admin parser test failed');
+    $adminCfg=$cfg+['admin_user_ids'=>['12345']];
+    $am=array_replace($m,['text'=>'!start','from'=>['id'=>12345,'is_bot'=>false]]);
+    if(!cafeAdminSender($am,$adminCfg,time())||cafeAdminSender($am,$cfg,time())||cafeAdminSender(array_replace($am,['sender_chat'=>['id'=>-100123]]),$adminCfg,time())||cafeAdminSender(array_replace($am,['from'=>['id'=>54321,'is_bot'=>false]]),$adminCfg,time())||cafeAdminSender(array_replace($am,['message_thread_id'=>43]),$adminCfg,time()))throw new RuntimeException('Admin access test failed');
+    $ast=['queue'=>[['x'=>1]]];
+    if(cafeAdminApply($ast,['language'=>'fa'],'stop',1000)!=='stopped'||!$ast['paused']||$ast['queue']!==[]||cafeAdminApply($ast,['language'=>'fa'],'demo',1000)!=='inactive'||cafeAdminApply($ast,['language'=>'fa'],'start',1001)!=='started'||$ast['paused']||cafeAdminApply($ast,['language'=>'fa'],'sleep',1002)!=='sleeping'||$ast['sleep_until']!==29802||cafeAdminApply($ast,['language'=>'fa'],'wake',1003)!=='awake'||$ast['sleep_until']!==0)throw new RuntimeException('Admin transition test failed');
+    echo "Cafe social pilot 07 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
