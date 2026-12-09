@@ -25,6 +25,7 @@ function uaSeoBreadcrumbs(string $l,string $p,string $id,string $title): array {
         $cat=uaSeoPublished($l)[$id]['category_id'];
         if(uaSeoAvailable($l,'topic',$cat))$crumbs[]=['name'=>uaSeoTopics($l)[$cat]['title'],'url'=>uaSeoUrl($l,'topic',$cat)];
     }
+    if($p==='line')$crumbs[]=['name'=>uaSeoToolData()['metro']['text'][$l][0],'url'=>uaSeoUrl($l,'tool','metro')];
     if($p==='form')$crumbs[]=['name'=>uaSeoToolData()['forms']['text'][$l][0],'url'=>uaSeoUrl($l,'tool','forms')];
     if($p==='tool')$crumbs[]=['name'=>uaSeoToolWords($l)['hub'][0],'url'=>uaSeoUrl($l,'tools')];
     if($p==='university')$crumbs[]=['name'=>$w[5],'url'=>uaSeoUrl($l,'universities')];
@@ -210,8 +211,82 @@ function uaSeoFormBody(string $l,array $f): string {
     $out.=uaSeoToolGuideLinks($l,uaSeoFormRelated($f['id']));
     return $out.'<h2>'.uaSeoH($w[5]).'</h2>'.uaSeoFormCards($l,$f['id']);
 }
+// Public transport discovery uses the same dated dataset as the interactive map.
+function uaSeoTransitData(): array {
+    static $d=null;if($d!==null)return $d;
+    $raw=file_get_contents(__DIR__.'/assets/metro-data.json',false,null,0,1000001);
+    if(!is_string($raw)||strlen($raw)>1000000)throw new RuntimeException('Transit catalog unavailable');
+    $v=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+    $v['lines']=array_combine(array_map(fn($x)=>strtolower($x['id']),$v['lines']),$v['lines']);
+    return $d=$v;
+}
+function uaSeoTransitWords(string $l): array {
+    static $w=null;
+    if($w===null)$w=json_decode(<<<'UA_SEO_TRANSIT_WORDS'
+{"tr":["İstanbul %s hattı durakları","%s: kayıtlı durak sırası, bağlantılar ve kaynaklar. Canlı sefer bilgisi değildir.","Hatlar ve duraklar","Ana hat / durak sırası","Kol / ek duraklar","Kayıtlı aktarma bağlantıları","Diğer hatlar","Veri kontrol tarihi","İşletmeci ve kaynaklar","Bu liste kayıtlı ağ verilerini gösterir; güncel hizmet, yön, süre ve ücret bilgisi değildir. Aktarmalar yürüyüş gerektirebilir. Seyahatten önce işletmeciyi kontrol edin.","Döngü hattı; ilk ve son kayıt uç istasyon anlamına gelmez.","Haritayı ve istasyon rehberini aç","metro","tramvay","füniküler","teleferik","banliyö","metrobüs"],"en":["Istanbul %s line stations","%s: recorded station sequence, connections and sources. Not live service information.","Lines and stations","Main line / station sequence","Branch / additional stations","Recorded connections","Other lines","Dataset check date","Operator and sources","This directory reflects recorded network data, not current service, direction, journey times or fares. Transfers may require walking. Check the operator before travelling.","Circular route; first and last entries are not terminal stations.","Open map and station guide","metro","tram","funicular","cable car","suburban rail","Metrobus"],"fa":["ایستگاه‌های خط %s استانبول","%s؛ ترتیب ثبت‌شده ایستگاه‌ها، ارتباط خطوط و منابع. این اطلاعات زنده نیست.","خطوط و ایستگاه‌ها","خط اصلی / ترتیب ایستگاه‌ها","انشعاب / ایستگاه‌های اضافی","ارتباط‌های ثبت‌شده خطوط","سایر خطوط","تاریخ بررسی داده‌ها","اپراتور و منابع","این فهرست داده‌های ثبت‌شده شبکه است، نه وضعیت زنده حرکت، جهت، زمان سفر یا کرایه. تعویض خط ممکن است نیاز به پیاده‌روی داشته باشد. قبل از سفر اپراتور را بررسی کنید.","مسیر حلقوی است؛ اولین و آخرین مورد الزاماً پایانه نیستند.","باز کردن نقشه و راهنمای ایستگاه‌ها","مترو","تراموا","فونیکولار","تله‌کابین","قطار حومه‌ای","متروبوس"],"ar":["محطات خط %s في إسطنبول","%s: ترتيب المحطات المسجل والوصلات والمصادر. ليست معلومات تشغيل مباشرة.","الخطوط والمحطات","الخط الرئيسي / ترتيب المحطات","الفرع / محطات إضافية","الوصلات المسجلة","خطوط أخرى","تاريخ مراجعة البيانات","المشغل والمصادر","يعرض الدليل بيانات الشبكة المسجلة، وليس التشغيل المباشر أو الاتجاه أو زمن الرحلة أو الأسعار. قد يتطلب الانتقال المشي. تحقق من المشغل قبل السفر.","مسار دائري؛ أول وآخر محطة في القائمة ليستا بالضرورة محطتي نهاية.","افتح الخريطة ودليل المحطات","مترو","ترام","قطار مائل","تلفريك","قطار الضواحي","متروبوس"],"ru":["Станции линии %s в Стамбуле","%s: записанный порядок станций, пересадки и источники. Не оперативная информация.","Линии и станции","Основная линия / порядок станций","Ответвление / дополнительные станции","Указанные пересадки","Другие линии","Дата проверки данных","Оператор и источники","Справочник отражает записанные данные сети, а не текущее движение, направление, время поездки или тарифы. При пересадках может понадобиться пройти пешком. Перед поездкой проверьте информацию оператора.","Кольцевой маршрут; первая и последняя записи не обязательно конечные станции.","Открыть карту и справочник станций","метро","трамвай","фуникулёр","канатная дорога","пригородная железная дорога","метробус"]}
+UA_SEO_TRANSIT_WORDS
+,true,512,JSON_THROW_ON_ERROR);
+    return $w[$l];
+}
+function uaSeoTransitAvailable(string $id): bool {
+    $x=uaSeoTransitData()['lines'][$id]??null;
+    // F3 and B2 have insufficient specific operator evidence for standalone discovery.
+    if(!is_array($x)||in_array($id,['f3','b2'],true)||count($x['stations']??[])<2)return false;
+    $host=strtolower((string)parse_url($x['source']??'',PHP_URL_HOST));
+    return uaSeoSafe($x['source']??'')&&in_array($host,['metro.istanbul','www.metro.istanbul','iett.istanbul','www.iett.istanbul','www.tcddtasimacilik.gov.tr','tcddtasimacilik.gov.tr','www.uab.gov.tr','uab.gov.tr'],true);
+}
+function uaSeoTransitName(string $l,array $x): string {
+    $w=uaSeoTransitWords($l);$types=['metro'=>12,'tram'=>13,'funicular'=>14,'cable'=>15,'rail'=>16,'brt'=>17];
+    $n=$x['id'].' '.($w[$types[$x['type']]??12]);
+    if(isset($x['name']))$n=$x['name'].' ('.$x['id'].')';
+    if($x['id']==='T3')return $n.' · Kadıköy–Moda';
+    if($x['id']==='M11')return $n.' · Gayrettepe–İstanbul Havalimanı–Halkalı';
+    return $n.' · '.$x['stations'][0].'–'.$x['stations'][count($x['stations'])-1];
+}
+function uaSeoTransitCards(string $l,string $exclude=''): string {
+    $out='<div class="cards">';
+    foreach(uaSeoTransitData()['lines'] as $id=>$x)if($id!==$exclude&&uaSeoTransitAvailable($id)){
+        $out.='<article><h3>'.uaSeoA(uaSeoUrl($l,'line',$id),uaSeoTransitName($l,$x)).'</h3></article>';
+    }
+    return $out.'</div>';
+}
+function uaSeoTransitBody(string $l,string $id,array $x): string {
+    $d=uaSeoTransitData();$w=uaSeoTransitWords($l);
+    $out='<p>'.uaSeoH($w[9]).'</p><p class="meta">'.uaSeoH($w[7].': ').'<time datetime="'.uaSeoH($d['checked']).'">'.uaSeoH($d['checked']).'</time></p>';
+    if(!empty($x['loop']))$out.='<p>'.uaSeoH($w[10]).'</p>';
+    $out.='<h2>'.uaSeoH($w[3]).'</h2><ol>';
+    foreach($x['stations'] as $station)$out.='<li>'.uaSeoH($station).'</li>';
+    $out.='</ol>';
+    if(!empty($x['branch'])){
+        $out.='<h2>'.uaSeoH($w[4]).'</h2><ol>';
+        foreach($x['branch'] as $station)$out.='<li>'.uaSeoH($station).'</li>';
+        $out.='</ol>';
+    }
+    $connections=[];
+    foreach($d['transfers']??[] as $group){
+        $ours=[];$other=[];
+        foreach($group as $node){
+            [$line,$station]=array_pad(explode(':',$node,2),2,'');$key=strtolower($line);
+            if($key===$id&&in_array($station,array_merge($x['stations'],$x['branch']??[]),true))$ours[]=$station;
+            elseif($key!==$id&&isset($d['lines'][$key])&&in_array($station,array_merge($d['lines'][$key]['stations'],$d['lines'][$key]['branch']??[]),true)){
+                $label=$line.' · '.$station;
+                $other[$node]=uaSeoTransitAvailable($key)?uaSeoA(uaSeoUrl($l,'line',$key),$label):uaSeoH($label);
+            }
+        }
+        if($ours&&$other)$connections[]='<li><strong>'.uaSeoH(implode(' / ',array_unique($ours))).'</strong> — '.implode(' · ',$other).'</li>';
+    }
+    if($connections)$out.='<h2>'.uaSeoH($w[5]).'</h2><ul>'.implode('',$connections).'</ul>';
+    $out.='<h2>'.uaSeoH($w[8]).'</h2><ul><li>'.uaSeoA($x['source'],$x['id'].' · '.$w[8]).'</li>';
+    if($id==='m11')$out.='<li>'.uaSeoA('https://www.uab.gov.tr/haberler/rekorlar-pes-pese-geldi','Ulaştırma ve Altyapı Bakanlığı · M11').'</li>';
+    if(uaSeoSafe($x['additionalSource']??''))$out.='<li>'.uaSeoA($x['additionalSource'],uaSeoWords($l)[27]).'</li>';
+    $out.='<li>'.uaSeoA($d['officialMap'],uaSeoToolWords($l)['source']).'</li></ul>';
+    $out.=uaSeoToolGuideLinks($l,['student-istanbulkart-online','istanbul-transport-fare-directory']);
+    $out.='<p>'.uaSeoA(uaSeoUrl($l,'universities'),uaSeoUniversityDirectoryTitle($l)).'</p>';
+    return $out.'<h2>'.uaSeoH($w[6]).'</h2>'.uaSeoTransitCards($l,$id);
+}
 function uaSeoAvailable(string $l,string $p,string $id): bool {
     if(in_array($p,['home','guides','universities','telegram','tools'],true))return $id==='';
+    if($p==='line')return uaSeoTransitAvailable($id);
     if($p==='form')return uaSeoFormAvailable($l,$id);
     if($p==='tool')return isset(uaSeoToolData()[$id]['text'][$l]);
     if($p==='guide')return isset(uaSeoPublished($l)[$id]);
@@ -230,6 +305,7 @@ function uaSeoEntries(string $l): array {
     $a=[];foreach(['home','guides','universities','telegram','tools'] as $p)$a[]=[$p,''];
     foreach(uaSeoToolData() as $id=>$t)if(uaSeoAvailable($l,'tool',$id))$a[]=['tool',$id];
     foreach(uaSeoFormCatalog()['templates'] as $id=>$f)if(uaSeoFormAvailable($l,$id))$a[]=['form',$id];
+    foreach(uaSeoTransitData()['lines'] as $id=>$x)if(uaSeoTransitAvailable($id))$a[]=['line',$id];
     foreach(uaSeoTopics($l) as $id=>$x)if(uaSeoAvailable($l,'topic',$id))$a[]=['topic',$id];
     foreach(uaSeoPublished($l) as $id=>$x)$a[]=['guide',$id];
     foreach(uaSeoUniversities() as $id=>$x)if(uaSeoAvailable($l,'university',$id))$a[]=['university',$id];
@@ -262,13 +338,15 @@ function uaSeoRender(string $l,string $p,string $id): array {
         $body='<p>'.uaSeoH($desc).'</p><h2>'.uaSeoH($w[4]).'</h2>'.uaSeoTopicsHtml($l).'<p>'.uaSeoH($w[14]).'</p><h2>'.uaSeoH($w[3]).'</h2>'.uaSeoGuides($l,array_slice(uaSeoPublished($l),0,8)).'<p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).'</p><h2>'.uaSeoH($w[20]).'</h2><p>'.uaSeoA(uaSeoUrl($l,'tools'),uaSeoToolWords($l)['hub'][0]).'</p>';
     }elseif($p==='tools'){
         [$title,$desc]=uaSeoToolWords($l)['hub'];$body='<p>'.uaSeoH($desc).'</p>'.uaSeoToolCards($l);
+    }elseif($p==='line'){
+        $x=uaSeoTransitData()['lines'][$id];$words=uaSeoTransitWords($l);$name=uaSeoTransitName($l,$x);$title=sprintf($words[0],$name);$desc=sprintf($words[1],$name);$route='metro';$body=uaSeoTransitBody($l,$id,$x);
     }elseif($p==='form'){
         $f=uaSeoFormCatalog()['templates'][$id];$title=uaSeoFormTitle($l,$f);$desc=sprintf(uaSeoFormWords($l)[1],$f['title'][$l]);$route='forms/'.$id;$body=uaSeoFormBody($l,$f);
     }elseif($p==='tool'){
         $t=uaSeoToolData()[$id];[$title,$desc,$instructions,$example]=$t['text'][$l];$words=uaSeoToolWords($l);
         $body='<p>'.uaSeoH($desc).'</p><p>'.uaSeoH($instructions).'</p><p>'.uaSeoH($example).'</p>';
         if($id==='forms')$body.=uaSeoFormCards($l);
-        if($id==='metro')$body.='<p>'.uaSeoA('https://www.metro.istanbul/resim/resimad/agharitasi2',$words['source']).'</p>';
+        if($id==='metro')$body.='<p>'.uaSeoA('https://www.metro.istanbul/resim/resimad/agharitasi2',$words['source']).'</p><h2>'.uaSeoH(uaSeoTransitWords($l)[2]).'</h2>'.uaSeoTransitCards($l);
         $body.=uaSeoToolGuideLinks($l,$t['guides']).'<h2>'.uaSeoH($words['other']).'</h2>'.uaSeoToolCards($l,$id);
     }elseif($p==='guides'){
         $title=$w[3].' · '.$w[0];$route='topics';$body=uaSeoGuides($l,uaSeoPublished($l));if(!uaSeoPublished($l))$body='<p>'.uaSeoH($w[26]).'</p>';
