@@ -91,6 +91,11 @@ function uaSeoAvailable(string $l,string $p,string $id): bool {
     if($p==='university'){ $x=uaSeoUniversities()[$id]??null;return $x!==null&&count(uaSeoUniLinks($x))>=2; }
     return false;
 }
+function uaSeoAlternates(string $p,string $id): array {
+    $a=[];foreach(UA_SEO_LOCALES as $v)if(uaSeoAvailable($v,$p,$id))$a[$v]=uaSeoUrl($v,$p,$id);
+    if(isset($a['tr']))$a['x-default']=$a['tr'];
+    return $a;
+}
 function uaSeoEntries(string $l): array {
     $a=[];foreach(['home','guides','universities','telegram'] as $p)$a[]=[$p,''];
     foreach(uaSeoTopics($l) as $id=>$x)if(uaSeoAvailable($l,'topic',$id))$a[]=['topic',$id];
@@ -130,11 +135,11 @@ function uaSeoRender(string $l,string $p,string $id): array {
         $body.=uaSeoRelatedTopics($l,$id);
     }elseif($p==='guide'){
         $g=uaSeoPublished($l)[$id];$title=uaSeoGuideTitle($l,$g);$desc=$g['summary'];$route='article/'.$id;
-        $aud=['all'=>23,'international'=>24,'local'=>25];$body='<p class="lead">'.uaSeoH($desc).'</p><p class="meta">'.uaSeoH($w[$aud[$g['audience']]??23].' · '.$w[9].': '.$g['verified_at'].' · '.$w[10].': '.$g['review_due_at']).'</p>';
+        $aud=['all'=>23,'international'=>24,'local'=>25];$body='<p class="lead">'.uaSeoH($desc).'</p><p class="meta">'.uaSeoH($w[$aud[$g['audience']]??23].' · '.$w[9].': ').'<time datetime="'.uaSeoH($g['verified_at']).'">'.uaSeoH($g['verified_at']).'</time>'.uaSeoH(' · '.$w[10].': ').'<time datetime="'.uaSeoH($g['review_due_at']).'">'.uaSeoH($g['review_due_at']).'</time>'.'</p>';
         foreach(preg_split('/\R{2,}/u',$g['body']) as $paragraph)$body.='<p>'.nl2br(uaSeoH($paragraph),false).'</p>';
         $body.='<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($g['sources']).'<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,array_slice(array_values(array_filter(uaSeoCategoryGuides($l,$g['category_id']),fn($x)=>$x['slug']!==$id)),0,4));
         $body.=uaSeoRelatedTopics($l,$g['category_id']);
-        $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$title,'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>uaSeoUrl($l,$p,$id),'publisher'=>['@type'=>'Organization','name'=>'UniAtlas','url'=>UA_SEO_BASE]],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
+        $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$title,'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>uaSeoUrl($l,$p,$id),'publisher'=>['@id'=>UA_SEO_BASE.'#organization'],'citation'=>array_column($g['sources'],'url')],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
     }elseif($p==='universities'){
         $title=$w[5].' · '.$w[0];$desc=$w[16];$route='universities';$body='<p>'.uaSeoH($desc).'</p><div class="cards">';
         foreach(uaSeoUniversities() as $x){$u=uaSeoAvailable($l,'university',$x['id'])?uaSeoUrl($l,'university',$x['id']):uaSeoApp($l,'university/'.$x['id']);$body.='<article><h3>'.uaSeoA($u,uaSeoUniName($x,$l)).'</h3><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p></article>';}
