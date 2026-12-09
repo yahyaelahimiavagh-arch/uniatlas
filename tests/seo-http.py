@@ -220,6 +220,13 @@ try:
         node=next(x for x in graph if x.get('@type')=='AboutPage')
         assert node['mainEntity']['@id']==HOST+'#organization'
         assert get('/seo.php?lang='+l+'&page=about&id=invalid')[0]==404
+    for l in LOCALES:
+        u=HOST+'seo.php?lang='+l+'&page=topic&id=residence'
+        if u in listed:
+            status,h,raw=get(local(u));assert status==200
+            page=Page(raw)
+            assert 'https://international.uskudar.edu.tr/en/residence-permit' in page.href
+            assert 'https://iro.sabanciuniv.edu/en/degree-students-guide/residence-permit' in page.href
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
