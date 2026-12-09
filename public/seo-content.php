@@ -82,6 +82,40 @@ function uaSeoUniLabels(string $l): array {
     $v=['tr'=>['Web sitesi','Akademik takvim','Öğrenci bilgi sistemi','Uluslararası ofis','Kütüphane','Öğrenci işleri','Kampüsler','Duyurular','Formlar','Programlar'],'en'=>['Website','Academic calendar','Student system','International office','Library','Student affairs','Campuses','Announcements','Forms','Programs'],'fa'=>['وب‌سایت','تقویم آموزشی','سامانه دانشجویی','دفتر بین‌الملل','کتابخانه','امور دانشجویی','پردیس‌ها','اطلاعیه‌ها','فرم‌ها','رشته‌ها'],'ar'=>['الموقع','التقويم الأكاديمي','نظام الطلاب','المكتب الدولي','المكتبة','شؤون الطلاب','الحرم الجامعي','الإعلانات','النماذج','البرامج'],'ru'=>['Сайт','Учебный календарь','Студенческая система','Международный отдел','Библиотека','Студенческий отдел','Кампусы','Объявления','Бланки','Программы']];
     return array_combine($k,$v[$l]);
 }
+// Search titles are based on actual listed resources; no assumed service availability.
+function uaSeoUniServices(string $l,array $x): array {
+    $labels=uaSeoUniLabels($l);$available=array_column(uaSeoUniLinks($x),'kind');
+    $out=[];foreach(['calendar','student','obs','international','programs','library','campuses','announcements','forms','website'] as $kind)
+        if(in_array($kind,$available,true))$out[$kind]=$labels[$kind];
+    return $out;
+}
+function uaSeoUniTitle(string $l,array $x): string {
+    $labels=array_slice(array_values(uaSeoUniServices($l,$x)),0,2);
+    return uaSeoUniName($x,$l).' — '.($labels?implode(', ',$labels):uaSeoWords($l)[22]);
+}
+function uaSeoUniDescription(string $l,array $x): string {
+    $labels=implode(', ',array_slice(array_values(uaSeoUniServices($l,$x)),0,4));
+    $w=['tr'=>'%s için öğrenci bağlantıları: %s. Kaynak tarihlerini ve erişim durumunu inceleyin. Bağımsız rehber.',
+        'en'=>'Student resources for %s: %s. See source dates and access status in this independent guide.',
+        'fa'=>'راهنمای مستقل پیوندهای دانشجویی %s: %s. تاریخ منابع و وضعیت دسترسی را بررسی کنید.',
+        'ar'=>'دليل مستقل لروابط الطلاب في %s: %s. راجع تواريخ المصادر وحالة الوصول.',
+        'ru'=>'Независимый справочник для студентов %s: %s. Смотрите даты источников и статус доступа.'];
+    return sprintf($w[$l],uaSeoUniName($x,$l),$labels);
+}
+function uaSeoUniversityDirectoryTitle(string $l): string {
+    return ['tr'=>'İstanbul üniversiteleri ve öğrenci işleri bağlantıları','en'=>'Universities in Istanbul: student services and links','fa'=>'دانشگاه‌های استانبول؛ پیوندهای امور دانشجویی','ar'=>'جامعات إسطنبول: روابط وخدمات الطلاب','ru'=>'Университеты Стамбула: студенческие службы и ссылки'][$l];
+}
+function uaSeoUniversityDirectoryDesc(string $l): string {
+    return ['tr'=>'İstanbul üniversitelerinin kısmi rehberi: akademik takvimler, öğrenci işleri, OBS, uluslararası ofisler ve diğer kaynaklar. Kaynak durumunu kontrol edin.','en'=>'A partial directory of Istanbul universities: academic calendars, student affairs, student systems, international offices and other resources. Check source status.','fa'=>'فهرست جزئی دانشگاه‌های استانبول، تقویم آموزشی، امور دانشجویی، سامانه‌ها و دفاتر بین‌الملل. وضعیت منابع را بررسی کنید.','ar'=>'دليل جزئي لجامعات إسطنبول: التقويم الأكاديمي وشؤون الطلاب وأنظمة الطلاب والمكاتب الدولية. تحقق من حالة المصادر.','ru'=>'Частичный каталог университетов Стамбула: учебные календари, студенческие отделы, системы и международные офисы. Проверяйте статус источников.'][$l];
+}
+function uaSeoUniversityGuideLinks(string $l): string {
+    $ids=['student-certificate-edevlet','transcript-edevlet','student-istanbulkart-online','mandatory-internship-exemption','university-edevlet-services','kyk-scholarship-loan-application','international-dormitory-application'];
+    $titles=['tr'=>'Öğrenciler için ilgili rehberler','en'=>'Related student guides','fa'=>'راهنماهای مرتبط دانشجویی','ar'=>'أدلة ذات صلة للطلاب','ru'=>'Полезные руководства для студентов'];
+    $links=[];foreach($ids as $id)if(uaSeoAvailable($l,'guide',$id)){
+        $g=uaSeoPublished($l)[$id];$links[]=uaSeoA(uaSeoUrl($l,'guide',$id),uaSeoGuideTitle($l,$g));
+    }
+    return $links?'<h2>'.uaSeoH($titles[$l]).'</h2><ul><li>'.implode('</li><li>',$links).'</li></ul>':'';
+}
 function uaSeoPublished(string $l): array {static $cache=[];return $cache[$l]??=array_column(uaPublicGuides($l),null,'slug');}
 function uaSeoCategoryGuides(string $l,string $id): array {return array_values(array_filter(uaSeoPublished($l),fn($g)=>$g['category_id']===$id));}
 function uaSeoAvailable(string $l,string $p,string $id): bool {
@@ -139,17 +173,18 @@ function uaSeoRender(string $l,string $p,string $id): array {
         foreach(preg_split('/\R{2,}/u',$g['body']) as $paragraph)$body.='<p>'.nl2br(uaSeoH($paragraph),false).'</p>';
         $body.='<h2>'.uaSeoH($w[8]).'</h2>'.uaSeoLinks($g['sources']).'<h2>'.uaSeoH($w[18]).'</h2>'.uaSeoGuides($l,array_slice(array_values(array_filter(uaSeoCategoryGuides($l,$g['category_id']),fn($x)=>$x['slug']!==$id)),0,4));
         $body.=uaSeoRelatedTopics($l,$g['category_id']);
+        if(in_array($g['category_id'],['universities','career','transport','scholarships','residence'],true))$body.='<p>'.uaSeoA(uaSeoUrl($l,'universities'),uaSeoUniversityDirectoryTitle($l)).'</p>';
         $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$title,'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>uaSeoUrl($l,$p,$id),'publisher'=>['@id'=>UA_SEO_BASE.'#organization'],'citation'=>array_column($g['sources'],'url')],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
     }elseif($p==='universities'){
-        $title=$w[5].' · '.$w[0];$desc=$w[16];$route='universities';$body='<p>'.uaSeoH($desc).'</p><div class="cards">';
-        foreach(uaSeoUniversities() as $x){$u=uaSeoAvailable($l,'university',$x['id'])?uaSeoUrl($l,'university',$x['id']):uaSeoApp($l,'university/'.$x['id']);$body.='<article><h3>'.uaSeoA($u,uaSeoUniName($x,$l)).'</h3><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p></article>';}
+        $title=uaSeoUniversityDirectoryTitle($l);$desc=uaSeoUniversityDirectoryDesc($l);$route='universities';$body='<p>'.uaSeoH($desc).'</p><p>'.uaSeoH($w[16]).'</p><div class="cards">';
+        foreach(uaSeoUniversities() as $x){$u=uaSeoAvailable($l,'university',$x['id'])?uaSeoUrl($l,'university',$x['id']):uaSeoApp($l,'university/'.$x['id']);$body.='<article><h3>'.uaSeoA($u,uaSeoUniName($x,$l)).'</h3><p>'.uaSeoH(implode(' · ',array_slice(array_values(uaSeoUniServices($l,$x)),0,4))).'</p><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p></article>';}
         $body.='</div>';
     }elseif($p==='university'){
-        $x=uaSeoUniversities()[$id];$title=uaSeoUniName($x,$l).' · '.$w[5];$desc=$w[22].' — '.$x['name'].'. '.$w[16];$route='university/'.$id;$body='<p>'.uaSeoH($w[16]).'</p><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p>';
+        $x=uaSeoUniversities()[$id];$title=uaSeoUniTitle($l,$x);$desc=uaSeoUniDescription($l,$x);$route='university/'.$id;$body='<p>'.uaSeoH($w[16]).'</p><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p>';
         $body.=uaSeoUniversityFacts($l,$x);
         if(isset($x['scope_note'][$l]))$body.='<p>'.uaSeoH($x['scope_note'][$l]).'</p>';
         $body.='<h2>'.uaSeoH($w[22]).'</h2><ul>';$kinds=uaSeoUniLabels($l);foreach(uaSeoUniLinks($x) as $link)$body.='<li>'.uaSeoA($link['url'],$kinds[$link['kind']]??$link['kind']).' · '.uaSeoH($link['research_date']).' · '.uaSeoH(uaSeoUniStatus($l,$link['status']??null)).' · '.uaSeoA($link['source'],$w[27]).'</li>';$body.='</ul><p>'.uaSeoA($x['source'],$w[27]).'</p>';
-        $body.=uaSeoRelatedTopics($l,'universities');
+        $body.=uaSeoUniversityGuideLinks($l).uaSeoRelatedTopics($l,'universities');
     }elseif($p==='telegram'){
         $title=$w[6];$desc=$w[21];$body='<p>'.uaSeoH($desc).'</p><ul><li>'.uaSeoA('https://t.me/IstanbulStudents',$w[11]).' · @IstanbulStudents</li><li>'.uaSeoA('https://t.me/UniAtlasBot?start='.$l,$w[12]).' · @UniAtlasBot</li></ul><p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).' · '.uaSeoA(uaSeoUrl($l,'universities'),$w[5]).'</p>';
     }
