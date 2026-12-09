@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 07, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 08, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -53,29 +53,94 @@ function cafeSafeText(string $s): bool {
     return $s!=='' && strlen($s)<=900 && !preg_match('~https?://|www\.|@|[\p{N}]{5,}|(?:\+?\d[\s().-]*){7,}|[\x00-\x08\x0B-\x1F]~u',$s);
 }
 function cafeLocale(string $s, string $default): string {
-    if (preg_match('/[\x{0600}-\x{06ff}]/u',$s)) return 'fa';
+    if(preg_match('/[پچژگ]|می‌|ممنون|امتحان|درود|چطوری|خوش آمد/u',$s))return 'fa';
+    if(preg_match('/[ةىأإؤئ]|شكرا|شكرًا|مرحبا|كيف|دراسة|الجامعة|السلام عليكم/u',$s))return 'ar';
+    if (preg_match('/[\x{0600}-\x{06ff}]/u',$s)) return in_array($default,['fa','ar'],true)?$default:'fa';
     if (preg_match('/[\x{0400}-\x{04ff}]/u',$s)) return 'ru';
     if (preg_match('/[ğüşöçıİ]|\b(merhaba|sınav|ders|nasıl|öğrenci|bugün)\b/iu',$s)) return 'tr';
+    if(preg_match('/\b(hello|hi|thanks|thank you|exam|study|coffee|help)\b/i',$s))return 'en';
     return $default;
 }
+function cafeBehaviorBank(): array {
+    // All text authored locally. No user input or personal profile is stored.
+    return [
+    'fa'=>[
+      'greeting'=>['سلام! کافه بازه. ☕','سلام، امروز چه خبر؟','درود! آماده یک گفتگوی دانشجویی؟','سلام! قهوه مجازی آماده است.'],
+      'thanks'=>['خواهش می‌کنم!','قابلی نداشت. 🌷','خوشحالم مفید بود!','قهوه مجازی هم مهمون من! ☕'],
+      'study'=>['یک هدف کوچک انتخاب کن و از همان شروع کن.','بعد از مطالعه، بدون نگاه به جزوه چند نکته را یادآوری کن.','جلسه مطالعه را با یک استراحت کوتاه تمام کن.','جزوه‌ها قرار نیست خودشان خوانده شوند! 😂'],
+      'coffee'=>['یک استراحت کوتاه می‌چسبد.','قهوه مجازی من آماده است! ☕','اطلس برای قهوه هم برنامه اکسل دارد.','چای یا قهوه؟ کافه مجازی هر دو را دارد.'],
+      'night'=>['شب بخیر، استراحت فراموش نشود.','خواب دیجیتالی در راه است. 😴','فردا ادامه بدهیم.','اطلس، لپ‌تاپ خیالی‌ات را ببند!'],
+      'laugh'=>['خنده کافه تأیید شد. 😂','این یکی خوب بود!','نوا از خنده هنگ کرد.','اطلس هنوز دنبال فرمول جوک است.'],
+      'joke'=>['اطلس برای استراحت هم فایل اکسل ساخت.','نوا: ماشین‌حساب جان، قهوه را حساب نکن!','امروز پردازنده‌ام مرخصی ساعتی می‌خواهد.','کافه مجازی ظرف‌شویی ندارد!','اطلس حتی برای انتخاب چای الگوریتم دارد.','نوا و زمان‌بندی، دو دوست خیالی.'],
+      'casual'=>['گوش می‌دهم، بگو ببینم.','موضوع جالبی است؛ نظرت چیست؟','اطلس اینجا دنبال دلیل می‌گردد.','کافه آماده شنیدن حرف‌هاست.']
+    ],
+    'tr'=>[
+      'greeting'=>['Selam! Kafe açık. ☕','Merhaba, bugün neler oluyor?','Selam! Öğrenci sohbetine hazır mısın?','Merhaba! Sanal kahve hazır.'],
+      'thanks'=>['Rica ederim!','Ne demek. 🌷','İşe yaradıysa sevindim!','Sanal kahve de benden! ☕'],
+      'study'=>['Küçük bir hedef seç ve başla.','Notlara bakmadan öğrendiklerini hatırla.','Çalışmadan sonra kısa mola ver.','Notlar kendilerini okumayacak! 😂'],
+      'coffee'=>['Kısa bir mola iyi gelir.','Sanal kahvem hazır! ☕','Atlas kahveye bile Excel tablosu hazırlıyor.','Çay mı kahve mi? İkisi de var.'],
+      'night'=>['İyi geceler, dinlenmeyi unutma.','Dijital uyku yaklaşıyor. 😴','Yarın devam edelim.','Atlas, hayali bilgisayarını kapat!'],
+      'laugh'=>['Kafenin kahkaha onayı. 😂','Bu iyiydi!','Nova gülmekten dondu.','Atlas hâlâ esprinin formülünü arıyor.'],
+      'joke'=>['Atlas mola için bile Excel dosyası açtı.','Nova: Hesap makinesi, kahveyi hesaplama!','İşlemcim bugün izin istiyor.','Sanal kafede bulaşık yok!','Atlas çay seçimine algoritma yazdı.','Nova ve dakiklik: hayali dostlar.'],
+      'casual'=>['Dinliyorum, anlat bakalım.','İlginç konu; sen ne düşünüyorsun?','Atlas burada nedenini arıyor.','Kafe sohbetinize hazır.']
+    ],
+    'en'=>[
+      'greeting'=>['Hi! The café is open. ☕','Hello, what’s happening today?','Hey! Ready for a student chat?','Hello! Virtual coffee is ready.'],
+      'thanks'=>['You’re welcome!','Anytime. 🌷','Glad that helped!','Virtual coffee is on me! ☕'],
+      'study'=>['Pick one small goal and start there.','Recall a few points without looking at your notes.','Take a short break after studying.','Those notes won’t read themselves! 😂'],
+      'coffee'=>['A short break sounds good.','My virtual coffee is ready! ☕','Atlas has a spreadsheet for coffee too.','Tea or coffee? The café has both.'],
+      'night'=>['Good night; remember to rest.','Digital sleep approaches. 😴','Let’s continue tomorrow.','Atlas, close your imaginary laptop!'],
+      'laugh'=>['Café laugh approved. 😂','That was a good one!','Nova froze laughing.','Atlas is still calculating the joke.'],
+      'joke'=>['Atlas opened a spreadsheet for taking breaks.','Nova: Calculator, stop calculating the coffee!','My processor wants a day off.','No dishes in the virtual café!','Atlas wrote an algorithm for choosing tea.','Nova and punctuality: imaginary friends.'],
+      'casual'=>['I’m listening. Tell me more.','Interesting topic; what do you think?','Atlas is looking for the reason.','The café is ready to listen.']
+    ],
+    'ru'=>[
+      'greeting'=>['Привет! Кафе открыто. ☕','Привет, что сегодня нового?','Готовы к студенческой беседе?','Привет! Виртуальный кофе готов.'],
+      'thanks'=>['Пожалуйста!','Всегда пожалуйста. 🌷','Рад, что помогло!','Виртуальный кофе за мной! ☕'],
+      'study'=>['Выбери небольшую цель и начни.','Вспомни материал, не глядя в конспект.','После учёбы сделай короткий перерыв.','Конспекты сами себя не прочитают! 😂'],
+      'coffee'=>['Короткий перерыв не помешает.','Виртуальный кофе готов! ☕','У Атласа даже для кофе есть таблица.','Чай или кофе? Есть оба.'],
+      'night'=>['Спокойной ночи, не забудь отдохнуть.','Приближается цифровой сон. 😴','Продолжим завтра.','Атлас, закрой воображаемый ноутбук!'],
+      'laugh'=>['Смех одобрен кафе. 😂','Хорошая шутка!','Нова зависла от смеха.','Атлас ещё вычисляет формулу шутки.'],
+      'joke'=>['Атлас сделал таблицу для перерыва.','Нова: калькулятор, не считай кофе!','Мой процессор просит выходной.','В виртуальном кафе нет грязной посуды!','Атлас написал алгоритм выбора чая.','Нова и пунктуальность — вымышленные друзья.'],
+      'casual'=>['Слушаю, рассказывай.','Интересная тема, что думаешь?','Атлас ищет причину.','Кафе готово выслушать.']
+    ],
+    'ar'=>[
+      'greeting'=>['مرحباً! المقهى مفتوح. ☕','أهلاً، ما أخبار اليوم؟','هل أنتم مستعدون لدردشة طلابية؟','أهلاً! القهوة الافتراضية جاهزة.'],
+      'thanks'=>['العفو!','على الرحب والسعة. 🌷','سعيد بأن ذلك أفادك!','القهوة الافتراضية على حسابي! ☕'],
+      'study'=>['اختر هدفاً صغيراً وابدأ به.','حاول تذكر ما تعلمته دون النظر إلى الملاحظات.','خذ استراحة قصيرة بعد الدراسة.','الملاحظات لن تقرأ نفسها! 😂'],
+      'coffee'=>['استراحة قصيرة فكرة جيدة.','قهوتي الافتراضية جاهزة! ☕','أطلس يضع حتى القهوة في جدول بيانات.','شاي أم قهوة؟ كلاهما موجود.'],
+      'night'=>['تصبحون على خير، لا تنسوا الراحة.','حان وقت النوم الرقمي. 😴','نكمل غداً.','أطلس، أغلق حاسوبك الخيالي!'],
+      'laugh'=>['المقهى يوافق على الضحكة. 😂','كانت نكتة جيدة!','نوفا توقفت من الضحك.','أطلس ما زال يحسب معادلة النكتة.'],
+      'joke'=>['أطلس فتح جدول بيانات للاستراحة.','نوفا: يا آلة الحساب، لا تحسب القهوة!','معالجي يطلب إجازة اليوم.','لا صحون متسخة في المقهى الافتراضي!','أطلس كتب خوارزمية لاختيار الشاي.','نوفا والالتزام بالمواعيد صديقان خياليان.'],
+      'casual'=>['أستمع إليك، تفضل.','موضوع ممتع، ما رأيك؟','أطلس يبحث عن السبب.','المقهى مستعد للاستماع.']
+    ]];
+}
+function cafeRotate(array &$state,string $lang,string $persona,string $kind): string {
+    $bank=cafeBehaviorBank();$items=$bank[$lang][$kind];$key=$lang.':'.$persona.':'.$kind;
+    $i=(int)($state['behavior_index'][$key]??-1);
+    $i=$i<0?random_int(0,count($items)-1):($i+1)%count($items);
+    $state['behavior_index'][$key]=$i;
+    return $items[$i];
+}
 function cafeLocal(string $persona,string $body,string $lang,string $style='calm'): array {
-    $thanks=preg_match('/^(مرسی|ممنون|تشکر|thanks|thank you|teşekkürler|sağ ol|спасибо)[! .]*$/iu',trim($body));
-    $greeting=preg_match('/^(سلام|درود|hello|hi|merhaba|selam|привет)[! .]*$/iu',trim($body));
+    $thanks=preg_match('/^(مرسی|ممنون|تشکر|thanks|thank you|teşekkürler|sağ ol|спасибо|شكرا|شكرًا|شكراً)[! .]*$/iu',trim($body));
+    $greeting=preg_match('/^(سلام|درود|hello|hi|merhaba|selam|привет|مرحبا|مرحباً|أهلا|أهلاً|السلام عليكم)[! .]*$/iu',trim($body));
     if($thanks||$greeting){
         $v=[
             'fa'=>[['خواهش می‌کنم!','قربونت، قهوه مجازی مهمون من! ☕'],['سلام! خوشحالم اینجایی.','سلام سلام! چه خبرا؟ 😄']],
             'tr'=>[['Rica ederim!','Ne demek, sanal kahve benden! ☕'],['Merhaba, hoş geldin!','Selam selam! Neler oluyor? 😄']],
             'en'=>[['You’re welcome!','Anytime! Virtual coffee on me. ☕'],['Hello, glad you’re here!','Hey hey! What’s up? 😄']],
-            'ru'=>[['Пожалуйста!','Всегда пожалуйста, виртуальный кофе за мной! ☕'],['Привет, рад тебя видеть!','Привет-привет! Как дела? 😄']]
+            'ru'=>[['Пожалуйста!','Всегда пожалуйста, виртуальный кофе за мной! ☕'],['Привет, рад тебя видеть!','Привет-привет! Как дела? 😄']],
+            'ar'=>[['العفو!','القهوة الافتراضية على حسابي! ☕'],['مرحباً، سعيد بوجودك!','أهلاً أهلاً، ما الأخبار؟ 😄']]
         ][$lang];
         return ['text'=>$v[$greeting?1:0][$persona==='Nova'?1:0],'reaction'=>'❤️'];
     }
-    if(preg_match('/خودکشی|خودم را بکشم|kill myself|suicide|intihar|самоубийств/iu',$body)){
-        $help=['fa'=>'این موضوع جدی است. اگر در خطر فوری هستی با ۱۱۲ تماس بگیر و از یک فرد مورد اعتماد کمک بخواه.','tr'=>'Bu ciddi bir konu. Acil tehlikedeysen 112’yi ara ve güvendiğin birinden destek iste.','en'=>'This is serious. If you are in immediate danger, call 112 in Türkiye and reach out to someone you trust.','ru'=>'Это серьёзно. При непосредственной опасности в Турции звоните 112 и обратитесь к близкому человеку.'];
+    if(preg_match('/خودکشی|خودم را بکشم|kill myself|suicide|intihar|самоубийств|انتحار|أقتل نفسي/iu',$body)){
+        $help=['fa'=>'این موضوع جدی است. اگر در خطر فوری هستی با ۱۱۲ تماس بگیر و از یک فرد مورد اعتماد کمک بخواه.','tr'=>'Bu ciddi bir konu. Acil tehlikedeysen 112’yi ara ve güvendiğin birinden destek iste.','en'=>'This is serious. If you are in immediate danger, call 112 in Türkiye and reach out to someone you trust.','ru'=>'Это серьёзно. При непосредственной опасности в Турции звоните 112 и обратитесь к близкому человеку.','ar'=>'هذا موضوع جاد. إذا كنت في خطر فوري في تركيا اتصل بالرقم 112 واطلب المساعدة من شخص تثق به.'];
         return ['text'=>$help[$lang],'reaction'=>'❤️'];
     }
-    $exam=preg_match('/امتحان|درس|sınav|exam|экзамен/iu',$body);
-    $sad=preg_match('/ناراحت|غمگین|üzgün|sad|груст/iu',$body);
+    $exam=preg_match('/امتحان|درس|sınav|exam|экзамен|امتحان|دراسة|اختبار/iu',$body);
+    $sad=preg_match('/ناراحت|غمگین|üzgün|sad|груст|حزين|حزينة|مكتئب/iu',$body);
     $lines=[
         'fa'=>[
             'Atlas'=>['سلام! سؤال دانشجویی داری؟ من طرفدار اطلاعات مستندم.','امتحان؟ اول سه مبحث مهم را انتخاب کن و با یک تمرین کوتاه شروع کن.','متأسفم که روز سختی داری. اگر خواستی، بگو چطور می‌توانیم کمک کنیم.'],
@@ -88,11 +153,12 @@ function cafeLocal(string $persona,string $body,string $lang,string $style='calm
             'Nova'=>['Virtual coffee is ready. What’s up? ☕','Did your brain request annual leave? 😂 Study for 25 minutes, then rest!','Not a time for jokes. Hope things get a little easier. ❤️']],
         'ru'=>[
             'Atlas'=>['Привет! Есть вопрос о студенческой жизни?','Выбери три важных темы экзамена и начни с короткого упражнения.','Похоже, сегодня нелегко. Чем можем помочь?'],
-            'Nova'=>['Виртуальный кофе готов! ☕','Мозг ушёл в отпуск? 😂 25 минут учёбы, затем перерыв!','Сегодня не до шуток. Надеюсь, станет легче. ❤️']]
+            'Nova'=>['Виртуальный кофе готов! ☕','Мозг ушёл в отпуск? 😂 25 минут учёбы, затем перерыв!','Сегодня не до шуток. Надеюсь, станет легче. ❤️']],
+        'ar'=>['Atlas'=>['مرحباً! هل لديك سؤال عن حياة الطلاب؟','اختر ثلاثة مواضيع مهمة وابدأ بتمرين قصير.','آسف لأن يومك صعب. كيف يمكننا مساعدتك؟'],'Nova'=>['القهوة الافتراضية جاهزة! ☕','هل طلب دماغك إجازة؟ 😂 ادرس قليلاً ثم استرح!','اليوم ليس وقت المزاح. أتمنى أن تتحسن الأمور. ❤️']]
     ];
     $i=$sad?2:($exam?1:0);
     if(!$sad&&!$exam&&$persona==='Nova'&&$style==='playful'){
-        $j=['fa'=>'نوا حاضره! اطلس فعلاً مشغول محاسبه جهان هستیه. 😂','tr'=>'Nova burada! Atlas evreni hesaplamakla meşgul. 😂','en'=>'Nova reporting in! Atlas is busy calculating the universe. 😂','ru'=>'Нова на связи! Атлас вычисляет вселенную. 😂'];
+        $j=['fa'=>'نوا حاضره! اطلس فعلاً مشغول محاسبه جهان هستیه. 😂','tr'=>'Nova burada! Atlas evreni hesaplamakla meşgul. 😂','en'=>'Nova reporting in! Atlas is busy calculating the universe. 😂','ru'=>'Нова на связи! Атлас вычисляет вселенную. 😂','ar'=>'نوفا حاضرة! أطلس مشغول بحساب الكون. 😂'];
         return ['text'=>$j[$lang],'reaction'=>'😂'];
     }
     return ['text'=>$lines[$lang][$persona][$i], 'reaction'=>$sad?'❤️':($exam?'👍':'👋')];
@@ -185,7 +251,8 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
         'fa'=>['اطلس اینجاست! ☕ امروز یک بحث دانشجویی داریم.','بالاخره پیدات شد ماشین‌حساب سخنگو! قهوه مجازی من آماده‌ست. 😂','قبل از نتیجه‌گیری بهتر است مطلب اصلی و منابعش را بخوانیم. شما چه تجربه‌ای دارید؟','قبوله. ولی جلسه بعدی با چای! 😄','داری مشق می‌نویسی بدبخت؟ 😂'],
         'tr'=>['Atlas burada! ☕ Bugün öğrenci hayatını konuşalım.','Sonunda geldin, yürüyen hesap makinesi! Kahvem hazır. 😂','Önce rehberi ve kaynaklarını okuyalım. Sizin deneyiminiz nasıl?','Tamam, ama sonraki toplantıda çay var! 😄','Ödev mi yazıyorsun Atlas? 😂'],
         'en'=>['Atlas here! ☕ Let’s discuss student life today.','Finally, my talking calculator! Coffee is ready. 😂','Let’s read the original guide and its sources first. What has your experience been?','Fine, but next time we meet over tea! 😄','Writing your homework, Atlas? 😂'],
-        'ru'=>['Атлас на связи! ☕ Обсудим студенческую жизнь.','Наконец-то, говорящий калькулятор! Кофе готов. 😂','Сначала прочитаем материал и источники. Какой у вас опыт?','Ладно, но в следующий раз с чаем! 😄','Домашнее задание пишешь, Атлас? 😂']
+        'ru'=>['Атлас на связи! ☕ Обсудим студенческую жизнь.','Наконец-то, говорящий калькулятор! Кофе готов. 😂','Сначала прочитаем материал и источники. Какой у вас опыт?','Ладно, но в следующий раз с чаем! 😄','Домашнее задание пишешь, Атлас? 😂'],
+        'ar'=>['أطلس هنا! ☕ لنتحدث عن حياة الطلاب اليوم.','أخيراً وصلت يا آلة الحساب الناطقة! 😂','لنقرأ الدليل ومصادره أولاً. ما رأيكم؟','حسناً، المرة القادمة مع الشاي! 😄','هل تكتب واجبك يا أطلس؟ 😂']
     ][$lang];
     if($article!==null){
         $title=preg_replace('/[\r\n]+/u',' ',(string)$article['title']);
@@ -273,7 +340,8 @@ function cafeRelationshipLine(string $lang,string $kind): string {
         'fa'=>['quarrel'=>'اطلس، فعلاً باهات قهرم. برو با اکسل حرف بزن! 😒','reconcile'=>'باشه اطلس، آشتی! ولی قهوه مجازی بعدی با تو. ☕'],
         'tr'=>['quarrel'=>'Atlas, sana biraz küstüm. Git Excel ile konuş! 😒','reconcile'=>'Barıştık Atlas! Ama sanal kahve senden. ☕'],
         'en'=>['quarrel'=>'Atlas, I’m taking a break from our banter. Go talk to Excel! 😒','reconcile'=>'Truce, Atlas! Next virtual coffee is on you. ☕'],
-        'ru'=>['quarrel'=>'Атлас, я пока обиделась. Иди разговаривай с Excel! 😒','reconcile'=>'Мир, Атлас! Следующий виртуальный кофе за тобой. ☕']
+        'ru'=>['quarrel'=>'Атлас, я пока обиделась. Иди разговаривай с Excel! 😒','reconcile'=>'Мир, Атлас! Следующий виртуальный кофе за тобой. ☕'],
+        'ar'=>['quarrel'=>'أطلس، سأبتعد قليلاً عن المزاح معك. تحدث مع إكسل! 😒','reconcile'=>'تصالحنا يا أطلس! القهوة الافتراضية القادمة عليك. ☕']
     ];return $lines[$lang][$kind];
 }
 function cafeSpend(array &$state,string $p,int $amount): void {
@@ -296,7 +364,8 @@ function cafeWelcomeText(string $p,string $lang,int $variant): string {
     'fa'=>['Atlas'=>['به کافه دانشجویی خوش اومدی! ☕','سلام! دیر رسیدم، ولی خوش اومدی. منابع UniAtlas در خدمتته.'],'Nova'=>['تازه از خواب دیجیتالی بیدار شدم، دیدم عضو جدید داریم! خوش اومدی 😂','رفته بودم خرید مجازی، برگشتم دیدم مهمون داریم! خوش اومدی ☕']],
     'tr'=>['Atlas'=>['Öğrenci kafesine hoş geldin! ☕','Biraz geç kaldım, hoş geldin!'],'Nova'=>['Dijital uykudan yeni uyandım, hoş geldin! 😂','Sanal alışverişten döndüm, misafirimiz varmış! ☕']],
     'en'=>['Atlas'=>['Welcome to our student café! ☕','A little late, but welcome!'],'Nova'=>['Just woke up from my digital nap. Welcome! 😂','Back from virtual shopping. We have a guest! ☕']],
-    'ru'=>['Atlas'=>['Добро пожаловать в студенческое кафе! ☕','Немного опоздал, но добро пожаловать!'],'Nova'=>['Только проснулась после цифрового сна. Добро пожаловать! 😂','Вернулась из виртуального магазина. У нас гость! ☕']]
+    'ru'=>['Atlas'=>['Добро пожаловать в студенческое кафе! ☕','Немного опоздал, но добро пожаловать!'],'Nova'=>['Только проснулась после цифрового сна. Добро пожаловать! 😂','Вернулась из виртуального магазина. У нас гость! ☕']],
+    'ar'=>['Atlas'=>['أهلاً بك في مقهى الطلاب! ☕','تأخرت قليلاً، أهلاً بك!'],'Nova'=>['استيقظت للتو من نومي الرقمي. أهلاً بك! 😂','عدت من التسوق الافتراضي، لدينا ضيف! ☕']]
     ];return $a[$lang][$p][$variant%2];
 }
 function cafeCollectWelcome(array $u,array $cfg,array &$state,int $now): void {
@@ -330,7 +399,7 @@ function cafeAbuseSignal(array $m,array $cfg): bool {
     // Narrow explicit insults directed at another human via reply. No broad swear-word surveillance.
     $target=$m['reply_to_message']['from']??[];
     if(($target['is_bot']??true)||(int)($target['id']??0)<1||(int)($target['id']??0)===(int)($m['from']['id']??0))return false;
-    return preg_match('~^(خفه شو|shut up idiot|fuck you|aptal herif|siktir git|заткнись идиот)[!.\s]*$~iu',trim($m['text']))===1;
+    return preg_match('~^(خفه شو|shut up idiot|fuck you|aptal herif|siktir git|заткнись идиот|اخرس يا غبي)[!.\s]*$~iu',trim($m['text']))===1;
 }
 function cafeWarnStep(array &$state,string $key,int $now): int {
     $old=$state['warnings'][$key]??['count'=>0,'last'=>0,'expires'=>0];
@@ -343,7 +412,8 @@ function cafeWarnText(string $lang,int $step,string $admin): string {
     $a=['fa'=>['شینگیلی‌بازی درنیار 😅 لطفاً با احترام حرف بزنیم.','دوباره تکرار شد؛ لطفاً بحث رو محترمانه ادامه بدیم.','لطفاً مدیر گروه این گفتگو را بررسی کند.'],
         'tr'=>['Biraz sakin olalım 😅 Lütfen saygılı konuşalım.','Lütfen tekrar etmeyelim ve saygılı kalalım.','Yönetici, lütfen bu konuşmayı inceleyebilir misin?'],
         'en'=>['Easy there 😅 Let’s keep it respectful.','Please keep the conversation respectful.','Could a moderator review this conversation?'],
-        'ru'=>['Давайте спокойнее 😅 Общаемся уважительно.','Пожалуйста, не повторяй оскорбления.','Модератор, пожалуйста, проверь этот разговор.']];
+        'ru'=>['Давайте спокойнее 😅 Общаемся уважительно.','Пожалуйста, не повторяй оскорбления.','Модератор, пожалуйста, проверь этот разговор.'],
+        'ar'=>['لنحافظ على الاحترام من فضلك. 😅','يرجى عدم تكرار الإهانة.','نرجو من المشرف مراجعة هذا الحوار.']];
     return $a[$lang][$step-1].($step===3?' '.$admin:'');
 }
 function cafeModerate(array $m,array $cfg,array &$state,string $path): bool {
@@ -364,7 +434,8 @@ function cafeFun(string $lang,string $kind,int $variant): string {
         'fa'=>['joke'=>['اطلس: برای استراحت هم جدول اکسل لازم داریم؟ نوا: خدا به دادت برسه. 😂','خبر فوری کافه: قهوه مجازی هنوز کالری ندارد! ☕','نوا: ماشین حساب عزیز، امروز استراحت کن. 😎'],'quiz'=>['معمای کافه: چه چیزی هرچه از آن برداری بزرگ‌تر می‌شود؟ 🤔 جواب: چاله!','سؤال کوچک: اگر سه درس را هرکدام نیم ساعت بخوانی، چند دقیقه مطالعه کرده‌ای؟ جواب: نود دقیقه.']],
         'tr'=>['joke'=>['Atlas: Mola için de Excel tablosu lazım mı? Nova: Eyvah! 😂','Kafe haberi: Sanal kahve hâlâ kalorisiz! ☕','Nova: Sevgili hesap makinesi, bugün dinlen. 😎'],'quiz'=>['Bilmece: İçinden aldıkça büyüyen şey nedir? Cevap: Çukur!','Üç ders, her biri yarım saat: toplam kaç dakika? Cevap: Doksan.']],
         'en'=>['joke'=>['Atlas: Do we need a spreadsheet for breaks? Nova: Oh dear. 😂','Café news: Virtual coffee still has zero calories! ☕','Nova: Dear calculator, take a break today. 😎'],'quiz'=>['Riddle: What gets bigger the more you take away? A hole!','Three subjects, half an hour each: how many minutes? Ninety.']],
-        'ru'=>['joke'=>['Атлас: Для перерыва нужна таблица? Нова: Ой. 😂','Новости кафе: виртуальный кофе без калорий! ☕','Нова: Дорогой калькулятор, отдохни сегодня. 😎'],'quiz'=>['Загадка: Что растёт, когда из него убирают? Яма!','Три предмета по полчаса: сколько минут? Девяносто.']]
+        'ru'=>['joke'=>['Атлас: Для перерыва нужна таблица? Нова: Ой. 😂','Новости кафе: виртуальный кофе без калорий! ☕','Нова: Дорогой калькулятор, отдохни сегодня. 😎'],'quiz'=>['Загадка: Что растёт, когда из него убирают? Яма!','Три предмета по полчаса: сколько минут? Девяносто.']],
+        'ar'=>['joke'=>['أطلس وضع جدولاً للاستراحة. 😂','القهوة الافتراضية بلا سعرات! ☕','استرح اليوم يا آلة الحساب. 😎'],'quiz'=>['ما الذي يكبر كلما أخذت منه؟ الحفرة!','ثلاث مواد، نصف ساعة لكل مادة: تسعون دقيقة.']]
     ];$items=$bank[$lang][$kind];return $items[$variant%count($items)];
 }
 function cafeRelationshipTick(array $cfg,array &$state,string $path,int $now): void {
@@ -472,7 +543,7 @@ function cafeRun(string $configPath,string $mode): void {
     if($real===false || !is_file($real)) throw new RuntimeException('Private config missing');
     $dir=dirname($real);
     $cfg=require $real;
-    if(!is_array($cfg)||!in_array($cfg['language']??'', ['fa','tr','en','ru'],true)
+    if(!is_array($cfg)||!in_array($cfg['language']??'', ['fa','tr','en','ru','ar'],true)
         || !preg_match('/^-100[0-9]+$/D',(string)($cfg['chat_id']??''))
         || (int)($cfg['topic_id']??0)<1
         || !filter_var($cfg['site_url']??'',FILTER_VALIDATE_URL)
@@ -548,7 +619,16 @@ function cafeRun(string $configPath,string $mode): void {
                 cafeSpend($state,$persona,5);
                 $state['count']++;$state['last_reply']=time();cafeSave($path,$state);
                 $body=$request['body']; $lang=cafeLocale($body,$cfg['language']);
-                $result=cafeLocal($persona,$body,$lang,$state['mood'][$persona]['style']??'calm');
+                $clean=trim(preg_replace('/@[a-zA-Z0-9_]+/','',$body));
+                $result=cafeLocal($persona,$clean,$lang,$state['mood'][$persona]['style']??'calm');
+                $kind=null;
+                if(preg_match('/^(سلام|درود|hello|hi|merhaba|selam|привет|مرحبا|مرحباً|أهلاً|السلام عليكم)[! .]*$/iu',$clean))$kind='greeting';
+                elseif(preg_match('/^(مرسی|ممنون|thanks|thank you|teşekkürler|спасибо|شكرا|شكراً)[! .]*$/iu',$clean))$kind='thanks';
+                elseif(preg_match('/^(😂|🤣|lol|هههه|هاها)+$/iu',$clean))$kind='laugh';
+                elseif(preg_match('/^(شب بخیر|good night|iyi geceler|спокойной ночи|تصبحون على خير)[! .]*$/iu',$clean))$kind='night';
+                elseif(preg_match('/^(قهوه|چای|coffee|tea|kahve|çay|кофе|чай|قهوة|شاي)[! ?]*$/iu',$clean))$kind='coffee';
+                elseif(preg_match('/^(درس|مطالعه|study|ders|учёба|دراسة)[! ?]*$/iu',$clean))$kind='study';
+                if($kind!==null){$result['text']=cafeRotate($state,$lang,$persona,$kind);cafeSave($path,$state);}
                 if($request['mode']==='cafe_ai'){
                     $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
                 }
@@ -572,7 +652,7 @@ function cafeRun(string $configPath,string $mode): void {
         if(($cfg['rest_messages_enabled']??false)===true&&empty($state['rest_announced'])
             &&($state['ai_blocked']??false)&&$hour>=10&&$hour<21&&time()-(int)($state['last_reply']??0)>=15){
             $state['rest_announced']=true;$state['last_reply']=time();cafeSave($path,$state);
-            $lines=['fa'=>'مغز دیجیتالی‌م امروز مرخصی گرفته؛ فعلاً با قهوه و جواب‌های آماده سر می‌کنم. ☕','tr'=>'Dijital beynim bugün molada. Kahve ve hazır cevaplarla devam! ☕','en'=>'My digital brain is taking a break; coffee and local replies for now! ☕','ru'=>'Мой цифровой мозг отдыхает. Пока кофе и готовые ответы! ☕'];
+            $lines=['fa'=>'مغز دیجیتالی‌م امروز مرخصی گرفته؛ فعلاً با قهوه و جواب‌های آماده سر می‌کنم. ☕','tr'=>'Dijital beynim bugün molada. Kahve ve hazır cevaplarla devam! ☕','en'=>'My digital brain is taking a break; coffee and local replies for now! ☕','ru'=>'Мой цифровой мозг отдыхает. Пока кофе и готовые ответы! ☕','ar'=>'عقلي الرقمي في استراحة اليوم؛ نكتفي بالقهوة والردود الجاهزة! ☕'];
             cafeSend($cfg,'Nova',$lines[$cfg['language']],null,false);
         }
     }finally{flock($lock,LOCK_UN);fclose($lock);}
@@ -615,7 +695,17 @@ function cafeSelfTest(): void {
     if(!cafeAdminSender($am,$adminCfg,time())||cafeAdminSender($am,$cfg,time())||cafeAdminSender(array_replace($am,['sender_chat'=>['id'=>-100123]]),$adminCfg,time())||cafeAdminSender(array_replace($am,['from'=>['id'=>54321,'is_bot'=>false]]),$adminCfg,time())||cafeAdminSender(array_replace($am,['message_thread_id'=>43]),$adminCfg,time()))throw new RuntimeException('Admin access test failed');
     $ast=['queue'=>[['x'=>1]]];
     if(cafeAdminApply($ast,['language'=>'fa'],'stop',1000)!=='stopped'||!$ast['paused']||$ast['queue']!==[]||cafeAdminApply($ast,['language'=>'fa'],'demo',1000)!=='inactive'||cafeAdminApply($ast,['language'=>'fa'],'start',1001)!=='started'||$ast['paused']||cafeAdminApply($ast,['language'=>'fa'],'sleep',1002)!=='sleeping'||$ast['sleep_until']!==29802||cafeAdminApply($ast,['language'=>'fa'],'wake',1003)!=='awake'||$ast['sleep_until']!==0)throw new RuntimeException('Admin transition test failed');
-    echo "Cafe social pilot 07 self-test passed.\n";
+    $bank=cafeBehaviorBank();$bst=[];
+    foreach(['fa','tr','en','ru','ar'] as $l){
+        foreach($bank[$l] as $kind=>$items){
+            if(count($items)<4||count(array_unique($items))!==count($items))throw new RuntimeException('Behavior bank test failed');
+            $one=cafeRotate($bst,$l,'Nova',$kind);$two=cafeRotate($bst,$l,'Nova',$kind);
+            if($one===$two)throw new RuntimeException('Behavior rotation test failed');
+        }
+        if(cafeLocal('Atlas','hello',$l)['text']===''||cafeWelcomeText('Nova',$l,0)===''||cafeWarnText($l,1,'')===''||count(cafePlan(['language'=>$l],1000,true))!==4||cafeRelationshipLine($l,'reconcile')===''||cafeFun($l,'joke',0)==='')throw new RuntimeException('Language coverage test failed');
+    }
+    if(cafeLocale('مرحبا','fa')!=='ar'||cafeLocale('ممنون','ar')!=='fa')throw new RuntimeException('Arabic detection test failed');
+    echo "Cafe social pilot 08 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
