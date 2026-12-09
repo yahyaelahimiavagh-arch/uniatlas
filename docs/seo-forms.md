@@ -5,3 +5,5 @@ Owner requested continuing evergreen SEO, not news. Previous content CI 48422963
 Direct link to exact form tile uses forms/<known-id> app route; user opens editor explicitly (no forced modal during onboarding). Search or category selection can broaden the list; all-forms link returns to hub. App routes remain fragment navigation under existing root canonical. Shared app catalog read prevents duplication between SEO and app data. Sitemap, alternates, breadcrumbs, HTTP and IndexNow allowlist updated; live browser behavior, host deployment and indexing remain unverified. No new cost or news work.
 
 References: https://developers.google.com/search/docs/fundamentals/creating-helpful-content ; https://developers.google.com/search/docs/essentials/spam-policies ; https://developers.google.com/search/docs/appearance/title-link .
+
+Follow-up: corrected route whitelist placement; account entry allowlist unchanged. All 13 exact form routes validated with extracted JavaScript route function; unknown ID rejected. Added Node regression fixture to release CI.
