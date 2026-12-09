@@ -39,6 +39,7 @@ jobs:
           php tools/ua-ai-cafe.php --self-test
           php -l tools/ua-ai-cafe-social.php
           php tools/ua-ai-cafe-social.php --self-test
+          php -d disable_functions=symlink tools/ua-ai-cafe-social.php --self-test
           bash tools/ai-cafe-pilot-smoke.sh
           php -l tools/ai-cafe-config.example.php
           php -l tools/ai-cafe-preflight.php
