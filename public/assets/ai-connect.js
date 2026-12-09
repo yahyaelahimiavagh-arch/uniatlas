@@ -13,8 +13,13 @@ function safeSource(v){try{const u=new URL(v);return v.length<=500&&u.protocol==
 const source=safeSource(p.get('source')||''),slug=/^[a-z0-9-]{1,100}$/.test(p.get('slug')||'')?p.get('slug'):'',date=k=>/^\d{4}-\d{2}-\d{2}$/.test(p.get(k)||'')?p.get(k):'';
 for(const [id,i] of Object.entries({intro:0,'topic-label':1,'intent-label':2,'prompt-label':3,copy:4,'providers-label':7,warning:8,'remember-label':9,fallback:10}))el(id).textContent=w[i];
 el('topic').textContent=title||w[32];
+el('provider-hint').textContent=({en:'Gemini, Claude & Grok: copy the question first, then open and paste. Choose a task below to customize it.',tr:'Gemini, Claude ve Grok: önce soruyu kopyala, sonra aç ve yapıştır. İsteğini aşağıdan seç.',fa:'برای Gemini، Claude و Grok ابتدا سؤال را کپی کن، سپس باز کن و جای‌گذاری کن. نوع درخواست را از پایین صفحه تغییر بده.',ar:'لـ Gemini وClaude وGrok: انسخ السؤال أولاً ثم افتح والصق. اختر نوع الطلب أدناه.',ru:'Для Gemini, Claude и Grok сначала скопируйте вопрос, затем откройте сервис и вставьте его. Выберите задачу ниже.'})[lang];
 for(let i=0;i<8;i++){const o=document.createElement('option');o.value=String(i);o.textContent=w[12+i];el('intent').append(o)}
 const providers=[['chatgpt','ChatGPT','https://chatgpt.com/?q='],['gemini','Gemini','https://gemini.google.com/app'],['perplexity','Perplexity','https://www.perplexity.ai/search?q='],['claude','Claude','https://claude.ai/new'],['grok','Grok','https://grok.com/'],['google','Google AI Mode','https://www.google.com/search?udm=50&q='],['search',w[31],'https://www.google.com/search?q=']];
+const iconVersion='733';
+const iconFor=id=>{const img=document.createElement('img');img.src='assets/ai-icons/'+(id==='search'?'google':id)+'.svg?v='+iconVersion;img.alt='';img.width=36;img.height=36;img.decoding='async';return img};
+const searchNames={en:'Search',tr:'Arama',fa:'جست‌وجو',ar:'بحث',ru:'Поиск'};
+const copyNames={en:'Copy',tr:'Kopyala',fa:'کپی سؤال',ar:'نسخ',ru:'Копировать'};
 let preferred='';try{preferred=localStorage.getItem('ua-ai-provider-v1')||''}catch{}
 if(!providers.some(v=>v[0]===preferred))preferred='';
 el('remember').checked=!!preferred;el('remember').addEventListener('change',()=>{if(!el('remember').checked){preferred='';try{localStorage.removeItem('ua-ai-provider-v1')}catch{}render()}});
@@ -24,8 +29,9 @@ function render(){
  const prompt=title?[w[20+intent],w[28],w[11],context].join('\n\n'):'';
  el('prompt').value=prompt;el('copy').disabled=!title;el('providers').replaceChildren();
  if(!title)return;
- for(const [id,name,base] of providers){const direct=base.endsWith('q='),a=document.createElement('a');a.className='provider'+(id===preferred?' preferred':'');a.href=direct?base+encodeURIComponent(prompt):base;a.target='_blank';a.rel='noopener noreferrer';a.append(document.createTextNode(name+(id===preferred?' ★':'')));const note=document.createElement('small');note.textContent=w[direct?29:30];a.append(note);
+ for(const [id,name,base] of providers){const direct=base.endsWith('q='),a=document.createElement('a');a.className='provider'+(id===preferred?' preferred':'');a.dataset.provider=id;a.href=direct?base+encodeURIComponent(prompt):base;a.target='_blank';a.rel='noopener noreferrer';a.title=name+' · '+w[direct?29:30];a.setAttribute('aria-label',a.title);a.append(iconFor(id));const label=document.createElement('span');label.className='provider-name';label.textContent=id==='search'?searchNames[lang]:name;a.append(label);
  a.addEventListener('click',()=>{if(el('remember').checked){preferred=id;try{localStorage.setItem('ua-ai-provider-v1',id)}catch{}for(const n of el('providers').children)n.classList.toggle('preferred',n===a)}});el('providers').append(a)}
+ const copy=document.createElement('button');copy.type='button';copy.className='provider';copy.dataset.copy='true';copy.title=w[4];copy.setAttribute('aria-label',w[4]);copy.append(iconFor('copy'));const label=document.createElement('span');label.className='provider-name';label.textContent=copyNames[lang];copy.append(label);copy.addEventListener('click',()=>el('copy').click());el('providers').append(copy);
 }
 el('intent').addEventListener('change',render);
 el('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(el('prompt').value);el('status').textContent=w[5]}catch{el('prompt').focus();el('prompt').select();el('status').textContent=w[6]}});

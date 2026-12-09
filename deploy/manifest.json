@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "0aa5ff1780bb5eae020d89abd841214dc8edf4f6d615cbab8603ea5ce80dfa16",
+        "public/index.html": "4a3840898aa691ccc88fddd18e7318bdcdb1c9502018c8acfd426fd8792b67ce",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -18,7 +18,7 @@
         "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
         "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
         "public/assets/official-map.js": "5466d6db054bbb27cbe3b65babaf98e104c771254a2f5641ad74c535bbc9af2c",
-        "public/version.json": "a4fbb18d2f347b867f8a0268dc1fe7bdcbf8be4ef66e26d3ba60166ffe04b6d9",
+        "public/version.json": "6b772d8d67dfdda2ffd3d6ce4056438f04f92ae50c169f2af893206dc4ba2337",
         "public/webhook.php": "ed327ca15f2886bd4f037d76320be9a402e05406b362b009ac4d4277c8bff333",
         "public/guide-feed.php": "7356406ff966ea754bc29ce73c1db7bc32f800ae959d8c67d6a4ec4e7fcb792f",
         "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
@@ -97,8 +97,15 @@
         "tools/ua-public-account-launch.php": "d8382428344648c903bb729cd631b4136dff29a67342e267aa83a689de41f898",
         "tools/ua-account-retention.php": "d5ee1c5109a2fab7545e95e7d63459cf334c9926206fc1b8b19bd7cfb538f7cd",
         "src/ai-connect.php": "96ce4c44231852d2392406c271383cc8d554548fd2952edd69569e81dfbc103f",
-        "public/ai-connect.html": "de84171f2062f14deea106d36af35c49eee402518ed2d00b25bb64ea2fc455cf",
-        "public/assets/ai-connect.css": "66432424e07550e8d6dc2dd14f9167dc2eba06da4fa8a30b59a175500ae185c2",
-        "public/assets/ai-connect.js": "d253226b9b7e2e1b4787a75249b66390ffe60ec6b2f875314b07066c243e698e"
+        "public/ai-connect.html": "65dd12601a52f7c69f26b2f9faac78e1cfa3f6a126f4024695e817c8ea423e84",
+        "public/assets/ai-connect.css": "eb5b3008fde9a1a17e8cf7b8b5fb2203af086a3591f0d4b2fac1a7b15d0d86b3",
+        "public/assets/ai-connect.js": "d6c4bb68ea14dbd9f1787864fd51b77998f656f64347c23b198df44c9f59d6de",
+        "public/assets/ai-icons/chatgpt.svg": "ac5d1596ee0a2e705a15c75a5df911d01b24b6dcdf257c7a9646354f78425498",
+        "public/assets/ai-icons/gemini.svg": "ac30ec18d9b98d5d17a358abfddd280e95d5537f88b816bb10ee04b8abfd8456",
+        "public/assets/ai-icons/google.svg": "1a8c10c9eea78605c7df577725d679bb54df07f1c08ea68924d0ab1cded0b30c",
+        "public/assets/ai-icons/grok.svg": "2601b13ca27eb3a22d3e76ad630c29b5009be1f176076858560ee7cd93dc5e42",
+        "public/assets/ai-icons/claude.svg": "92d6081b1ec1c10b371eb0bde24b74fbb55a10ce575cdda625307fbf9bae35ba",
+        "public/assets/ai-icons/perplexity.svg": "5ae8a16472e2eb5881d9a5bbdbbc2b28d0ab4c410cd92ed1611bc60397d0ec1b",
+        "public/assets/ai-icons/copy.svg": "0f1bbb2fbe31409ae95b471ec4ee066a848cdd67feafde2dd81dc07cc866b6aa"
     }
 }

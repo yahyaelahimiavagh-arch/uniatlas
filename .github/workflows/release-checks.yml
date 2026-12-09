@@ -56,6 +56,7 @@ jobs:
           node --version
           node --check public/assets/app.js
           node --check public/assets/ai-connect.js
+          node tests/ai-connect-ui.mjs
           node --check public/assets/student-auth.js
           node tests/student-auth-ui.mjs
           node --check public/assets/grade-calculator.js
