@@ -19,13 +19,13 @@ try {
     }
 } catch (Throwable $e) { http_response_code(503); exit; }
 if ($token==='' || (!$cli&&($secret===''||!hash_equals($secret,$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']??'')))) { if($cli){fwrite(STDERR,"Bot configuration unavailable\n");exit(2);}http_response_code(403);exit; }
-require $privateRoot.'/src/catalog.php';
-require __DIR__.'/guide-feed.php';
-require __DIR__.'/bot-cover.php';
-require $privateRoot.'/src/production-routing.php';
-require $privateRoot.'/src/native-telegram.php';
-require $privateRoot.'/src/native-extras.php';
-require $privateRoot.'/src/feedback-plus.php';
+require_once $privateRoot.'/src/catalog.php';
+require_once __DIR__.'/guide-feed.php';
+require_once __DIR__.'/bot-cover.php';
+require_once $privateRoot.'/src/production-routing.php';
+require_once $privateRoot.'/src/native-telegram.php';
+require_once $privateRoot.'/src/native-extras.php';
+require_once $privateRoot.'/src/feedback-plus.php';
 $feedbackAdmin=uaFbPlusAdminId($cfg['feedback_admin_chat_id']??getenv('UNIATLAS_FEEDBACK_ADMIN_CHAT_ID')?:null);
 $update=[];if(!$cli){$raw=file_get_contents('php://input',false,null,0,1048576);$update=json_decode($raw,true);if(!is_array($update)){http_response_code(400);exit;}}
 function telegram(string $method,array $payload): mixed {
