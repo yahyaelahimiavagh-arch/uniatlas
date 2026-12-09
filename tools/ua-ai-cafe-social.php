@@ -267,11 +267,11 @@ function cafeAiPeriod(array &$state,int $now): void {
 }
 function cafeBudgetFits(array $state,array $cfg,int $estimate): bool {
     if($estimate<1||$estimate>8000)return false;
-    $monthCap=max(0,min(300000,(int)($cfg['ai_month_token_budget']??60000)));
-    $monthRequests=max(0,min(100,(int)($cfg['ai_month_request_budget']??20)));
+    $monthCap=max(0,min(cafePaced($cfg)?2000000:300000,(int)($cfg['ai_month_token_budget']??60000)));
+    $monthRequests=max(0,min(cafePaced($cfg)?1200:100,(int)($cfg['ai_month_request_budget']??20)));
     if(($state['ai_month_requests']??0)>=$monthRequests||($state['ai_month_tokens']??0)+$estimate>$monthCap)return false;
-    $cap=max(0,min(30000,(int)($cfg['ai_daily_token_budget']??12000)));
-    $requests=max(0,min(10,(int)($cfg['ai_daily_request_budget']??3)));
+    $cap=max(0,min(cafePaced($cfg)?90000:30000,(int)($cfg['ai_daily_token_budget']??12000)));
+    $requests=max(0,min(cafePaced($cfg)?60:10,(int)($cfg['ai_daily_request_budget']??3)));
     if(($state['ai_blocked']??false)||($state['ai_requests']??0)>=$requests||($state['ai_tokens']??0)+$estimate>$cap)return false;
     return true;
 }
@@ -415,13 +415,33 @@ function cafeDirectedPending(array $state,int $now): bool {
 function cafeDirectedRoom(array $state,int $now): int {
     return max(0,4-(($state['fiction_directed_day']??'')===date('Y-m-d',$now)?(int)($state['fiction_directed_turns']??0):0));
 }
+function cafePaced(array $cfg): bool {
+    return ($cfg['duet_paced']??false)===true&&cafeFictionLive($cfg);
+}
+function cafeSceneCapacity(array $cfg,array $state,int $now,bool $directed): int {
+    if(cafePaced($cfg))return 4; // Batch size. Provider budgets are enforced separately.
+    return $directed?cafeDirectedRoom($state,$now):cafeFictionLiveRoom($state,$now);
+}
+function cafeRecoverEnergy(array &$state,int $now): void {
+    $last=min($now,(int)($state['duet_energy_at']??$now));
+    $points=intdiv($now-$last,180);
+    foreach(['Atlas','Nova'] as $speaker){
+        $state['mood'][$speaker]['energy']=min(100,(int)($state['mood'][$speaker]['energy']??100)+$points);
+    }
+    $state['duet_energy_at']=$last+$points*180;
+}
+function cafeNextEpisodeAllowed(array $cfg,array $state,int $now): bool {
+    if(!cafePaced($cfg))return ($state['fiction_attempt_day']??'')!==date('Y-m-d',$now)&&cafeAutoAllowed($cfg,$state,$now);
+    $gap=cafeActivityMode($state,$now)==='quiet'?3600:1200;
+    return $now-(int)($state['last_human']??0)>=180&&$now-max((int)($state['last_auto']??0),(int)($state['fiction_attempt_at']??0))>=$gap;
+}
 function cafeSceneStartIntent(string $body): bool {
     return preg_match('/(?:شروع\s*(?:کنین|کنید|کن|بکنین|بکنید).{0,35}(?:مکالمه|صحبت|گفت.?وگو|داستان)|(?:مکالمه|صحبت|گفت.?وگو|داستان).{0,25}شروع|با\s*(?:هم|همدیگه|همدیگر)\s*(?:صحبت|حرف)\s*(?:کنین|کنید|بزنین|بزنید)|\bstart (?:a |the )?(?:conversation|scene)\b|\btalk to each other\b|sohbete başla|birbirinizle konuşun|начните разговор|ابدؤوا الحوار)/iu',trim($body))===1;
 }
 function cafeSceneStage(array $cfg,array &$state,int $now,int $messageId,?string $theme=null): bool {
     if(!cafeFictionLive($cfg)||($state['paused']??false)||($state['sleep_until']??0)>$now||!cafeCharacterPair($state,$now)||!cafeAiReady($cfg,$now,true))return false;
-    if(cafeDirectedRoom($state,$now)<4||!cafeBudgetFits($state,$cfg,6000))return false;
-    $hour=(int)date('G',$now);if($hour<10||$hour>=17||cafeWeeklySlot($now)==='rest'||(!empty($state['queue'])&&empty($state['queue'][0]['fiction_live'])))return false;
+    if(cafeSceneCapacity($cfg,$state,$now,true)<4||!cafeBudgetFits($state,$cfg,6000))return false;
+    $hour=(int)date('G',$now);if($hour<10||$hour>=(cafePaced($cfg)?23:17)||(!cafePaced($cfg)&&cafeWeeklySlot($now)==='rest')||(!empty($state['queue'])&&empty($state['queue'][0]['fiction_live'])))return false;
     if($messageId>0&&$messageId<=(int)($state['fiction_redirect_message']??0))return false;
     if($messageId>0)$state['fiction_redirect_message']=$messageId;
     $state['queue']=[];unset($state['fiction_draft']);
@@ -432,14 +452,19 @@ function cafeSceneStage(array $cfg,array &$state,int $now,int $messageId,?string
     $state['fiction_last_result']='owner_scene_pending';return true;
 }
 function cafeFictionLiveDue(array $cfg,array $state,int $now): bool {
-    if(!cafeFictionLive($cfg)||!cafeFictionAvailable($cfg,$state,$now)||($state['ai_blocked']??false)||(cafeDirectedPending($state,$now)?cafeDirectedRoom($state,$now)<4:cafeFictionLiveRoom($state,$now)<2)||cafeWeeklySlot($now)==='rest')return false;
-    $hour=(int)date('G',$now);if($hour<10||$hour>=17)return false;
+    if(!cafeFictionLive($cfg)||!cafeFictionAvailable($cfg,$state,$now)||($state['ai_blocked']??false)||(cafeDirectedPending($state,$now)?cafeSceneCapacity($cfg,$state,$now,true)<4:cafeSceneCapacity($cfg,$state,$now,false)<2))return false;
+    $hour=(int)date('G',$now);if($hour<10||$hour>=(cafePaced($cfg)?23:17))return false;
     $redirect=isset($state['fiction_redirect_theme'])&&($state['fiction_redirect_until']??0)>$now;
+    if(cafeWeeklySlot($now)==='rest'&&!(cafePaced($cfg)&&$redirect))return false;
     if($redirect)return $now-(int)($state['fiction_redirect_at']??0)>=(cafeSmartLive($cfg)?6:180)&&cafeSmartHumanQuiet($cfg,$state,$now);
-    return ($state['fiction_attempt_day']??'')!==date('Y-m-d',$now)&&cafeAutoAllowed($cfg,$state,$now);
+    return cafeNextEpisodeAllowed($cfg,$state,$now);
 }
 function cafeFictionCount(array $cfg,array $state,int $now): int {
-    if(cafeFictionLive($cfg)){if(cafeDirectedPending($state,$now)||!empty($state['fiction_draft']['directed']))return cafeDirectedRoom($state,$now)>=4?4:0;return min(4,cafeFictionLiveRoom($state,$now))>=2?min(4,cafeFictionLiveRoom($state,$now)):0;}
+    if(cafeFictionLive($cfg)){
+        $directed=cafeDirectedPending($state,$now)||!empty($state['fiction_draft']['directed']);
+        $room=cafeSceneCapacity($cfg,$state,$now,$directed);
+        return $room>=($directed?4:2)?min(4,$room):0;
+    }
     if(($cfg['fiction_ai_demo']??false)===true)return 4;
     $hour=(int)date('G',$now);if($hour<10||$hour>=17||!cafeAutoAllowed($cfg,$state,$now))return 0;
     $mode=cafeActivityMode($state,$now);$day=date('Y-m-d',$now);
@@ -450,7 +475,7 @@ function cafeFictionCount(array $cfg,array $state,int $now): int {
 }
 function cafeFictionGenerate(array $cfg,array &$state,string $path,int $now): bool {
     $live=cafeFictionLive($cfg);$redirect=$live&&isset($state['fiction_redirect_theme'])&&($state['fiction_redirect_until']??0)>$now;
-    if(!cafeFictionAvailable($cfg,$state,$now)||!empty($state['fiction_draft'])||(!$redirect&&($state['fiction_attempt_day']??'')===date('Y-m-d',$now)))return false;
+    if(!cafeFictionAvailable($cfg,$state,$now)||!empty($state['fiction_draft'])||(!$redirect&&(cafePaced($cfg)?!cafeNextEpisodeAllowed($cfg,$state,$now):($state['fiction_attempt_day']??'')===date('Y-m-d',$now))))return false;
     $count=cafeFictionCount($cfg,$state,$now);if($count===0)return false;
     $themes=cafeFictionThemes();$index=(int)($state['fiction_theme_index']??0)%count($themes);$theme=$redirect&&in_array($state['fiction_redirect_theme'],$themes,true)?$state['fiction_redirect_theme']:$themes[$index];
     $directed=$live&&cafeDirectedPending($state,$now);$cue=$redirect?($state['fiction_scene_cue']??'new_topic'):'new';
@@ -466,7 +491,7 @@ function cafeFictionGenerate(array $cfg,array &$state,string $path,int $now): bo
         if($redirect){$state['fiction_last_result']='budget_exhausted';unset($state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at'],$state['fiction_directed_pending'],$state['fiction_scene_cue']);cafeSave($path,$state);}
         return false;
     }
-    $state['fiction_attempt_day']=date('Y-m-d',$now);$state['fiction_theme_index']=$index+1;$state['fiction_last_result']='request_started';unset($state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at'],$state['fiction_directed_pending'],$state['fiction_scene_cue']);cafeSave($path,$state);
+    $state['fiction_attempt_day']=date('Y-m-d',$now);$state['fiction_attempt_at']=$now;$state['fiction_theme_index']=$index+1;$state['fiction_last_result']='request_started';unset($state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at'],$state['fiction_directed_pending'],$state['fiction_scene_cue']);cafeSave($path,$state);
     try{
         $r=cafeHttp($cfg['ai_url'],cafeFictionPayload($cfg,$count,$theme,$history,$cue,$ending),['Authorization: Bearer '.$cfg['ai_key']]);
         cafeAiReconcile($state,$estimate,$r['usage']['total_tokens']??null);
@@ -530,7 +555,7 @@ function cafeContinueScene(array $cfg,array &$state,array $message,array $identi
         if(empty($next['fiction_live'])||$next['dialogue_id']!==$receipt['id'])return false;
         // Keep the already paid-for turns, including owner-directed quota attribution.
     }else{
-        if(cafeDirectedPending($state,$now)||cafeFictionLiveRoom($state,$now)<2||!cafeAiReady($cfg,$now,true)
+        if(cafeDirectedPending($state,$now)||cafeSceneCapacity($cfg,$state,$now,false)<2||!cafeAiReady($cfg,$now,true)
             ||!cafeBudgetFits($state,$cfg,6000)||cafeFictionHistory($state,$now)===[])return false;
         $state['fiction_redirect_theme']=$receipt['fiction_theme'];
         $state['fiction_scene_cue']='continue';
@@ -1241,7 +1266,7 @@ function cafeFictionDispatch(array $cfg,array &$state,string $path): void {
     if(empty($state['queue'][0]['fiction_live']))return;
     $now=time();$smart=cafeSmartLive($cfg);
     $directed=!empty($state['queue'][0]['fiction_directed']);
-    if(($directed?cafeDirectedRoom($state,$now):cafeFictionLiveRoom($state,$now))<1||!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['ai_blocked']??false)||cafeWeeklySlot($now)==='rest'||!cafeCharacterPair($state,$now)){
+    if(cafeSceneCapacity($cfg,$state,$now,$directed)<1||!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['ai_blocked']??false)||(!cafePaced($cfg)&&cafeWeeklySlot($now)==='rest')||!cafeCharacterPair($state,$now)){
         $state['queue']=[];cafeSave($path,$state);return;
     }
     if((int)$state['queue'][0]['expires']<$now||!cafeAwake($state['queue'][0]['persona'],(int)date('G',$now))){
@@ -2333,7 +2358,7 @@ function cafeRun(string $configPath,string $mode): void {
     try {
         $state=cafeReadState($path);
         $day=date('Y-m-d');
-        if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
+        if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);if(cafePaced($cfg))cafeRecoverEnergy($state,time());cafePrune($state,time());
         cafeActivityDay($state,time());cafeAiPeriod($state,time());
         if(!cafeAiDraftValid($state,time()))unset($state['ai_draft']);
         if(!cafeFictionDraftValid($cfg,$state,time()))unset($state['fiction_draft']);
@@ -2380,7 +2405,7 @@ function cafeRun(string $configPath,string $mode): void {
             $state['ai_draft']['private_previewed']=true;cafeSave($path,$state);return;
         }
         if($mode==='--status'){
-            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'fiction_redirect_pending'=>($state['fiction_redirect_until']??0)>time(),'live_turns_remaining'=>cafeFictionLiveRoom($state,time()),'owner_scene_turns_remaining'=>cafeDirectedRoom($state,time()),'fiction_history_count'=>count(cafeFictionHistory($state,time())),'delivery_topic_fault'=>$state['delivery_topic_fault']??false,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'fiction_redirect_pending'=>($state['fiction_redirect_until']??0)>time(),'duet_paced'=>cafePaced($cfg),'live_turns_remaining'=>cafePaced($cfg)?null:cafeFictionLiveRoom($state,time()),'owner_scene_turns_remaining'=>cafePaced($cfg)?null:cafeDirectedRoom($state,time()),'fiction_history_count'=>count(cafeFictionHistory($state,time())),'delivery_topic_fault'=>$state['delivery_topic_fault']??false,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
@@ -2474,7 +2499,7 @@ function cafeRun(string $configPath,string $mode): void {
                 $handoff=$request!==null&&in_array($request['mode'],['reply','mention'],true)&&!cafeSeriousTopic($request['body'])?cafeReplyHandoff($request['body']):null;
                 $target=$address['speaker']??$handoff??$persona;
                 $context=$request!==null&&$request['mode']==='reply'?cafeContextReply($target,$request['body'],(string)($m['reply_to_message']['text']??''),cafeLocale($request['body'],$cfg['language'])):null;
-                if(!cafeCharacterAllowed($state,$persona,time())||$request===null||$state['count']>=$limit||time()-(int)($state['last_reply']??0)<($liveRedirect&&$fast?2:15))continue;
+                if(!cafeCharacterAllowed($state,$persona,time())||$request===null||(!cafePaced($cfg)&&$state['count']>=$limit)||time()-(int)($state['last_reply']??0)<($liveRedirect&&$fast?2:15))continue;
                 if(in_array($request['mode'],['reply','mention'],true)){
                     if(!cafeAwake($persona,(int)date('G'))||($state['mood'][$persona]['energy']??0)<15)continue;
                     if(!$liveRedirect&&$address===null&&$handoff===null&&$context===null&&random_int(1,100)>($request['mode']==='reply'?85:70))continue;
@@ -2542,7 +2567,7 @@ function cafeRun(string $configPath,string $mode): void {
         $adaptive=($cfg['adaptive_activity']??true)===true;
         $slot=cafeWeeklySlot(time());$activity=cafeActivityMode($state,time());
         $discussionDay=!$adaptive||($activity==='quiet'?in_array($slot,['science','discussion'],true):$slot!=='rest');
-        if(cafeFictionLive($cfg)&&$slot!=='rest'&&cafeDeadlineRemaining()>=17)cafeFictionLiveGenerate($cfg,$state,$path,time());
+        if(cafeFictionLive($cfg)&&cafeDeadlineRemaining()>=17)cafeFictionLiveGenerate($cfg,$state,$path,time());
         if($fast)cafeFictionDispatch($cfg,$state,$path);
         if($firstPass){
         if(cafeAutoAllowed($cfg,$state,time())&&$slot!=='rest')cafeStoryTick($cfg,$state,$path,time());
@@ -2897,6 +2922,13 @@ function cafeSelfTest(): void {
     $saved=$state;
     if(!cafeContinueScene($sceneCfg,$state,$reply,$identities,$sceneNow+1)||$saved!==$state)throw new RuntimeException('Duplicate continuation changed state');
     if(cafeFictionRedirectTheme('start a conversation',[],true)!==null||cafeFictionRedirectTheme('my teacher',[],true)!==null)throw new RuntimeException('Partial word selected a theme');
+    $energy=['mood'=>['Atlas'=>['energy'=>10],'Nova'=>['energy'=>99]],'duet_energy_at'=>1000];
+    cafeRecoverEnergy($energy,1361);cafeRecoverEnergy($energy,1362);
+    if($energy['mood']['Atlas']['energy']!==12||$energy['mood']['Nova']['energy']!==100)throw new RuntimeException('Paced energy recovery failed');
+    $paced=array_replace($sceneCfg,['duet_paced'=>true,'ai_daily_request_budget'=>60]);
+    $used=['fiction_attempt_day'=>date('Y-m-d',$sceneNow),'fiction_directed_day'=>date('Y-m-d',$sceneNow),'fiction_directed_turns'=>4,'ai_requests'=>3,'activity'=>[date('Y-m-d',$sceneNow)=>['auto'=>3]]];
+    if(!cafeSceneStage($paced,$used,$sceneNow,101)||!cafeFictionLiveDue($paced,$used,$sceneNow+6)||cafeFictionCount($paced,$used,$sceneNow)!==4)throw new RuntimeException('Paced scene refused after pilot quota');
+    if(!cafeNextEpisodeAllowed($paced,$used,$sceneNow)||cafeNextEpisodeAllowed($paced,$used+['fiction_attempt_at'=>$sceneNow-10],$sceneNow)||cafeBudgetFits($used,array_replace($paced,['ai_daily_request_budget'=>0]),6000))throw new RuntimeException('Paced interval or budget guard failed');
     echo "Cafe social DUET self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');

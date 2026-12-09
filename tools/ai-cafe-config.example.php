@@ -37,6 +37,7 @@ return [
     'ai_enabled'=>false,
     'public_guide_ai_enabled'=>false,
     'fiction_ai_enabled'=>false,
+    'duet_paced'=>false, // Test topic: interval-based scenes, no daily message quota. AI budgets below still apply.
     'smart_timing_enabled'=>false, // opt-in bounded fast polling and staged typing for live fiction
     'fiction_ai_live'=>false, // opt-in owner-authorized automatic test-topic only, never raw member text
     'fiction_ai_demo'=>false, // true only for manually reviewed short test episodes
