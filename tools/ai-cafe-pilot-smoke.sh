@@ -31,6 +31,11 @@ run --resume | grep -q 'resumed'
 run --demo > /dev/null
 run --clear-queue | grep -q 'Queue cleared'
 run --ai-preview | grep -q 'No valid AI draft'
+# Disabled fictional generation must not reserve tokens, generate or queue a draft.
+run --ai-generate | grep -q 'Fiction AI unavailable'
+run --ai-fiction-preview | grep -q 'No valid fictional AI draft'
+run --ai-fiction-approve | grep -q 'Fiction AI approval blocked'
+run --status | php -r '$s=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR); if($s["ai_requests"]!==0||$s["ai_tokens"]!==0||$s["queue_count"]!==0||$s["fiction_draft_pending"]||$s["fiction_attempt_day"]!==null||$s["fiction_last_result"]!==null)exit(1);'
 # A competing process owns the same lock; no state mutation may occur.
 exec 9>"$tmp/ai-cafe.lock"
 flock -x 9
