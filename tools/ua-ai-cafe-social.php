@@ -69,11 +69,20 @@ function cafeTgAllowed(string $method,array $payload): bool {
     if(in_array($method,['stopPoll','setMessageReaction','editMessageText'],true))return is_int($payload['message_id']??null)&&$payload['message_id']>0;
     return false;
 }
+final class CafeTopicMismatch extends RuntimeException {}
+function cafeDeliveryTopicValid(array $result): bool {
+    return (string)($result['chat']['id']??'')===CAFE_TEST_CHAT
+        &&($result['is_topic_message']??false)===true
+        &&(int)($result['message_thread_id']??0)===CAFE_TEST_TOPIC
+        &&(int)($result['message_id']??0)>0;
+}
 function cafeTg(string $token, string $method, array $payload): array {
     if(!cafeTgAllowed($method,$payload))throw new RuntimeException('Telegram operation blocked');
     $r = cafeHttp('https://api.telegram.org/bot'.$token.'/'.$method, $payload);
     if (($r['ok']??false)!==true) throw new RuntimeException('Telegram request failed');
-    return is_array($r['result']??null)?$r['result']:[];
+    $result=is_array($r['result']??null)?$r['result']:[];
+    if(in_array($method,['sendMessage','sendPoll'],true)&&!cafeDeliveryTopicValid($result))throw new CafeTopicMismatch('Unconfirmed test topic delivery');
+    return $result;
 }
 function cafeEligible(array $m, array $cfg, string $username, int $botId=0): ?array {
     if ((string)($m['chat']['id']??'') !== (string)$cfg['chat_id']
@@ -1044,7 +1053,8 @@ function cafeQueueTick(array $cfg,array &$state,string $path,bool $typing=true):
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);
     if(!$smart&&(!empty($job['demo'])||!empty($job['fiction_live'])))cafeDemoRepace($state['queue'],$state['last_reply']);
     cafeSave($path,$state);
-    $sent=cafeSend($cfg,$job['persona'],$job['text'],$reply,$typing,$tease);
+    // Until cross-bot reply routing is live-verified, live fictional turns use the pinned topic only.
+    $sent=cafeSend($cfg,$job['persona'],$job['text'],!empty($job['fiction_live'])?null:$reply,$typing,$tease);
     if($smart){cafeSmartRepace($state['queue'],time());cafeSave($path,$state);}
     elseif(!empty($job['demo'])||!empty($job['fiction_live'])){cafeDemoRepace($state['queue'],time());cafeSave($path,$state);}
     if(!empty($job['dialogue_id'])){cafeStudioRecord($state,$job,$sent,time());cafeSave($path,$state);}
@@ -2373,6 +2383,10 @@ function cafeRun(string $configPath,string $mode): void {
         if(!$pending&&($hour<8||$hour>=23))break;
         usleep(($pending?2:5)*1000000);
         }while(cafeDeadlineRemaining()>=8);
+    }catch(CafeTopicMismatch $e){
+        $state['paused']=true;$state['queue']=[];$state['delivery_topic_fault']=true;
+        unset($state['ai_draft'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_at'],$state['fiction_redirect_until']);
+        cafeSave($path,$state);fwrite(STDERR,"Delivery topic not confirmed; cafe paused. No retry.\n");
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function cafeSelfTest(): void {
@@ -2631,7 +2645,9 @@ function cafeSelfTest(): void {
     $sq=[['fiction_live'=>true,'due'=>100,'expires'=>1900,'typing_due'=>110]];
     cafeSmartRepace($sq,200);
     if($sq[0]['due']<201||$sq[0]['due']>203||isset($sq[0]['typing_due']))throw new RuntimeException('Smart repace failed');
-    echo "Cafe social RC1.4 self-test passed.\n";
+    $receipt=['chat'=>['id'=>CAFE_TEST_CHAT],'message_thread_id'=>CAFE_TEST_TOPIC,'is_topic_message'=>true,'message_id'=>100];
+    if(!cafeDeliveryTopicValid($receipt)||cafeDeliveryTopicValid(array_replace($receipt,['message_thread_id'=>1]))||cafeDeliveryTopicValid(array_replace($receipt,['is_topic_message'=>false]))||cafeDeliveryTopicValid(array_replace($receipt,['chat'=>['id'=>'-100123']])))throw new RuntimeException('Delivery topic verification failed');
+    echo "Cafe social RC1.4.1 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
