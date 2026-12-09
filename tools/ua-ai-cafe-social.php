@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 02, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 03, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -172,9 +172,105 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $tease=($cfg['typing_tease']??true)===true?$job['tease']:null;
-    $state['last_reply']=time();cafeSave($path,$state);
+    $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
     cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
     echo "Scheduled turn sent: ".$job['persona']."\n";
+}
+function cafeAwake(string $persona,int $hour): bool {
+    return $persona==='Atlas'?($hour>=8&&$hour<23):($hour>=10||$hour<1);
+}
+function cafeMood(array &$state,string $day): void {
+    if(($state['mood_day']??'')===$day)return;
+    $state['mood_day']=$day;
+    foreach(['Atlas','Nova'] as $p)$state['mood'][$p]=['energy'=>100,'style'=>['calm','playful','curious'][random_int(0,2)]];
+    $state['relationship']=['tension'=>0,'last_tease'=>0];
+}
+function cafeSpend(array &$state,string $p,int $amount): void {
+    $state['mood'][$p]['energy']=max(0,(int)($state['mood'][$p]['energy']??100)-$amount);
+}
+function cafeMemberActive(array $m): bool {
+    return in_array($m['status']??'', ['member','administrator','creator'],true)
+        || (($m['status']??'')==='restricted'&&($m['is_member']??false)===true);
+}
+function cafeJoin(array $u,array $cfg): ?int {
+    $m=$u['chat_member']??[];
+    if((string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||($m['chat']['type']??'')!=='supergroup'
+        || (int)($m['date']??0)<time()-300)return null;
+    $new=$m['new_chat_member']??[];$old=$m['old_chat_member']??[];
+    if(cafeMemberActive($old)||!cafeMemberActive($new)||($new['user']['is_bot']??true))return null;
+    $id=(int)($new['user']['id']??0);return $id>0?$id:null;
+}
+function cafeWelcomeText(string $p,string $lang,int $variant): string {
+    $a=[
+    'fa'=>['Atlas'=>['به کافه دانشجویی خوش اومدی! ☕','سلام! دیر رسیدم، ولی خوش اومدی. منابع UniAtlas در خدمتته.'],'Nova'=>['تازه از خواب دیجیتالی بیدار شدم، دیدم عضو جدید داریم! خوش اومدی 😂','رفته بودم خرید مجازی، برگشتم دیدم مهمون داریم! خوش اومدی ☕']],
+    'tr'=>['Atlas'=>['Öğrenci kafesine hoş geldin! ☕','Biraz geç kaldım, hoş geldin!'],'Nova'=>['Dijital uykudan yeni uyandım, hoş geldin! 😂','Sanal alışverişten döndüm, misafirimiz varmış! ☕']],
+    'en'=>['Atlas'=>['Welcome to our student café! ☕','A little late, but welcome!'],'Nova'=>['Just woke up from my digital nap. Welcome! 😂','Back from virtual shopping. We have a guest! ☕']],
+    'ru'=>['Atlas'=>['Добро пожаловать в студенческое кафе! ☕','Немного опоздал, но добро пожаловать!'],'Nova'=>['Только проснулась после цифрового сна. Добро пожаловать! 😂','Вернулась из виртуального магазина. У нас гость! ☕']]
+    ];return $a[$lang][$p][$variant%2];
+}
+function cafeCollectWelcome(array $u,array $cfg,array &$state,int $now): void {
+    if(($cfg['welcomes_enabled']??false)!==true)return;
+    $id=cafeJoin($u,$cfg);if($id===null)return;
+    // Only a short-lived Telegram ID for membership recheck; no names or profile content.
+    $key=(string)$id;
+    if(isset($state['welcomes'][$key])||count($state['welcomes']??[])>=20)return;
+    $chosen=random_int(1,100)<=35;
+    $state['welcomes'][$key]=['due'=>$now+random_int(300,86400),'expires'=>$now+108000,'pending'=>$chosen,'persona'=>random_int(0,1)?'Atlas':'Nova'];
+}
+function cafeWelcomeTick(array $cfg,array &$state,string $path,int $now): void {
+    if(($cfg['welcomes_enabled']??false)!==true||$now-(int)($state['last_reply']??0)<15||($state['welcome_count']??0)>=2)return;
+    foreach($state['welcomes']??[] as $id=>$job){
+        if(!$job['pending']||$job['due']>$now||!cafeAwake($job['persona'],(int)date('G',$now)))continue;
+        // At-most-once, even if Telegram rejects the request.
+        $state['welcomes'][$id]['pending']=false;cafeSave($path,$state);
+        try{$m=cafeTg($cfg['bots'][$job['persona']],'getChatMember',['chat_id'=>$cfg['chat_id'],'user_id'=>(int)$id]);}
+        catch(Throwable $e){return;}
+        if(!cafeMemberActive($m))return;
+        $state['welcome_count']=($state['welcome_count']??0)+1;$state['last_reply']=$now;cafeSpend($state,$job['persona'],3);cafeSave($path,$state);
+        // Intentionally generic: no public user tag or replayed membership information.
+        cafeSend($cfg,$job['persona'],cafeWelcomeText($job['persona'],$cfg['language'],random_int(0,1)));
+        return;
+    }
+}
+function cafeAbuseSignal(array $m,array $cfg): bool {
+    if((string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
+        ||($m['from']['is_bot']??true)||isset($m['sender_chat'])||isset($m['forward_origin'])||!is_string($m['text']??null)
+        ||(int)($m['date']??0)<time()-180||strlen($m['text'])>700)return false;
+    // Narrow explicit insults directed at another human via reply. No broad swear-word surveillance.
+    $target=$m['reply_to_message']['from']??[];
+    if(($target['is_bot']??true)||(int)($target['id']??0)<1||(int)($target['id']??0)===(int)($m['from']['id']??0))return false;
+    return preg_match('~^(خفه شو|shut up idiot|fuck you|aptal herif|siktir git|заткнись идиот)[!.\s]*$~iu',trim($m['text']))===1;
+}
+function cafeWarnStep(array &$state,string $key,int $now): int {
+    $old=$state['warnings'][$key]??['count'=>0,'last'=>0,'expires'=>0];
+    if($old['expires']<$now)$old=['count'=>0,'last'=>0,'expires'=>0];
+    if($old['count']>=3||($old['last']>0&&$now-$old['last']<60))return 0;
+    if(!isset($state['warnings'][$key])&&count($state['warnings']??[])>=100)return 0;
+    $n=$old['count']+1;$state['warnings'][$key]=['count'=>$n,'last'=>$now,'expires'=>$now+86400];return $n;
+}
+function cafeWarnText(string $lang,int $step,string $admin): string {
+    $a=['fa'=>['شینگیلی‌بازی درنیار 😅 لطفاً با احترام حرف بزنیم.','دوباره تکرار شد؛ لطفاً بحث رو محترمانه ادامه بدیم.','لطفاً مدیر گروه این گفتگو را بررسی کند.'],
+        'tr'=>['Biraz sakin olalım 😅 Lütfen saygılı konuşalım.','Lütfen tekrar etmeyelim ve saygılı kalalım.','Yönetici, lütfen bu konuşmayı inceleyebilir misin?'],
+        'en'=>['Easy there 😅 Let’s keep it respectful.','Please keep the conversation respectful.','Could a moderator review this conversation?'],
+        'ru'=>['Давайте спокойнее 😅 Общаемся уважительно.','Пожалуйста, не повторяй оскорбления.','Модератор, пожалуйста, проверь этот разговор.']];
+    return $a[$lang][$step-1].($step===3?' '.$admin:'');
+}
+function cafeModerate(array $m,array $cfg,array &$state,string $path): bool {
+    if(($cfg['warnings_enabled']??false)!==true||!cafeAbuseSignal($m,$cfg))return false;
+    $now=time();if($now-(int)($state['last_reply']??0)<15||($state['warning_count']??0)>=6)return true;
+    // HMAC keyed with private bot token, not raw user ID. No message text persisted.
+    $id=(int)($m['from']['id']??0);if($id<1)return true;
+    $key=hash_hmac('sha256',(string)$id,$cfg['bots']['Atlas']);
+    $step=cafeWarnStep($state,$key,$now);if(!$step)return true;
+    $admin=(string)($cfg['admin_username']??'');
+    if(!preg_match('/^@[A-Za-z0-9_]{5,32}$/D',$admin))$admin='';
+    $state['last_reply']=$now;$state['warning_count']=($state['warning_count']??0)+1;cafeSave($path,$state);
+    cafeSend($cfg,$step===2?'Atlas':'Nova',cafeWarnText($cfg['language'],$step,$admin),(int)$m['message_id'],false);
+    return true;
+}
+function cafePrune(array &$state,int $now): void {
+    foreach(['welcomes','warnings'] as $field)foreach($state[$field]??[] as $key=>$item)
+        if((int)($item['expires']??0)<$now)unset($state[$field][$key]);
 }
 function cafeRun(string $configPath,string $mode): void {
     $real=realpath($configPath);
@@ -199,9 +295,9 @@ function cafeRun(string $configPath,string $mode): void {
         $state=is_file($path)?json_decode((string)file_get_contents($path),true,32,JSON_THROW_ON_ERROR):[];
         if(!is_array($state))throw new RuntimeException('Invalid state');
         $day=date('Y-m-d');
-        if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;}
+        if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;} cafeMood($state,$day);cafePrune($state,time());
         if($mode==='--status'){
-            echo json_encode(['queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--clear-queue'){
             $state['queue']=[];cafeSave($path,$state);echo "Queue cleared.\n";return;
@@ -211,25 +307,36 @@ function cafeRun(string $configPath,string $mode): void {
             $state['queue']=cafePlan($cfg,time(),true);cafeSave($path,$state);
             echo "Four demo turns queued; use --tick to deliver due turns.\n";return;
         }
+        cafeSave($path,$state);
         $limit=max(1,min(30,(int)($cfg['daily_reply_limit']??8)));
         foreach(['Atlas','Nova'] as $persona){
             $token=$cfg['bots'][$persona];
             $me=cafeTg($token,'getMe',[]);
             $username=(string)($me['username']??'');
             if($username==='')throw new RuntimeException('Bot identity missing');
-            $updates=cafeTg($token,'getUpdates',['offset'=>(int)($state['offsets'][$persona]??0),'limit'=>20,'timeout'=>0,'allowed_updates'=>['message']]);
+            $updates=cafeTg($token,'getUpdates',['offset'=>(int)($state['offsets'][$persona]??0),'limit'=>20,'timeout'=>0,'allowed_updates'=>['message','chat_member']]);
             foreach($updates as $u){
                 $state['offsets'][$persona]=(int)$u['update_id']+1;
                 // Persist offset before side effects: at-most-once delivery on failure.
                 cafeSave($path,$state);
+                if($persona==='Atlas'){
+                    cafeCollectWelcome($u,$cfg,$state,time());cafeSave($path,$state);
+                    if(cafeModerate($u['message']??[],$cfg,$state,$path))continue;
+                }elseif(($cfg['warnings_enabled']??false)===true&&cafeAbuseSignal($u['message']??[],$cfg))continue;
                 $request=cafeEligible($u['message']??[],$cfg,$username,(int)($me['id']??0));
                 if($request===null||$state['count']>=$limit||time()-(int)($state['last_reply']??0)<15)continue;
-                if(in_array($request['mode'],['reply','mention'],true) && random_int(1,100)>($request['mode']==='reply'?85:70))continue;
+                if(in_array($request['mode'],['reply','mention'],true)){
+                    if(!cafeAwake($persona,(int)date('G'))||($state['mood'][$persona]['energy']??0)<15)continue;
+                    if(random_int(1,100)>($request['mode']==='reply'?85:70))continue;
+                    // A direct conversation takes priority over scripted turns; no raw chat history stored.
+                    if(!empty($state['queue']))$state['queue']=[];
+                }
+                cafeSpend($state,$persona,5);
                 $state['count']++;$state['last_reply']=time();cafeSave($path,$state);
                 $body=$request['body']; $lang=cafeLocale($body,$cfg['language']);
                 $result=cafeLocal($persona,$body,$lang);
                 if($request['mode']==='cafe_ai'){
-                    $result=['text'=>'AI generation is disabled in social pilot 02; local replies only.','reaction'=>'👍'];
+                    $result=['text'=>'AI generation is disabled in social pilot 03; local replies only.','reaction'=>'👍'];
                 }
                 cafeSend($cfg,$persona,$result['text'],$request['message_id']);
                 if(!empty($cfg['reactions']))try{
@@ -242,6 +349,7 @@ function cafeRun(string $configPath,string $mode): void {
             $state['discussion_day']=$day;cafeSave($path,$state);
             $state['queue']=cafePlan($cfg,time(),false,cafeArticle($cfg));cafeSave($path,$state);
         }
+        cafeWelcomeTick($cfg,$state,$path,time());
         cafeQueueTick($cfg,$state,$path);
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
@@ -260,7 +368,15 @@ function cafeSelfTest(): void {
     $queue=cafePlan(['language'=>'fa'],1000,true);
     if(count($queue)!==4||cafeDue($queue,999)!==null||cafeDue($queue,1000)['persona']!=='Atlas'||cafeDue($queue,1000)!==null||cafeDue($queue,1060)['persona']!=='Nova'||cafeDue($queue,9999)!==null||$queue!==[])throw new RuntimeException('Queue test failed');
     if(cafeTypingDelay('hi')!==2||cafeTypingDelay(str_repeat('a',400))!==10)throw new RuntimeException('Typing delay test failed');
-    echo "Cafe social pilot 02 self-test passed.\n";
+    if(!cafeAwake('Atlas',8)||cafeAwake('Atlas',2)||!cafeAwake('Nova',0))throw new RuntimeException('Sleep policy test failed');
+    $st=[];cafeMood($st,'2026-12-09');cafeSpend($st,'Nova',5);
+    if($st['mood']['Nova']['energy']!==95||cafeWarnStep($st,'test',1000)!==1||cafeWarnStep($st,'test',1001)!==0||cafeWarnStep($st,'test',1061)!==2||cafeWarnStep($st,'test',1122)!==3||cafeWarnStep($st,'test',1190)!==0)throw new RuntimeException('Behavior test failed');
+    cafePrune($st,999999);if(!empty($st['warnings']))throw new RuntimeException('Retention test failed');
+    $j=['chat_member'=>['chat'=>['id'=>-100123,'type'=>'supergroup'],'date'=>time(),'old_chat_member'=>['status'=>'left'],'new_chat_member'=>['status'=>'member','user'=>['id'=>555,'is_bot'=>false]]]];
+    if(cafeJoin($j,$cfg)!==555||cafeJoin($j,['chat_id'=>'-100999'])!==null)throw new RuntimeException('Join test failed');
+    $bad=array_replace($m,['from'=>['id'=>1,'is_bot'=>false],'text'=>'خفه شو','reply_to_message'=>['from'=>['id'=>2,'is_bot'=>false]]]);
+    if(!cafeAbuseSignal($bad,$cfg)||cafeAbuseSignal(array_replace($bad,['text'=>'quoted: خفه شو']),$cfg)||cafeAbuseSignal(array_replace($bad,['message_thread_id'=>43]),$cfg))throw new RuntimeException('Warning test failed');
+    echo "Cafe social pilot 03 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
