@@ -6,7 +6,7 @@ const UA_IN_ORIGIN='https://uniatlas.elahimiavagh.com';
 const UA_IN_LIMIT=25;
 function uaInCanonical(string $url): bool {
     if($url===UA_IN_ORIGIN.'/')return true;
-    return preg_match('~^https://uniatlas[.]elahimiavagh[.]com/seo[.]php[?]lang=(tr|en|fa|ar|ru)(?:&page=(guides|universities|telegram|tools)|&page=(guide|topic|university|tool)&id=[a-z0-9-]{1,100})?$~D',$url)===1;
+    return preg_match('~^https://uniatlas[.]elahimiavagh[.]com/seo[.]php[?]lang=(tr|en|fa|ar|ru)(?:&page=(guides|universities|telegram|tools)|&page=(guide|topic|university|tool|form)&id=[a-z0-9-]{1,100})?$~D',$url)===1;
 }
 function uaInPlan(array $rows): array {
     if(!array_is_list($rows)||count($rows)<1||count($rows)>UA_IN_LIMIT)throw new RuntimeException('Expected 1–25 approved changes');
