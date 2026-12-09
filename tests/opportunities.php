@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../src/ai-connect.php';
 if(PHP_SAPI!=='cli')exit(1);
 function expect($ok,string $name): void {if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
 $src=file_get_contents(__DIR__.'/../public/webhook.php');

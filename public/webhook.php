@@ -193,6 +193,7 @@ function uaPublicOpen(int $chat,string $locale,string $kind,string $key): void {
     $items=uaPublicGuides($locale,'',$key);if(!$items)return;$x=$items[0];$h=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
     $rows=[];foreach($x['sources'] as $s)$rows[]=[['text'=>'✓ '.uaPublicShort($s['name']),'url'=>$s['url'],'style'=>'success']];
     botNavRow($rows,botWords($locale)[9],'article/'.$key,true);
+    uaAiAppend($rows,$locale,$x['title'],$x['sources'][0]['url']??'',$x['verified_at']??'',$key);
     $checked=['tr'=>'Son kontrol','en'=>'Last checked','ru'=>'Последняя проверка','fa'=>'آخرین بررسی','ar'=>'آخر مراجعة'][$locale];
     $text='<b>'.$h($x['title'])."</b>\n\n".$h($x['body'])."\n\n".$h($checked).': '.$h($x['verified_at']);
     uaCoverSend(['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]],[$x],$locale,'guide','telegram');
@@ -380,6 +381,7 @@ function uaFactButtons(array $x,string $locale): array {
     $rows=[[['text'=>'✓ '.$t[0],'url'=>$x['url'],'style'=>'success']]];
     if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[1],'url'=>$url,'style'=>'primary']];
     if(($url=uaGroupMiniApp('topics'))!==null)$rows[]=[['text'=>'📚 '.$t[2],'url'=>$url]];
+    uaAiAppend($rows,$locale,$x['translations'][$locale],$x['url'],$x['checked']);
     return $rows;
 }
 function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool $opportunity=false): array {
@@ -546,6 +548,7 @@ function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): ar
     $text='<b>'.$h($t[0]).'</b>';
     $labels=['fa'=>['urgent'=>'فوری','important'=>'مهم'],'tr'=>['urgent'=>'Acil','important'=>'Önemli'],'en'=>['urgent'=>'Urgent','important'=>'Important'],'ru'=>['urgent'=>'Срочно','important'=>'Важно'],'ar'=>['urgent'=>'عاجل','important'=>'مهم']][$locale];
     $rows=[];foreach($items as $i=>$x){$priority=$x['priority']??'normal';$prefix=isset($labels[$priority])?($priority==='urgent'?'🔴 ':'🟡 ').$labels[$priority].' · ':'';$text.="\n\n".'<b>'.($i+1).'. '.$h($prefix.$x['translations'][$locale]).'</b>'."\n".$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
+    foreach($items as $i=>$x)uaAiAppend($rows,$locale,$x['translations'][$locale],$x['url'],$x['checked'],'',$x['published'],' · '.($i+1));
     $text.="\n\n".$h($t[2]).': <code>'.$h($items[0]['checked'])."</code>\n#UniAtlas";
     if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[4],'url'=>$url,'style'=>'primary']];
     $p=['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
@@ -623,6 +626,7 @@ function uaCalendarPayload(array $items,string $locale,string $day,int $chat,?in
         $count=$days<0?$t[3]:($days===0?$t[1]:$days.' '.$t[2]);$range=$x['kind']==='deadline'?$x['end']:($x['start']===$x['end']?$x['start']:$x['start'].' – '.$x['end']);
         $text.="\n\n<b>".$h($x['translations'][$locale])."</b>\n".$h($range).' · '.$h($count)."\n".$h($x['source']).' · '.$h($t[5]).': '.$h($x['checked']);
         $rows[]=[['text'=>'✓ '.$t[4].' '.($i+1),'url'=>$x['url'],'style'=>'success']];
+        uaAiAppend($rows,$locale,$x['translations'][$locale],$x['url'],$x['checked'],'','',' · '.($i+1));
     }
     $p=['chat_id'=>$chat,'text'=>$text."\n\n#UniAtlas",'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
