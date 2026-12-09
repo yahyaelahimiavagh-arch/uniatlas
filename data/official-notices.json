@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-07",
+  "checked": "2026-12-10",
   "items": [
     {
       "id": "eyds-2026-12",
@@ -37,6 +37,158 @@
       "ru_review": "approved",
       "ru_review_method": "ai-second-pass-against-tr-en",
       "ru_review_date": "2026-12-07"
+    },
+    {
+      "id": "etep-2026-4-results",
+      "source": "ÖSYM",
+      "url": "https://www.osym.gov.tr/e-tep-20264-sinav-sonuclari-aciklandi",
+      "published": "2026-12-09",
+      "until": "2026-12-16",
+      "audience": "all",
+      "translations": {
+        "tr": "e-TEP 2026/4 İngilizce yeterlik sınavı sonuçları 9 Aralık'ta açıklandı; adaylar sonuc.osym.gov.tr üzerinden öğrenebilir.",
+        "en": "e-TEP 2026/4 English proficiency results were released on 9 December. Candidates can check at sonuc.osym.gov.tr.",
+        "fa": "نتایج آزمون مهارت انگلیسی e-TEP 2026/4 در ۹ دسامبر اعلام شد؛ داوطلبان می‌توانند در sonuc.osym.gov.tr نتیجه را ببینند.",
+        "ar": "أُعلنت نتائج اختبار الكفاءة في الإنجليزية e-TEP 2026/4 في 9 ديسمبر؛ يمكن للمتقدمين الاطلاع عليها عبر sonuc.osym.gov.tr.",
+        "ru": "Результаты экзамена по английскому e-TEP 2026/4 опубликованы 9 декабря; их можно посмотреть на sonuc.osym.gov.tr."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "yds-2026-2-results",
+      "source": "ÖSYM",
+      "url": "https://www.osym.gov.tr/2026-yds2-sinav-sonuclari-aciklandi",
+      "published": "2026-12-08",
+      "until": "2026-12-15",
+      "audience": "all",
+      "translations": {
+        "tr": "2026-YDS/2 sonuçları 8 Aralık'ta açıklandı. Adaylar sonuc.osym.gov.tr üzerinden sonuçlarına ulaşabilir.",
+        "en": "2026-YDS/2 results were released on 8 December; candidates can check at sonuc.osym.gov.tr.",
+        "fa": "نتایج YDS/2 سال ۲۰۲۶ در ۸ دسامبر اعلام شد؛ نتیجه در sonuc.osym.gov.tr قابل مشاهده است.",
+        "ar": "أُعلنت نتائج 2026-YDS/2 في 8 ديسمبر، ويمكن للمتقدمين الاطلاع عليها عبر sonuc.osym.gov.tr.",
+        "ru": "Результаты 2026-YDS/2 опубликованы 8 декабря; кандидаты могут проверить их на sonuc.osym.gov.tr."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "yds-2026-2-answer-sheets",
+      "source": "ÖSYM",
+      "url": "https://www.osym.gov.tr/2026-yds2-cevap-kgitlari-ve-aday-cevaplari-erisime-acildi",
+      "published": "2026-12-08",
+      "until": "2026-12-17",
+      "audience": "all",
+      "translations": {
+        "tr": "YDS/2 cevap kâğıtları 8 Aralık saat 11.15'ten itibaren 10 gün boyunca ais.osym.gov.tr üzerinden görüntülenebilir.",
+        "en": "YDS/2 answer sheets can be viewed on ais.osym.gov.tr for 10 days from 8 December at 11:15.",
+        "fa": "پاسخ‌برگ‌های YDS/2 از ۸ دسامبر ساعت ۱۱:۱۵ به مدت ۱۰ روز در ais.osym.gov.tr قابل مشاهده‌اند.",
+        "ar": "يمكن الاطلاع على أوراق إجابات YDS/2 عبر ais.osym.gov.tr لمدة 10 أيام ابتداءً من 8 ديسمبر الساعة 11:15.",
+        "ru": "Бланки ответов YDS/2 доступны на ais.osym.gov.tr в течение 10 дней с 8 декабря, 11:15."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "fsm-spring-2027-graduate",
+      "source": "FSMVÜ",
+      "url": "https://lisansustu.fsm.edu.tr/duyuru/2026-2027-Akademik-Yili-Bahar-Donemi-Ogrenci-Alimi-Basladi2026-12-02-14-34-08pm",
+      "published": "2026-12-02",
+      "until": "2027-01-04",
+      "audience": "all",
+      "translations": {
+        "tr": "FSMVÜ yüksek lisans ve doktora bahar dönemi başvuruları 4 Ocak 2027 saat 16.00'ya kadar; koşulları üniversiteden kontrol edin.",
+        "en": "FSMVÜ spring master's and doctoral applications close 4 January 2027 at 16:00. Check programme requirements.",
+        "fa": "ثبت‌نام کارشناسی ارشد و دکتری ترم بهار دانشگاه فاتح سلطان محمد تا ۴ ژانویه ۲۰۲۷ ساعت ۱۶؛ شرایط رشته‌ها را در منبع بررسی کنید.",
+        "ar": "تستمر طلبات الماجستير والدكتوراه للفصل الربيعي بجامعة فاتح سلطان محمد حتى 4 يناير 2027 الساعة 16:00؛ راجع شروط البرامج.",
+        "ru": "Приём заявлений в магистратуру и докторантуру FSMVÜ на весенний семестр до 4 января 2027, 16:00. Проверьте требования программ."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "acibadem-science-spring-2027",
+      "source": "Acıbadem Üniversitesi",
+      "url": "https://acibadem.edu.tr/duyurular/fen-bilimleri-enstitusu-2026-2027-egitim-ogretim-yili-bahar-donemi-basvuru-duyurusu",
+      "published": "2026-12-04",
+      "until": "2026-12-28",
+      "audience": "all",
+      "translations": {
+        "tr": "Acıbadem Üniversitesi Fen Bilimleri Enstitüsü bahar dönemi lisansüstü başvuruları 28 Aralık saat 17.00'ye kadar.",
+        "en": "Acıbadem University's Institute of Natural Sciences accepts spring graduate applications until 28 December at 17:00.",
+        "fa": "پذیرش تحصیلات تکمیلی ترم بهار مؤسسه علوم دانشگاه آجی‌بادم تا ۲۸ دسامبر ساعت ۱۷ ادامه دارد.",
+        "ar": "تستمر طلبات الدراسات العليا للفصل الربيعي بمعهد العلوم الطبيعية في جامعة أجي بادم حتى 28 ديسمبر الساعة 17:00.",
+        "ru": "Приём заявлений на весенние программы магистратуры и докторантуры института естественных наук университета Аджибадем до 28 декабря, 17:00."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "esenyurt-spring-2027-graduate",
+      "source": "İstanbul Esenyurt Üniversitesi",
+      "url": "https://www.esenyurt.edu.tr/duyuru/1626-2026-2027-akademik-yili-bahar-donemi-lisansustu-egitim-enstitusu-kayitlari-baslamistir",
+      "published": "2026-12-06",
+      "until": "2027-01-22",
+      "audience": "all",
+      "translations": {
+        "tr": "İstanbul Esenyurt Üniversitesi'nin 6 Aralık'ta güncellenen duyurusuna göre bahar dönemi lisansüstü başvuruları 22 Ocak 2027'ye kadar.",
+        "en": "Istanbul Esenyurt University's notice, updated 6 December, lists 22 January 2027 as the spring graduate application deadline.",
+        "fa": "طبق اطلاعیه به‌روزشده ۶ دسامبر دانشگاه اسنیورت استانبول، مهلت درخواست تحصیلات تکمیلی ترم بهار ۲۲ ژانویه ۲۰۲۷ است.",
+        "ar": "وفق إعلان جامعة إسنيورت إسطنبول المحدّث في 6 ديسمبر، آخر موعد للتقديم للدراسات العليا للفصل الربيعي هو 22 يناير 2027.",
+        "ru": "Согласно объявлению Стамбульского университета Эсеньюрт, обновлённому 6 декабря, приём заявлений на весенние программы последипломного образования до 22 января 2027."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "ticaret-spring-2027-graduate",
+      "source": "İstanbul Ticaret Üniversitesi",
+      "url": "https://ticaret.edu.tr/lisansustu-programlari-basvuru-mulakat-ve-kayit-tarihleri-aciklandi-2/",
+      "published": "2026-11-25",
+      "until": "2026-12-31",
+      "audience": "all",
+      "translations": {
+        "tr": "İstanbul Ticaret Üniversitesi bahar dönemi lisansüstü başvuruları 31 Aralık'a kadar; ilk mülakatlar 14–17 Aralık.",
+        "en": "Istanbul Ticaret University spring graduate applications run through 31 December; first interviews are 14–17 December.",
+        "fa": "مهلت درخواست تحصیلات تکمیلی دانشگاه تجارت استانبول تا ۳۱ دسامبر است؛ نخستین مصاحبه‌ها ۱۴ تا ۱۷ دسامبر برگزار می‌شوند.",
+        "ar": "تستمر طلبات الدراسات العليا للفصل الربيعي بجامعة إسطنبول للتجارة حتى 31 ديسمبر؛ المقابلات الأولى من 14 إلى 17 ديسمبر.",
+        "ru": "Приём заявлений на весенние программы магистратуры и докторантуры Стамбульского торгового университета до 31 декабря; первые собеседования 14–17 декабря."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "istanbul-uni-erasmus-2027-announcement",
+      "source": "İstanbul Üniversitesi",
+      "url": "https://erasmus.istanbul.edu.tr/tr/duyuru/2027-erasmus-ogrenim-staj-hareketliligi-basvuru-ilani-560045004600740041007500790042004F0075005F0039007900700046006200610041004F003200370077003200",
+      "published": "2026-12-02",
+      "until": "2026-12-17",
+      "audience": "all",
+      "translations": {
+        "tr": "İstanbul Üniversitesi öğrencileri için 2027 Erasmus+ öğrenim ve staj hareketliliği duyurusu yayımlandı; başvuru takvimini ve güncellemeleri resmî sayfadan kontrol edin.",
+        "en": "Istanbul University has published its 2027 Erasmus+ study and traineeship notice for its students. Check the official page for application dates and updates.",
+        "fa": "اطلاعیه اراسموس+ تحصیل و کارآموزی ۲۰۲۷ برای دانشجویان دانشگاه استانبول منتشر شده است؛ زمان‌بندی و به‌روزرسانی‌ها را در صفحه رسمی بررسی کنید.",
+        "ar": "نشرت جامعة إسطنبول إعلان Erasmus+ للدراسة والتدريب لعام 2027 لطلابها؛ راجع الصفحة الرسمية لمعرفة المواعيد والتحديثات.",
+        "ru": "Стамбульский университет опубликовал объявление Erasmus+ на 2027 год об учёбе и стажировках для своих студентов. Проверьте сроки и обновления на официальной странице."
+      },
+      "priority": "normal",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-10"
     }
   ]
 }
