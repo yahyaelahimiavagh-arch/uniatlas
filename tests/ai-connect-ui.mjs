@@ -7,3 +7,13 @@ assert.match(css,/aspect-ratio:1;/);
 assert.match(js,/copy\.addEventListener\('click',\(\)=>el\('copy'\)\.click\(\)\)/);
 for(const id of ['chatgpt','gemini','perplexity','claude','grok','google','copy']){const p='public/assets/ai-icons/'+id+'.svg';assert(manifest[p]);assert.match(read(p),/^<svg\b/);}
 assert(!/backdrop-filter/.test(css));console.log('AI Connect UI structure and local icon fixtures passed');
+
+const brand=read('branding/uniatlas-header.svg').trim().replace('<svg ','<svg class="ua-original-logo" ');
+assert(html.includes(brand));assert(read('public/student-account.html').includes(brand));
+for(const id of ['chatgpt','gemini','perplexity','claude','grok','google','copy']){
+ const svg=read('public/assets/ai-icons/'+id+'.svg').trim().replace('<svg ','<svg class="provider-icon" aria-hidden="true" focusable="false" ');
+ assert(html.includes('<template id="ai-icon-'+id+'">'+svg+'</template>'));
+}
+assert.match(js,/tpl\.content\.firstElementChild\.cloneNode\(true\)/);
+assert(!js.includes('assets/ai-icons/'));assert.match(css,/\.provider-icon\{/);
+console.log('Embedded provider and original UniAtlas brand fixtures passed');
