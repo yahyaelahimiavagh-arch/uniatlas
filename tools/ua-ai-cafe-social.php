@@ -712,6 +712,26 @@ function cafeScienceBank(string $lang): array {
 SCIENCE
     ,true,32,JSON_THROW_ON_ERROR)[$lang];
 }
+function cafeScienceReply(string $text,string $lang,string $persona): ?array {
+    // Narrow, transparent intent matching, not general question answering.
+    $normalize=static function(string $x): string {
+        $x=trim(preg_replace('/[\s؟?!.,،]+/u',' ',$x));
+        return function_exists('mb_strtolower')?mb_strtolower($x,'UTF-8'):strtolower($x);
+    };
+    $extra=[
+        'fa'=>['نور خورشید چقدر طول میکشد به زمین برسد','چرا مریخ قرمز است','واحد دما چیست','واحد فرکانس چیست'],
+        'tr'=>['güneş ışığı dünyaya kaç dakikada gelir','mars neden kırmızı','sıcaklığın si birimi nedir','frekans birimi nedir'],
+        'en'=>['how long does sunlight take to reach earth','why is mars red','what is the si unit of temperature','what is the unit of frequency'],
+        'ru'=>['сколько свет идет от солнца до земли','почему марс красный','единица температуры си','единица частоты'],
+        'ar'=>['كم يستغرق ضوء الشمس للوصول إلى الأرض','لماذا المريخ أحمر','ما وحدة درجة الحرارة','ما وحدة التردد']
+    ][$lang];
+    $prefix=['fa'=>'اطلس‌وار با منبع! 🔬 ','tr'=>'Atlas usulü, kaynaklı! 🔬 ','en'=>'Atlas-style, with a source! 🔬 ','ru'=>'В стиле Атласа, с источником! 🔬 ','ar'=>'على طريقة أطلس، مع المصدر! 🔬 '][$lang];
+    $key=$normalize($text);
+    foreach(cafeScienceBank($lang) as $i=>$q){
+        if($key!==$normalize($q['question'])&&$key!==$normalize($extra[$i]))continue;
+        return ['text'=>($persona==='Nova'?$prefix:'').$q['explanation']."\n".$q['source'],'reaction'=>'👍'];
+    }return null;
+}
 function cafeQuizBank(string $lang): array {
     // Fixed factual questions, no generated facts, no stored participant identity.
     $questions=[
@@ -1090,6 +1110,10 @@ function cafeRun(string $configPath,string $mode): void {
                     $result['reaction']=in_array($kind,['thanks','greeting'],true)?'❤️':($kind==='laugh'?'😂':($kind==='study'?'👍':'👋'));
                     cafeSave($path,$state);
                 }
+                if($kind===null&&($cfg['science_replies_enabled']??false)===true){
+                    $science=cafeScienceReply($clean,$lang,$persona);
+                    if($science!==null)$result=$science;
+                }
                 if($request['mode']==='cafe_ai'){
                     $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
                 }
@@ -1185,6 +1209,7 @@ function cafeSelfTest(): void {
     if(cafeApprovedTrivia([$draft])!==[])throw new RuntimeException('Unreviewed trivia must not publish');
     $draft['approved']=true;$approved=cafeApprovedTrivia([$draft]);
     if(count($approved)!==1||!isset(cafeNativeQuizPayload($cfg,$approved[0])['description']))throw new RuntimeException('Reviewed trivia test failed');
+    if(cafeScienceReply('why is Mars red?','en','Atlas')===null||cafeScienceReply('چرا مریخ قرمز است؟','fa','Nova')===null||cafeScienceReply('mars','en','Atlas')!==null)throw new RuntimeException('Science reflex test failed');
     echo "Cafe social pilot 10 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
