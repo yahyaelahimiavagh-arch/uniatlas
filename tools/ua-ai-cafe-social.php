@@ -312,7 +312,6 @@ function cafeFictionHistory(array $state,int $now): array {
 }
 function cafeFictionRemember(array &$state,array $job,int $now): void {
     if(empty($job['fiction_ai'])||!in_array($job['persona']??null,['Atlas','Nova'],true)||!is_string($job['text']??null)||!cafeSafeText($job['text'])||preg_match_all('/./us',$job['text'])>220)return;
-    $history=cafeFictionHistory($state,$now);
     // Preserve original times; only confirmed bot-generated lines, never user text.
     $stored=array_values(array_filter(is_array($state['fiction_history']??null)?$state['fiction_history']:[],static fn($x)=>is_array($x)&&is_int($x['at']??null)&&$x['at']>=$now-172800&&$x['at']<=$now));
     $stored[]=['speaker'=>$job['persona'],'text'=>$job['text'],'at'=>$now];
@@ -1761,6 +1760,10 @@ function cafeFunTick(array $cfg,array &$state,string $path,int $now): void {
     }
 }
 function cafePrune(array &$state,int $now): void {
+    if(isset($state['fiction_history'])){
+        $state['fiction_history']=array_slice(array_values(array_filter(is_array($state['fiction_history'])?$state['fiction_history']:[],static fn($x)=>is_array($x)&&is_int($x['at']??null)&&$x['at']>=$now-172800&&$x['at']<=$now)),-8);
+    }
+    if(isset($state['fiction_redirect_until'])&&$state['fiction_redirect_until']<=$now)unset($state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at'],$state['fiction_directed_pending'],$state['fiction_scene_cue']);
     foreach(['welcomes','warnings'] as $field)foreach($state[$field]??[] as $key=>$item)
         if((int)($item['expires']??0)<$now)unset($state[$field][$key]);
 }
@@ -1942,7 +1945,8 @@ function cafeAdminApply(array &$state,array $cfg,string $action,int $now): strin
         case 'resetstory':
             $state['story']=['started_at'=>$now];
             $state['relationship']=['tension'=>0,'last_tease'=>0];
-            if(!empty($state['queue'][0]['story']))$state['queue']=[];
+            if(!empty($state['queue'][0]['story'])||!empty($state['queue'][0]['fiction_ai']))$state['queue']=[];
+            unset($state['fiction_history'],$state['fiction_last_theme'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at'],$state['fiction_directed_pending'],$state['fiction_scene_cue']);
             return 'story_reset';
         case 'score':return 'score';
         case 'status':return 'status';
@@ -2763,6 +2767,13 @@ function cafeSelfTest(): void {
     $h=cafeFictionHistory($historyState,$now);
     if(count($h)!==1||cafeFictionHistory($historyState,$now+172801)!==[]||json_decode(cafeFictionPayload($fcfg,4,cafeFictionThemes()[0],$h,'continue')['messages'][1]['content'],true)['recent_fictional_lines']!==$h)throw new RuntimeException('Fiction continuity test failed');
     if(cafeDirectedRoom(['fiction_directed_day'=>date('Y-m-d',$now),'fiction_directed_turns'=>3],$now)!==1)throw new RuntimeException('Directed scene cap failed');
+    $sceneNow=(new DateTimeImmutable('2026-12-09 14:00:00',new DateTimeZone('Europe/Istanbul')))->getTimestamp();
+    $sceneCfg=array_replace($smartCfg,['ai_verified_until'=>gmdate('Y-m-d H:i:s',$sceneNow+86400)]);
+    $sceneState=['activity'=>[date('Y-m-d',$sceneNow)=>['human'=>0,'auto'=>3,'votes'=>0]]];
+    if(!cafeSceneStage($sceneCfg,$sceneState,$sceneNow,100)||cafeFictionCount($sceneCfg,$sceneState,$sceneNow)!==4||!cafeFictionLiveDue($sceneCfg,$sceneState,$sceneNow+6))throw new RuntimeException('Owner scene staging test failed');
+    $sceneState['fiction_draft']=['id'=>str_repeat('b',24),'language'=>'en','theme'=>cafeFictionThemes()[0],'turns'=>$turns,'count'=>4,'demo'=>false,'directed'=>true,'expires'=>$sceneNow+1800,'private_previewed'=>false];
+    unset($sceneState['fiction_redirect_theme'],$sceneState['fiction_redirect_until'],$sceneState['fiction_redirect_at'],$sceneState['fiction_directed_pending']);
+    if(!cafeFictionApprove($sceneCfg,$sceneState,$sceneNow,true)||count($sceneState['queue'])!==4||empty($sceneState['queue'][0]['fiction_directed']))throw new RuntimeException('Owner scene queue test failed');
     echo "Cafe social RC1.5 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
