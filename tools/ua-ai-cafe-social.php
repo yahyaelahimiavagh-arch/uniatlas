@@ -742,12 +742,37 @@ function cafeQuizLabel(string $lang,string $kind): string {
         'ar'=>['intro'=>'مسابقة المقهى ☕','instruction'=>'رد على هذه الرسالة بالحرف A أو B أو C خلال ساعة.','correct'=>'أحسنت! الإجابة الصحيحة: ','expired'=>'انتهى الوقت. الإجابة: ']
     ][$lang][$kind];
 }
+function cafeApprovedTrivia(array $rows): array {
+    $out=[];$seen=[];
+    foreach(array_slice($rows,0,100) as $q){
+        if(!is_array($q)||($q['approved']??false)!==true||($q['language']??'')!=='en'||($q['license']??'')!=='CC-BY-SA-4.0'
+            ||($q['source']??'')!=='https://opentdb.com/'||($q['attribution']??'')!=='Open Trivia Database (opentdb.com)'
+            ||!is_string($q['question']??null)||!is_string($q['explanation']??null)||!is_string($q['verification_url']??null)
+            ||!is_array($q['options']??null)||!array_is_list($q['options'])||count($q['options'])!==4||!is_int($q['correct']??null)
+            ||$q['correct']<0||$q['correct']>3)continue;
+        $url=$q['verification_url'];
+        if(strlen($url)>150||!filter_var($url,FILTER_VALIDATE_URL)||!str_starts_with($url,'https://')||preg_match('/[\s<>]/',$url))continue;
+        $valid=true;
+        foreach(array_merge([$q['question'],$q['explanation']],$q['options']) as $i=>$v){
+            $max=$i===0?250:100;
+            if(!is_string($v)||trim($v)===''||!preg_match('//u',$v)||preg_match('/[\p{Cc}<>]|https?:\/\/|@/u',$v)||preg_match_all('/./us',$v)>$max){$valid=false;break;}
+        }
+        if(!$valid||count(array_unique($q['options']))!==4||isset($seen[$q['question']]))continue;
+        $ex=$q['explanation']."\n".$url;
+        if(preg_match_all('/./us',$ex)>200)continue;
+        $seen[$q['question']]=true;
+        $out[]=['question'=>$q['question'],'options'=>$q['options'],'correct'=>$q['correct'],'explanation'=>$q['explanation'],'source'=>$url,'attribution'=>'Open Trivia Database — CC BY-SA 4.0 https://opentdb.com/ https://creativecommons.org/licenses/by-sa/4.0/'];
+    }
+    return $out;
+}
 function cafeNativeQuizPayload(array $cfg,array $q): array {
     $explanation=($q['explanation']??$q['options'][$q['correct']]).(isset($q['source'])?"\n".$q['source']:'');
-    return ['chat_id'=>$cfg['chat_id'],'message_thread_id'=>$cfg['topic_id'],'question'=>$q['question'],
+    $payload=['chat_id'=>$cfg['chat_id'],'message_thread_id'=>$cfg['topic_id'],'question'=>$q['question'],
         'options'=>array_map(static fn($x)=>['text'=>$x],$q['options']),
         'type'=>'quiz','is_anonymous'=>true,'allows_multiple_answers'=>false,'allows_revoting'=>false,
-        'correct_option_ids'=>[$q['correct']],'explanation'=>$explanation,'open_period'=>600];
+        'correct_option_ids'=>[$q['correct']],'explanation'=>$explanation,'open_period'=>600,'shuffle_options'=>true];
+    if(isset($q['attribution']))$payload['description']=$q['attribution'];
+    return $payload;
 }
 function cafeNativeClose(array $cfg,?array $poll): void {
     if(!$poll||(int)($poll['message_id']??0)<1||(int)($poll['expires']??0)<=time())return;
@@ -757,6 +782,7 @@ function cafeNativeClose(array $cfg,?array $poll): void {
 function cafeQuizStart(array $cfg,array &$state,string $path,int $now): bool {
     if(!empty($state['quiz'])||(($state['native_quiz']['expires']??0)>$now)||($state['quiz_day']??'')===date('Y-m-d',$now))return false;
     $lang=$cfg['language'];$bank=cafeQuizBank($lang);
+    if($lang==='en'&&($cfg['native_quizzes_enabled']??false)===true&&!empty($cfg['_approved_trivia']))$bank=array_merge($bank,$cfg['_approved_trivia']);
     $index=(int)($state['quiz_index']??-1)+1;$q=$bank[$index%count($bank)];
     // Persist the daily attempt before sending, no retry on ambiguous failure.
     $state['quiz_index']=$index;$state['quiz_day']=date('Y-m-d',$now);$state['last_reply']=$now;cafeSave($path,$state);
@@ -972,6 +998,14 @@ function cafeRun(string $configPath,string $mode): void {
         require_once $loader;
         if(!class_exists(\LanguageDetection\Language::class))throw new RuntimeException('Local language library missing');
     }
+    $cfg['_approved_trivia']=[];
+    if(($cfg['approved_trivia_enabled']??false)===true){
+        $triviaPath=$dir.'/ai-cafe-trivia-reviewed.json';
+        if(!is_file($triviaPath)||filesize($triviaPath)>1000000)throw new RuntimeException('Reviewed trivia missing or oversized');
+        $rows=json_decode((string)file_get_contents($triviaPath),true,32,JSON_THROW_ON_ERROR);
+        if(!is_array($rows)||!array_is_list($rows))throw new RuntimeException('Invalid reviewed trivia');
+        $cfg['_approved_trivia']=cafeApprovedTrivia($rows);
+    }
     if($mode==='--check'){echo "Test destination and configuration valid; no network requests made.\n";return;}
     if(($cfg['enabled']??false)!==true) {echo "Cafe disabled.\n";return;}
     umask(0077);
@@ -1147,6 +1181,10 @@ function cafeSelfTest(): void {
         $p=cafeNativeQuizPayload($cfg,$q);
         if($p['correct_option_ids']!==[$q['correct']]||$p['is_anonymous']!==true||$p['type']!=='quiz'||count($p['options'])!==3||preg_match_all('/./us',$p['explanation'])>200||!str_contains($p['explanation'],$q['source']))throw new RuntimeException('Native quiz payload test failed');
     }
+    $draft=['approved'=>false,'language'=>'en','license'=>'CC-BY-SA-4.0','source'=>'https://opentdb.com/','attribution'=>'Open Trivia Database (opentdb.com)','question'=>'Which number is even?','options'=>['2','3','5','7'],'correct'=>0,'explanation'=>'Two is divisible by two.','verification_url'=>'https://example.org/math'];
+    if(cafeApprovedTrivia([$draft])!==[])throw new RuntimeException('Unreviewed trivia must not publish');
+    $draft['approved']=true;$approved=cafeApprovedTrivia([$draft]);
+    if(count($approved)!==1||!isset(cafeNativeQuizPayload($cfg,$approved[0])['description']))throw new RuntimeException('Reviewed trivia test failed');
     echo "Cafe social pilot 10 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
