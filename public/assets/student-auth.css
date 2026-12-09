@@ -107,3 +107,6 @@
 .ua-placeholder-overview>span,.ua-placeholder-section>span{display:block;height:72px;background:#e8eef6;border-radius:12px;margin-top:16px}
 .ua-dashboard-placeholder .ua-placeholder-section{margin:0}
 @media(max-width:600px){.ua-dashboard-placeholder .ua-placeholder-profile{min-height:100px;padding:16px;gap:12px}.ua-placeholder-profile>span{width:56px;height:56px;flex-basis:56px}.ua-dashboard-placeholder .ua-placeholder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ua-dashboard-placeholder .ua-placeholder-tools,.ua-dashboard-placeholder .ua-placeholder-overview,.ua-dashboard-placeholder .ua-placeholder-section{padding:14px}.ua-placeholder-grid>span{height:90px}}
+
+/* Original UniAtlas identity, inline to avoid host image routing dependency. */
+.ua-account-brand .ua-original-logo{display:block;width:clamp(132px,42vw,170px);height:auto;max-height:57px;flex:none;direction:ltr}
