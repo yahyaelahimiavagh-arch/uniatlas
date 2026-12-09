@@ -166,6 +166,21 @@ try:
                 status,h,raw=get('/'+target+'?lang='+l)
                 assert status==200 and any(x.get('name')=='robots' and 'noindex' in x.get('content','') for x in Page(raw).meta)
         assert get('/seo.php?lang='+l+'&page=tool&id=invalid')[0]==404
+    form_ids=["rent","handover","deposit","repair","general","makeup","freeze","grade","exemption","registration","internship","internship-exempt","refund"]
+    for l in LOCALES:
+        hub=HOST+'seo.php?lang='+l+'&page=tool&id=forms'
+        hub_page=Page(get(local(hub))[2])
+        titles=set()
+        for key in form_ids:
+            u=HOST+'seo.php?lang='+l+'&page=form&id='+key
+            assert u in listed and u in hub_page.href,u
+            assert set(check(u,listed))==set(LOCALES)|{'x-default'}
+            status,h,html=get(local(u));assert status==200
+            title=re.search(rb'<title>(.*?)</title>',html,re.S).group(1)
+            assert title not in titles;titles.add(title)
+            assert HOST+'?lang='+l+'&ua_route=forms%2F'+key in Page(html).href,u
+            assert hub in Page(html).href,u
+        assert get('/seo.php?lang='+l+'&page=form&id=unknown')[0]==404
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
