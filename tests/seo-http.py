@@ -124,6 +124,21 @@ try:
     status,h,b=get(path,'HEAD');assert status==200 and not b and h.get('ETag')==tag
     status,h,b=get('/seo.php?lang=fa&page=guide&id=not-found',headers={'If-None-Match':tag});assert status==404 and 'no-store' in h.get('Cache-Control','')
     status,h,b=get('/seo.php?lang=en&page=university&id=bogazici');assert status==200 and b'City' in b and b'Public university' in b
+    assert b'Academic calendar, Student affairs' in b
+    for l in LOCALES:
+        directory=HOST+'seo.php?lang='+l+'&page=universities'
+        profiles=sorted(u for u in listed if u.startswith(HOST+'seo.php?lang='+l+'&page=university&id='))
+        titles=set()
+        for u in profiles:
+            status,h,html=get(local(u));assert status==200,u
+            title=re.search(rb'<title>(.*?)</title>',html,re.S).group(1)
+            assert title not in titles,(u,title);titles.add(title)
+            page=Page(html)
+            assert directory in page.href,u
+            for href in page.href:
+                if href and href.startswith(HOST+'seo.php?'):assert href in listed,(u,href)
+            guide=HOST+'seo.php?lang='+l+'&page=guide&id=student-certificate-edevlet'
+            if guide in listed:assert guide in page.href,u
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
