@@ -284,8 +284,30 @@ function uaSeoTransitBody(string $l,string $id,array $x): string {
     $out.='<p>'.uaSeoA(uaSeoUrl($l,'universities'),uaSeoUniversityDirectoryTitle($l)).'</p>';
     return $out.'<h2>'.uaSeoH($w[6]).'</h2>'.uaSeoTransitCards($l,$id);
 }
+function uaSeoAboutWords(string $l): array {
+    static $w=null;
+    if($w===null)$w=json_decode(<<<'UA_ABOUT_WORDS'
+{"tr":["UniAtlas hakkında ve kaynak politikası","UniAtlas, İstanbul'daki yerli ve uluslararası öğrenciler için Yahya Elahi Miavagh tarafından geliştirilen bağımsız, ücretsiz bir bilgi projesidir.","Kaynaklar ve güncellik","Rehberler ilgili kurumların kaynaklarını ve kaynak kontrol tarihini gösterir. Kontrol tarihi yayın tarihi değildir. İnceleme süresi dolan rehberler mevcut yayın kuralına göre erişimden kaldırılır. Üniversite ve ulaşım dizinleri kısmi ve tarihli kayıtlardır; canlı durum garantisi vermez.","Bağımsızlık ve sınırlar","UniAtlas bir üniversite, kamu kurumu veya resmî başvuru hizmeti değildir. Formlar örnektir; hesaplayıcılar kullanıcının girdiği değerlere dayanır. Başvurudan veya yolculuktan önce ilgili kurumun güncel koşullarını kontrol edin.","Düzeltme ve iletişim","Hatalı bir bilgi görürseniz sayfanın bağlantısını ve mümkünse resmî kaynağı proje sahibine iletin. Kişisel belge veya şifre göndermeyin. Türkçe, İngilizce, Farsça, Arapça ve Rusça sürümlerde çeviri farkları olabilir.","Kurucu ve geliştirici","Proje iletişimi","Hakkımızda ve kaynaklar"],"en":["About UniAtlas and its sources","UniAtlas is a free independent information project for local and international students in Istanbul, developed by Yahya Elahi Miavagh.","Sources and freshness","Guides identify institutional sources and their source-check dates. A check date is not a publication date. Under the current publication rule, guides past their review window become unavailable. University and transport directories are partial, dated records, not guarantees of live status.","Independence and limitations","UniAtlas is not a university, government authority or official application service. Forms are examples and calculators use entered values. Confirm current requirements with the relevant institution before applying or travelling.","Corrections and contact","If you find an error, send the page link and, if possible, the official source to the project owner. Do not send personal documents or passwords. Turkish, English, Persian, Arabic and Russian translations may differ.","Founder and developer","Project contact","About and sources"],"fa":["درباره UniAtlas و سیاست منابع","UniAtlas پروژه مستقل و رایگان اطلاعات دانشجویی استانبول برای دانشجویان ترک و بین‌المللی است که توسط Yahya Elahi Miavagh توسعه یافته است.","منابع و اعتبار زمانی","راهنماها منابع سازمان‌های مربوط و تاریخ بررسی آن‌ها را نشان می‌دهند. تاریخ بررسی همان تاریخ انتشار نیست. طبق قاعده فعلی انتشار، راهنماهای خارج از مهلت بازبینی از دسترس خارج می‌شوند. فهرست دانشگاه‌ها و حمل‌ونقل جزئی و تاریخ‌دار است و وضعیت زنده را تضمین نمی‌کند.","استقلال و محدودیت‌ها","UniAtlas دانشگاه، نهاد دولتی یا سامانه رسمی درخواست نیست. فرم‌ها نمونه‌اند و محاسبه‌گرها بر اساس ورودی کاربر کار می‌کنند. قبل از درخواست یا سفر شرایط فعلی را از نهاد مربوط تأیید کنید.","اصلاح اطلاعات و ارتباط","اگر خطایی دیدید، لینک صفحه و در صورت امکان منبع رسمی را به صاحب پروژه ارسال کنید. مدارک شخصی یا رمز عبور نفرستید. ترجمه‌های ترکی، انگلیسی، فارسی، عربی و روسی ممکن است تفاوت داشته باشند.","بنیان‌گذار و توسعه‌دهنده","ارتباط با پروژه","درباره ما و منابع"],"ar":["حول UniAtlas وسياسة المصادر","UniAtlas مشروع معلومات مستقل ومجاني للطلاب المحليين والدوليين في إسطنبول، طوّره Yahya Elahi Miavagh.","المصادر وحداثة المعلومات","تعرض الأدلة المصادر المؤسسية وتواريخ مراجعتها. تاريخ المراجعة ليس تاريخ النشر. وفق قاعدة النشر الحالية تصبح الأدلة المنتهية المراجعة غير متاحة. أدلة الجامعات والنقل سجلات جزئية مؤرخة وليست ضماناً للوضع المباشر.","الاستقلال والحدود","UniAtlas ليس جامعة أو جهة حكومية أو خدمة تقديم طلبات رسمية. النماذج أمثلة والحاسبات تعتمد على المدخلات. تحقق من الشروط الحالية لدى الجهة المختصة قبل التقديم أو السفر.","التصحيحات والتواصل","إذا وجدت خطأ فأرسل رابط الصفحة والمصدر الرسمي إن أمكن إلى صاحب المشروع. لا ترسل وثائق شخصية أو كلمات مرور. قد تختلف الترجمات التركية والإنجليزية والفارسية والعربية والروسية.","المؤسس والمطور","التواصل مع المشروع","حول المشروع والمصادر"],"ru":["О UniAtlas и политике источников","UniAtlas — бесплатный независимый информационный проект для местных и иностранных студентов Стамбула, разработанный Yahya Elahi Miavagh.","Источники и актуальность","Руководства содержат ссылки на учреждения и даты проверки источников. Дата проверки не является датой публикации. По действующему правилу материалы с истёкшим сроком проверки недоступны. Каталоги вузов и транспорта частичные и датированные, без гарантии текущего состояния.","Независимость и ограничения","UniAtlas не университет, государственный орган или официальный сервис подачи заявлений. Бланки — образцы, калькуляторы используют введённые данные. Перед подачей документов или поездкой уточняйте условия у соответствующей организации.","Исправления и связь","Если нашли ошибку, отправьте владельцу ссылку на страницу и по возможности официальный источник. Не отправляйте личные документы и пароли. Переводы на турецкий, английский, персидский, арабский и русский могут различаться.","Основатель и разработчик","Связь с проектом","О проекте и источниках"]}
+UA_ABOUT_WORDS
+,true,512,JSON_THROW_ON_ERROR);
+    return $w[$l];
+}
+function uaSeoAboutBody(string $l): string {
+    $w=uaSeoAboutWords($l);
+    $out='<p>'.uaSeoH($w[1]).'</p><p>'.uaSeoH($w[8].': ').uaSeoA('https://elahimiavagh.com/','Yahya Elahi Miavagh').'</p>';
+    for($i=2;$i<=6;$i+=2)$out.='<h2>'.uaSeoH($w[$i]).'</h2><p>'.uaSeoH($w[$i+1]).'</p>';
+    return $out.'<p>'.uaSeoA('https://t.me/YahyaElahi',$w[9].' · @YahyaElahi').'</p><p>'.uaSeoA(UA_SEO_BASE.'privacy.html',uaSeoWords($l)[28]).' · '.uaSeoA(uaSeoUrl($l,'guides'),uaSeoWords($l)[3]).' · '.uaSeoA(uaSeoUrl($l,'tools'),uaSeoToolWords($l)['hub'][0]).' · '.uaSeoA(uaSeoUrl($l,'telegram'),uaSeoWords($l)[6]).'</p>';
+}
+function uaSeoPageEntity(string $l,string $p,string $id,string $title,string $desc): array {
+    $url=uaSeoUrl($l,$p,$id);
+    $type=match($p){'about'=>'AboutPage','guides','universities','tools','topic'=>'CollectionPage',default=>'WebPage'};
+    $node=['@type'=>$type,'@id'=>$url.'#webpage','url'=>$url,'name'=>$title,'description'=>$desc,'inLanguage'=>$l,'isPartOf'=>['@id'=>UA_SEO_BASE.'#website'],'publisher'=>['@id'=>UA_SEO_BASE.'#organization']];
+    if($p==='about')$node['mainEntity']=['@id'=>UA_SEO_BASE.'#organization'];
+    if($p==='guide')$node['mainEntity']=['@id'=>$url.'#article'];
+    return $node;
+}
 function uaSeoAvailable(string $l,string $p,string $id): bool {
-    if(in_array($p,['home','guides','universities','telegram','tools'],true))return $id==='';
+    if(in_array($p,['home','guides','universities','telegram','tools','about'],true))return $id==='';
     if($p==='line')return uaSeoTransitAvailable($id);
     if($p==='form')return uaSeoFormAvailable($l,$id);
     if($p==='tool')return isset(uaSeoToolData()[$id]['text'][$l]);
@@ -302,7 +324,7 @@ function uaSeoAlternates(string $p,string $id): array {
     return $cache[$key]=$a;
 }
 function uaSeoEntries(string $l): array {
-    $a=[];foreach(['home','guides','universities','telegram','tools'] as $p)$a[]=[$p,''];
+    $a=[];foreach(['home','guides','universities','telegram','tools','about'] as $p)$a[]=[$p,''];
     foreach(uaSeoToolData() as $id=>$t)if(uaSeoAvailable($l,'tool',$id))$a[]=['tool',$id];
     foreach(uaSeoFormCatalog()['templates'] as $id=>$f)if(uaSeoFormAvailable($l,$id))$a[]=['form',$id];
     foreach(uaSeoTransitData()['lines'] as $id=>$x)if(uaSeoTransitAvailable($id))$a[]=['line',$id];
@@ -336,6 +358,8 @@ function uaSeoRender(string $l,string $p,string $id): array {
     $w=uaSeoWords($l);$e=uaSeoExtraWords($l);$title=$w[0];$desc=$w[1];$route='home';$body='';$extra='';
     if($p==='home'){
         $body='<p>'.uaSeoH($desc).'</p><h2>'.uaSeoH($w[4]).'</h2>'.uaSeoTopicsHtml($l).'<p>'.uaSeoH($w[14]).'</p><h2>'.uaSeoH($w[3]).'</h2>'.uaSeoGuides($l,array_slice(uaSeoPublished($l),0,8)).'<p>'.uaSeoA(uaSeoUrl($l,'guides'),$w[3]).'</p><h2>'.uaSeoH($w[20]).'</h2><p>'.uaSeoA(uaSeoUrl($l,'tools'),uaSeoToolWords($l)['hub'][0]).'</p>';
+    }elseif($p==='about'){
+        $about=uaSeoAboutWords($l);$title=$about[0];$desc=$about[1];$body=uaSeoAboutBody($l);
     }elseif($p==='tools'){
         [$title,$desc]=uaSeoToolWords($l)['hub'];$body='<p>'.uaSeoH($desc).'</p>'.uaSeoToolCards($l);
     }elseif($p==='line'){
@@ -361,7 +385,7 @@ function uaSeoRender(string $l,string $p,string $id): array {
         $body.=uaSeoRelatedTopics($l,$g['category_id']);
         foreach(uaSeoToolData() as $toolId=>$tool)if(in_array($id,$tool['guides'],true))$body.='<p>'.uaSeoA(uaSeoUrl($l,'tool',$toolId),$tool['text'][$l][0]).'</p>';
         if(in_array($g['category_id'],['universities','career','transport','scholarships','residence'],true))$body.='<p>'.uaSeoA(uaSeoUrl($l,'universities'),uaSeoUniversityDirectoryTitle($l)).'</p>';
-        $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','headline'=>$title,'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>uaSeoUrl($l,$p,$id),'publisher'=>['@id'=>UA_SEO_BASE.'#organization'],'citation'=>array_column($g['sources'],'url')],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
+        $extra=json_encode(['@context'=>'https://schema.org','@type'=>'Article','@id'=>uaSeoUrl($l,$p,$id).'#article','headline'=>$title,'description'=>$desc,'inLanguage'=>$l,'mainEntityOfPage'=>['@id'=>uaSeoUrl($l,$p,$id).'#webpage'],'publisher'=>['@id'=>UA_SEO_BASE.'#organization'],'citation'=>array_column($g['sources'],'url')],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR);
     }elseif($p==='universities'){
         $title=uaSeoUniversityDirectoryTitle($l);$desc=uaSeoUniversityDirectoryDesc($l);$route='universities';$body='<p>'.uaSeoH($desc).'</p><p>'.uaSeoH($w[16]).'</p><div class="cards">';
         foreach(uaSeoUniversities() as $x){$u=uaSeoAvailable($l,'university',$x['id'])?uaSeoUrl($l,'university',$x['id']):uaSeoApp($l,'university/'.$x['id']);$body.='<article><h3>'.uaSeoA($u,uaSeoUniName($x,$l)).'</h3><p>'.uaSeoH(implode(' · ',array_slice(array_values(uaSeoUniServices($l,$x)),0,4))).'</p><p class="meta">'.uaSeoH($w[17].': '.$x['research_date']).'</p></article>';}
