@@ -8,8 +8,18 @@ if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)){http_response_
 $root=dirname(__DIR__,2).'/uniatlas_private';if(!is_dir($root))$root=dirname(__DIR__);
 try{
     require $root.'/src/catalog.php';require __DIR__.'/guide-feed.php';require __DIR__.'/seo-content.php';
-    $urls=[UA_SEO_BASE];foreach(UA_SEO_LOCALES as $l)foreach(uaSeoEntries($l) as [$p,$id])$urls[]=uaSeoUrl($l,$p,$id);
-    $xml='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-    foreach(array_unique($urls) as $u)$xml.='<url><loc>'.htmlspecialchars($u,ENT_XML1|ENT_QUOTES,'UTF-8').'</loc></url>'."\n";
-    echo $xml.'</urlset>';
+    $esc=static fn(string $s): string=>htmlspecialchars($s,ENT_XML1|ENT_QUOTES,'UTF-8');
+    $urls=[UA_SEO_BASE=>[]];
+    foreach(UA_SEO_LOCALES as $l)foreach(uaSeoEntries($l) as [$p,$id])$urls[uaSeoUrl($l,$p,$id)]=uaSeoAlternates($p,$id);
+    $xml='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
+    foreach($urls as $u=>$alternates){
+        $xml.='<url><loc>'.$esc($u).'</loc>';
+        foreach($alternates as $v=>$target){
+            if(!isset($urls[$target]))throw new RuntimeException('unlisted_alternate');
+            $xml.='<xhtml:link rel="alternate" hreflang="'.$esc($v).'" href="'.$esc($target).'"/>';
+        }
+        // Source review dates are not page modification dates. Omit unverifiable lastmod.
+        $xml.='</url>'."\n";
+    }
+    if($_SERVER['REQUEST_METHOD']==='GET')echo $xml.'</urlset>';
 }catch(Throwable $e){http_response_code(503);error_log('UniAtlas sitemap unavailable');}
