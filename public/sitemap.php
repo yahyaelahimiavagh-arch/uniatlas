@@ -21,5 +21,17 @@ try{
         // Source review dates are not page modification dates. Omit unverifiable lastmod.
         $xml.='</url>'."\n";
     }
-    if($_SERVER['REQUEST_METHOD']==='GET')echo $xml.'</urlset>';
+    $xml.='</urlset>';
+    // Recompute the current publication set before conditional responses, including expiry.
+    $etag='W/"'.hash('sha256',$xml).'"';
+    header('Cache-Control: public, no-cache, must-revalidate');
+    header('ETag: '.$etag);
+    $provided=$_SERVER['HTTP_IF_NONE_MATCH']??'';
+    foreach(explode(',',$provided) as $candidate){
+        $candidate=trim($candidate);
+        if($candidate==='*'||$candidate===$etag||$candidate===substr($etag,2)){
+            http_response_code(304);exit;
+        }
+    }
+    if($_SERVER['REQUEST_METHOD']==='GET')echo $xml;
 }catch(Throwable $e){http_response_code(503);error_log('UniAtlas sitemap unavailable');}
