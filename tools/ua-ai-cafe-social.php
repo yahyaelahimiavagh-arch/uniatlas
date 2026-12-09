@@ -412,7 +412,7 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
     $delays=$demo?[0,60,120,180]:[0,random_int(1200,3600),random_int(5400,9000),random_int(10800,14400)];
     $queue=[];
     foreach($delays as $i=>$delay){
-        $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null,'knowledge_fingerprint'=>$article['fingerprint']??null,'knowledge_language'=>$article['language']??null,'knowledge_opening'=>$article!==null&&$i===0,'demo'=>$demo];
+        $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null,'knowledge_fingerprint'=>$article['fingerprint']??null,'knowledge_language'=>$article['language']??null,'knowledge_opening'=>$article!==null&&$i===0,'knowledge_planned_at'=>$article!==null?$now:null,'demo'=>$demo];
     }
     return $queue;
 }
@@ -437,6 +437,9 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     $job=cafeDue($state['queue'],$now);
     cafeSave($path,$state);
     if($job===null)return;
+    if(!empty($job['slug'])&&empty($job['knowledge_opening'])&&(($state['knowledge_recent'][$job['slug']]??0)<($job['knowledge_planned_at']??PHP_INT_MAX))){
+        $state['queue']=[];cafeSave($path,$state);return;
+    }
     if(!empty($job['arc_id'])&&($job['arc_step']??0)>0&&!cafeMemoryHas($state,$job['arc_id'],$job['arc_step']-1)){
         $state['queue']=[];cafeSave($path,$state);return;
     }
@@ -1646,6 +1649,16 @@ function cafeSelfTest(): void {
     $q=cafePlan(['language'=>'en','site_url'=>'https://example.org'],$at,false,$card);
     if(!str_contains($q[0]['text'],$fixture['summary'])||!str_contains($q[0]['text'],$fixture['sources'][0]['url'])
         ||$q[3]['knowledge_fingerprint']!==$card['fingerprint']||!$q[0]['knowledge_opening']||$q[1]['knowledge_opening'])throw new RuntimeException('Knowledge queue test failed');
+    // Exercise actual repository-curated data when present (CI), not the production endpoint.
+    $feed=dirname(__DIR__).'/public/guide-feed.php';
+    if(is_file($feed)){
+        require_once $feed;
+        $verifiedAt=strtotime('2026-12-09T12:00:00Z');
+        foreach(['fa','tr','en','ru','ar'] as $l){
+            $items=uaPublicGuides($l,'','ismek-free-courses-2026','all','2026-12-09');
+            if(count($items)!==1||cafeKnowledgeCard($items[0],$l,$verifiedAt)===null)throw new RuntimeException('Repository guide integration test failed');
+        }
+    }
     echo "Cafe social pilot 14 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
