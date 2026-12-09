@@ -324,6 +324,14 @@ function cafeFictionLive(array $cfg): bool {
     return ($cfg['fiction_ai_live']??false)===true&&($cfg['fiction_ai_demo']??false)!==true
         &&(string)($cfg['chat_id']??'')===CAFE_TEST_CHAT&&(int)($cfg['topic_id']??0)===CAFE_TEST_TOPIC;
 }
+function cafeSmartLive(array $cfg): bool {
+    return cafeFictionLive($cfg)&&($cfg['smart_timing_enabled']??false)===true;
+}
+function cafeSmartHumanQuiet(array $cfg,array $state,int $now): bool {
+    $redirect=(int)($state['fiction_redirect_message']??0);
+    $direct=cafeSmartLive($cfg)&&$redirect>0&&(int)($state['activity_last_message']??0)<=$redirect;
+    return $now-(int)($state['last_human']??0)>=($direct?6:180);
+}
 function cafeFictionLiveRoom(array $state,int $now): int {
     $mode=cafeActivityMode($state,$now);$day=date('Y-m-d',$now);
     return max(0,['quiet'=>3,'warming'=>5,'lively'=>7][$mode]-(int)($state['activity'][$day]['auto']??0));
@@ -332,7 +340,7 @@ function cafeFictionLiveDue(array $cfg,array $state,int $now): bool {
     if(!cafeFictionLive($cfg)||!cafeFictionAvailable($cfg,$state,$now)||($state['ai_blocked']??false)||cafeFictionLiveRoom($state,$now)<2||cafeWeeklySlot($now)==='rest')return false;
     $hour=(int)date('G',$now);if($hour<10||$hour>=17)return false;
     $redirect=isset($state['fiction_redirect_theme'])&&($state['fiction_redirect_until']??0)>$now;
-    if($redirect)return $now-(int)($state['fiction_redirect_at']??0)>=180&&$now-(int)($state['last_human']??0)>=180;
+    if($redirect)return $now-(int)($state['fiction_redirect_at']??0)>=(cafeSmartLive($cfg)?6:180)&&cafeSmartHumanQuiet($cfg,$state,$now);
     return ($state['fiction_attempt_day']??'')!==date('Y-m-d',$now)&&cafeAutoAllowed($cfg,$state,$now);
 }
 function cafeFictionCount(array $cfg,array $state,int $now): int {
@@ -381,10 +389,10 @@ function cafeFictionApprove(array $cfg,array &$state,int $now,bool $live=false):
     $d=$state['fiction_draft'];if(cafeFictionCount($cfg,$state,$now)<$d['count'])return false;
     $q=[];$delay=0;
     foreach($d['turns'] as $i=>$turn){
-        if($i>0)$delay+=($d['demo']||$live)?60:($d['count']===3?random_int(3600,5400):random_int(2400,3300));
+        if($i>0)$delay+=($live&&cafeSmartLive($cfg))?random_int(1,3):(($d['demo']||$live)?60:($d['count']===3?random_int(3600,5400):random_int(2400,3300)));
         $due=$now+$delay;
         if(!$d['demo']&&!cafeAwake($turn['speaker'],(int)date('G',$due)))return false;
-        $q[]=['persona'=>$turn['speaker'],'text'=>$turn['text'],'due'=>$due,'expires'=>$due+($d['demo']?600:1800),'tease'=>null,'demo'=>$d['demo'],'dialogue_id'=>$d['id'],'dialogue_step'=>$i,'dialogue_total'=>$d['count'],'ai_reviewed'=>!$live,'fiction_ai'=>true,'fiction_live'=>$live];
+        $q[]=['persona'=>$turn['speaker'],'text'=>$turn['text'],'due'=>$due,'expires'=>$due+($d['demo']?600:1800),'tease'=>null,'demo'=>$d['demo'],'dialogue_id'=>$d['id'],'dialogue_step'=>$i,'dialogue_total'=>$d['count'],'ai_reviewed'=>!$live,'fiction_ai'=>true,'fiction_live'=>$live,'smart_timing'=>$live&&cafeSmartLive($cfg)];
     }
     $state['queue']=$q;unset($state['fiction_draft']);return true;
 }
@@ -483,9 +491,16 @@ function cafeTypingDelay(string $text): int {
     $n=preg_match_all('/./us',$text);
     return max(2,min(10,(int)ceil($n/18)));
 }
+function cafeSmartTypingDelay(string $text,string $persona): int {
+    $n=preg_match_all('/./us',$text);$n=$n===false?1:$n;
+    [$low,$high]=match(true){$n<=5=>[1,2],$n<=25=>[2,4],$n<=60=>[3,6],$n<=115=>[5,10],default=>[8,15]};
+    if($persona==='Atlas'&&$n>5)$low=min($high,$low+1);
+    if($persona==='Nova'&&$n>5)$high=max($low,$high-1);
+    return random_int($low,$high);
+}
 function cafeTyping(array $cfg,string $persona,int $seconds,?string $tease=null): void {
     if(($cfg['typing_enabled']??true)!==true)return;
-    $seconds=max(2,min(10,$seconds));
+    $seconds=max(1,min(15,$seconds,max(1,cafeDeadlineRemaining()-6)));
     $until=microtime(true)+$seconds;
     $teased=false;
     do {
@@ -502,7 +517,7 @@ function cafeTyping(array $cfg,string $persona,int $seconds,?string $tease=null)
     }while(microtime(true)<$until);
 }
 function cafeSend(array $cfg,string $persona,string $text,?int $reply=null,bool $typing=true,?string $tease=null): array {
-    if($typing)cafeTyping($cfg,$persona,$tease!==null?9:cafeTypingDelay($text),$tease);
+    if($typing)cafeTyping($cfg,$persona,$tease!==null?9:(cafeSmartLive($cfg)?cafeSmartTypingDelay($text,$persona):cafeTypingDelay($text)),$tease);
     $p=['chat_id'=>$cfg['chat_id'],'message_thread_id'=>$cfg['topic_id'],'text'=>$text,'link_preview_options'=>['is_disabled'=>true]];
     if($reply!==null) $p['reply_parameters']=['message_id'=>$reply,'allow_sending_without_reply'=>false];
     return cafeTg($cfg['bots'][$persona],'sendMessage',$p);
@@ -969,9 +984,30 @@ function cafeDemoRepace(array &$queue,int $now): void {
         $job['due']+=$shift;$job['expires']+=$shift;
     }unset($job);
 }
-function cafeQueueTick(array $cfg,array &$state,string $path): void {
+function cafeSmartRepace(array &$queue,int $now): void {
+    if(empty($queue[0]['fiction_live']))return;
+    $due=$now+random_int(1,3);
+    foreach($queue as &$job){
+        if(empty($job['fiction_live']))break;
+        $job['smart_timing']=true;$job['due']=$due;$job['expires']=$due+1800;
+        unset($job['typing_started'],$job['typing_due'],$job['typing_action_at']);
+        $due+=random_int(1,3);
+    }unset($job);
+}
+function cafeSmartTypingPhase(array &$job,int $now): string {
+    if($now<(int)$job['due'])return 'not_due';
+    if(!isset($job['typing_due'])||$now-(int)($job['typing_started']??0)>24){
+        $job['typing_started']=$now;$job['typing_due']=$now+cafeSmartTypingDelay($job['text'],$job['persona']);
+        $job['typing_action_at']=$now;return 'typing';
+    }
+    if($now>=(int)$job['typing_due'])return 'send';
+    if($now-(int)($job['typing_action_at']??0)>=4){$job['typing_action_at']=$now;return 'typing';}
+    return 'wait';
+}
+function cafeQueueTick(array $cfg,array &$state,string $path,bool $typing=true): void {
     $now=time();$state['queue']=$state['queue']??[];
-    if($now-(int)($state['last_reply']??0)<15)return;
+    $smart=cafeSmartLive($cfg)&&!empty($state['queue'][0]['fiction_live']);
+    if($now-(int)($state['last_reply']??0)<($smart?2:15))return;
     $job=cafeDue($state['queue'],$now);
     cafeSave($path,$state);
     if($job===null)return;
@@ -992,7 +1028,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $other=$job['persona']==='Atlas'?'Nova':'Atlas';
-    $tease=($cfg['typing_tease']??false)===true&&cafeCharacterAllowed($state,$other,$now,true)?$job['tease']:null;
+    $tease=!$smart&&($cfg['typing_tease']??false)===true&&cafeCharacterAllowed($state,$other,$now,true)?$job['tease']:null;
     if(($cfg['relationship_enabled']??false)===true&&empty($job['story'])&&empty($job['dialogue_id'])){
         $event=cafeRelationship($state,$now,$tease!==null);
         if($event==='quiet')$tease=null;
@@ -1006,10 +1042,11 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         }
     }
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);
-    if(!empty($job['demo'])||!empty($job['fiction_live']))cafeDemoRepace($state['queue'],$state['last_reply']);
+    if(!$smart&&(!empty($job['demo'])||!empty($job['fiction_live'])))cafeDemoRepace($state['queue'],$state['last_reply']);
     cafeSave($path,$state);
-    $sent=cafeSend($cfg,$job['persona'],$job['text'],$reply,true,$tease);
-    if(!empty($job['demo'])||!empty($job['fiction_live'])){cafeDemoRepace($state['queue'],time());cafeSave($path,$state);}
+    $sent=cafeSend($cfg,$job['persona'],$job['text'],$reply,$typing,$tease);
+    if($smart){cafeSmartRepace($state['queue'],time());cafeSave($path,$state);}
+    elseif(!empty($job['demo'])||!empty($job['fiction_live'])){cafeDemoRepace($state['queue'],time());cafeSave($path,$state);}
     if(!empty($job['dialogue_id'])){cafeStudioRecord($state,$job,$sent,time());cafeSave($path,$state);}
     if(!empty($job['arc_id'])){cafeMemoryRecord($state,$job,$sent,time());cafeSave($path,$state);}
     if(!empty($job['knowledge_opening'])&&!empty($job['slug'])&&(int)($sent['message_id']??0)>0){
@@ -1024,6 +1061,37 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         }
     }
     echo "Scheduled turn sent: ".$job['persona']."\n";
+}
+function cafeFictionDispatch(array $cfg,array &$state,string $path): void {
+    if(empty($state['queue'][0]['fiction_live']))return;
+    $now=time();$smart=cafeSmartLive($cfg);
+    if(cafeFictionLiveRoom($state,$now)<1||!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['ai_blocked']??false)||cafeWeeklySlot($now)==='rest'||!cafeCharacterPair($state,$now)){
+        $state['queue']=[];cafeSave($path,$state);return;
+    }
+    if((int)$state['queue'][0]['expires']<$now||!cafeAwake($state['queue'][0]['persona'],(int)date('G',$now))){
+        $state['queue']=[];cafeSave($path,$state);return;
+    }
+    if(!cafeSmartHumanQuiet($cfg,$state,$now)){
+        if($smart&&isset($state['queue'][0]['typing_due'])){unset($state['queue'][0]['typing_started'],$state['queue'][0]['typing_due'],$state['queue'][0]['typing_action_at']);cafeSave($path,$state);}
+        return;
+    }
+    if($now-(int)($state['last_auto']??0)<($smart?2:60)||$now-(int)($state['last_reply']??0)<($smart?2:15)||cafeDeadlineRemaining()<8)return;
+    if($smart){
+        if(empty($state['queue'][0]['smart_timing'])){cafeSmartRepace($state['queue'],$now);cafeSave($path,$state);return;}
+        $job=&$state['queue'][0];
+        if(($job['dialogue_step']??0)>0&&cafeStudioPrevious($state,$job)===null){unset($job);$state['queue']=[];cafeSave($path,$state);return;}
+        $phase=cafeSmartTypingPhase($job,$now);$persona=$job['persona'];unset($job);
+        if($phase==='typing'){
+            cafeSave($path,$state);
+            if(($cfg['typing_enabled']??true)===true)try{cafeTg($cfg['bots'][$persona],'sendChatAction',['chat_id'=>$cfg['chat_id'],'message_thread_id'=>$cfg['topic_id'],'action'=>'typing']);}catch(Throwable $e){/* action optional */}
+            return;
+        }
+        if($phase!=='send')return;
+    }
+    $before=(int)($state['last_reply']??0);
+    try{cafeQueueTick($cfg,$state,$path,!$smart);}finally{
+        if((int)($state['last_reply']??0)!==$before){cafeActivityDay($state,$now);$state['activity'][date('Y-m-d',$now)]['auto']++;$state['last_auto']=$now;cafeSave($path,$state);}
+    }
 }
 function cafeAwake(string $persona,int $hour): bool {
     return $persona==='Atlas'?($hour>=8&&$hour<23):($hour>=10||$hour<1);
@@ -2159,6 +2227,8 @@ function cafeRun(string $configPath,string $mode): void {
             $identities[$p]=$identity;
         }
         if($identities['Atlas']['id']===$identities['Nova']['id'])throw new RuntimeException('Duplicate bot identity');
+        $fast=cafeSmartLive($cfg);$firstPass=true;$passes=0;
+        do {
         foreach(['Atlas','Nova'] as $persona){
             if(cafeDeadlineRemaining()<8)break;
             $token=$cfg['bots'][$persona];$me=$identities[$persona];
@@ -2198,7 +2268,7 @@ function cafeRun(string $configPath,string $mode): void {
                     if(cafeModerate($u['message']??[],$cfg,$state,$path))continue;
                 }elseif(($cfg['warnings_enabled']??false)===true&&cafeAbuseSignal($u['message']??[],$cfg))continue;
                 $request=cafeEligible($u['message']??[],$cfg,$username,(int)($me['id']??0));
-                if(!cafeCharacterAllowed($state,$persona,time())||$request===null||$state['count']>=$limit||time()-(int)($state['last_reply']??0)<15)continue;
+                if(!cafeCharacterAllowed($state,$persona,time())||$request===null||$state['count']>=$limit||time()-(int)($state['last_reply']??0)<($liveRedirect&&$fast?2:15))continue;
                 if(in_array($request['mode'],['reply','mention'],true)){
                     if(!cafeAwake($persona,(int)date('G'))||($state['mood'][$persona]['energy']??0)<15)continue;
                     if(!$liveRedirect&&random_int(1,100)>($request['mode']==='reply'?85:70))continue;
@@ -2250,6 +2320,8 @@ function cafeRun(string $configPath,string $mode): void {
         $slot=cafeWeeklySlot(time());$activity=cafeActivityMode($state,time());
         $discussionDay=!$adaptive||($activity==='quiet'?in_array($slot,['science','discussion'],true):$slot!=='rest');
         if(cafeFictionLive($cfg)&&$slot!=='rest'&&cafeDeadlineRemaining()>=17)cafeFictionLiveGenerate($cfg,$state,$path,time());
+        if($fast)cafeFictionDispatch($cfg,$state,$path);
+        if($firstPass){
         if(cafeAutoAllowed($cfg,$state,time())&&$slot!=='rest')cafeStoryTick($cfg,$state,$path,time());
         if(cafeCharacterPair($state,time()) && ($cfg['daily_discussion']??false)===true && $discussionDay && cafeAutoAllowed($cfg,$state,time()) && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
             $state['discussion_day']=$day;cafeSave($path,$state);
@@ -2271,14 +2343,7 @@ function cafeRun(string $configPath,string $mode): void {
         cafeQuizTick($cfg,$state,$path,time());
         cafeEditTick($cfg,$state,$path,time());
         if(!empty($state['queue'][0]['demo']))cafeQueueTick($cfg,$state,$path);
-        if(!empty($state['queue'][0]['fiction_live'])){
-            $now=time();
-            if(cafeFictionLiveRoom($state,$now)<1||!cafeFictionLive($cfg)){$state['queue']=[];cafeSave($path,$state);}
-            elseif($now-(int)($state['last_human']??0)>=180&&$now-(int)($state['last_auto']??0)>=60){
-                $before=(int)($state['last_reply']??0);
-                try{cafeQueueTick($cfg,$state,$path);}finally{if((int)($state['last_reply']??0)!==$before){cafeActivityDay($state,$now);$state['activity'][date('Y-m-d',$now)]['auto']++;$state['last_auto']=$now;cafeSave($path,$state);}}
-            }
-        }
+        if(!$fast)cafeFictionDispatch($cfg,$state,$path);
         if(!$adaptive||$activity!=='quiet'||$slot!=='rest'){
             cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeOccasionTick($cfg,$state,$path,time());});
             cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeWelcomeTick($cfg,$state,$path,time());});
@@ -2299,6 +2364,15 @@ function cafeRun(string $configPath,string $mode): void {
             cafeActivityDay($state,time());$state['activity'][$day]['auto']++;$state['last_auto']=time();cafeSave($path,$state);
             cafeSend($cfg,'Nova',$lines[$cfg['language']],null,false);
         }
+        }
+        $firstPass=false;$passes++;
+        if(!$fast||$passes>=18||cafeDeadlineRemaining()<11||date('Y-m-d')!==$day)break;
+        // Poll both test bots again before any next live turn; no unbounded worker.
+        // When idle, conserve host and Telegram resources; active dialogue is checked faster.
+        $pending=!empty($state['queue'][0]['fiction_live'])||(($state['fiction_redirect_until']??0)>time());
+        if(!$pending&&($hour<8||$hour>=23))break;
+        usleep(($pending?2:5)*1000000);
+        }while(cafeDeadlineRemaining()>=8);
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 function cafeSelfTest(): void {
@@ -2545,7 +2619,19 @@ function cafeSelfTest(): void {
     if(json_decode($payload['messages'][1]['content'],true)!==['fictional_theme'=>cafeFictionThemes()[0]])throw new RuntimeException('Fiction payload isolation failed');
     $liveCfg=$fcfg;$liveCfg['fiction_ai_demo']=false;$liveCfg['fiction_ai_live']=true;$liveCfg['chat_id']=CAFE_TEST_CHAT;$liveCfg['topic_id']=CAFE_TEST_TOPIC;
     if(!cafeFictionLive($liveCfg)||cafeFictionLive(array_replace($liveCfg,['topic_id'=>0]))||cafeFictionRedirectTheme('کتاب',[])!==cafeFictionThemes()[3]||cafeFictionValidate(['turns'=>array_slice($turns,0,2)],2)===null)throw new RuntimeException('Fiction live policy test failed');
-    echo "Cafe social RC1.3 self-test passed.\n";
+    $smartCfg=$liveCfg;$smartCfg['smart_timing_enabled']=true;
+    if(!cafeSmartLive($smartCfg)||cafeSmartLive($liveCfg))throw new RuntimeException('Smart timing opt-in test failed');
+    foreach([['hi',1,2],[str_repeat('a',20),2,4],[str_repeat('a',50),3,6],[str_repeat('a',100),5,10],[str_repeat('a',160),8,15]] as [$sample,$lo,$hi]){
+        foreach(['Atlas','Nova'] as $persona)for($i=0;$i<10;$i++){$delay=cafeSmartTypingDelay($sample,$persona);if($delay<$lo||$delay>$hi)throw new RuntimeException('Smart typing range failed');}
+    }
+    $smartJob=['text'=>'A new idea','persona'=>'Atlas','due'=>100];
+    if(cafeSmartTypingPhase($smartJob,99)!=='not_due'||cafeSmartTypingPhase($smartJob,100)!=='typing'||cafeSmartTypingPhase($smartJob,$smartJob['typing_due'])!=='send')throw new RuntimeException('Smart typing stage failed');
+    $quiet=['last_human'=>100,'activity_last_message'=>55,'fiction_redirect_message'=>55];
+    if(cafeSmartHumanQuiet($smartCfg,$quiet,105)||!cafeSmartHumanQuiet($smartCfg,$quiet,106)||cafeSmartHumanQuiet($smartCfg,array_replace($quiet,['activity_last_message'=>56]),106))throw new RuntimeException('Smart human priority failed');
+    $sq=[['fiction_live'=>true,'due'=>100,'expires'=>1900,'typing_due'=>110]];
+    cafeSmartRepace($sq,200);
+    if($sq[0]['due']<201||$sq[0]['due']>203||isset($sq[0]['typing_due']))throw new RuntimeException('Smart repace failed');
+    echo "Cafe social RC1.4 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
