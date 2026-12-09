@@ -39,6 +39,8 @@ jobs:
           php tests/opportunities.php
           php tests/calendar.php
           php tests/ai-connect.php
+          php tests/feedback.php
+          php tests/feedback-plus.php
           php tests/public-guides.php
           php tests/russian-staging.php
           php tests/archive-pagination.php

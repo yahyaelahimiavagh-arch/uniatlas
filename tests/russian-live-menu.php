@@ -25,7 +25,11 @@ foreach(PUBLIC_LANGUAGES as $locale){
 }
 uaRefreshKeyboard(123,'ru',static function(){throw new RuntimeException('mock delivery failure');});
 $a=strpos($src,'function sendMenu(');$z=strpos($src,'function uaRussianMenu(',$a);$menu=substr($src,$a,$z-$a);
-ok(strpos($menu,'uaRefreshKeyboard($chat,$locale')<strpos($menu,"'is_persistent'=>true"),'remove before persistent keyboard');
+ok(str_contains($menu,"'is_persistent'=>false,'one_time_keyboard'=>true"),'hideable single-use keyboard');
+ok(!str_contains($menu,"'is_persistent'=>true"),'no persistent keyboard');
+ok(strpos($menu,'uaRefreshKeyboard($chat,$locale')<strpos($menu,"'is_persistent'=>false"),'remove old keyboard before replacement');
+ok(str_contains($src,'hidemenu')&&str_contains($src,"'remove_keyboard'=>true"),'explicit hide command');
+ok(str_contains($src,"uaRefreshKeyboard(\$chat,\$preferred,'telegram');uaInlineMenu(\$chat,\$preferred);"),'inline alternative removes old keyboard');
 ok(str_contains($menu,'uaInlineMenu($chat,$locale)'),'inline fallback');
 ok(str_contains($src,'/menuinline')&&str_contains($src,'uanav:'),'inline navigation');
 echo "Keyboard refresh tests passed\n";
