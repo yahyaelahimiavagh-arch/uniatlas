@@ -561,7 +561,7 @@ function cafeCultureBank(string $lang): array {
 }
 function cafeCulturePlan(array $cfg,array &$state,int $now,int $count): array {
     $lang=$cfg['language'];$bank=cafeCultureBank($lang);
-    $keys=array_keys($bank);
+    $keys=['kolay','science-0','art','afiyet','science-1','music','eline','science-2','poetry','gecmis','science-3','city'];
     // Add existing source-checked science facts to the rotation, not as quizzes.
     foreach(cafeScienceBank($lang) as $i=>$science){
         $reply=['fa'=>'از این سؤال خوشم آمد؛ حالا وقت چای مجازی است! ☕','tr'=>'Bu soru hoşuma gitti; şimdi sanal çay! ☕','en'=>'I like this question; virtual tea time! ☕','ru'=>'Мне нравится этот вопрос; пора пить виртуальный чай! ☕','ar'=>'أعجبني هذا السؤال، حان وقت الشاي الافتراضي! ☕'][$lang];
@@ -569,13 +569,13 @@ function cafeCulturePlan(array $cfg,array &$state,int $now,int $count): array {
         $bank['science-'.$i]=[$opener.$science['question'],$science['explanation']."\n".$science['source']];
         // Nova asks/introduces; Atlas delivers the source-backed explanation.
         $bank['science-'.$i][]=$reply;
-        $keys[]='science-'.$i;
+        $bank['science-'.$i][]=['fa'=>'چای مجازی قبول؛ مطالعه منبع را هم فراموش نکنیم.','tr'=>'Sanal çay tamam; kaynağı okumayı da unutmayalım.','en'=>'Virtual tea accepted; let’s remember to read the source.','ru'=>'Виртуальный чай принят; не забудем прочитать источник.','ar'=>'الشاي الافتراضي مقبول، ولا ننس قراءة المصدر.'][$lang];
     }
-    $index=(int)($state['culture_index'][$lang]??0)%count($keys);$key=$keys[$index];
+    $index=max(0,(int)($state['culture_index'][$lang]??0))%count($keys);$key=$keys[$index];
     $state['culture_index'][$lang]=($index+1)%count($keys);
     $lines=$bank[$key];$start=in_array($key,['music','poetry','city'],true)||str_starts_with($key,'science-')?'Nova':'Atlas';
     // Two-turn quiet episodes stay meaningful: phrase+banter or question+answer.
-    $count=min($count,count($lines));if($count===3)$count=2;
+    $count=min($count,count($lines));
     $id=bin2hex(random_bytes(12));$q=[];$delay=0;
     foreach(array_slice($lines,0,$count) as $i=>$line){
         if($i>0)$delay+=$count===2?random_int(5400,9000):random_int(2400,3300);
@@ -2082,6 +2082,8 @@ function cafeSelfTest(): void {
         if(count(cafeCultureBank($l))!==8||count($seen)!==12||cafeCulturePlan(['language'=>$l],$cultureState,$now,2)[0]['culture_key']!=='kolay')throw new RuntimeException('Culture wrap test failed');
         foreach(['02-21','03-21','04-15'] as $d)if(!str_contains(cafeOccasion('2027-'.$d,$l)??'','https://www.unesco.org/'))throw new RuntimeException('International occasion test failed');
     }
+    $cs=[];$first=cafeCulturePlan(['language'=>'en'],$cs,$now,2);$second=cafeCulturePlan(['language'=>'en'],$cs,$now,6);
+    if($first[0]['culture_key']!=='kolay'||$second[0]['culture_key']!=='science-0'||count($second)!==4||$second[3]['persona']!=='Atlas')throw new RuntimeException('Culture diversity test failed');
     echo "Cafe social pilot 18 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
