@@ -14,7 +14,7 @@ ok(menuRoute('Language','ru')===['ru','language'],'language picker reachable');
 ok(menuRoute('invalid','ru')===null,'unknown text ignored');
 echo "Localized keyboard routing OK\n";
 
-$a=strpos($src,'function uaRefreshKeyboard(');$z=strpos($src,'function uaInlineMenu(',$a);
+$a=strpos($src,'function uaRefreshKeyboard(');$z=strpos($src,'function uaInlineMenuRows(',$a);
 if($a===false||$z===false||$z<=$a)throw new RuntimeException('Missing refresh function');
 eval(substr($src,$a,$z-$a));
 foreach(PUBLIC_LANGUAGES as $locale){
@@ -25,11 +25,9 @@ foreach(PUBLIC_LANGUAGES as $locale){
 }
 uaRefreshKeyboard(123,'ru',static function(){throw new RuntimeException('mock delivery failure');});
 $a=strpos($src,'function sendMenu(');$z=strpos($src,'function uaRussianMenu(',$a);$menu=substr($src,$a,$z-$a);
-ok(str_contains($menu,"'is_persistent'=>false,'one_time_keyboard'=>true"),'hideable single-use keyboard');
-ok(!str_contains($menu,"'is_persistent'=>true"),'no persistent keyboard');
-ok(strpos($menu,'uaRefreshKeyboard($chat,$locale')<strpos($menu,"'is_persistent'=>false"),'remove old keyboard before replacement');
-ok(str_contains($src,'hidemenu')&&str_contains($src,"'remove_keyboard'=>true"),'explicit hide command');
-ok(str_contains($src,"uaRefreshKeyboard(\$chat,\$preferred,'telegram');uaInlineMenu(\$chat,\$preferred);"),'inline alternative removes old keyboard');
-ok(str_contains($menu,'uaInlineMenu($chat,$locale)'),'inline fallback');
-ok(str_contains($src,'/menuinline')&&str_contains($src,'uanav:'),'inline navigation');
+ok(!str_contains($menu,"'is_persistent'")&&!str_contains($menu,"'one_time_keyboard'"),'no reply keyboard');
+ok(strpos($menu,'uaRefreshKeyboard($chat,$locale')<strpos($menu,'uaInlineMenu($chat,$locale)'),'remove legacy keyboard before inline menu');
+ok(str_contains($src,'hidemenu')&&str_contains($src,"'remove_keyboard'=>true"),'explicit legacy hide command');
+ok(str_contains($src,'/menuinline')&&str_contains($src,'uanav:'),'legacy routes retained');
+ok(str_contains($src,'uamn:'),'collapsible navigation');
 echo "Keyboard refresh tests passed\n";
