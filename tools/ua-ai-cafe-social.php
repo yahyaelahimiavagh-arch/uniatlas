@@ -282,7 +282,7 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
     $delays=$demo?[0,60,120,180]:[0,random_int(1200,3600),random_int(5400,9000),random_int(10800,14400)];
     $queue=[];
     foreach($delays as $i=>$delay){
-        $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null];
+        $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null,'demo'=>$demo];
     }
     return $queue;
 }
@@ -834,8 +834,11 @@ function cafeQuizHandle(array $m,array $cfg,array &$state,string $path,int $now)
     $answer=cafeQuizAnswer($m,$cfg,$q,$now);
     if($answer===null)return false;
     if($answer){
+        cafeScoreRecord($state,$now,1,1);
         unset($state['quiz']);$state['last_reply']=$now;cafeSave($path,$state);
         cafeSend($cfg,'Nova',cafeQuizLabel($q['lang'],'correct').$q['answer'],(int)$m['message_id'],false);
+    }else{
+        $state['quiz']['had_answer']=true;cafeSave($path,$state);
     }
     return true;
 }
@@ -844,6 +847,7 @@ function cafeQuizTick(array $cfg,array &$state,string $path,int $now): void {
     if(isset($state['native_quiz'])&&$now>=($state['native_quiz']['expires']??0)+3600){unset($state['native_quiz']);cafeSave($path,$state);}
     if(!$q||$now<$q['expires'])return;
     unset($state['quiz']);cafeSave($path,$state);
+    if(($cfg['adaptive_activity']??true)===true&&empty($q['had_answer']))return;
     if($now>$q['expires']+1800||$now-(int)($state['last_reply']??0)<15)return;
     $state['last_reply']=$now;cafeSave($path,$state);
     cafeSend($cfg,'Nova',cafeQuizLabel($q['lang'],'expired').$q['answer'],(int)$q['message_id'],false);
@@ -904,11 +908,11 @@ function cafePrune(array &$state,int $now): void {
 }
 function cafeAdminAlias(string $text): ?array {
     $aliases=[
-        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake','quiz'=>'quiz'],
-        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake','مسابقه'=>'quiz'],
-        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake','yarışma'=>'quiz','yarisma'=>'quiz'],
-        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake','викторина'=>'quiz'],
-        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake','مسابقة'=>'quiz']
+        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake','quiz'=>'quiz','score'=>'score'],
+        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake','مسابقه'=>'quiz','امتیاز'=>'score'],
+        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake','yarışma'=>'quiz','yarisma'=>'quiz','puan'=>'score'],
+        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake','викторина'=>'quiz','очки'=>'score'],
+        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake','مسابقة'=>'quiz','النقاط'=>'score']
     ];
     $text=trim($text);if(!str_starts_with($text,'!')||strlen($text)>80)return null;
     $key=substr($text,1);
@@ -950,6 +954,7 @@ function cafeAdminApply(array &$state,array $cfg,string $action,int $now): strin
             if(($cfg['quizzes_enabled']??false)!==true)return 'quiz_off';
             if(!empty($state['quiz'])||($state['native_quiz']['expires']??0)>$now||($state['quiz_day']??'')===date('Y-m-d',$now))return 'quiz_busy';
             return 'quiz';
+        case 'score':return 'score';
         case 'status':return 'status';
         default:return 'help';
     }
@@ -969,8 +974,19 @@ function cafeAdminText(string $lang,string $result,array $state): string {
         'ru'=>['quiz'=>'Викторина началась.','quiz_busy'=>'Сегодня викторина уже была или идёт.','quiz_off'=>'Викторины отключены.','command'=>'!викторина'],
         'ar'=>['quiz'=>'بدأت المسابقة.','quiz_busy'=>'توجد مسابقة اليوم أو بدأت بالفعل.','quiz_off'=>'المسابقات معطلة.','command'=>'!مسابقة']
     ][$lang];
+    $scoreLabels=[
+        'fa'=>['!امتیاز','هدف گروهی این هفته: ','پاسخ صحیح از مجموع ','هدف: '],
+        'tr'=>['!puan','Haftalık ortak hedef: ',' doğru cevap, toplam ','Hedef: '],
+        'en'=>['!score','Weekly café challenge: ',' correct answers out of ','Goal: '],
+        'ru'=>['!очки','Общая цель недели: ',' верных ответов из ','Цель: '],
+        'ar'=>['!النقاط','تحدي المقهى الأسبوعي: ',' إجابة صحيحة من أصل ','الهدف: ']
+    ][$lang];
+    if($result==='score'){
+        $sc=cafeScoreSummary($state,time());
+        return $scoreLabels[1].$sc['correct'].$scoreLabels[2].$sc['answers']."\n".$scoreLabels[3].$sc['goal'];
+    }
     $text=$labels[$lang][$result]??$quizLabels[$result];
-    if($result==='help')$text.=' '.$quizLabels['command'];
+    if($result==='help')$text.=' '.$quizLabels['command'].' '.$scoreLabels[0];
     if($result==='status'){
         $status=['en'=>['paused','sleeping','active','Queue','AI tokens'],'fa'=>['متوقف','خواب','فعال','صف','توکن AI'],'tr'=>['duraklatıldı','uykuda','aktif','Kuyruk','AI token'],'ru'=>['пауза','сон','активно','Очередь','Токены ИИ'],'ar'=>['متوقف','نائم','نشط','الطابور','رموز الذكاء الاصطناعي']][$lang];
         $text.=': '.$status[($state['paused']??false)?0:(($state['sleep_until']??0)>time()?1:2)]
@@ -1040,6 +1056,17 @@ function cafeAutoDispatch(array $cfg,array &$state,string $path,callable $task):
 function cafeWeeklySlot(int $now): string {
     return [1=>'science',2=>'discussion',3=>'quiz',4=>'discussion',5=>'fun',6=>'quiz',7=>'rest'][(int)date('N',$now)];
 }
+function cafeScoreRecord(array &$state,int $now,int $votes,int $correct): void {
+    if($votes<0||$correct<0||$correct>$votes)return;
+    $week=date('o-\WW',$now);
+    if(($state['score']['week']??'')!==$week)$state['score']=['week'=>$week,'answers'=>0,'correct'=>0];
+    $state['score']['answers']=min(100000,$state['score']['answers']+$votes);
+    $state['score']['correct']=min(100000,$state['score']['correct']+$correct);
+}
+function cafeScoreSummary(array $state,int $now): array {
+    if(($state['score']['week']??'')!==date('o-\WW',$now))return ['correct'=>0,'answers'=>0,'goal'=>5];
+    return ['correct'=>(int)$state['score']['correct'],'answers'=>(int)$state['score']['answers'],'goal'=>5];
+}
 function cafePollAggregate(array $poll,array &$state,int $now): void {
     $q=$state['native_quiz']??[];
     if(!$q||empty($q['poll_id'])||($poll['id']??'')!==$q['poll_id']||($poll['is_anonymous']??false)!==true
@@ -1047,7 +1074,14 @@ function cafePollAggregate(array $poll,array &$state,int $now): void {
     cafeActivityDay($state,$now);$day=date('Y-m-d',$now);
     $votes=max(0,min(10000,$poll['total_voter_count']));
     $state['activity'][$day]['votes']=min(10000,$state['activity'][$day]['votes']+$votes);
-    $state['quiz_summary']=['day'=>$day,'votes'=>$votes]; // no voter data, no public shaming of zero turnout
+    $correct=null;
+    $ids=$poll['correct_option_ids']??null;
+    if(is_array($ids)&&count($ids)===1&&is_int($ids[0])&&is_int($poll['options'][$ids[0]]['voter_count']??null)){
+        $candidate=$poll['options'][$ids[0]]['voter_count'];
+        if($candidate>=0&&$candidate<=$votes)$correct=$candidate;
+    }
+    if($correct!==null)cafeScoreRecord($state,$now,$votes,$correct);
+    $state['quiz_summary']=['day'=>$day,'votes'=>$votes,'correct'=>$correct]; // no voter data, no public shaming of zero turnout
     unset($state['native_quiz']);
 }
 function cafeRun(string $configPath,string $mode): void {
@@ -1095,7 +1129,7 @@ function cafeRun(string $configPath,string $mode): void {
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         cafeActivityDay($state,time());
         if($mode==='--status'){
-            echo json_encode(['activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
@@ -1205,12 +1239,13 @@ function cafeRun(string $configPath,string $mode): void {
         }
         cafeQuizTick($cfg,$state,$path,time());
         cafeEditTick($cfg,$state,$path,time());
+        if(!empty($state['queue'][0]['demo']))cafeQueueTick($cfg,$state,$path);
         if(!$adaptive||$activity!=='quiet'||$slot!=='rest'){
             cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeOccasionTick($cfg,$state,$path,time());});
             cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeWelcomeTick($cfg,$state,$path,time());});
             // A typing joke is an additional message; disable it in adaptive mode for predictable volume.
             $queueCfg=$cfg;if($adaptive)$queueCfg['typing_tease']=false;
-            cafeAutoDispatch($cfg,$state,$path,function()use($queueCfg,&$state,$path){cafeQueueTick($queueCfg,$state,$path);});
+            if(empty($state['queue'][0]['demo']))cafeAutoDispatch($cfg,$state,$path,function()use($queueCfg,&$state,$path){cafeQueueTick($queueCfg,$state,$path);});
             if(!$adaptive||$activity!=='quiet')cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeRelationshipTick($cfg,$state,$path,time());});
             if(!$adaptive||$activity!=='quiet'||in_array($slot,['quiz','fun'],true)){
                 $funCfg=$cfg;
@@ -1304,6 +1339,10 @@ function cafeSelfTest(): void {
     $act['native_quiz']=['poll_id'=>'p1'];$poll=['id'=>'p1','type'=>'quiz','is_anonymous'=>true,'is_closed'=>true,'total_voter_count'=>1];
     cafePollAggregate(array_replace($poll,['id'=>'wrong']),$act,$now);cafePollAggregate($poll,$act,$now);cafePollAggregate($poll,$act,$now);
     if($act['activity'][$d]['votes']!==1||isset($act['native_quiz']))throw new RuntimeException('Anonymous quiz aggregation test failed');
+    $act['native_quiz']=['poll_id'=>'p2'];
+    cafePollAggregate(array_replace($poll,['id'=>'p2','correct_option_ids'=>[1],'options'=>[['voter_count'=>0],['voter_count'=>1],['voter_count'=>0]]]),$act,$now);
+    if(cafeScoreSummary($act,$now)['correct']!==1||cafeScoreSummary($act,$now)['answers']!==1||cafeScoreSummary($act,$now+604800)['correct']!==0)throw new RuntimeException('Cooperative score test failed');
+    if(cafeAdminAlias('!امتیاز')['action']!=='score'||empty(cafePlan(['language'=>'fa'],1000,true)[0]['demo']))throw new RuntimeException('Score alias or demo test failed');
     echo "Cafe social pilot 11 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
