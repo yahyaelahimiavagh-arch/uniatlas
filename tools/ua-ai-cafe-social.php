@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 09, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 10, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -742,18 +742,36 @@ function cafeQuizLabel(string $lang,string $kind): string {
         'ar'=>['intro'=>'مسابقة المقهى ☕','instruction'=>'رد على هذه الرسالة بالحرف A أو B أو C خلال ساعة.','correct'=>'أحسنت! الإجابة الصحيحة: ','expired'=>'انتهى الوقت. الإجابة: ']
     ][$lang][$kind];
 }
+function cafeNativeQuizPayload(array $cfg,array $q): array {
+    $explanation=($q['explanation']??$q['options'][$q['correct']]).(isset($q['source'])?"\n".$q['source']:'');
+    return ['chat_id'=>$cfg['chat_id'],'message_thread_id'=>$cfg['topic_id'],'question'=>$q['question'],
+        'options'=>array_map(static fn($x)=>['text'=>$x],$q['options']),
+        'type'=>'quiz','is_anonymous'=>true,'allows_multiple_answers'=>false,'allows_revoting'=>false,
+        'correct_option_ids'=>[$q['correct']],'explanation'=>$explanation,'open_period'=>600];
+}
+function cafeNativeClose(array $cfg,?array $poll): void {
+    if(!$poll||(int)($poll['message_id']??0)<1||(int)($poll['expires']??0)<=time())return;
+    try{cafeTg($cfg['bots']['Nova'],'stopPoll',['chat_id'=>$cfg['chat_id'],'message_id'=>(int)$poll['message_id']]);}
+    catch(Throwable $e){/* Telegram's ten-minute deadline remains in effect */}
+}
 function cafeQuizStart(array $cfg,array &$state,string $path,int $now): bool {
-    if(!empty($state['quiz'])||($state['quiz_day']??'')===date('Y-m-d',$now))return false;
+    if(!empty($state['quiz'])||(($state['native_quiz']['expires']??0)>$now)||($state['quiz_day']??'')===date('Y-m-d',$now))return false;
     $lang=$cfg['language'];$bank=cafeQuizBank($lang);
     $index=(int)($state['quiz_index']??-1)+1;$q=$bank[$index%count($bank)];
     // Persist the daily attempt before sending, no retry on ambiguous failure.
     $state['quiz_index']=$index;$state['quiz_day']=date('Y-m-d',$now);$state['last_reply']=$now;cafeSave($path,$state);
+    if(($cfg['native_quizzes_enabled']??false)===true){
+        // No duplicate fallback on rejected or ambiguous network request.
+        $sent=cafeTg($cfg['bots']['Nova'],'sendPoll',cafeNativeQuizPayload($cfg,$q));
+        $id=(int)($sent['message_id']??0);if($id<1)return false;
+        $state['native_quiz']=['message_id'=>$id,'expires'=>time()+600];cafeSave($path,$state);return true;
+    }
     $text=cafeQuizLabel($lang,'intro')."\n".$q['question'];
     foreach($q['options'] as $i=>$opt)$text.="\n".chr(65+$i).') '.$opt;
     $text.="\n".cafeQuizLabel($lang,'instruction');
     $sent=cafeSend($cfg,'Nova',$text);
     $id=(int)($sent['message_id']??0);if($id<1)return false;
-    $state['quiz']=['message_id'=>$id,'correct'=>$q['correct'],'answer'=>$q['options'][$q['correct']],'lang'=>$lang,'expires'=>time()+3600];
+    $state['quiz']=['message_id'=>$id,'correct'=>$q['correct'],'answer'=>$q['options'][$q['correct']].(isset($q['explanation'])?"\n".$q['explanation']."\n".$q['source']:''),'lang'=>$lang,'expires'=>time()+3600];
     cafeSave($path,$state);return true;
 }
 function cafeQuizAnswer(array $m,array $cfg,array $q,int $now): ?bool {
@@ -777,6 +795,7 @@ function cafeQuizHandle(array $m,array $cfg,array &$state,string $path,int $now)
 }
 function cafeQuizTick(array $cfg,array &$state,string $path,int $now): void {
     $q=$state['quiz']??[];
+    if(isset($state['native_quiz'])&&$now>=($state['native_quiz']['expires']??0)){unset($state['native_quiz']);cafeSave($path,$state);}
     if(!$q||$now<$q['expires'])return;
     unset($state['quiz']);cafeSave($path,$state);
     if($now>$q['expires']+1800||$now-(int)($state['last_reply']??0)<15)return;
@@ -883,7 +902,7 @@ function cafeAdminApply(array &$state,array $cfg,string $action,int $now): strin
         case 'quiz':
             if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
             if(($cfg['quizzes_enabled']??false)!==true)return 'quiz_off';
-            if(!empty($state['quiz'])||($state['quiz_day']??'')===date('Y-m-d',$now))return 'quiz_busy';
+            if(!empty($state['quiz'])||($state['native_quiz']['expires']??0)>$now||($state['quiz_day']??'')===date('Y-m-d',$now))return 'quiz_busy';
             return 'quiz';
         case 'status':return 'status';
         default:return 'help';
@@ -920,7 +939,11 @@ function cafeAdminHandle(array $m,array $cfg,array &$state,string $path): void {
     // Only Atlas processes bang commands. Reject stale/duplicate message IDs before effects.
     if((int)$m['message_id']<=(int)($state['last_admin_message_id']??0))return;
     $state['last_admin_message_id']=(int)$m['message_id'];
-    $result=cafeAdminApply($state,$cfg,$cmd['action'],$now);cafeSave($path,$state);
+    $poll=$state['native_quiz']??null;
+    $result=cafeAdminApply($state,$cfg,$cmd['action'],$now);
+    if(in_array($cmd['action'],['stop','sleep'],true))unset($state['native_quiz']);
+    cafeSave($path,$state);
+    if(in_array($cmd['action'],['stop','sleep'],true))cafeNativeClose($cfg,$poll);
     if($result==='quiz'){if(!cafeQuizStart($cfg,$state,$path,$now))$result='quiz_busy';}
     try{cafeSend($cfg,'Atlas',cafeAdminText($cmd['lang'],$result,$state),(int)$m['message_id'],false);}
     catch(Throwable $e){/* persisted action is not retried if acknowledgement fails */}
@@ -965,7 +988,9 @@ function cafeRun(string $configPath,string $mode): void {
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
-            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit']);}else $state['sleep_until']=0;
+            $poll=$state['native_quiz']??null;
+            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz']);}else $state['sleep_until']=0;
+            if($state['paused']){cafeSave($path,$state);cafeNativeClose($cfg,$poll);}
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
@@ -1118,7 +1143,11 @@ function cafeSelfTest(): void {
     if(cafeQuizAnswer($qm,$cfg,$q,time())!==true||cafeQuizAnswer(array_replace($qm,['text'=>'A']),$cfg,$q,time())!==false||cafeQuizAnswer(array_replace($qm,['message_thread_id'=>43]),$cfg,$q,time())!==null||cafeQuizAnswer($qm,$cfg,$q,time()+3601)!==null)throw new RuntimeException('Quiz routing test failed');
     if(cafeAdminAlias('!مسابقه')['action']!=='quiz'||cafeAdminAlias('!yarışma')['action']!=='quiz'||cafeAdminAlias('!مسابقة')['action']!=='quiz')throw new RuntimeException('Quiz admin alias test failed');
     if(cafeLanguageScores(['fa'=>0.68,'ar'=>0.42])!=='fa'||cafeLanguageScores(['ar'=>0.51,'fa'=>0.49])!==null||cafeLanguageScores(['xx'=>0.99,'en'=>0.4])!==null)throw new RuntimeException('Language margin test failed');
-    echo "Cafe social pilot 09 self-test passed.\n";
+    foreach(['fa','tr','en','ru','ar'] as $l)foreach(cafeScienceBank($l) as $q){
+        $p=cafeNativeQuizPayload($cfg,$q);
+        if($p['correct_option_ids']!==[$q['correct']]||$p['is_anonymous']!==true||$p['type']!=='quiz'||count($p['options'])!==3||preg_match_all('/./us',$p['explanation'])>200||!str_contains($p['explanation'],$q['source']))throw new RuntimeException('Native quiz payload test failed');
+    }
+    echo "Cafe social pilot 10 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
