@@ -1,26 +1,71 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 19, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 20, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
+const CAFE_TEST_CHAT='-1005686736411';
+const CAFE_TEST_TOPIC=49;
+const CAFE_SITE='https://uniatlas.elahimiavagh.com';
+const CAFE_STATE_LIMIT=1048576;
+function cafeHttpAllowed(string $url,?array $payload,array $headers): bool {
+    if(preg_match('~^https://api\.telegram\.org/bot[0-9]+:[A-Za-z0-9_-]+/[A-Za-z]+$~D',$url))
+        return $payload!==null&&$headers===[];
+    if($url==='https://api.groq.com/openai/v1/chat/completions')
+        return $payload!==null&&count($headers)===1&&preg_match('/^Authorization: Bearer [A-Za-z0-9_-]{10,200}$/D',$headers[0])===1;
+    return $payload===null&&$headers===[]&&str_starts_with($url,CAFE_SITE.'/api/v1/articles.php?')
+        &&!preg_match('/[\x00-\x20\x7f#]/',$url);
+}
+function cafeDeadlineRemaining(): int {
+    // The monotonic budget bounds network work per CLI invocation, not a strict process kill timer.
+    static $start=null;$now=hrtime(true);
+    if($start===null)$start=$now;
+    return max(0,55-(int)ceil(($now-$start)/1e9));
+}
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
-    $c = curl_init($url);
-    $options = [CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>15,
-        CURLOPT_FOLLOWLOCATION=>false, CURLOPT_HTTPHEADER=>array_merge(['Accept: application/json'], $headers)];
+    if(!cafeHttpAllowed($url,$payload,$headers))throw new RuntimeException('HTTP destination blocked');
+    $remaining=cafeDeadlineRemaining();if($remaining<2)throw new RuntimeException('Tick network budget exhausted');
+    $c=curl_init($url);if($c===false)throw new RuntimeException('HTTP initialization failed');
+    $raw='';
+    $options = [CURLOPT_RETURNTRANSFER=>false, CURLOPT_CONNECTTIMEOUT=>min(4,$remaining), CURLOPT_TIMEOUT=>min(15,$remaining),
+        CURLOPT_FOLLOWLOCATION=>false, CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2,
+        CURLOPT_HTTPHEADER=>array_merge(['Accept: application/json'], $headers),
+        CURLOPT_WRITEFUNCTION=>static function($handle,string $chunk)use(&$raw): int {
+            if(strlen($raw)+strlen($chunk)>2000000)return 0;
+            $raw.=$chunk;return strlen($chunk);
+        }];
     if ($payload !== null) {
         $options[CURLOPT_POST] = true;
         $options[CURLOPT_POSTFIELDS] = json_encode($payload, JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         $options[CURLOPT_HTTPHEADER][] = 'Content-Type: application/json';
     }
     curl_setopt_array($c, $options);
-    $raw = curl_exec($c); $status = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
-    if (!is_string($raw) || $status !== 200 || strlen($raw)>2000000) throw new RuntimeException('HTTP request failed');
+    $ok = curl_exec($c); $status = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
+    if ($ok===false || $status !== 200 || strlen($raw)>2000000) throw new RuntimeException('HTTP request failed');
     $data = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
     if (!is_array($data)) throw new RuntimeException('Invalid response');
     return $data;
 }
+function cafeTgAllowed(string $method,array $payload): bool {
+    if($method==='getMe')return $payload===[];
+    if($method==='getUpdates')return ($payload['timeout']??null)===0&&is_int($payload['offset']??null)
+        &&$payload['offset']>=0&&is_int($payload['limit']??null)&&$payload['limit']>=1&&$payload['limit']<=20
+        &&in_array($payload['allowed_updates']??null,[['message','poll'],['message','chat_member']],true);
+    if((string)($payload['chat_id']??'')!==CAFE_TEST_CHAT)return false;
+    if(in_array($method,['sendMessage','sendChatAction','sendPoll'],true)){
+        if((int)($payload['message_thread_id']??0)!==CAFE_TEST_TOPIC)return false;
+        // No reply into another chat.
+        if(isset($payload['reply_parameters']['chat_id']))return false;
+        if($method==='sendMessage')return is_string($payload['text']??null)&&trim($payload['text'])!==''&&strlen($payload['text'])<=16000;
+        if($method==='sendChatAction')return ($payload['action']??null)==='typing';
+        return ($payload['type']??null)==='quiz'&&($payload['is_anonymous']??false)===true;
+    }
+    if($method==='getChatMember')return is_int($payload['user_id']??null)&&$payload['user_id']>0;
+    if(in_array($method,['stopPoll','setMessageReaction','editMessageText'],true))return is_int($payload['message_id']??null)&&$payload['message_id']>0;
+    return false;
+}
 function cafeTg(string $token, string $method, array $payload): array {
+    if(!cafeTgAllowed($method,$payload))throw new RuntimeException('Telegram operation blocked');
     $r = cafeHttp('https://api.telegram.org/bot'.$token.'/'.$method, $payload);
     if (($r['ok']??false)!==true) throw new RuntimeException('Telegram request failed');
     return is_array($r['result']??null)?$r['result']:[];
@@ -30,8 +75,8 @@ function cafeEligible(array $m, array $cfg, string $username, int $botId=0): ?ar
         || (int)($m['message_thread_id']??0) !== (int)$cfg['topic_id']
         || ($m['chat']['type']??'') !== 'supergroup'
         || ($m['from']['is_bot']??true) || isset($m['sender_chat'])
-        || isset($m['forward_origin']) || !is_string($m['text']??null)
-        || (int)($m['date']??0)<time()-180) return null;
+        || isset($m['forward_origin']) || isset($m['forward_date']) || isset($m['via_bot']) || !is_string($m['text']??null)
+        || (int)($m['date']??0)<time()-180 || (int)($m['date']??0)>time()+10) return null;
     $text=trim($m['text']);
     if (strlen($text)>700 || (int)($m['message_id']??0)<1) return null;
     if (preg_match('~^/(cafe|cafe_ai)@([a-zA-Z0-9_]+)(?:\s+(.*))?$~suD',$text,$a)) {
@@ -273,9 +318,35 @@ function cafeBatch(array $cfg,array &$state,string $path,array $article,int $cou
         $state['ai_blocked']=true;cafeSave($path,$state);return null;
     }
 }
+function cafeReadState(string $path): array {
+    if(is_link($path))throw new RuntimeException('State symlink blocked');
+    if(!file_exists($path))return [];
+    if(!is_file($path)||!is_readable($path)||filesize($path)>CAFE_STATE_LIMIT||(fileperms($path)&0077)!==0)throw new RuntimeException('Invalid private state file');
+    $raw=file_get_contents($path,false,null,0,CAFE_STATE_LIMIT+1);
+    if(!is_string($raw)||strlen($raw)>CAFE_STATE_LIMIT)throw new RuntimeException('State read failed');
+    $state=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
+    if(!is_array($state)||($state!==[]&&array_is_list($state)))throw new RuntimeException('Invalid state object');
+    foreach(['queue','offsets','mood','character_controls','story','activity','welcomes','warnings'] as $k)
+        if(isset($state[$k])&&!is_array($state[$k]))throw new RuntimeException('Invalid state structure');
+    $q=$state['queue']??[];
+    if(!array_is_list($q)||count($q)>8)throw new RuntimeException('Invalid state queue');
+    foreach($q as $j)if(!is_array($j)||!in_array($j['persona']??null,['Atlas','Nova'],true)||!is_int($j['due']??null)||!is_int($j['expires']??null)||$j['expires']<$j['due']||!is_string($j['text']??null)||strlen($j['text'])>16000)throw new RuntimeException('Invalid queue job');
+    foreach($state['offsets']??[] as $p=>$offset)if(!in_array($p,['Atlas','Nova'],true)||!is_int($offset)||$offset<0)throw new RuntimeException('Invalid state offset');
+    return $state;
+}
 function cafeSave(string $path,array $state): void {
-    $tmp=$path.'.tmp';
-    if (file_put_contents($tmp,json_encode($state,JSON_THROW_ON_ERROR),LOCK_EX)===false || !chmod($tmp,0600) || !rename($tmp,$path)) throw new RuntimeException('State write failed');
+    if(is_link($path))throw new RuntimeException('State symlink blocked');
+    $raw=json_encode($state,JSON_THROW_ON_ERROR);
+    if(strlen($raw)>CAFE_STATE_LIMIT)throw new RuntimeException('State limit exceeded');
+    $tmp=dirname($path).'/.ai-cafe-state-'.bin2hex(random_bytes(12)).'.tmp';
+    $old=umask(0077);$f=fopen($tmp,'xb');umask($old);
+    if(!$f)throw new RuntimeException('State temporary file failed');
+    try{
+        if(!chmod($tmp,0600)||fwrite($f,$raw)!==strlen($raw)||!fflush($f))throw new RuntimeException('State write failed');
+        if(function_exists('fsync')&&!fsync($f))throw new RuntimeException('State sync failed');
+        fclose($f);$f=null;
+        if(!rename($tmp,$path))throw new RuntimeException('State replace failed');
+    }finally{if(is_resource($f))fclose($f);if(is_file($tmp))unlink($tmp);}
 }
 function cafeTypingDelay(string $text): int {
     $n=preg_match_all('/./us',$text);
@@ -860,8 +931,8 @@ function cafeWelcomeTick(array $cfg,array &$state,string $path,int $now): void {
 }
 function cafeAbuseSignal(array $m,array $cfg): bool {
     if((string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
-        ||($m['from']['is_bot']??true)||isset($m['sender_chat'])||isset($m['forward_origin'])||!is_string($m['text']??null)
-        ||(int)($m['date']??0)<time()-180||strlen($m['text'])>700)return false;
+        ||($m['chat']['type']??'')!=='supergroup'||($m['from']['is_bot']??true)||isset($m['sender_chat'])||isset($m['forward_origin'])||isset($m['forward_date'])||isset($m['via_bot'])||!is_string($m['text']??null)
+        ||(int)($m['date']??0)<time()-180||(int)($m['date']??0)>time()+10||strlen($m['text'])>700)return false;
     // Narrow explicit insults directed at another human via reply. No broad swear-word surveillance.
     $target=$m['reply_to_message']['from']??[];
     if(($target['is_bot']??true)||(int)($target['id']??0)<1||(int)($target['id']??0)===(int)($m['from']['id']??0))return false;
@@ -1500,7 +1571,7 @@ function cafeAdminSender(array $m,array $cfg,int $now): bool {
         && (int)($m['message_thread_id']??0)===(int)$cfg['topic_id']
         && ($m['chat']['type']??'')==='supergroup'
         && !($m['from']['is_bot']??true) && !isset($m['sender_chat'])
-        && !isset($m['forward_origin']) && !isset($m['via_bot'])
+        && !isset($m['forward_origin']) && !isset($m['forward_date']) && !isset($m['via_bot'])
         && (int)($m['message_id']??0)>0 && (int)($m['date']??0)>=$now-180 && (int)($m['date']??0)<=$now+10
         && in_array($id,array_map('strval',$cfg['admin_user_ids']??[]),true);
 }
@@ -1514,10 +1585,10 @@ function cafeAdminVerified(array $m,array $cfg): bool {
 }
 function cafeAdminApply(array &$state,array $cfg,string $action,int $now): string {
     switch($action){
-        case 'start':$state['paused']=false;$state['sleep_until']=0;return 'started';
-        case 'stop':$state['paused']=true;$state['queue']=[];unset($state['quiz'],$state['self_edit']);return 'stopped';
-        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];unset($state['quiz'],$state['self_edit']);return 'sleeping';
-        case 'wake':$state['sleep_until']=0;return 'awake';
+        case 'start':$state['paused']=false;$state['sleep_until']=0;$state['resume_at']=$now;return 'started';
+        case 'stop':$state['paused']=true;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft']);return 'stopped';
+        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft']);return 'sleeping';
+        case 'wake':$state['sleep_until']=0;$state['resume_at']=$now;return 'awake';
         case 'clear':$state['queue']=[];return 'cleared';
         case 'demo':
             if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
@@ -1786,17 +1857,16 @@ function cafePollAggregate(array $poll,array &$state,int $now): void {
 }
 function cafeRun(string $configPath,string $mode): void {
     $real=realpath($configPath);
-    if($real===false || !is_file($real)) throw new RuntimeException('Private config missing');
+    if($real===false || !is_file($real)||is_link($configPath)||(fileperms($real)&0077)!==0) throw new RuntimeException('Private config missing or permissions unsafe');
     $dir=dirname($real);
     $cfg=require $real;
     if(!is_array($cfg)||!in_array($cfg['language']??'', ['fa','tr','en','ru','ar'],true)
         || !preg_match('/^-100[0-9]+$/D',(string)($cfg['chat_id']??''))
         || (int)($cfg['topic_id']??0)<1
-        || !filter_var($cfg['site_url']??'',FILTER_VALIDATE_URL)
-        || !str_starts_with($cfg['site_url'],'https://')) throw new RuntimeException('Invalid configuration');
+        || !is_string($cfg['site_url']??null)||rtrim($cfg['site_url'],'/')!==CAFE_SITE) throw new RuntimeException('Invalid configuration');
     foreach(['Atlas','Nova'] as $name) if(!preg_match('/^\d+:[A-Za-z0-9_-]+$/D',$cfg['bots'][$name]??'')) throw new RuntimeException('Invalid token');
     if($cfg['bots']['Atlas']===$cfg['bots']['Nova']) throw new RuntimeException('Bots must be distinct');
-    if((string)$cfg['chat_id']!=='-1005686736411'||(int)$cfg['topic_id']!==49)throw new RuntimeException('Pilot destination blocked');
+    if((string)$cfg['chat_id']!==CAFE_TEST_CHAT||(int)$cfg['topic_id']!==CAFE_TEST_TOPIC)throw new RuntimeException('Pilot destination blocked');
     if(isset($cfg['admin_user_ids'])){
         if(!is_array($cfg['admin_user_ids'])||count($cfg['admin_user_ids'])>10)throw new RuntimeException('Invalid administrator allowlist');
         foreach($cfg['admin_user_ids'] as $id)if((!is_int($id)&&!is_string($id))||!preg_match('/^[1-9][0-9]{0,15}$/D',(string)$id))throw new RuntimeException('Invalid administrator ID');
@@ -1819,12 +1889,14 @@ function cafeRun(string $configPath,string $mode): void {
     if($mode==='--check'){echo "Test destination and configuration valid; no network requests made.\n";return;}
     if(($cfg['enabled']??false)!==true) {echo "Cafe disabled.\n";return;}
     umask(0077);
-    $lock=fopen($dir.'/ai-cafe.lock','c');
-    if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))return;
+    $lockPath=$dir.'/ai-cafe.lock';
+    if(is_link($lockPath)||(file_exists($lockPath)&&(!is_file($lockPath)||(fileperms($lockPath)&0077)!==0)))throw new RuntimeException('Unsafe lock file');
+    $lock=fopen($lockPath,'c');
+    if(!$lock)throw new RuntimeException('Lock open failed');
+    if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);echo "Cafe lock busy; tick skipped.\n";return;}
     $path=$dir.'/ai-cafe-state.json';
     try {
-        $state=is_file($path)?json_decode((string)file_get_contents($path),true,32,JSON_THROW_ON_ERROR):[];
-        if(!is_array($state))throw new RuntimeException('Invalid state');
+        $state=cafeReadState($path);
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         cafeActivityDay($state,time());cafeAiPeriod($state,time());
@@ -1844,7 +1916,7 @@ function cafeRun(string $configPath,string $mode): void {
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
             $poll=$state['native_quiz']??null;
-            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft']);}else $state['sleep_until']=0;
+            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft'],$state['welcomes']);}else{$state['sleep_until']=0;$state['resume_at']=time();}
             if($state['paused']){cafeSave($path,$state);cafeNativeClose($cfg,$poll);}
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
@@ -1867,7 +1939,9 @@ function cafeRun(string $configPath,string $mode): void {
             if($username==='')throw new RuntimeException('Bot identity missing');
             $updates=cafeTg($token,'getUpdates',['offset'=>(int)($state['offsets'][$persona]??0),'limit'=>20,'timeout'=>0,'allowed_updates'=>$persona==='Nova'?['message','poll']:['message','chat_member']]);
             foreach($updates as $u){
-                $state['offsets'][$persona]=(int)$u['update_id']+1;
+                if(cafeDeadlineRemaining()<8)break;
+                if(!is_array($u)||!is_int($u['update_id']??null)||$u['update_id']<($state['offsets'][$persona]??0))continue;
+                $state['offsets'][$persona]=$u['update_id']+1;
                 // Persist offset before side effects: at-most-once delivery on failure.
                 cafeSave($path,$state);
                 if($persona==='Nova'&&isset($u['poll'])){
@@ -1884,6 +1958,8 @@ function cafeRun(string $configPath,string $mode): void {
                     continue;
                 }
                 if(($state['paused']??false)||($state['sleep_until']??0)>time())continue;
+                $eventTime=(int)($m['date']??$u['chat_member']['date']??0);
+                if($eventTime<(int)($state['resume_at']??0))continue;
                 // Legacy slash commands are also owner/admin only; natural replies stay public.
                 if(str_starts_with($text,'/')&&!cafeAdminVerified($m,$cfg))continue;
                 if(cafeQuizAnswer($m,$cfg,$state['quiz']??[],time())!==null){
@@ -1941,7 +2017,7 @@ function cafeRun(string $configPath,string $mode): void {
                 }catch(Throwable $e){/* chat may disallow the emoji */}
             }
         }
-        if(($state['paused']??false)||($state['sleep_until']??0)>time())return;
+        if(($state['paused']??false)||($state['sleep_until']??0)>time()||cafeDeadlineRemaining()<8)return;
         $hour=(int)date('G');
         $adaptive=($cfg['adaptive_activity']??true)===true;
         $slot=cafeWeeklySlot(time());$activity=cafeActivityMode($state,time());
@@ -2191,7 +2267,23 @@ function cafeSelfTest(): void {
     cafeAiDraftStore($draftState,$draftState['queue'],['One','Two','Three'],$now);
     $draftState['queue'][1]['dialogue_id']='different';
     if(cafeAiDraftApprove($draftState,$now)||cafeAdminAlias('!تاییدهوش')['action']!=='aiapprove')throw new RuntimeException('AI draft isolation test failed');
-    echo "Cafe social pilot 19 self-test passed.\n";
+    $testPayload=['chat_id'=>CAFE_TEST_CHAT,'message_thread_id'=>CAFE_TEST_TOPIC,'text'=>'test'];
+    if(!cafeTgAllowed('sendMessage',$testPayload)||cafeTgAllowed('sendMessage',array_replace($testPayload,['chat_id'=>'-1001']))||cafeTgAllowed('sendMessage',array_replace($testPayload,['message_thread_id'=>1]))||cafeTgAllowed('banChatMember',$testPayload))throw new RuntimeException('Transport scope test failed');
+    if(!cafeHttpAllowed(CAFE_SITE.'/api/v1/articles.php?lang=fa',null,[])||cafeHttpAllowed('https://uniatlas.elahimiavagh.com.evil.example/api/v1/articles.php?lang=fa',null,[])||cafeHttpAllowed('http://api.telegram.org/bot123:dummy/sendMessage',[],[]))throw new RuntimeException('HTTP destination test failed');
+    if(cafeEligible(array_replace($m,['date'=>time()+100]),$cfg,'AtlasTestBot')!==null||cafeEligible(array_replace($m,['forward_date'=>time()]),$cfg,'AtlasTestBot')!==null)throw new RuntimeException('Stale message policy test failed');
+    $tmpDir=sys_get_temp_dir().'/ua-cafe-'.bin2hex(random_bytes(8));if(!mkdir($tmpDir,0700))throw new RuntimeException('Test dir failed');
+    $p=$tmpDir.'/state.json';
+    try{
+        cafeSave($p,['queue'=>[],'offsets'=>['Atlas'=>10]]);
+        if(cafeReadState($p)['offsets']['Atlas']!==10||(fileperms($p)&0077)!==0)throw new RuntimeException('Atomic state roundtrip failed');
+        cafeSave($p,['queue'=>[['persona'=>'Unknown']]]);
+        $failed=false;try{cafeReadState($p);}catch(RuntimeException $e){$failed=true;}
+        if(!$failed)throw new RuntimeException('Corrupt queue accepted');
+        unlink($p);symlink($tmpDir.'/nonexistent',$p);
+        $failed=false;try{cafeSave($p,[]);}catch(RuntimeException $e){$failed=true;}
+        if(!$failed)throw new RuntimeException('State symlink accepted');
+    }finally{if(is_link($p)||is_file($p))unlink($p);rmdir($tmpDir);}
+    echo "Cafe social pilot 20 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
