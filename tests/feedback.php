@@ -17,6 +17,6 @@ $rows=uaFeedbackInbox($root,static fn($r)=>$r,$now);fbOk(count($rows)===1&&!isse
 fbOk((fileperms($root.'/feedback-inbox.json')&0777)===0600,'private mode');
 fbOk(uaFeedbackRecord($root,'fa','bug','x',43,'fixture-secret',$now)===null,'short');
 fbOk(uaFeedbackInbox($root,static fn($r)=>$r,$now+31*86400)===[],'expired');
-$src=file_get_contents(__DIR__.'/../public/webhook.php');fbOk(str_contains($src,"\$rows[]=[['text'=>\$labels['feedback']]];"),'last keyboard row');fbOk(str_contains($src,'start=feedback'),'group private link');
+$src=file_get_contents(__DIR__.'/../public/webhook.php');fbOk(str_contains($src,"\$rows[]=[['text'=>\$labels['feedback'],'callback_data'=>'uamn:nav:feedback']];"),'last keyboard row');fbOk(str_contains($src,'start=feedback'),'group private link');
 echo "Feedback tests passed\n";
 }finally{foreach(glob($root.'/*')?:[] as $p)unlink($p);rmdir($root);}

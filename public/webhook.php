@@ -258,14 +258,29 @@ function uaRefreshKeyboard(int $chat,string $locale,callable $send): void {
     try{$send('sendMessage',['chat_id'=>$chat,'text'=>$notice,'reply_markup'=>['remove_keyboard'=>true],'disable_notification'=>true]);}
     catch(Throwable $e){error_log('UniAtlas keyboard removal unavailable');}
 }
-function uaInlineMenu(int $chat,string $locale): void {
+function uaInlineMenuRows(string $locale,bool $expanded): array {
     $GLOBALS['uaLinkLocale']=$locale;$labels=menuLabels($locale);
+    $w=['tr'=>['☰ Menüyü aç','▴ Menüyü kapat'],'en'=>['☰ Open menu','▴ Close menu'],'fa'=>['☰ باز کردن منو','▴ بستن منو'],'ar'=>['☰ افتح القائمة','▴ أغلق القائمة'],'ru'=>['☰ Открыть меню','▴ Свернуть меню']][$locale];
+    if(!$expanded)return [[['text'=>$w[0],'callback_data'=>'uamn:open','style'=>'primary']]];
+    $rows=[[['text'=>$w[1],'callback_data'=>'uamn:close','style'=>'primary']]];
     $keys=[['dailyfacts','dailyoffers'],['dailynotices','dailycalendar'],['allguides'],['toolkit','latest'],['forms','metro'],['benefits'],['residence','transport'],['health','universities'],['museums','events'],['courses','career'],['rights','living'],['community','scholarships'],['language','help'],['telegramgroup']];
-    $rows=[];foreach($keys as $pair){$row=[];foreach($pair as $key){if($key==='telegramgroup'&&!isset(uaCommunityLinks()['group']))continue;$row[]=['text'=>$labels[$key],'callback_data'=>'uanav:'.$key];}if($row)$rows[]=$row;}
+    $styles=['dailyfacts'=>'primary','dailyoffers'=>'success','allguides'=>'primary','toolkit'=>'primary','benefits'=>'success'];
+    foreach($keys as $pair){$row=[];foreach($pair as $key){
+        if($key==='telegramgroup'&&!isset(uaCommunityLinks()['group']))continue;
+        $button=['text'=>$labels[$key],'callback_data'=>'uamn:nav:'.$key];if(isset($styles[$key]))$button['style']=$styles[$key];$row[]=$button;
+    }if($row)$rows[]=$row;}
     if(($home=botAppLink('home'))!==null)$rows[]=[['text'=>$labels['web'],'web_app'=>['url'=>$home],'style'=>'primary']];
-    $rows[]=[['text'=>$labels['feedback'],'callback_data'=>'uanav:feedback']];
+    $rows[]=[['text'=>$labels['feedback'],'callback_data'=>'uamn:nav:feedback']];
+    return $rows;
+}
+function uaInlineMenu(int $chat,string $locale,bool $expanded=true): void {
     $welcome=['tr'=>'UniAtlas — Menü','en'=>'UniAtlas — Menu','fa'=>'UniAtlas — منوی اصلی','ar'=>'UniAtlas — القائمة','ru'=>'UniAtlas — Меню'][$locale];
-    telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome,'reply_markup'=>['inline_keyboard'=>$rows]]);
+    telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome,'reply_markup'=>['inline_keyboard'=>uaInlineMenuRows($locale,$expanded)]]);
+}
+function uaInlineMenuEdit(int $chat,int $messageId,string $locale,bool $expanded,callable $send): void {
+    if($messageId<1)return;
+    try{$send('editMessageReplyMarkup',['chat_id'=>$chat,'message_id'=>$messageId,'reply_markup'=>['inline_keyboard'=>uaInlineMenuRows($locale,$expanded)]]);}
+    catch(UaNativeApiError $e){if($e->reason!=='MESSAGE_NOT_MODIFIED')throw $e;}
 }
 function sendMenu(int $chat,string $locale,bool $private): void {
     $GLOBALS['uaLinkLocale']=$locale;
@@ -280,15 +295,9 @@ function sendMenu(int $chat,string $locale,bool $private): void {
         $rows[]=[['text'=>$labels['feedback'],'url'=>'https://t.me/UniAtlasBot?start=feedback']];
         telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale],'reply_markup'=>['inline_keyboard'=>$rows]]);return;
     }
-    $rows=[[['text'=>$labels['dailyfacts'],'style'=>'primary'],['text'=>$labels['dailyoffers'],'style'=>'success']],[['text'=>$labels['dailynotices']],['text'=>$labels['dailycalendar']]],[['text'=>$labels['allguides'],'style'=>'primary']], [['text'=>$labels['toolkit'],'style'=>'primary'],['text'=>$labels['latest']]], [['text'=>$labels['forms']],['text'=>$labels['metro']]], [['text'=>$labels['benefits'],'style'=>'success']]];
-    foreach(array_chunk(['residence','transport','health','universities','museums','events','courses','career','rights','living','community','scholarships','language','help'],2) as $pair){$rows[]=array_map(fn($id)=>['text'=>$labels[$id]],$pair);}
-    if(isset(uaCommunityLinks()['group']))$rows[]=[['text'=>$labels['telegramgroup']]];
-    if(($home=botAppLink('home'))!==null)$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$home]]];
-    $rows[]=[['text'=>$labels['feedback']]];
+    // Remove legacy reply markup; keep the navigation separate from the device keyboard.
     uaRefreshKeyboard($chat,$locale,'telegram');
-    $hint=['tr'=>'Menüyü aç: /menu · Gizle: /hidemenu · Mesaj içi menü: /menuinline','en'=>'Open menu: /menu · Hide: /hidemenu · Inline menu: /menuinline','fa'=>'باز کردن منو: /menu · مخفی کردن: /hidemenu · منوی داخل پیام: /menuinline','ar'=>'فتح القائمة: /menu · إخفاء: /hidemenu · قائمة داخل الرسالة: /menuinline','ru'=>'Открыть: /menu · Скрыть: /hidemenu · Меню в сообщении: /menuinline'][$locale];
-    try{telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale]."\n".$hint,'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>true]]);}
-    catch(UaNativeApiError $e){if($e->getCode()!==400)throw $e;uaInlineMenu($chat,$locale);}
+    uaInlineMenu($chat,$locale);
     configureAppMenu($chat,$locale);
 }
 function uaRussianMenu(int $chat): void { sendMenu($chat,'ru',true); }
@@ -897,9 +906,9 @@ try{
         if($private&&preg_match('/^\/language(?:@\w+)?\s*$/D',$text)){sendLanguages($chat);exit;}
         if($private&&preg_match('/^\/hidemenu(?:@\w+)?\s*$/D',$text)){
             $hidden=['tr'=>'Klavye gizlendi. Yeniden açmak için /menu.','en'=>'Keyboard hidden. Use /menu to reopen.','fa'=>'پنل مخفی شد. برای باز کردن دوباره /menu را بزن.','ar'=>'تم إخفاء لوحة الأزرار. لإعادة فتحها: /menu.','ru'=>'Клавиатура скрыта. Чтобы открыть: /menu.'][$preferred];
-            telegram('sendMessage',['chat_id'=>$chat,'text'=>$hidden,'reply_markup'=>['remove_keyboard'=>true]]);exit;
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>$hidden,'reply_markup'=>['remove_keyboard'=>true]]);uaInlineMenu($chat,$preferred,false);exit;
         }
-        if($private&&preg_match('/^\/(menuinline)(?:@\w+)?\s*$/D',$text)){uaRefreshKeyboard($chat,$preferred,'telegram');uaInlineMenu($chat,$preferred);exit;}
+        if($private&&preg_match('/^\/(menuinline)(?:@\w+)?\s*$/D',$text)){sendMenu($chat,$preferred,true);exit;}
         if(preg_match('/^\/(start|menu)(?:@\w+)?(?:\s|$)/',$text)){sendMenu($chat,$preferred,$private);exit;}
         if(preg_match('/^\/(toolkit|forms|metro|universities|latest)(?:@\w+)?(?:\s|$)/',$text,$cmd)){
             if(!$private)exit;
@@ -940,6 +949,15 @@ try{
             exit;
         }
         telegram('answerCallbackQuery',['callback_query_id'=>$c['id']]);
+        if($private&&($c['from']['id']??null)===$id&&!($c['from']['is_bot']??false)&&preg_match('/^uamn:(open|close|nav:([a-z]{1,24}))$/D',$d,$nav)){
+            $mid=$c['message']['message_id']??null;
+            if(!is_int($mid)||$mid<1)exit;
+            $l=uaExtraLocale($privateRoot,$id,$c['from']['language_code']??'en');
+            if($nav[1]==='open'||$nav[1]==='close'){uaInlineMenuEdit($id,$mid,$l,$nav[1]==='open','telegram');exit;}
+            if(!isset(menuLabels($l)[$nav[2]??'']))exit;
+            uaInlineMenuEdit($id,$mid,$l,false,'telegram');
+            uaPrivateMenuAction($id,$l,$nav[2]);exit;
+        }
         if($private&&($c['from']['id']??null)===$id&&!($c['from']['is_bot']??false)&&preg_match('/^uafb:([a-z]+)$/D',$d,$fb)){
             $l=uaExtraLocale($privateRoot,$id,$c['from']['language_code']??'en');
             if($fb[1]==='vote'){telegram('sendMessage',['chat_id'=>$id]+uaFbPlusVoteMenu($l));exit;}
