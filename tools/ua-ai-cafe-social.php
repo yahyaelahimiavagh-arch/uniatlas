@@ -265,7 +265,7 @@ function cafeKnowledgeDate(mixed $value): ?int {
 }
 function cafeKnowledgeText(mixed $value,int $limit): bool {
     return is_string($value)&&trim($value)!==''&&strlen($value)<=$limit&&preg_match('//u',$value)===1
-        && !preg_match('/[\p{Cc}\p{Cf}<>]/u',str_replace(["\r\n","\n","\r"],' ',$value));
+        && !preg_match('/[\p{Cc}\p{Cf}<>]/u',str_replace(["\r\n","\n","\r","\u{200C}","\u{200D}"],' ',$value));
 }
 function cafeKnowledgeUrl(mixed $url): bool {
     return is_string($url)&&strlen($url)<=500&&filter_var($url,FILTER_VALIDATE_URL)!==false
@@ -1659,6 +1659,7 @@ function cafeSelfTest(): void {
             if(count($items)!==1||cafeKnowledgeCard($items[0],$l,$verifiedAt)===null)throw new RuntimeException('Repository guide integration test failed');
         }
     }
+    if(!cafeKnowledgeText("دوره‌های رایگان",450)||cafeKnowledgeText("Bad\u{202E}text",450))throw new RuntimeException('Unicode text policy failed');
     echo "Cafe social pilot 14 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
