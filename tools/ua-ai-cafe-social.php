@@ -954,11 +954,11 @@ function cafePrune(array &$state,int $now): void {
 }
 function cafeAdminAlias(string $text): ?array {
     $aliases=[
-        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake','quiz'=>'quiz','score'=>'score'],
-        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake','مسابقه'=>'quiz','امتیاز'=>'score'],
-        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake','yarışma'=>'quiz','yarisma'=>'quiz','puan'=>'score'],
-        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake','викторина'=>'quiz','очки'=>'score'],
-        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake','مسابقة'=>'quiz','النقاط'=>'score']
+        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake','quiz'=>'quiz','score'=>'score','resetstory'=>'resetstory'],
+        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake','مسابقه'=>'quiz','امتیاز'=>'score','پاکسازی‌داستان'=>'resetstory'],
+        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake','yarışma'=>'quiz','yarisma'=>'quiz','puan'=>'score','hikayesıfırla'=>'resetstory','hikayesifirla'=>'resetstory'],
+        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake','викторина'=>'quiz','очки'=>'score','сбросистории'=>'resetstory'],
+        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake','مسابقة'=>'quiz','النقاط'=>'score','مسحالقصص'=>'resetstory']
     ];
     $text=trim($text);if(!str_starts_with($text,'!')||strlen($text)>80)return null;
     $key=substr($text,1);
@@ -1000,6 +1000,11 @@ function cafeAdminApply(array &$state,array $cfg,string $action,int $now): strin
             if(($cfg['quizzes_enabled']??false)!==true)return 'quiz_off';
             if(!empty($state['quiz'])||($state['native_quiz']['expires']??0)>$now||($state['quiz_day']??'')===date('Y-m-d',$now))return 'quiz_busy';
             return 'quiz';
+        case 'resetstory':
+            $state['story']=['started_at'=>$now];
+            $state['relationship']=['tension'=>0,'last_tease'=>0];
+            if(!empty($state['queue'][0]['story']))$state['queue']=[];
+            return 'story_reset';
         case 'score':return 'score';
         case 'status':return 'status';
         default:return 'help';
@@ -1027,12 +1032,20 @@ function cafeAdminText(string $lang,string $result,array $state): string {
         'ru'=>['!очки','Общая цель недели: ',' верных ответов из ','Цель: '],
         'ar'=>['!النقاط','تحدي المقهى الأسبوعي: ',' إجابة صحيحة من أصل ','الهدف: ']
     ][$lang];
+    $resetLabels=[
+        'fa'=>['!پاکسازی‌داستان','حافظه داستانی و صف داستان پاک شد.'],
+        'tr'=>['!hikayesifirla','Hikâye hafızası ve hikâye kuyruğu temizlendi.'],
+        'en'=>['!resetstory','Story memory and story queue cleared.'],
+        'ru'=>['!сбросистории','Память и очередь историй очищены.'],
+        'ar'=>['!مسحالقصص','تم مسح ذاكرة القصص وطابور القصص.']
+    ][$lang];
+    if($result==='story_reset')return $resetLabels[1];
     if($result==='score'){
         $sc=cafeScoreSummary($state,time());
         return $scoreLabels[1].$sc['correct'].$scoreLabels[2].$sc['answers']."\n".$scoreLabels[3].$sc['goal'];
     }
     $text=$labels[$lang][$result]??$quizLabels[$result];
-    if($result==='help')$text.=' '.$quizLabels['command'].' '.$scoreLabels[0];
+    if($result==='help')$text.=' '.$quizLabels['command'].' '.$scoreLabels[0].' '.$resetLabels[0];
     if($result==='status'){
         $status=['en'=>['paused','sleeping','active','Queue','AI tokens'],'fa'=>['متوقف','خواب','فعال','صف','توکن AI'],'tr'=>['duraklatıldı','uykuda','aktif','Kuyruk','AI token'],'ru'=>['пауза','сон','активно','Очередь','Токены ИИ'],'ar'=>['متوقف','نائم','نشط','الطابور','رموز الذكاء الاصطناعي']][$lang];
         $text.=': '.$status[($state['paused']??false)?0:(($state['sleep_until']??0)>time()?1:2)]
@@ -1522,6 +1535,7 @@ function cafeSelfTest(): void {
     cafeMemoryPrune($mem,$now+91*86400);
     if($mem['story']['events']!==[])throw new RuntimeException('Memory TTL test failed');
     foreach(['fa','tr','en','ru','ar'] as $l)foreach(['study','art','recall'] as $k)if(count(cafeLifeLines($l,$k))!==3)throw new RuntimeException('Life arc language test failed');
+    if(cafeAdminAlias('!resetstory')['action']!=='resetstory'||cafeAdminApply($mem,['language'=>'fa'],'resetstory',$now)!=='story_reset'||isset($mem['story']['events'])||!empty($mem['queue']))throw new RuntimeException('Story reset test failed');
     echo "Cafe social pilot 13 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
