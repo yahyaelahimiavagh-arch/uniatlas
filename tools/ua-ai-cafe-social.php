@@ -459,6 +459,14 @@ function cafeStudioPlan(array $cfg,int $now,?array $article,?array $batch,int $c
     if(!in_array($count,[2,4,6],true))throw new RuntimeException('Unsupported dialogue length');
     $q=cafePlan($cfg,$now,false,$article,null);
     $topic=$article===null?'general':cafeKnowledgeTopic($article);
+    if($article===null){
+        $opening=cafeLifeLines($cfg['language'],(int)date('z',$now)%2===0?'study':'art');
+        $actors=(int)date('z',$now)%2===0?['Atlas','Nova','Atlas']:['Nova','Atlas','Nova'];
+        foreach($opening as $i=>$line){$q[$i]['text']=$line;$q[$i]['persona']=$actors[$i];}
+        $q[3]['persona']=$actors[0]==='Atlas'?'Nova':'Atlas';
+        $q[3]['text']=['fa'=>'فعلاً یک چای مجازی و کمی استراحت. ☕','tr'=>'Şimdilik sanal çay ve biraz mola. ☕','en'=>'Virtual tea and a short break for now. ☕','ru'=>'Пока виртуальный чай и небольшой отдых. ☕','ar'=>'شاي افتراضي واستراحة قصيرة الآن. ☕'][$cfg['language']];
+    }
+    if($count===6&&$article===null&&$q[0]['persona']==='Nova')$count=4;
     if($count===6){
         foreach(cafeStudioLocal($cfg['language'],$topic) as $i=>$line){
             $job=$q[3];$job['persona']=$i===0?'Atlas':'Nova';$job['text']=$line;$job['tease']=null;$q[]=$job;
@@ -1512,8 +1520,9 @@ function cafeRun(string $configPath,string $mode): void {
                     cafePollAggregate($u['poll'],$state,time());cafeSave($path,$state);continue;
                 }
                 $m=$u['message']??[];
+                if(!($state['paused']??false)&&($state['sleep_until']??0)<=time()&&cafeStudioYield($state,$m,$cfg,time()))cafeSave($path,$state);
                 if($persona==='Atlas'&&!($state['paused']??false)&&($state['sleep_until']??0)<=time()){
-                    cafeActivityObserve($m,$cfg,$state,time());cafeStudioYield($state,$m,$cfg,time());cafeSave($path,$state);
+                    cafeActivityObserve($m,$cfg,$state,time());cafeSave($path,$state);
                 }
                 $text=is_string($m['text']??null)?trim($m['text']):'';
                 if(str_starts_with($text,'!')){
@@ -1754,6 +1763,8 @@ function cafeSelfTest(): void {
     $expired=$studio;if(cafeDue($expired,$studio[0]['expires']+1)!==null||$expired!==[])throw new RuntimeException('Studio expiry test failed');
     if(cafeBatchValidate(['turns'=>[['speaker'=>'Nova','text'=>'Coffee?']]],1)!==['Coffee?']||cafeBatchValidate(['turns'=>[['speaker'=>'Atlas','text'=>'Coffee?']]],1)!==null)throw new RuntimeException('Variable batch test failed');
     foreach(['fa','tr','en','ru','ar'] as $l)foreach(['general','course','residence','transport','cafe'] as $t)if(count(cafeStudioLocal($l,$t))!==2)throw new RuntimeException('Studio local language test failed');
+    $fallback=cafeStudioPlan(['language'=>'fa'],$at,null,null,4);
+    if(count($fallback)!==4||$fallback[0]['slug']!==null||$fallback[0]['persona']===$fallback[1]['persona']||$fallback[2]['persona']===$fallback[3]['persona'])throw new RuntimeException('Studio offline fallback test failed');
     echo "Cafe social pilot 15 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
