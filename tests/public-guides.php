@@ -5,7 +5,7 @@ function check($ok,string $name):void{if(!$ok)throw new RuntimeException('FAIL '
 $day='2026-12-06';
 foreach(['tr','en','fa','ar','ru'] as $locale){
     $rows=uaPublicGuides($locale,'','','all',$day);
-    check(count($rows)===29,'all guides '.$locale);
+    check(count($rows)===25,'all guides '.$locale);
     foreach($rows as $x){
         check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'callback bounds '.$x['slug']);
         check(strlen($x['body'])<3200&&count($x['sources'])>0,'readable body and sources');
@@ -13,7 +13,7 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
     }
 }
 check(!uaPublicGuides('fa','','','all','2027-01-06'),'expired guidance hidden');
-check(count(uaPublicGuides('fa','','','local',$day))<29,'audience filter');
+check(count(uaPublicGuides('fa','','','local',$day))<25,'audience filter');
 check(!uaPublicGuides('fa','','unknown','all',$day),'invalid audience');
 
 foreach(['tr','en','fa','ar','ru'] as $locale){
@@ -42,4 +42,11 @@ foreach(['tr','en','fa','ar','ru'] as $l){
     }
     $rows=uaPublicGuides($l,'','graduate-certificate-edevlet','all','2026-12-10');
     check(in_array('https://www.turkiye.gov.tr/iletisim?hizli=CozumMerkeziV2&nodeId=153',array_column($rows[0]['sources'],'url'),true),'official graduation help '.$l);
+}
+
+foreach(['tr','en','fa','ar','ru'] as $l){
+ foreach(['github-education-students','jetbrains-education','autodesk-education','microsoft-education-a1'] as $id){
+ $rows=uaPublicGuides($l,'',$id,'all','2026-12-10');check(count($rows)===1&&$rows[0]['verified_at']==='2026-12-10'&&strlen($rows[0]['body'])<3200,'education benefit review '.$l.' '.$id);
+ check(!uaPublicGuides($l,'',$id,'all','2026-12-09'),'no backdating '.$id);
+ }
 }
