@@ -37,6 +37,7 @@ return [
     'ai_enabled'=>false,
     'public_guide_ai_enabled'=>false,
     'fiction_ai_enabled'=>false,
+    'fiction_ai_live'=>false, // opt-in owner-authorized automatic test-topic only, never raw member text
     'fiction_ai_demo'=>false, // true only for manually reviewed short test episodes
     'provider_no_training_verified'=>false,
     'free_account_verified'=>false,
