@@ -410,7 +410,7 @@ function cafeFictionLiveGenerate(array $cfg,array &$state,string $path,int $now)
     if(!cafeFictionApprove($cfg,$state,$now,true))return false;
     $state['fiction_last_result']='live_queued';cafeSave($path,$state);return true;
 }
-function cafeFictionRedirectTheme(string $text,array $state): string {
+function cafeFictionRedirectTheme(string $text,array $state,bool $explicitOnly=false): ?string {
     // Local coarse classification only: never forward the original reply or identifiers.
     $themes=cafeFictionThemes();
     foreach([
@@ -420,17 +420,41 @@ function cafeFictionRedirectTheme(string $text,array $state): string {
         4=>'/قهوه|چای|coffee|tea|kahve|кофе|قهوة/iu',
         7=>'/موسیقی|آهنگ|music|müzik|музык|موسيقى/iu'
     ] as $i=>$pattern)if(preg_match($pattern,$text))return $themes[$i];
+    if($explicitOnly&&!preg_match('/موضوع.{0,12}(عوض|جدید)|بحث.{0,12}(عوض|جدید)|change.{0,12}topic|konuyu değiştir|сменим тему|غير الموضوع/iu',$text))return null;
     return $themes[((int)($state['fiction_theme_index']??0)+1)%count($themes)];
+}
+function cafeReplyHandoff(string $text): ?string {
+    if(preg_match('/^(?:پس\s+)?(?:نوا|نووا|nova|нова|نوفا|نوا)\s*(?:کجاست|کجایی|کو|بیا|حرف بزن|nerede|where are you|where is nova|где|أين)?[؟?! .]*$/iu',trim($text))||preg_match('/^(?:where is nova|nova nerede|где нова|أين نوفا)[؟?! .]*$/iu',trim($text)))return 'Nova';
+    if(preg_match('/^(?:پس\s+)?(?:اطلس|اتلس|آتلَس|atlas|атлас|أطلس)\s*(?:کجاست|کجایی|کو|بیا|حرف بزن|nerede|where are you|где|أين)?[؟?! .]*$/iu',trim($text))||preg_match('/^(?:where is atlas|atlas nerede|где атлас|أين أطلس)[؟?! .]*$/iu',trim($text)))return 'Atlas';
+    return null;
+}
+function cafeContextReply(string $persona,string $body,string $prior,string $lang): ?array {
+    if(cafeSeriousTopic($body))return null;
+    if($lang==='fa'&&preg_match('/^(?:کدوم|کدام|چه|مبحث|موضوع).{0,18}(?:مبحث|موضوع|چی|چیه|چیست|کدوم|کدام)[؟? .]*$/u',trim($body))&&preg_match('/امتحان|مبحث|مطالعه|درس/u',$prior)){
+        return ['text'=>$persona==='Atlas'?'منظورم بخش‌های مهم همون درسیه که امتحان داری. اسم درس رو بگو تا دقیق‌تر حرف بزنیم.':'بستگی داره امتحان چه درسی باشه! اول اسم درس رو بگو.','reaction'=>'👍'];
+    }
+    return null;
+}
+function cafeHandoffLine(string $persona,string $lang,bool $available): string {
+    $lines=[
+        'fa'=>['من اینجام! خب، چی رو از دست دادم؟ 😄','اینجام. بگو ببینم درباره چی حرف می‌زنیم؟','الان نمی‌تونم از طرف اون جواب بدم؛ وقتی فعال باشه خودش می‌تونه وارد بحث بشه.'],
+        'tr'=>['Buradayım! Neler kaçırdım? 😄','Buradayım, ne konuşuyoruz?','Şu an onun adına konuşamam; aktif olduğunda katılabilir.'],
+        'en'=>['I’m here! What did I miss? 😄','I’m here. What are we discussing?','I can’t speak for the other bot right now; they can join when active.'],
+        'ru'=>['Я здесь! Что пропустила? 😄','Я здесь. Что обсуждаем?','Сейчас не могу ответить за другого бота; он сможет подключиться, когда активен.'],
+        'ar'=>['أنا هنا! ماذا فاتني؟ 😄','أنا هنا، عمّ نتحدث؟','لا أستطيع الإجابة نيابة عن الآخر الآن؛ يمكنه المشاركة عندما يكون نشطاً.']
+    ][$lang];return $lines[$available?($persona==='Nova'?0:1):2];
 }
 function cafeFictionLiveRedirect(array $cfg,array &$state,array $m,string $username,int $botId,int $now): bool {
     if(!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['paused']??false)||($state['sleep_until']??0)>$now||!cafeCharacterPair($state,$now))return false;
     $r=cafeEligible($m,$cfg,$username,$botId);
     if($r===null||$r['mode']!=='reply'||trim($r['body'])===''||cafeSeriousTopic($r['body']))return false;
     if($r['message_id']<=(int)($state['fiction_redirect_message']??0))return false;
+    $theme=cafeFictionRedirectTheme($r['body'],$state,true);
+    if($theme===null||cafeReplyHandoff($r['body'])!==null)return false;
     $state['fiction_redirect_message']=$r['message_id'];
     if(!empty($state['queue'][0]['fiction_ai']))$state['queue']=[];
     unset($state['fiction_draft']);
-    $state['fiction_redirect_theme']=cafeFictionRedirectTheme($r['body'],$state);
+    $state['fiction_redirect_theme']=$theme;
     $state['fiction_redirect_at']=$now;$state['fiction_redirect_until']=$now+3600;return true;
 }
 function cafeAiPayload(array $cfg,string $title,int $count): array {
@@ -2208,7 +2232,7 @@ function cafeRun(string $configPath,string $mode): void {
             $state['ai_draft']['private_previewed']=true;cafeSave($path,$state);return;
         }
         if($mode==='--status'){
-            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'fiction_redirect_pending'=>($state['fiction_redirect_until']??0)>time(),'live_turns_remaining'=>cafeFictionLiveRoom($state,time()),'delivery_topic_fault'=>$state['delivery_topic_fault']??false,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
@@ -2278,14 +2302,21 @@ function cafeRun(string $configPath,string $mode): void {
                     if(cafeModerate($u['message']??[],$cfg,$state,$path))continue;
                 }elseif(($cfg['warnings_enabled']??false)===true&&cafeAbuseSignal($u['message']??[],$cfg))continue;
                 $request=cafeEligible($u['message']??[],$cfg,$username,(int)($me['id']??0));
+                $handoff=$request!==null&&in_array($request['mode'],['reply','mention'],true)&&!cafeSeriousTopic($request['body'])?cafeReplyHandoff($request['body']):null;
+                $context=$request!==null&&$request['mode']==='reply'?cafeContextReply($persona,$request['body'],(string)($m['reply_to_message']['text']??''),cafeLocale($request['body'],$cfg['language'])):null;
                 if(!cafeCharacterAllowed($state,$persona,time())||$request===null||$state['count']>=$limit||time()-(int)($state['last_reply']??0)<($liveRedirect&&$fast?2:15))continue;
                 if(in_array($request['mode'],['reply','mention'],true)){
                     if(!cafeAwake($persona,(int)date('G'))||($state['mood'][$persona]['energy']??0)<15)continue;
-                    if(!$liveRedirect&&random_int(1,100)>($request['mode']==='reply'?85:70))continue;
+                    if(!$liveRedirect&&$handoff===null&&$context===null&&random_int(1,100)>($request['mode']==='reply'?85:70))continue;
                     // Direct conversation takes priority; keep future turns, drop stale ones normally.
                     if(!empty($state['queue'])&&($cfg['adaptive_activity']??true)!==true)$state['queue']=[];
                 }
-                cafeSpend($state,$persona,5);
+                $speaker=$persona;$handoffAvailable=false;
+                if($handoff!==null){
+                    $handoffAvailable=cafeCharacterAllowed($state,$handoff,time())&&cafeAwake($handoff,(int)date('G'))&&($state['mood'][$handoff]['energy']??0)>=15;
+                    if($handoffAvailable)$speaker=$handoff;
+                }
+                cafeSpend($state,$speaker,5);
                 $state['count']++;$state['last_reply']=time();cafeSave($path,$state);
                 $body=$request['body']; $lang=cafeLocale($body,$cfg['language']);
                 $clean=trim(preg_replace('/@[a-zA-Z0-9_]+/','',$body));
@@ -2315,7 +2346,10 @@ function cafeRun(string $configPath,string $mode): void {
                 if($request['mode']==='cafe_ai'&&!cafeSeriousTopic($clean)){
                     $result=cafeUnknownReply($lang,$persona,true);
                 }
-                cafeSend($cfg,$persona,$result['text'],$request['message_id']);
+                if($context!==null)$result=$context;
+                if($handoff!==null)$result=['text'=>cafeHandoffLine($speaker,$lang,$handoffAvailable),'reaction'=>'👋'];
+                elseif($liveRedirect&&$lang==='fa')$result=['text'=>'باشه، مسیر بحث رو عوض می‌کنیم. اگر فرصت و ظرفیت گفت‌وگو باشه، از همین موضوع ادامه می‌دیم.','reaction'=>'👍'];
+                cafeSend($cfg,$speaker,$result['text'],$request['message_id']);
                 if(($cfg['story_arcs_enabled']??false)===true&&$persona==='Atlas'&&in_array($request['mode'],['reply','mention'],true)&&$kind!==null&&in_array($kind,['greeting','thanks','coffee','laugh'],true)){
                     cafeStoryAttention($state,time());cafeSave($path,$state);
                 }
@@ -2647,7 +2681,8 @@ function cafeSelfTest(): void {
     if($sq[0]['due']<201||$sq[0]['due']>203||isset($sq[0]['typing_due']))throw new RuntimeException('Smart repace failed');
     $receipt=['chat'=>['id'=>CAFE_TEST_CHAT],'message_thread_id'=>CAFE_TEST_TOPIC,'is_topic_message'=>true,'message_id'=>100];
     if(!cafeDeliveryTopicValid($receipt)||cafeDeliveryTopicValid(array_replace($receipt,['message_thread_id'=>1]))||cafeDeliveryTopicValid(array_replace($receipt,['is_topic_message'=>false]))||cafeDeliveryTopicValid(array_replace($receipt,['chat'=>['id'=>'-100123']])))throw new RuntimeException('Delivery topic verification failed');
-    echo "Cafe social RC1.4.1 self-test passed.\n";
+    if(cafeReplyHandoff('نوا کجاست؟')!=='Nova'||cafeReplyHandoff('where is atlas')!=='Atlas'||cafeReplyHandoff('درباره نوا چه فکری می‌کنی؟')!==null||cafeFictionRedirectTheme('مبحث چی؟',[],true)!==null||cafeContextReply('Atlas','مبحث چی؟','سه مبحث مهم امتحان را انتخاب کن.','fa')===null)throw new RuntimeException('Contextual reply and handoff test failed');
+    echo "Cafe social RC1.4.2 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
