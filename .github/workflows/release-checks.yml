@@ -62,6 +62,7 @@ jobs:
         run: |
           node --version
           node --check public/assets/app.js
+          node tests/forms-route.mjs
           node --check public/assets/ai-connect.js
           node tests/ai-connect-ui.mjs
           node --check public/assets/student-auth.js
