@@ -490,11 +490,11 @@ function cafeQuizStart(array $cfg,array &$state,string $path,int $now): bool {
     $text.="\n".cafeQuizLabel($lang,'instruction');
     $sent=cafeSend($cfg,'Nova',$text);
     $id=(int)($sent['message_id']??0);if($id<1)return false;
-    $state['quiz']=['message_id'=>$id,'correct'=>$q['correct'],'answer'=>$q['options'][$q['correct']],'lang'=>$lang,'expires'=>$now+3600];
+    $state['quiz']=['message_id'=>$id,'correct'=>$q['correct'],'answer'=>$q['options'][$q['correct']],'lang'=>$lang,'expires'=>time()+3600];
     cafeSave($path,$state);return true;
 }
 function cafeQuizAnswer(array $m,array $cfg,array $q,int $now): ?bool {
-    if(!$q||(string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
+    if(!$q||(int)($m['message_id']??0)<1||(int)($m['date']??0)>$now+10||(string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
         ||($m['chat']['type']??'')!=='supergroup'||($m['from']['is_bot']??true)||isset($m['sender_chat'])||isset($m['forward_origin'])
         ||(int)($m['reply_to_message']['message_id']??0)!==(int)$q['message_id']
         ||(int)($m['date']??0)<$now-180||(int)($m['date']??0)>$q['expires']
@@ -695,7 +695,7 @@ function cafeRun(string $configPath,string $mode): void {
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
-            if($state['paused'])$state['queue']=[];else $state['sleep_until']=0;
+            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit']);}else $state['sleep_until']=0;
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
@@ -756,7 +756,11 @@ function cafeRun(string $configPath,string $mode): void {
                 elseif(preg_match('/^(شب بخیر|good night|iyi geceler|спокойной ночи|تصبحون على خير)[! .]*$/iu',$clean))$kind='night';
                 elseif(preg_match('/^(قهوه|چای|coffee|tea|kahve|çay|кофе|чай|قهوة|شاي)[! ?]*$/iu',$clean))$kind='coffee';
                 elseif(preg_match('/^(درس|مطالعه|study|ders|учёба|دراسة)[! ?]*$/iu',$clean))$kind='study';
-                if($kind!==null){$result['text']=cafeRotate($state,$lang,$persona,$kind);cafeSave($path,$state);}
+                if($kind!==null){
+                    $result['text']=cafeRotate($state,$lang,$persona,$kind);
+                    $result['reaction']=in_array($kind,['thanks','greeting'],true)?'❤️':($kind==='laugh'?'😂':($kind==='study'?'👍':'👋'));
+                    cafeSave($path,$state);
+                }
                 if($request['mode']==='cafe_ai'){
                     $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
                 }
