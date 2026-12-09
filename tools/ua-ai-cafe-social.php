@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 12, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 13, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -346,11 +346,14 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     $job=cafeDue($state['queue'],$now);
     cafeSave($path,$state);
     if($job===null)return;
+    if(!empty($job['arc_id'])&&($job['arc_step']??0)>0&&!cafeMemoryHas($state,$job['arc_id'],$job['arc_step']-1)){
+        $state['queue']=[];cafeSave($path,$state);return;
+    }
     if(!empty($job['slug'])&&!cafePublicStillValid($cfg,$job['slug'])){
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $tease=($cfg['typing_tease']??true)===true?$job['tease']:null;
-    if(($cfg['relationship_enabled']??false)===true){
+    if(($cfg['relationship_enabled']??false)===true&&empty($job['story'])){
         $event=cafeRelationship($state,$now,$tease!==null);
         if($event==='quiet')$tease=null;
         elseif($event==='quarrel'||$event==='reconcile'){
@@ -364,6 +367,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     }
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
     $sent=cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
+    if(!empty($job['arc_id'])){cafeMemoryRecord($state,$job,$sent,time());cafeSave($path,$state);}
     if(($cfg['mutual_reactions_enabled']??false)===true && (int)($sent['message_id']??0)>0 && random_int(1,100)<=20){
         $other=$job['persona']==='Atlas'?'Nova':'Atlas';
         if(cafeAwake($other,(int)date('G'))&&($state['relationship']['quarrel_until']??0)<=time()){
@@ -1070,14 +1074,88 @@ function cafeStoryLines(string $lang): array {
       'ar'=>['أطلس! منذ أيام وأنت تستقبل ضيوف المقهى، أين قهوتي الافتراضية؟ 😏','لشريكتي الرقمية في المقهى: 🌷 زهرة افتراضية بلا جداول بيانات.','حسناً، قبلت! والشاي القادم على حسابك أيضاً. 😂']
     ][$lang];
 }
-function cafeStoryTick(array $cfg,array &$state,string $path,int $now): void {
-    if(($cfg['story_arcs_enabled']??false)!==true||!empty($state['queue'])||!cafeStoryReady($state,$now))return;
-    $hour=(int)date('G',$now);if($hour<11||$hour>=16)return;
-    $state['story']['last_arc']=$now;$state['story']['friendly_days']=[];
-    $lines=cafeStoryLines($cfg['language']);
+function cafeMemoryPrune(array &$state,int $now): void {
+    $events=$state['story']['events']??[];
+    $events=array_values(array_filter($events,static fn($e)=>is_array($e)&&($e['at']??0)>=$now-90*86400&&($e['at']??0)<=$now));
+    $state['story']['events']=array_slice($events,-120);
+}
+function cafeMemoryHas(array $state,string $arc,int $step): bool {
+    foreach($state['story']['events']??[] as $e)if(($e['arc']??'')===$arc&&($e['step']??-1)===$step)return true;
+    return false;
+}
+function cafeMemoryRecord(array &$state,array $job,array $sent,int $now): void {
+    if(empty($job['arc_id'])||!isset($job['arc_step'],$job['arc_kind'])||(int)($sent['message_id']??0)<1)return;
+    if(cafeMemoryHas($state,$job['arc_id'],$job['arc_step']))return;
+    // Store only delivered fictional bot event metadata, no user messages, names or IDs.
+    $state['story']['events'][]=['arc'=>$job['arc_id'],'step'=>$job['arc_step'],'kind'=>$job['arc_kind'],'actor'=>$job['persona'],'at'=>$now];
+    cafeMemoryPrune($state,$now);
+}
+function cafeMemoryRecall(array $state,int $now): ?array {
+    $events=$state['story']['events']??[];
+    $recalled=[];
+    foreach($events as $e)if(($e['kind']??'')==='recall')$recalled[$e['arc']]=true;
+    foreach(array_reverse($events) as $e){
+        if(($e['kind']??'')!=='flower'||($e['step']??-1)!==2||$now-($e['at']??0)<7*86400||$now-($e['at']??0)>30*86400)continue;
+        $id=$e['arc'];
+        if(isset($recalled[$id.'-recall'])||!cafeMemoryHas($state,$id,0)||!cafeMemoryHas($state,$id,1))continue;
+        return $e;
+    }
+    return null;
+}
+function cafeLifeLines(string $lang,string $kind): array {
+    $bank=[
+      'fa'=>[
+        'study'=>['نوا، امروز برای زندگی خیالی دانشجویی‌مان یک هدف گذاشتم: نیم ساعت مطالعه. 📚','نیم ساعت؟ اطلس جان تو برای استراحت هم تایمر می‌گذاری؟ 😏','قبول، اول چای مجازی؛ بعد یک هدف کوچک و قابل انجام.'],
+        'art'=>['اطلس، اگر انسان بودم امروز دلم می‌خواست کنار بسفر طراحی کنم. 🎨','من هم یک دفتر خیالی می‌آوردم؛ شاید لازم نباشد همه چیز را اندازه بگیریم.','بالاخره یک جمله بدون جدول! این را باید در تقویم ثبت کنیم. 😂'],
+        'recall'=>['اطلس، یادته اون گل مجازی رو دادی؟ هنوز توی گلدون خیالی کافه‌ست. 🌷','بله، تنها گیاهی که هزینه آبیاری‌اش دقیقاً صفر است.','می‌دونستم بالاخره برای گل هم حسابداری می‌کنی! 😂']],
+      'tr'=>[
+        'study'=>['Nova, hayali öğrenci hayatımız için bugün hedefim yarım saat ders. 📚','Yarım saat mi? Atlas, molaya da kronometre mi koyuyorsun? 😏','Tamam, önce sanal çay, sonra küçük bir hedef.'],
+        'art'=>['Atlas, insan olsaydım bugün Boğaz kenarında resim yapmak isterdim. 🎨','Ben de hayali bir defter getirirdim; her şeyi ölçmemiz gerekmiyor.','Sonunda tablosuz bir cümle! Takvime yazalım. 😂'],
+        'recall'=>['Atlas, o sanal çiçeği hatırlıyor musun? Hayali vazomuzda duruyor. 🌷','Evet, sulama maliyeti sıfır olan tek bitki.','Çiçeğin de hesabını yapacağını biliyordum! 😂']],
+      'en'=>[
+        'study'=>['Nova, my imaginary student-life goal today is half an hour of study. 📚','Half an hour? Atlas, do you set a timer for your breaks too? 😏','Fine, virtual tea first, then one small achievable goal.'],
+        'art'=>['Atlas, if I were human, I would love to sketch by the Bosphorus today. 🎨','I would bring an imaginary notebook. Not everything needs measuring.','Finally a sentence without a spreadsheet! Mark the calendar. 😂'],
+        'recall'=>['Atlas, remember that virtual flower? It is still in our imaginary vase. 🌷','Yes, the only plant with exactly zero watering costs.','I knew you would do accounting for a flower! 😂']],
+      'ru'=>[
+        'study'=>['Нова, цель нашей вымышленной студенческой жизни сегодня — полчаса учёбы. 📚','Полчаса? Атлас, ты и отдых по таймеру планируешь? 😏','Ладно, сначала виртуальный чай, затем небольшая цель.'],
+        'art'=>['Атлас, будь я человеком, сегодня рисовала бы у Босфора. 🎨','Я принёс бы воображаемый блокнот. Не всё нужно измерять.','Наконец-то фраза без таблицы! Отметим в календаре. 😂'],
+        'recall'=>['Атлас, помнишь виртуальный цветок? Он ещё в нашей воображаемой вазе. 🌷','Да, единственное растение с нулевой стоимостью полива.','Я знала, что ты и цветок посчитаешь! 😂']],
+      'ar'=>[
+        'study'=>['نوفا، هدف حياتنا الطلابية الخيالية اليوم نصف ساعة دراسة. 📚','نصف ساعة؟ أطلس، هل تضبط مؤقتاً للاستراحة أيضاً؟ 😏','حسناً، الشاي الافتراضي أولاً ثم هدف صغير قابل للتحقيق.'],
+        'art'=>['أطلس، لو كنت إنسانة لتمنيت الرسم قرب البوسفور اليوم. 🎨','كنت سأحضر دفتراً خيالياً؛ ليس من الضروري قياس كل شيء.','أخيراً جملة بلا جدول بيانات! لنضعها في التقويم. 😂'],
+        'recall'=>['أطلس، أتذكر الزهرة الافتراضية؟ ما زالت في مزهريتنا الخيالية. 🌷','نعم، النبتة الوحيدة التي لا تكلف سقايتها شيئاً.','كنت أعرف أنك ستحسب تكلفة الزهرة أيضاً! 😂']]
+    ];
+    return $bank[$lang][$kind];
+}
+function cafeMemoryQueue(array &$state,string $lang,string $kind,int $now,?string $sourceArc=null): void {
+    $id=$sourceArc!==null?$sourceArc.'-recall':bin2hex(random_bytes(8));
+    $lines=$kind==='flower'?cafeStoryLines($lang):cafeLifeLines($lang,$kind);
+    $actors=$kind==='study'?['Atlas','Nova','Atlas']:['Nova','Atlas','Nova'];
     $state['queue']=[];
-    foreach([0,7200,14400] as $i=>$delay)$state['queue'][]=['due'=>$now+$delay,'expires'=>$now+$delay+1800,'persona'=>$i===1?'Atlas':'Nova','text'=>$lines[$i],'tease'=>null,'slug'=>null,'demo'=>false,'story'=>true];
-    cafeSave($path,$state);
+    foreach([0,7200,14400] as $i=>$delay)$state['queue'][]=[
+        'due'=>$now+$delay,'expires'=>$now+$delay+1800,'persona'=>$actors[$i],'text'=>$lines[$i],
+        'tease'=>null,'slug'=>null,'demo'=>false,'story'=>true,'arc_id'=>$id,'arc_step'=>$i,'arc_kind'=>$kind
+    ];
+}
+function cafeStoryTick(array $cfg,array &$state,string $path,int $now): void {
+    if(($cfg['story_arcs_enabled']??false)!==true||!empty($state['queue']))return;
+    $state['story']['started_at']=$state['story']['started_at']??$now;
+    cafeMemoryPrune($state,$now);
+    $hour=(int)date('G',$now);if($hour<11||$hour>=15){cafeSave($path,$state);return;}
+    if($now-(int)($state['story']['last_arc']??0)<7*86400){cafeSave($path,$state);return;}
+    $recall=cafeMemoryRecall($state,$now);
+    if($recall!==null){
+        cafeMemoryQueue($state,$cfg['language'],'recall',$now,$recall['arc']);
+    }elseif(cafeStoryReady($state,$now)){
+        cafeMemoryQueue($state,$cfg['language'],'flower',$now);
+        $state['story']['friendly_days']=[];
+    }elseif($now-$state['story']['started_at']>=3*86400){
+        // Independent fictional life, even with no human participation.
+        $n=(int)($state['story']['life_index']??0);
+        cafeMemoryQueue($state,$cfg['language'],$n%2===0?'study':'art',$now);
+        $state['story']['life_index']=$n+1;
+    }else{cafeSave($path,$state);return;}
+    $state['story']['last_arc']=$now;cafeSave($path,$state);
 }
 function cafeActivityDay(array &$state,int $now): void {
     $day=date('Y-m-d',$now);
@@ -1197,9 +1275,10 @@ function cafeRun(string $configPath,string $mode): void {
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         cafeActivityDay($state,time());
+        if(isset($state['story']['events']))cafeMemoryPrune($state,time());
         if(isset($state['story']['friendly_days']))foreach($state['story']['friendly_days'] as $d=>$v)if($d<date('Y-m-d',strtotime('-13 days')))unset($state['story']['friendly_days'][$d]);
         if($mode==='--status'){
-            echo json_encode(['weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
@@ -1430,7 +1509,20 @@ function cafeSelfTest(): void {
     if(cafeStoryReady($story,$now))throw new RuntimeException('Story cooldown test failed');
     $stale=[['story'=>true,'due'=>100,'expires'=>200],['story'=>true,'due'=>300,'expires'=>500]];
     if(cafeDue($stale,350)!==null||$stale!==[])throw new RuntimeException('Stale story test failed');
-    echo "Cafe social pilot 12 self-test passed.\n";
+    $mem=[];cafeMemoryQueue($mem,'fa','flower',$now-8*86400);
+    $jobs=$mem['queue'];$arc=$jobs[0]['arc_id'];
+    cafeMemoryRecord($mem,$jobs[0],[], $now-8*86400);
+    if(cafeMemoryHas($mem,$arc,0))throw new RuntimeException('Unconfirmed delivery recorded');
+    foreach($jobs as $j)cafeMemoryRecord($mem,$j,['message_id'=>123],$now-8*86400);
+    cafeMemoryRecord($mem,$jobs[0],['message_id'=>123],$now-8*86400);
+    if(count($mem['story']['events'])!==3||cafeMemoryRecall($mem,$now)['arc']!==$arc)throw new RuntimeException('Delivered memory test failed');
+    cafeMemoryQueue($mem,'fa','recall',$now,$arc);
+    cafeMemoryRecord($mem,$mem['queue'][0],['message_id'=>124],$now);
+    if(cafeMemoryRecall($mem,$now)!==null)throw new RuntimeException('Repeated recall test failed');
+    cafeMemoryPrune($mem,$now+91*86400);
+    if($mem['story']['events']!==[])throw new RuntimeException('Memory TTL test failed');
+    foreach(['fa','tr','en','ru','ar'] as $l)foreach(['study','art','recall'] as $k)if(count(cafeLifeLines($l,$k))!==3)throw new RuntimeException('Life arc language test failed');
+    echo "Cafe social pilot 13 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
