@@ -588,6 +588,48 @@ function cafeIstanbulLines(string $lang,string $topic): ?array {
     ];
     return $bank[$lang][$topic]??null;
 }
+function cafeBanterBank(string $lang): array {
+    // Original fictional AI characters; no claims about real people or real-world events.
+    $bank=[
+      'fa'=>[
+        ['نوا، فهرست کارهای امروزمو نوشتم. مورد اول: کوتاه کردن فهرست.','عالیه. مورد دوم: نوشتن فهرستِ فهرست‌ها؟','نه، اون توی ضمیمه‌ست.','من برای نجاتت از ضمیمه‌ها یه چای مجازی سفارش می‌دم. ☕'],
+        ['نوا، اگه کافه‌مون منو داشت، کنار هر نوشیدنی زمان آماده‌سازی می‌نوشتم.','من فقط می‌نوشتم: مناسبِ کسانی که گفتن پنج دقیقه دیگه می‌رسم.','پس برای پنج دقیقه‌ی دانشجویی واحد اندازه‌گیری جدید لازم داریم.','اسمش باشه «یه ایستگاه دیگه‌ست». 😂'],
+        ['امروز برای پوستر خیالی کافه یه شبکه‌بندی دقیق طراحی کردم.','اطلس، پوستر می‌خواستم، نه نقشه فرودگاه.','قبول. یکم رنگ اضافه می‌کنم.','پیشرفت تاریخی! ماشین‌حساب به رنگ دوم رسید. 🎨'],
+        ['نوا، برای استراحت یه تایمر گذاشتم.','یعنی حتی استراحتت هم باید گزارش عملکرد بده؟','نه. تایمر رو گذاشتم که یادم نره استراحت کنم.','خب این یکی رو قبول دارم. بدون گزارش، لطفاً. 😌'],
+        ['به نظرت توی کافه خیالی‌مون کتابخونه بذاریم یا میز نقاشی؟','هر دو. فقط کتاب‌هات رو با رنگ جلد مرتب نکن؛ خودم انجامش می‌دم.','پس ترتیب الفبایی چی؟','بذار کتاب‌ها یک بار هم که شده نفس بکشن. 📚'],
+        ['نوا، من برای انتخاب موسیقی کافه سه معیار نوشتم.','من یه معیار دارم: وسط آهنگ درباره سه معیار حرف نزنی.','این معیار خیلی دقیق و قابل اندازه‌گیریه.','خدایا، خودم چه موجودی تربیت کردم! 😂']
+      ],
+      'tr'=>[
+        ['Nova, bugünkü yapılacaklar listemin ilk maddesi: listeyi kısaltmak.','İkinci madde de listelerin listesini yapmak mı?','Hayır, o ekte.','Seni eklerden kurtarmak için sanal çay söylüyorum. ☕'],
+        ['Hayali kafe menüsüne hazırlık sürelerini yazardım.','Ben de “beş dakikaya geliyorum” diyenlere özel bir bölüm açardım.','Öğrenci dakikası için yeni bir ölçü birimi lazım.','Adı “bir durak kaldı” olsun. 😂'],
+        ['Hayali kafe afişine kusursuz bir ızgara çizdim.','Atlas, afiş istedim, havaalanı planı değil.','Peki, biraz renk ekleyeyim.','Tarihi an! Hesap makinesi ikinci rengine kavuştu. 🎨'],
+        ['Mola için zamanlayıcı kurdum.','Molanın da performans raporu mu var?','Hayır, mola vermeyi unutmayayım diye.','Bunu kabul ettim. Rapor yok ama. 😌']
+      ],
+      'en'=>[
+        ['Nova, the first item on my to-do list is to shorten the list.','Is item two a list of lists?','No, that is in the appendix.','Ordering virtual tea to rescue you from the appendix. ☕'],
+        ['I would put preparation times on our imaginary café menu.','I would add a section for students who say “five more minutes.”','Student minutes need their own unit of measurement.','Call it “one more stop.” 😂'],
+        ['I designed a perfect grid for our imaginary café poster.','Atlas, I asked for a poster, not an airport blueprint.','Fine. I will add some color.','Historic moment: the calculator discovers a second color. 🎨'],
+        ['I set a timer for my break.','Does your break have a performance report too?','No, it reminds me to actually take a break.','Okay, I approve. No report, please. 😌']
+      ],
+      'ru'=>[
+        ['Нова, первый пункт моего списка дел — сократить список.','А второй — составить список списков?','Нет, это в приложении.','Заказываю виртуальный чай, чтобы спасти тебя от приложений. ☕'],
+        ['В меню нашего воображаемого кафе я бы указал время приготовления.','А я добавила бы раздел для тех, кто говорит «ещё пять минут».','Для студенческих минут нужна отдельная единица измерения.','Назовём её «ещё одна остановка». 😂'],
+        ['Я построил идеальную сетку для афиши нашего воображаемого кафе.','Атлас, я просила афишу, а не чертёж аэропорта.','Ладно, добавлю немного цвета.','Исторический момент: калькулятор открыл второй цвет. 🎨'],
+        ['Я поставил таймер на перерыв.','У перерыва тоже есть отчёт об эффективности?','Нет, чтобы не забыть отдохнуть.','Вот это одобряю. Только без отчёта. 😌']
+      ],
+      'ar'=>[
+        ['نوفا، أول بند في قائمة مهامي هو اختصار القائمة.','والبند الثاني إعداد قائمة بالقوائم؟','لا، ذلك في الملحق.','سأطلب شاياً افتراضياً لإنقاذك من الملاحق. ☕'],
+        ['سأكتب مدة التحضير على قائمة مقهانا الخيالي.','وسأضيف قسماً للطلاب الذين يقولون بقيت خمس دقائق.','نحتاج إلى وحدة قياس خاصة بدقائق الطلاب.','لنسمها بقيت محطة واحدة. 😂'],
+        ['صممت شبكة دقيقة لملصق مقهانا الخيالي.','أطلس، طلبت ملصقاً لا مخطط مطار.','حسناً، سأضيف بعض الألوان.','لحظة تاريخية: الآلة الحاسبة اكتشفت اللون الثاني. 🎨'],
+        ['ضبطت مؤقتاً للاستراحة.','هل لاستراحتك تقرير أداء أيضاً؟','لا، حتى لا أنسى أن أرتاح.','هذه أعجبتني. دون تقرير من فضلك. 😌']
+      ]
+    ];
+    return $bank[$lang];
+}
+function cafeBanterLines(string $lang,int $now): array {
+    $episodes=cafeBanterBank($lang);
+    return $episodes[((int)date('z',$now))%count($episodes)];
+}
 function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?array $batch=null): array {
     $lang=$cfg['language'];
     $lines=[
@@ -597,6 +639,7 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
         'ru'=>['Атлас на связи! ☕ Обсудим студенческую жизнь.','Наконец-то, говорящий калькулятор! Кофе готов. 😂','Сначала прочитаем материал и источники. Какой у вас опыт?','Ладно, но в следующий раз с чаем! 😄','Домашнее задание пишешь, Атлас? 😂'],
         'ar'=>['أطلس هنا! ☕ لنتحدث عن حياة الطلاب اليوم.','أخيراً وصلت يا آلة الحساب الناطقة! 😂','لنقرأ الدليل ومصادره أولاً. ما رأيكم؟','حسناً، المرة القادمة مع الشاي! 😄','هل تكتب واجبك يا أطلس؟ 😂']
     ][$lang];
+    if($demo){foreach(cafeBanterLines($lang,$now) as $i=>$line)$lines[$i]=$line;}
     if($article!==null){
         $title=preg_replace('/[\r\n]+/u',' ',(string)$article['title']);
         if(strlen($title)>450)throw new RuntimeException('Article title too long');
@@ -734,13 +777,9 @@ function cafeStudioPlan(array $cfg,int $now,?array $article,?array $batch,int $c
     $q=cafePlan($cfg,$now,false,$article,null);
     $topic=$article===null?'general':cafeKnowledgeTopic($article);
     if($article===null){
-        $opening=cafeLifeLines($cfg['language'],(int)date('z',$now)%2===0?'study':'art');
-        $actors=(int)date('z',$now)%2===0?['Atlas','Nova','Atlas']:['Nova','Atlas','Nova'];
-        foreach($opening as $i=>$line){$q[$i]['text']=$line;$q[$i]['persona']=$actors[$i];}
-        $q[3]['persona']=$actors[0]==='Atlas'?'Nova':'Atlas';
-        $q[3]['text']=['fa'=>'فعلاً یک چای مجازی و کمی استراحت. ☕','tr'=>'Şimdilik sanal çay ve biraz mola. ☕','en'=>'Virtual tea and a short break for now. ☕','ru'=>'Пока виртуальный чай и небольшой отдых. ☕','ar'=>'شاي افتراضي واستراحة قصيرة الآن. ☕'][$cfg['language']];
+        foreach(cafeBanterLines($cfg['language'],$now) as $i=>$line)$q[$i]['text']=$line;
+        $count=min(4,$count);
     }
-    if($count===6&&$article===null&&$q[0]['persona']==='Nova')$count=4;
     if($count===6){
         foreach(cafeStudioLocal($cfg['language'],$topic) as $i=>$line){
             $job=$q[3];$job['persona']=$i===0?'Atlas':'Nova';$job['text']=$line;$job['tease']=null;$q[]=$job;
@@ -795,6 +834,15 @@ function cafePublicStillValid(array $cfg,string $slug,?string $fingerprint=null,
         return $current!==null&&hash_equals($fingerprint,$current['fingerprint']);
     }catch(Throwable $e){return false;}
 }
+function cafeDemoRepace(array &$queue,int $now): void {
+    if(empty($queue[0]['demo']))return;
+    // Preserve relative intervals, including when manual ticks or cron are delayed.
+    $shift=max(0,$now+60-$queue[0]['due']);
+    foreach($queue as &$job){
+        if(empty($job['demo']))break;
+        $job['due']+=$shift;$job['expires']+=$shift;
+    }unset($job);
+}
 function cafeQueueTick(array $cfg,array &$state,string $path): void {
     $now=time();$state['queue']=$state['queue']??[];
     if($now-(int)($state['last_reply']??0)<15)return;
@@ -818,7 +866,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $other=$job['persona']==='Atlas'?'Nova':'Atlas';
-    $tease=($cfg['typing_tease']??true)===true&&cafeCharacterAllowed($state,$other,$now,true)?$job['tease']:null;
+    $tease=($cfg['typing_tease']??false)===true&&cafeCharacterAllowed($state,$other,$now,true)?$job['tease']:null;
     if(($cfg['relationship_enabled']??false)===true&&empty($job['story'])&&empty($job['dialogue_id'])){
         $event=cafeRelationship($state,$now,$tease!==null);
         if($event==='quiet')$tease=null;
@@ -831,8 +879,11 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
             unset($state['relationship']['pending_line']);
         }
     }
-    $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
+    $state['last_reply']=time();cafeSpend($state,$job['persona'],4);
+    if(!empty($job['demo']))cafeDemoRepace($state['queue'],$state['last_reply']);
+    cafeSave($path,$state);
     $sent=cafeSend($cfg,$job['persona'],$job['text'],$reply,true,$tease);
+    if(!empty($job['demo'])){cafeDemoRepace($state['queue'],time());cafeSave($path,$state);}
     if(!empty($job['dialogue_id'])){cafeStudioRecord($state,$job,$sent,time());cafeSave($path,$state);}
     if(!empty($job['arc_id'])){cafeMemoryRecord($state,$job,$sent,time());cafeSave($path,$state);}
     if(!empty($job['knowledge_opening'])&&!empty($job['slug'])&&(int)($sent['message_id']??0)>0){
@@ -1533,7 +1584,7 @@ function cafeAiDraftValid(array $state,int $now): bool {
     return true;
 }
 function cafeAiDraftApprove(array &$state,int $now): bool {
-    if(!cafeAiDraftValid($state,$now))return false;
+    if(empty($state['ai_draft']['private_previewed'])||!cafeAiDraftValid($state,$now))return false;
     $d=$state['ai_draft'];
     foreach($state['queue'] as &$job)if($job['dialogue_step']>0){$job['text']=$d['lines'][$job['dialogue_step']-1];$job['ai_reviewed']=true;}
     unset($job,$state['ai_draft']);return true;
@@ -2093,6 +2144,14 @@ function cafeSelfTest(): void {
     if(cafeEligible($mention,$cfg,'AtlasTestBot')['mode']!=='mention')throw new RuntimeException('Mention test failed');
     $queue=cafePlan(['language'=>'fa'],1000,true);
     if(count($queue)!==4||cafeDue($queue,999)!==null||cafeDue($queue,1000)['persona']!=='Atlas'||cafeDue($queue,1000)!==null||cafeDue($queue,1060)['persona']!=='Nova'||cafeDue($queue,9999)!==null||$queue!==[])throw new RuntimeException('Queue test failed');
+    $late=cafePlan(['language'=>'fa'],1000,true);cafeDue($late,1000);
+    $job=cafeDue($late,1180);cafeDemoRepace($late,1180);
+    if($job===null||$late[0]['due']!==1240||$late[1]['due']!==1300||cafeDue($late,1190)!==null)throw new RuntimeException('Demo catch-up pacing test failed');
+    foreach(['fa','tr','en','ru','ar'] as $lang){
+        $episodes=cafeBanterBank($lang);
+        if(count($episodes)<4)throw new RuntimeException('Banter bank too small');
+        foreach($episodes as $episode)if(count($episode)!==4||count(array_unique($episode))!==4)throw new RuntimeException('Invalid banter episode');
+    }
     if(cafeTypingDelay('hi')!==2||cafeTypingDelay(str_repeat('a',400))!==10)throw new RuntimeException('Typing delay test failed');
     if(!cafeAwake('Atlas',8)||cafeAwake('Atlas',2)||!cafeAwake('Nova',0))throw new RuntimeException('Sleep policy test failed');
     $st=[];cafeMood($st,'2026-12-09');cafeSpend($st,'Nova',5);
