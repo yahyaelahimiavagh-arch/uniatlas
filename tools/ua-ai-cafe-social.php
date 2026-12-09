@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 13, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 14, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -256,12 +256,103 @@ function cafeSend(array $cfg,string $persona,string $text,?int $reply=null,bool 
     if($reply!==null) $p['reply_parameters']=['message_id'=>$reply,'allow_sending_without_reply'=>false];
     return cafeTg($cfg['bots'][$persona],'sendMessage',$p);
 }
-function cafeArticle(array $cfg): array {
-    $lang=$cfg['language'];
-    $r=cafeHttp(rtrim($cfg['site_url'],'/').'/api/v1/articles.php?lang='.rawurlencode($lang));
-    $items=array_values(array_filter($r['items']??[],static fn($x)=>is_array($x)&&is_string($x['title']??null)&&preg_match('/^[a-z0-9-]{1,100}$/D',$x['slug']??'')&&!empty($x['sources'])));
-    if (!$items) throw new RuntimeException('No sourced public guides');
-    return $items[(int)date('z')%count($items)];
+function cafeKnowledgeDate(mixed $value): ?int {
+    if(!is_string($value))return null;
+    $format=strlen($value)===10?'!Y-m-d':'!Y-m-d H:i:s';
+    $d=DateTimeImmutable::createFromFormat($format,$value,new DateTimeZone('UTC'));
+    if(!$d||$d->format(substr($format,1))!==$value)return null;
+    return $d->getTimestamp();
+}
+function cafeKnowledgeText(mixed $value,int $limit): bool {
+    return is_string($value)&&trim($value)!==''&&strlen($value)<=$limit&&preg_match('//u',$value)===1
+        && !preg_match('/[\p{Cc}\p{Cf}<>]/u',str_replace(["\r\n","\n","\r"],' ',$value));
+}
+function cafeKnowledgeUrl(mixed $url): bool {
+    return is_string($url)&&strlen($url)<=500&&filter_var($url,FILTER_VALIDATE_URL)!==false
+        &&str_starts_with($url,'https://')&&parse_url($url,PHP_URL_USER)===null&&parse_url($url,PHP_URL_PASS)===null
+        &&!preg_match('/[\s<>]/u',$url);
+}
+function cafeKnowledgeCard(array $item,string $language,int $now): ?array {
+    if(!in_array($language,['fa','tr','en','ru','ar'],true)
+        ||!is_string($item['slug']??null)||!preg_match('/^[a-z0-9-]{1,100}$/D',$item['slug'])
+        ||!is_string($item['category_id']??null)||!preg_match('/^[a-z0-9-]{1,40}$/D',$item['category_id'])
+        ||!in_array($item['audience']??'',['all','local','international'],true)
+        ||!preg_match('/^[1-9][0-9]{0,9}$/D',(string)($item['revision']??''))
+        ||!cafeKnowledgeText($item['title']??null,450)||!cafeKnowledgeText($item['summary']??null,1400)
+        ||!cafeKnowledgeText($item['body']??null,60000))return null;
+    $checked=cafeKnowledgeDate($item['verified_at']??null);
+    if($checked===null||$checked>$now)return null;
+    foreach(['review_due_at','expires_at'] as $key){
+        if(!array_key_exists($key,$item))return null;
+        if($item[$key]!==null){
+            $deadline=cafeKnowledgeDate($item[$key]);
+            if($deadline===null)return null;
+            // For date-only deadlines, conservatively stop at Istanbul midnight, never later.
+            if(strlen($item[$key])===10)$deadline=(new DateTimeImmutable($item[$key],new DateTimeZone('Europe/Istanbul')))->getTimestamp();
+            if($deadline<=$now||$deadline<$checked)return null;
+        }
+    }
+    $sources=[];
+    if(!is_array($item['sources']??null)||count($item['sources'])>20)return null;
+    foreach($item['sources'] as $src){
+        if(!is_array($src)||!cafeKnowledgeUrl($src['url']??null)||!cafeKnowledgeText($src['name']??null,400))continue;
+        $at=cafeKnowledgeDate($src['verified_at']??null);
+        if($at===null||$at>$now)continue;
+        $sources[]=['name'=>$src['name'],'url'=>$src['url'],'verified_at'=>$src['verified_at']];
+    }
+    if(!$sources)return null;
+    usort($sources,static fn($a,$b)=>strcmp(json_encode($a),json_encode($b)));
+    $card=['slug'=>$item['slug'],'category_id'=>$item['category_id'],'audience'=>$item['audience'],'revision'=>(int)$item['revision'],
+        'language'=>$language,'verified_at'=>$item['verified_at'],'review_due_at'=>$item['review_due_at'],'expires_at'=>$item['expires_at'],
+        'title'=>$item['title'],'summary'=>$item['summary'],'sources'=>$sources,'body_hash'=>hash('sha256',$item['body'])];
+    $card['fingerprint']=hash('sha256',json_encode($card,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
+    return $card;
+}
+function cafeKnowledgeFromResponse(array $response,string $language,string $slug,int $now): ?array {
+    if(($response['version']??null)!=='1'||($response['language']??null)!==$language||!is_array($response['items']??null))return null;
+    $items=array_values(array_filter($response['items'],static fn($i)=>is_array($i)&&($i['slug']??'')===$slug));
+    if(count($items)!==1)return null;
+    return cafeKnowledgeCard($items[0],$language,$now);
+}
+function cafeKnowledgeDetail(array $cfg,string $slug,int $now): ?array {
+    $r=cafeHttp(rtrim($cfg['site_url'],'/').'/api/v1/articles.php?'.http_build_query(['lang'=>$cfg['language'],'slug'=>$slug]));
+    return cafeKnowledgeFromResponse($r,$cfg['language'],$slug,$now);
+}
+function cafeArticle(array $cfg,array $state=[]): ?array {
+    // Read-only public endpoint; at most two pages and three detail attempts per planning tick.
+    $lang=$cfg['language'];$items=[];$now=time();
+    for($page=1;$page<=2;$page++){
+        $r=cafeHttp(rtrim($cfg['site_url'],'/').'/api/v1/articles.php?'.http_build_query(['lang'=>$lang,'page'=>$page]));
+        if(($r['version']??null)!=='1'||($r['language']??null)!==$lang||!is_array($r['items']??null))return null;
+        foreach(array_slice($r['items'],0,50) as $x)if(is_array($x)&&is_string($x['slug']??null)&&preg_match('/^[a-z0-9-]{1,100}$/D',$x['slug']))$items[$x['slug']]=$x;
+        if(($r['has_more']??false)!==true)break;
+    }
+    $slugs=array_keys($items);if(!$slugs)return null;
+    $recent=$state['knowledge_recent']??[];
+    usort($slugs,static function($a,$b)use($recent,$now){
+        $x=(int)($recent[$a]??0)<=($now-14*86400)?0:1;
+        $y=(int)($recent[$b]??0)<=($now-14*86400)?0:1;
+        return $x<=>$y ?: strcmp(hash('sha256',date('Y-m-d',$now).$a),hash('sha256',date('Y-m-d',$now).$b));
+    });
+    foreach(array_slice($slugs,0,3) as $slug){
+        try{$card=cafeKnowledgeDetail($cfg,$slug,$now);if($card!==null)return $card;}catch(Throwable $e){}
+    }
+    return null;
+}
+function cafeKnowledgeTopic(array $article): string {
+    $category=$article['category_id']??'';
+    if($category==='courses')return 'course';
+    if(in_array($category,['residence','transport'],true))return $category;
+    return cafeIstanbulTopic((string)$article['title']);
+}
+function cafeKnowledgeOpening(array $cfg,array $article): string {
+    $lang=$cfg['language'];$intro=[
+        'fa'=>'از راهنمای UniAtlas:','tr'=>'UniAtlas rehberinden:','en'=>'From the UniAtlas guide:',
+        'ru'=>'Из справочника UniAtlas:','ar'=>'من دليل UniAtlas:'
+    ][$lang];
+    $url=rtrim($cfg['site_url'],'/').'/?'.http_build_query(['ua_route'=>'article/'.$article['slug'],'lang'=>$lang]);
+    // Preserve the approved summary verbatim, including qualifications. Never truncate or paraphrase.
+    return $article['title']."\n".$intro."\n".$article['summary']."\n".$url."\n".$article['sources'][0]['url'];
 }
 function cafeIstanbulTopic(string $title): string {
     if(preg_match('/اقامت|ikamet|residence permit|вид на жительство|الإقامة/iu',$title))return 'residence';
@@ -313,15 +404,15 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
         $title=preg_replace('/[\r\n]+/u',' ',(string)$article['title']);
         if(strlen($title)>450)throw new RuntimeException('Article title too long');
         $url=rtrim($cfg['site_url'],'/').'/?'.http_build_query(['ua_route'=>'article/'.$article['slug'],'lang'=>$lang]);
-        $lines[0]=$title."\n".$url;
-        $context=cafeIstanbulLines($lang,cafeIstanbulTopic($title));
+        $lines[0]=isset($article['fingerprint'])?cafeKnowledgeOpening($cfg,$article):$title."\n".$url;
+        $context=cafeIstanbulLines($lang,cafeKnowledgeTopic($article));
         if($context!==null)foreach($context as $i=>$line)$lines[$i+1]=$line;
     }
-    if($batch!==null&&($article===null||cafeIstanbulTopic((string)$article['title'])==='general')){foreach($batch as $i=>$line)$lines[$i+1]=$line;}
+    if($batch!==null&&($article===null||cafeKnowledgeTopic($article)==='general')){foreach($batch as $i=>$line)$lines[$i+1]=$line;}
     $delays=$demo?[0,60,120,180]:[0,random_int(1200,3600),random_int(5400,9000),random_int(10800,14400)];
     $queue=[];
     foreach($delays as $i=>$delay){
-        $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null,'demo'=>$demo];
+        $queue[]=['due'=>$now+$delay,'expires'=>$now+$delay+($demo?600:1200),'persona'=>$i%2===0?'Atlas':'Nova','text'=>$lines[$i],'tease'=>$i===2?$lines[4]:null,'slug'=>$article['slug']??null,'knowledge_fingerprint'=>$article['fingerprint']??null,'knowledge_language'=>$article['language']??null,'knowledge_opening'=>$article!==null&&$i===0,'demo'=>$demo];
     }
     return $queue;
 }
@@ -333,12 +424,12 @@ function cafeDue(array &$queue,int $now): ?array {
     if(!$queue || (int)$queue[0]['due']>$now)return null;
     return array_shift($queue);
 }
-function cafePublicStillValid(array $cfg,string $slug): bool {
+function cafePublicStillValid(array $cfg,string $slug,?string $fingerprint=null,?string $language=null): bool {
+    if($fingerprint===null||$language!==$cfg['language'])return false;
     try{
-        $r=cafeHttp(rtrim($cfg['site_url'],'/').'/api/v1/articles.php?'.http_build_query(['lang'=>$cfg['language'],'slug'=>$slug]));
-        foreach($r['items']??[] as $a)if(($a['slug']??'')===$slug&&!empty($a['sources']))return true;
-    }catch(Throwable $e){}
-    return false;
+        $current=cafeKnowledgeDetail($cfg,$slug,time());
+        return $current!==null&&hash_equals($fingerprint,$current['fingerprint']);
+    }catch(Throwable $e){return false;}
 }
 function cafeQueueTick(array $cfg,array &$state,string $path): void {
     $now=time();$state['queue']=$state['queue']??[];
@@ -349,7 +440,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     if(!empty($job['arc_id'])&&($job['arc_step']??0)>0&&!cafeMemoryHas($state,$job['arc_id'],$job['arc_step']-1)){
         $state['queue']=[];cafeSave($path,$state);return;
     }
-    if(!empty($job['slug'])&&!cafePublicStillValid($cfg,$job['slug'])){
+    if(!empty($job['slug'])&&!cafePublicStillValid($cfg,$job['slug'],$job['knowledge_fingerprint']??null,$job['knowledge_language']??null)){
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
     $tease=($cfg['typing_tease']??true)===true?$job['tease']:null;
@@ -368,6 +459,10 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
     $sent=cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
     if(!empty($job['arc_id'])){cafeMemoryRecord($state,$job,$sent,time());cafeSave($path,$state);}
+    if(!empty($job['knowledge_opening'])&&!empty($job['slug'])&&(int)($sent['message_id']??0)>0){
+        $state['knowledge_recent'][$job['slug']]=time();
+        arsort($state['knowledge_recent']);$state['knowledge_recent']=array_slice($state['knowledge_recent'],0,100,true);cafeSave($path,$state);
+    }
     if(($cfg['mutual_reactions_enabled']??false)===true && (int)($sent['message_id']??0)>0 && random_int(1,100)<=20){
         $other=$job['persona']==='Atlas'?'Nova':'Atlas';
         if(cafeAwake($other,(int)date('G'))&&($state['relationship']['quarrel_until']??0)<=time()){
@@ -1393,7 +1488,9 @@ function cafeRun(string $configPath,string $mode): void {
         if(cafeAutoAllowed($cfg,$state,time())&&$slot!=='rest')cafeStoryTick($cfg,$state,$path,time());
         if(($cfg['daily_discussion']??false)===true && $discussionDay && cafeAutoAllowed($cfg,$state,time()) && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
             $state['discussion_day']=$day;cafeSave($path,$state);
-            $article=cafeArticle($cfg);$batch=cafeIstanbulTopic((string)$article['title'])==='general'?cafeBatch($cfg,$state,$path,$article):null;
+            try{$article=cafeArticle($cfg,$state);}catch(Throwable $e){$article=null;}
+            // If public data is unavailable, keep ordinary fictional café conversation; never invent guide facts.
+            $batch=$article!==null&&cafeKnowledgeTopic($article)==='general'?cafeBatch($cfg,$state,$path,$article):null;
             $state['queue']=cafePlan($cfg,time(),false,$article,$batch);
             if($adaptive&&$activity==='quiet'){
                 $state['queue']=array_slice($state['queue'],0,2);
@@ -1536,7 +1633,20 @@ function cafeSelfTest(): void {
     if($mem['story']['events']!==[])throw new RuntimeException('Memory TTL test failed');
     foreach(['fa','tr','en','ru','ar'] as $l)foreach(['study','art','recall'] as $k)if(count(cafeLifeLines($l,$k))!==3)throw new RuntimeException('Life arc language test failed');
     if(cafeAdminAlias('!resetstory')['action']!=='resetstory'||cafeAdminApply($mem,['language'=>'fa'],'resetstory',$now)!=='story_reset'||isset($mem['story']['events'])||!empty($mem['queue']))throw new RuntimeException('Story reset test failed');
-    echo "Cafe social pilot 13 self-test passed.\n";
+    $fixture=['slug'=>'test-course','category_id'=>'courses','audience'=>'all','revision'=>1,'verified_at'=>'2026-01-01',
+        'review_due_at'=>'2026-02-01','expires_at'=>null,'title'=>'Example course','summary'=>'Registration depends on the provider.','body'=>'Full approved body.',
+        'sources'=>[['name'=>'Official example','url'=>'https://example.org/course','verified_at'=>'2026-01-01']]];
+    $at=strtotime('2026-01-15T12:00:00Z');$res=['version'=>'1','language'=>'en','items'=>[$fixture]];
+    $card=cafeKnowledgeFromResponse($res,'en','test-course',$at);
+    if($card===null||cafeKnowledgeTopic($card)!=='course'||cafeKnowledgeFromResponse($res,'fa','test-course',$at)!==null
+        ||cafeKnowledgeCard($fixture,'en',strtotime('2026-02-01T00:00:00Z'))!==null
+        ||cafeKnowledgeCard(array_replace($fixture,['sources'=>[]]),'en',$at)!==null)throw new RuntimeException('Knowledge validation test failed');
+    $changed=cafeKnowledgeCard(array_replace($fixture,['body'=>'Revised body.']),'en',$at);
+    if($changed===null||$changed['fingerprint']===$card['fingerprint'])throw new RuntimeException('Knowledge revision fingerprint test failed');
+    $q=cafePlan(['language'=>'en','site_url'=>'https://example.org'],$at,false,$card);
+    if(!str_contains($q[0]['text'],$fixture['summary'])||!str_contains($q[0]['text'],$fixture['sources'][0]['url'])
+        ||$q[3]['knowledge_fingerprint']!==$card['fingerprint']||!$q[0]['knowledge_opening']||$q[1]['knowledge_opening'])throw new RuntimeException('Knowledge queue test failed');
+    echo "Cafe social pilot 14 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
