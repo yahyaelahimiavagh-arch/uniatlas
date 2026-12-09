@@ -46,6 +46,11 @@ function cafeHttp(string $url, ?array $payload = null, array $headers = []): arr
     if (!is_array($data)) throw new RuntimeException('Invalid response');
     return $data;
 }
+function cafeBotIdentity(string $persona,array $me): bool {
+    $names=['Atlas'=>'UniAtlasAtlasBot','Nova'=>'UniAtlasNovaBot'];
+    return isset($names[$persona])&&($me['is_bot']??false)===true&&is_int($me['id']??null)&&$me['id']>0
+        &&is_string($me['username']??null)&&strcasecmp($me['username'],$names[$persona])===0;
+}
 function cafeTgAllowed(string $method,array $payload): bool {
     if($method==='getMe')return $payload===[];
     if($method==='getUpdates')return ($payload['timeout']??null)===0&&is_int($payload['offset']??null)
@@ -796,7 +801,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     $job=cafeDue($state['queue'],$now);
     cafeSave($path,$state);
     if($job===null)return;
-    if(!cafeCharacterAllowed($state,$job['persona'],$now,true)){$state['queue']=[];cafeSave($path,$state);return;}
+    if(!cafeCharacterAllowed($state,$job['persona'],$now,true)||(empty($job['demo'])&&!cafeAwake($job['persona'],(int)date('G',$now)))){$state['queue']=[];cafeSave($path,$state);return;}
     $reply=null;
     if(!empty($job['dialogue_id'])&&($job['dialogue_step']??0)>0){
         $reply=cafeStudioPrevious($state,$job);
@@ -1932,11 +1937,18 @@ function cafeRun(string $configPath,string $mode): void {
         }
         cafeSave($path,$state);
         $limit=max(1,min(30,(int)($cfg['daily_reply_limit']??8)));
+        // Verify both identities before any polling or normal tick side effects.
+        $identities=[];
+        foreach(['Atlas','Nova'] as $p){
+            $identity=cafeTg($cfg['bots'][$p],'getMe',[]);
+            if(!cafeBotIdentity($p,$identity))throw new RuntimeException('Unexpected bot identity');
+            $identities[$p]=$identity;
+        }
+        if($identities['Atlas']['id']===$identities['Nova']['id'])throw new RuntimeException('Duplicate bot identity');
         foreach(['Atlas','Nova'] as $persona){
-            $token=$cfg['bots'][$persona];
-            $me=cafeTg($token,'getMe',[]);
-            $username=(string)($me['username']??'');
-            if($username==='')throw new RuntimeException('Bot identity missing');
+            if(cafeDeadlineRemaining()<8)break;
+            $token=$cfg['bots'][$persona];$me=$identities[$persona];
+            $username=$me['username'];
             $updates=cafeTg($token,'getUpdates',['offset'=>(int)($state['offsets'][$persona]??0),'limit'=>20,'timeout'=>0,'allowed_updates'=>$persona==='Nova'?['message','poll']:['message','chat_member']]);
             foreach($updates as $u){
                 if(cafeDeadlineRemaining()<8)break;
@@ -2267,6 +2279,7 @@ function cafeSelfTest(): void {
     cafeAiDraftStore($draftState,$draftState['queue'],['One','Two','Three'],$now);
     $draftState['queue'][1]['dialogue_id']='different';
     if(cafeAiDraftApprove($draftState,$now)||cafeAdminAlias('!تاییدهوش')['action']!=='aiapprove')throw new RuntimeException('AI draft isolation test failed');
+    if(!cafeBotIdentity('Atlas',['is_bot'=>true,'id'=>123,'username'=>'UniAtlasAtlasBot'])||cafeBotIdentity('Nova',['is_bot'=>true,'id'=>123,'username'=>'UniAtlasAtlasBot'])||cafeBotIdentity('Atlas',['is_bot'=>false,'id'=>123,'username'=>'UniAtlasAtlasBot']))throw new RuntimeException('Bot identity isolation test failed');
     $testPayload=['chat_id'=>CAFE_TEST_CHAT,'message_thread_id'=>CAFE_TEST_TOPIC,'text'=>'test'];
     if(!cafeTgAllowed('sendMessage',$testPayload)||cafeTgAllowed('sendMessage',array_replace($testPayload,['chat_id'=>'-1001']))||cafeTgAllowed('sendMessage',array_replace($testPayload,['message_thread_id'=>1]))||cafeTgAllowed('banChatMember',$testPayload))throw new RuntimeException('Transport scope test failed');
     if(!cafeHttpAllowed(CAFE_SITE.'/api/v1/articles.php?lang=fa',null,[])||cafeHttpAllowed('https://uniatlas.elahimiavagh.com.evil.example/api/v1/articles.php?lang=fa',null,[])||cafeHttpAllowed('http://api.telegram.org/bot123:dummy/sendMessage',[],[]))throw new RuntimeException('HTTP destination test failed');
