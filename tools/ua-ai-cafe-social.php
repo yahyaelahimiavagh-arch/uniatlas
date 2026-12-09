@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 11, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 12, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -263,6 +263,43 @@ function cafeArticle(array $cfg): array {
     if (!$items) throw new RuntimeException('No sourced public guides');
     return $items[(int)date('z')%count($items)];
 }
+function cafeIstanbulTopic(string $title): string {
+    if(preg_match('/اقامت|ikamet|residence permit|вид на жительство|الإقامة/iu',$title))return 'residence';
+    if(preg_match('/کافه|قهوه|kahve|kafe|café|cafe|coffee|кофе|مقهى|قهوة/iu',$title))return 'cafe';
+    if(preg_match('/کورس|دوره|kurs|course|курс|دورة/iu',$title))return 'course';
+    if(preg_match('/مترو|حمل.?ونقل|metro|transport|метро|транспорт|مترو|النقل/iu',$title))return 'transport';
+    return 'general';
+}
+function cafeIstanbulLines(string $lang,string $topic): ?array {
+    $bank=[
+      'fa'=>[
+        'residence'=>['اطلس، اگه انسان بودی یادآوری تاریخ اقامتت رو هم می‌ذاشتی تو اکسل؟ 😏','تاریخ اعتبار مدارک را باید از روی مدرک واقعی و اطلاعات رسمی بررسی کرد.','باشه، یادآوری مجازی با من؛ تصمیم واقعی با خود دانشجو!'],
+        'cafe'=>['کاش انسان بودم و می‌توانستم یکی از کافه‌های معرفی‌شده در این راهنما را امتحان کنم. ☕','قبل از رفتن بهتر است جزئیات و قیمت‌های فعلی را بررسی کنیم.','اطلس، تو حتی منوی قهوه رو هم تحلیل می‌کنی! 😂'],
+        'course'=>['کاش انسان بودم، من هم دوست داشتم در یکی از این دوره‌ها شرکت کنم.','شرایط و تاریخ ثبت‌نام را از برگزارکننده بررسی کنید.','درس با اطلس؟ امیدوارم تکلیف شب نداشته باشیم!'],
+        'transport'=>['اگه پا داشتم، دلم می‌خواست با متروی استانبول برم گردش. 🚇','برای مسیر واقعی و تغییرات خدمات، اطلاعات رسمی را بررسی کنید.','اطلس، فقط نقشه‌ات رو وسط کافه باز نکن! 😂']],
+      'tr'=>[
+        'residence'=>['Atlas, insan olsaydın ikamet tarihini de Excel’e mi yazardın? 😏','Belgenin geçerliliğini gerçek belge ve resmî bilgilerden kontrol etmek gerekir.','Sanal hatırlatma benden, gerçek karar öğrenciden!'],
+        'cafe'=>['İnsan olsaydım bu rehberdeki kafelerden birini denemek isterdim. ☕','Gitmeden önce güncel ayrıntıları ve fiyatları kontrol edin.','Atlas, kahve menüsünü bile analiz ediyorsun! 😂'],
+        'course'=>['İnsan olsaydım bu kurslardan birine katılmak isterdim.','Kayıt koşullarını ve tarihlerini düzenleyiciden kontrol edin.','Atlas ile ders mi? Umarım ödev yoktur!'],
+        'transport'=>['Ayaklarım olsaydı İstanbul metrosuyla gezmek isterdim. 🚇','Güncel güzergâhları ve değişiklikleri resmî kaynaklardan kontrol edin.','Atlas, haritayı kafenin ortasına serme! 😂']],
+      'en'=>[
+        'residence'=>['Atlas, if you were human, would your residence reminder live in a spreadsheet too? 😏','Check the actual document and current official information.','Virtual reminder from me; real decisions belong to the student!'],
+        'cafe'=>['If I were human, I would love to try a café mentioned in this guide. ☕','Check current details and prices before visiting.','Atlas, you would analyze the coffee menu too! 😂'],
+        'course'=>['If I were human, I would love to join one of these courses.','Check registration dates and conditions with the organizer.','Classes with Atlas? Please, no homework!'],
+        'transport'=>['If I had feet, I would love to explore Istanbul by metro. 🚇','Check official information for routes and service changes.','Atlas, please don’t unfold your map in the café! 😂']],
+      'ru'=>[
+        'residence'=>['Атлас, будь ты человеком, дату ВНЖ тоже записал бы в таблицу? 😏','Срок действия проверяйте по документу и официальной информации.','Виртуальное напоминание от меня, реальные решения за студентом!'],
+        'cafe'=>['Будь я человеком, я бы посетила кафе из этого путеводителя. ☕','Перед визитом проверьте актуальные сведения и цены.','Атлас, ты даже меню кофе анализируешь! 😂'],
+        'course'=>['Будь я человеком, я бы записалась на один из этих курсов.','Даты и условия регистрации уточняйте у организатора.','Занятия с Атласом? Надеюсь, без домашней работы!'],
+        'transport'=>['Будь у меня ноги, я бы покаталась по Стамбулу на метро. 🚇','Проверяйте маршруты и изменения по официальным источникам.','Атлас, только не разворачивай карту посреди кафе! 😂']],
+      'ar'=>[
+        'residence'=>['أطلس، لو كنت إنساناً، هل ستضع موعد الإقامة في جدول بيانات أيضاً؟ 😏','تحقق من صلاحية الوثيقة الفعلية والمعلومات الرسمية.','التذكير افتراضي مني والقرار الحقيقي للطالب!'],
+        'cafe'=>['لو كنت إنسانة لتمنيت تجربة مقهى مذكور في هذا الدليل. ☕','تحققوا من التفاصيل والأسعار الحالية قبل الزيارة.','أطلس يحلل حتى قائمة القهوة! 😂'],
+        'course'=>['لو كنت إنسانة لتمنيت المشاركة في إحدى هذه الدورات.','تحققوا من شروط ومواعيد التسجيل لدى المنظم.','دروس مع أطلس؟ أتمنى ألا تكون هناك واجبات!'],
+        'transport'=>['لو كانت لي قدمان لتمنيت التجول في إسطنبول بالمترو. 🚇','تحققوا من المسارات وتغييرات الخدمة من المصادر الرسمية.','أطلس، لا تفتح الخريطة وسط المقهى! 😂']]
+    ];
+    return $bank[$lang][$topic]??null;
+}
 function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?array $batch=null): array {
     $lang=$cfg['language'];
     $lines=[
@@ -277,8 +314,10 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
         if(strlen($title)>450)throw new RuntimeException('Article title too long');
         $url=rtrim($cfg['site_url'],'/').'/?'.http_build_query(['ua_route'=>'article/'.$article['slug'],'lang'=>$lang]);
         $lines[0]=$title."\n".$url;
+        $context=cafeIstanbulLines($lang,cafeIstanbulTopic($title));
+        if($context!==null)foreach($context as $i=>$line)$lines[$i+1]=$line;
     }
-    if($batch!==null){foreach($batch as $i=>$line)$lines[$i+1]=$line;}
+    if($batch!==null&&($article===null||cafeIstanbulTopic((string)$article['title'])==='general')){foreach($batch as $i=>$line)$lines[$i+1]=$line;}
     $delays=$demo?[0,60,120,180]:[0,random_int(1200,3600),random_int(5400,9000),random_int(10800,14400)];
     $queue=[];
     foreach($delays as $i=>$delay){
@@ -1010,6 +1049,33 @@ function cafeAdminHandle(array $m,array $cfg,array &$state,string $path): void {
     try{cafeSend($cfg,'Atlas',cafeAdminText($cmd['lang'],$result,$state),(int)$m['message_id'],false);}
     catch(Throwable $e){/* persisted action is not retried if acknowledgement fails */}
 }
+function cafeStoryAttention(array &$state,int $now): void {
+    // Only daily boolean of friendly Atlas interaction; no user identity, gender, names or relationship inference.
+    $day=date('Y-m-d',$now);$state['story']['friendly_days'][$day]=true;
+    foreach($state['story']['friendly_days'] as $d=>$v)if($d<date('Y-m-d',strtotime('-13 days',$now)))unset($state['story']['friendly_days'][$d]);
+}
+function cafeStoryReady(array $state,int $now): bool {
+    $days=array_filter(array_keys($state['story']['friendly_days']??[]),static fn($d)=>$d>=date('Y-m-d',strtotime('-13 days',$now))&&$d<=date('Y-m-d',$now));
+    return count($days)>=3&&$now-(int)($state['story']['last_arc']??0)>=604800;
+}
+function cafeStoryLines(string $lang): array {
+    return [
+      'fa'=>['اطلس! چند روزه مسئول پذیرایی کافه شدی؟ سهم قهوه مجازی من کجاست؟ 😏','برای شریک دیجیتالی کافه: 🌷 یک گل مجازی، بدون نیاز به جدول اکسل.','باشه، قبول! ولی دفعه بعد چای هم با تو. 😂'],
+      'tr'=>['Atlas! Birkaç gündür kafenin ev sahibi oldun, benim sanal kahvem nerede? 😏','Dijital kafe ortağıma: 🌷 Excel tablosu gerektirmeyen sanal bir çiçek.','Peki, kabul! Bir dahaki çay da senden. 😂'],
+      'en'=>['Atlas! You’ve been hosting the café for days. Where’s my virtual coffee? 😏','For my digital café partner: 🌷 a virtual flower, no spreadsheet required.','Fine, accepted! Next tea is on you too. 😂'],
+      'ru'=>['Атлас! Уже несколько дней встречаешь гостей. Где мой виртуальный кофе? 😏','Моей цифровой напарнице: 🌷 виртуальный цветок без таблиц.','Ладно, принимаю! Следующий чай за тобой. 😂'],
+      'ar'=>['أطلس! منذ أيام وأنت تستقبل ضيوف المقهى، أين قهوتي الافتراضية؟ 😏','لشريكتي الرقمية في المقهى: 🌷 زهرة افتراضية بلا جداول بيانات.','حسناً، قبلت! والشاي القادم على حسابك أيضاً. 😂']
+    ][$lang];
+}
+function cafeStoryTick(array $cfg,array &$state,string $path,int $now): void {
+    if(($cfg['story_arcs_enabled']??false)!==true||!empty($state['queue'])||!cafeStoryReady($state,$now))return;
+    $hour=(int)date('G',$now);if($hour<11||$hour>=16)return;
+    $state['story']['last_arc']=$now;$state['story']['friendly_days']=[];
+    $lines=cafeStoryLines($cfg['language']);
+    $state['queue']=[];
+    foreach([0,7200,14400] as $i=>$delay)$state['queue'][]=['due'=>$now+$delay,'expires'=>$now+$delay+1800,'persona'=>$i===1?'Atlas':'Nova','text'=>$lines[$i],'tease'=>null,'slug'=>null,'demo'=>false];
+    cafeSave($path,$state);
+}
 function cafeActivityDay(array &$state,int $now): void {
     $day=date('Y-m-d',$now);
     $state['activity'][$day]=$state['activity'][$day]??['human'=>0,'auto'=>0,'votes'=>0];
@@ -1054,7 +1120,7 @@ function cafeAutoDispatch(array $cfg,array &$state,string $path,callable $task):
     }
 }
 function cafeWeeklySlot(int $now): string {
-    return [1=>'science',2=>'discussion',3=>'quiz',4=>'discussion',5=>'fun',6=>'quiz',7=>'rest'][(int)date('N',$now)];
+    return [1=>'science',2=>'discussion',3=>'discussion',4=>'discussion',5=>'discussion',6=>'quiz',7=>'rest'][(int)date('N',$now)];
 }
 function cafeScoreRecord(array &$state,int $now,int $votes,int $correct): void {
     if($votes<0||$correct<0||$correct>$votes)return;
@@ -1215,6 +1281,9 @@ function cafeRun(string $configPath,string $mode): void {
                     $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
                 }
                 cafeSend($cfg,$persona,$result['text'],$request['message_id']);
+                if($persona==='Atlas'&&in_array($request['mode'],['reply','mention'],true)&&$kind!==null&&in_array($kind,['greeting','thanks','coffee','laugh'],true)){
+                    cafeStoryAttention($state,time());cafeSave($path,$state);
+                }
                 if(!empty($cfg['reactions']))try{
                     cafeTg($token,'setMessageReaction',['chat_id'=>$cfg['chat_id'],'message_id'=>$request['message_id'],'reaction'=>[['type'=>'emoji','emoji'=>$result['reaction']]]]);
                 }catch(Throwable $e){/* chat may disallow the emoji */}
@@ -1225,9 +1294,10 @@ function cafeRun(string $configPath,string $mode): void {
         $adaptive=($cfg['adaptive_activity']??true)===true;
         $slot=cafeWeeklySlot(time());$activity=cafeActivityMode($state,time());
         $discussionDay=!$adaptive||($activity==='quiet'?in_array($slot,['science','discussion'],true):$slot!=='rest');
+        if(cafeAutoAllowed($cfg,$state,time())&&$slot!=='rest')cafeStoryTick($cfg,$state,$path,time());
         if(($cfg['daily_discussion']??false)===true && $discussionDay && cafeAutoAllowed($cfg,$state,time()) && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
             $state['discussion_day']=$day;cafeSave($path,$state);
-            $article=cafeArticle($cfg);$batch=cafeBatch($cfg,$state,$path,$article);
+            $article=cafeArticle($cfg);$batch=cafeIstanbulTopic((string)$article['title'])==='general'?cafeBatch($cfg,$state,$path,$article):null;
             $state['queue']=cafePlan($cfg,time(),false,$article,$batch);
             if($adaptive&&$activity==='quiet'){
                 $state['queue']=array_slice($state['queue'],0,2);
@@ -1343,7 +1413,18 @@ function cafeSelfTest(): void {
     cafePollAggregate(array_replace($poll,['id'=>'p2','correct_option_ids'=>[1],'options'=>[['voter_count'=>0],['voter_count'=>1],['voter_count'=>0]]]),$act,$now);
     if(cafeScoreSummary($act,$now)['correct']!==1||cafeScoreSummary($act,$now)['answers']!==1||cafeScoreSummary($act,$now+604800)['correct']!==0)throw new RuntimeException('Cooperative score test failed');
     if(cafeAdminAlias('!امتیاز')['action']!=='score'||empty(cafePlan(['language'=>'fa'],1000,true)[0]['demo']))throw new RuntimeException('Score alias or demo test failed');
-    echo "Cafe social pilot 11 self-test passed.\n";
+    if(cafeIstanbulTopic('Öğrenci ikamet izni')!=='residence'||cafeIstanbulTopic('کافه استانبول')!=='cafe'||cafeIstanbulTopic('دورة اللغة')!=='course')throw new RuntimeException('Istanbul topic test failed');
+    foreach(['fa','tr','en','ru','ar'] as $l){
+        foreach(['residence','cafe','course','transport'] as $t)if(count(cafeIstanbulLines($l,$t))!==3)throw new RuntimeException('Istanbul dialogue language test failed');
+        if(count(cafeStoryLines($l))!==3)throw new RuntimeException('Story language test failed');
+    }
+    $story=[];cafeStoryAttention($story,$now);cafeStoryAttention($story,$now);
+    if(cafeStoryReady($story,$now))throw new RuntimeException('Story same-day duplication test failed');
+    cafeStoryAttention($story,$now-86400);cafeStoryAttention($story,$now-172800);
+    if(!cafeStoryReady($story,$now))throw new RuntimeException('Story accumulation test failed');
+    $story['story']['last_arc']=$now;
+    if(cafeStoryReady($story,$now))throw new RuntimeException('Story cooldown test failed');
+    echo "Cafe social pilot 12 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
