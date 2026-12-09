@@ -179,6 +179,20 @@ function cafeLocal(string $persona,string $body,string $lang,string $style='calm
         $j=['fa'=>'نوا حاضره! اطلس فعلاً مشغول محاسبه جهان هستیه. 😂','tr'=>'Nova burada! Atlas evreni hesaplamakla meşgul. 😂','en'=>'Nova reporting in! Atlas is busy calculating the universe. 😂','ru'=>'Нова на связи! Атлас вычисляет вселенную. 😂','ar'=>'نوفا حاضرة! أطلس مشغول بحساب الكون. 😂'];
         return ['text'=>$j[$lang],'reaction'=>'😂'];
     }
+    if(!$sad&&!$exam&&$style==='curious'){
+        $j=[
+          'fa'=>['به نظرت مهم‌ترین بخش این موضوع چیست؟','کنجکاو شدم! بیشتر توضیح می‌دهی؟ ☕'],
+          'tr'=>['Sence bu konunun en önemli yanı ne?','Merak ettim! Biraz daha anlatır mısın? ☕'],
+          'en'=>['What do you think is the key part of this topic?','Now I’m curious! Tell me a bit more? ☕'],
+          'ru'=>['Что, по-твоему, самое важное в этой теме?','Мне стало любопытно! Расскажешь подробнее? ☕'],
+          'ar'=>['ما أهم جانب في هذا الموضوع برأيك؟','أثار ذلك فضولي! هل تخبرني بالمزيد؟ ☕']
+        ][$lang];
+        return ['text'=>$j[$persona==='Nova'?1:0],'reaction'=>'👍'];
+    }
+    if(!$sad&&!$exam&&$style==='playful'&&$persona==='Atlas'){
+        $j=['fa'=>'به بررسی بیشتری نیاز دارم؛ متأسفانه ماشین‌حسابم هم قهوه می‌خواهد. ☕','tr'=>'Biraz daha inceleyelim; hesap makinem bile kahve istiyor. ☕','en'=>'Let’s examine that; even my calculator wants coffee. ☕','ru'=>'Стоит разобраться; даже мой калькулятор хочет кофе. ☕','ar'=>'لنبحث الأمر أكثر؛ حتى آلة حاسبة مثلي تحتاج إلى القهوة. ☕'][$lang];
+        return ['text'=>$j,'reaction'=>'👍'];
+    }
     return ['text'=>$lines[$lang][$persona][$i], 'reaction'=>$sad?'❤️':($exam?'👍':'👋')];
 }
 function cafeBudgetReserve(array &$state,array $cfg,int $estimate): bool {
@@ -1237,7 +1251,7 @@ function cafeCharacterStyle(array $state,string $persona): string {
 function cafeCharacterCommand(string $key): ?array {
     $parts=preg_split('/\s+/u',$key);
     if(!is_array($parts)||count($parts)<2||count($parts)>3)return null;
-    $target=['atlas'=>'Atlas','اطلس'=>'Atlas','атлас'=>'Atlas','أطلس'=>'Atlas','اطلس'=>'Atlas','nova'=>'Nova','نوا'=>'Nova','нова'=>'Nova','نوفا'=>'Nova'][$parts[0]]??null;
+    $target=['atlas'=>'Atlas','اطلس'=>'Atlas','атлас'=>'Atlas','أطلس'=>'Atlas','nova'=>'Nova','نوا'=>'Nova','нова'=>'Nova','نوفا'=>'Nova'][$parts[0]]??null;
     if($target===null)return null;
     $map=[
       'en'=>['start'=>'start','stop'=>'stop','sleep'=>'sleep','wake'=>'wake','quiet'=>'quiet','auto'=>'auto','calm'=>'calm','playful'=>'playful','curious'=>'curious','energy'=>'energy','status'=>'status','random'=>'random'],
@@ -1947,7 +1961,7 @@ function cafeSelfTest(): void {
     }
     foreach(['!nova energy 101','!nova energy -1','!nova stop extra','!other stop','!atlas energy'] as $cmd)if(cafeAdminAlias($cmd)!==null)throw new RuntimeException('Character command rejection failed');
     cafeCharacterApply($ctl,cafeAdminAlias('!nova stop'),$now);
-    if(cafeCharacterAllowed($ctl,'Nova',$now)||!cafeCharacterAllowed($ctl,'Atlas',$now)||$ctl['queue']!==[]||isset($ctl['quiz'],$ctl['native_quiz'],$ctl['self_edit']))throw new RuntimeException('Independent stop test failed');
+    if(cafeCharacterAllowed($ctl,'Nova',$now)||!cafeCharacterAllowed($ctl,'Atlas',$now)||$ctl['queue']!==[]||(isset($ctl['quiz'])||isset($ctl['native_quiz'])||isset($ctl['self_edit'])))throw new RuntimeException('Independent stop test failed');
     cafeCharacterApply($ctl,cafeAdminAlias('!nova start'),$now);
     cafeCharacterApply($ctl,cafeAdminAlias('!nova quiet'),$now);
     if(!cafeCharacterAllowed($ctl,'Nova',$now)||cafeCharacterAllowed($ctl,'Nova',$now,true))throw new RuntimeException('Quiet mode test failed');
@@ -1962,6 +1976,7 @@ function cafeSelfTest(): void {
     cafeCharacterApply($ctl,cafeAdminAlias('!nova energy 75'),$now);
     if(isset($ctl['character_controls']['Nova']['style'])||!cafeCharacterPair($ctl,$now))throw new RuntimeException('Character auto test failed');
     foreach(['fa','tr','en','ru','ar'] as $l)if(cafeCharacterText($ctl,'Nova',$l,$now)===''||cafeCharacterHelp($l)==='')throw new RuntimeException('Character localization failed');
+    if(cafeLocal('Atlas','ordinary text','en','curious')['text']===cafeLocal('Atlas','ordinary text','en','calm')['text']||cafeLocal('Atlas','I am sad','en','playful')['text']!==cafeLocal('Atlas','I am sad','en','calm')['text'])throw new RuntimeException('Style routing test failed');
     echo "Cafe social pilot 17 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
