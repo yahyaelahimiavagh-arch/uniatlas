@@ -286,8 +286,8 @@ function sendMenu(int $chat,string $locale,bool $private): void {
     if(($home=botAppLink('home'))!==null)$rows[]=[['text'=>$labels['web'],'style'=>'primary','web_app'=>['url'=>$home]]];
     $rows[]=[['text'=>$labels['feedback']]];
     uaRefreshKeyboard($chat,$locale,'telegram');
-    $hint=['tr'=>'Alternatif menü: /menuinline','en'=>'Alternative menu: /menuinline','fa'=>'منوی جایگزین: /menuinline','ar'=>'قائمة بديلة: /menuinline','ru'=>'Альтернативное меню: /menuinline'][$locale];
-    try{telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale]."\n".$hint,'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>true,'one_time_keyboard'=>false]]);}
+    $hint=['tr'=>'Menüyü aç: /menu · Gizle: /hidemenu · Mesaj içi menü: /menuinline','en'=>'Open menu: /menu · Hide: /hidemenu · Inline menu: /menuinline','fa'=>'باز کردن منو: /menu · مخفی کردن: /hidemenu · منوی داخل پیام: /menuinline','ar'=>'فتح القائمة: /menu · إخفاء: /hidemenu · قائمة داخل الرسالة: /menuinline','ru'=>'Открыть: /menu · Скрыть: /hidemenu · Меню в сообщении: /menuinline'][$locale];
+    try{telegram('sendMessage',['chat_id'=>$chat,'text'=>$welcome[$locale]."\n".$hint,'reply_markup'=>['keyboard'=>$rows,'resize_keyboard'=>true,'is_persistent'=>false,'one_time_keyboard'=>true]]);}
     catch(UaNativeApiError $e){if($e->getCode()!==400)throw $e;uaInlineMenu($chat,$locale);}
     configureAppMenu($chat,$locale);
 }
@@ -895,7 +895,11 @@ try{
         if($private&&preg_match('/^\/(tr|en|fa|ar|ru)(?:@\w+)?\s*$/D',$text,$mLang)){uaChooseBotLanguage($privateRoot,$chat,$mLang[1]);exit;}
         if($private&&preg_match('/^\/start(?:@\w+)?\s+(tr|en|fa|ar|ru)\s*$/D',$text,$mLang)){uaChooseBotLanguage($privateRoot,$chat,$mLang[1]);exit;}
         if($private&&preg_match('/^\/language(?:@\w+)?\s*$/D',$text)){sendLanguages($chat);exit;}
-        if($private&&preg_match('/^\/(menuinline)(?:@\w+)?\s*$/D',$text)){uaInlineMenu($chat,$preferred);exit;}
+        if($private&&preg_match('/^\/hidemenu(?:@\w+)?\s*$/D',$text)){
+            $hidden=['tr'=>'Klavye gizlendi. Yeniden açmak için /menu.','en'=>'Keyboard hidden. Use /menu to reopen.','fa'=>'پنل مخفی شد. برای باز کردن دوباره /menu را بزن.','ar'=>'تم إخفاء لوحة الأزرار. لإعادة فتحها: /menu.','ru'=>'Клавиатура скрыта. Чтобы открыть: /menu.'][$preferred];
+            telegram('sendMessage',['chat_id'=>$chat,'text'=>$hidden,'reply_markup'=>['remove_keyboard'=>true]]);exit;
+        }
+        if($private&&preg_match('/^\/(menuinline)(?:@\w+)?\s*$/D',$text)){uaRefreshKeyboard($chat,$preferred,'telegram');uaInlineMenu($chat,$preferred);exit;}
         if(preg_match('/^\/(start|menu)(?:@\w+)?(?:\s|$)/',$text)){sendMenu($chat,$preferred,$private);exit;}
         if(preg_match('/^\/(toolkit|forms|metro|universities|latest)(?:@\w+)?(?:\s|$)/',$text,$cmd)){
             if(!$private)exit;
