@@ -449,16 +449,126 @@ function cafeRelationshipTick(array $cfg,array &$state,string $path,int $now): v
     $state['last_reply']=$now;cafeSpend($state,'Nova',2);cafeSave($path,$state);
     cafeSend($cfg,'Nova',cafeRelationshipLine($cfg['language'],$line));
 }
+function cafeQuizBank(string $lang): array {
+    // Fixed factual questions, no generated facts, no stored participant identity.
+    $questions=[
+        'fa'=>['سه جلسه مطالعهٔ نیم‌ساعته چند دقیقه می‌شود؟','کدام روش به یادآوری کمک می‌کند؟','اگر ۲۰ صفحه را در چهار روز برابر بخوانی، روزی چند صفحه است؟','کدام واحد برای اندازه‌گیری زمان است؟'],
+        'tr'=>['Üç yarım saatlik çalışma kaç dakika eder?','Hangisi hatırlamaya yardımcı olur?','20 sayfayı dört eşit günde okursan günde kaç sayfa okursun?','Hangisi zaman birimidir?'],
+        'en'=>['How many minutes are three half-hour study sessions?','Which technique helps you recall material?','If you read 20 pages equally over four days, how many pages per day?','Which is a unit of time?'],
+        'ru'=>['Сколько минут в трёх получасовых занятиях?','Какой способ помогает вспомнить материал?','Если прочитать 20 страниц за четыре равных дня, сколько страниц в день?','Что является единицей времени?'],
+        'ar'=>['كم دقيقة في ثلاث جلسات دراسة مدة كل منها نصف ساعة؟','أي طريقة تساعد على تذكر المادة؟','إذا قرأت 20 صفحة بالتساوي خلال أربعة أيام، فكم صفحة تقرأ يومياً؟','أي مما يلي وحدة زمن؟']
+    ][$lang];
+    $study=[
+        'fa'=>['خواندن بدون توجه','یادآوری فعال بدون نگاه به جزوه','باز گذاشتن جزوه بدون مطالعه'],
+        'tr'=>['Dikkatsiz okumak','Notlara bakmadan hatırlamak','Notları okumadan açık bırakmak'],
+        'en'=>['Reading without attention','Active recall without notes','Leaving notes open without studying'],
+        'ru'=>['Невнимательное чтение','Активное воспроизведение без конспекта','Открытый конспект без чтения'],
+        'ar'=>['القراءة دون انتباه','الاسترجاع النشط دون النظر إلى الملاحظات','ترك الملاحظات مفتوحة دون دراسة']
+    ][$lang];
+    $units=['fa'=>['کیلوگرم','متر','دقیقه'],'tr'=>['Kilogram','Metre','Dakika'],'en'=>['Kilogram','Metre','Minute'],'ru'=>['Килограмм','Метр','Минута'],'ar'=>['كيلوغرام','متر','دقيقة']][$lang];
+    $opts=[['60','90','120'],$study,['4','5','8'],$units];$keys=[1,1,1,2];
+    $out=[];foreach($questions as $i=>$q)$out[]=['question'=>$q,'options'=>$opts[$i],'correct'=>$keys[$i]];
+    return $out;
+}
+function cafeQuizLabel(string $lang,string $kind): string {
+    return [
+        'fa'=>['intro'=>'مسابقه کافه ☕','instruction'=>'تا یک ساعت با A، B یا C به همین پیام ریپلای کنید.','correct'=>'آفرین! پاسخ درست است: ','expired'=>'زمان مسابقه تمام شد. پاسخ: '],
+        'tr'=>['intro'=>'Kafe yarışması ☕','instruction'=>'Bir saat içinde bu mesaja A, B veya C ile yanıt verin.','correct'=>'Tebrikler! Doğru cevap: ','expired'=>'Süre doldu. Cevap: '],
+        'en'=>['intro'=>'Café quiz ☕','instruction'=>'Reply to this message with A, B or C within one hour.','correct'=>'Well done! Correct answer: ','expired'=>'Time is up. Answer: '],
+        'ru'=>['intro'=>'Викторина кафе ☕','instruction'=>'Ответьте на это сообщение буквой A, B или C в течение часа.','correct'=>'Отлично! Правильный ответ: ','expired'=>'Время вышло. Ответ: '],
+        'ar'=>['intro'=>'مسابقة المقهى ☕','instruction'=>'رد على هذه الرسالة بالحرف A أو B أو C خلال ساعة.','correct'=>'أحسنت! الإجابة الصحيحة: ','expired'=>'انتهى الوقت. الإجابة: ']
+    ][$lang][$kind];
+}
+function cafeQuizStart(array $cfg,array &$state,string $path,int $now): bool {
+    if(!empty($state['quiz'])||($state['quiz_day']??'')===date('Y-m-d',$now))return false;
+    $lang=$cfg['language'];$bank=cafeQuizBank($lang);
+    $index=(int)($state['quiz_index']??-1)+1;$q=$bank[$index%count($bank)];
+    // Persist the daily attempt before sending, no retry on ambiguous failure.
+    $state['quiz_index']=$index;$state['quiz_day']=date('Y-m-d',$now);$state['last_reply']=$now;cafeSave($path,$state);
+    $text=cafeQuizLabel($lang,'intro')."\n".$q['question'];
+    foreach($q['options'] as $i=>$opt)$text.="\n".chr(65+$i).') '.$opt;
+    $text.="\n".cafeQuizLabel($lang,'instruction');
+    $sent=cafeSend($cfg,'Nova',$text);
+    $id=(int)($sent['message_id']??0);if($id<1)return false;
+    $state['quiz']=['message_id'=>$id,'correct'=>$q['correct'],'answer'=>$q['options'][$q['correct']],'lang'=>$lang,'expires'=>$now+3600];
+    cafeSave($path,$state);return true;
+}
+function cafeQuizAnswer(array $m,array $cfg,array $q,int $now): ?bool {
+    if(!$q||(string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
+        ||($m['chat']['type']??'')!=='supergroup'||($m['from']['is_bot']??true)||isset($m['sender_chat'])||isset($m['forward_origin'])
+        ||(int)($m['reply_to_message']['message_id']??0)!==(int)$q['message_id']
+        ||(int)($m['date']??0)<$now-180||(int)($m['date']??0)>$q['expires']
+        ||$now>$q['expires']||!is_string($m['text']??null))return null;
+    $answer=strtoupper(trim($m['text']));if(!in_array($answer,['A','B','C'],true))return null;
+    return ord($answer)-65===$q['correct'];
+}
+function cafeQuizHandle(array $m,array $cfg,array &$state,string $path,int $now): bool {
+    $q=$state['quiz']??[];
+    $answer=cafeQuizAnswer($m,$cfg,$q,$now);
+    if($answer===null)return false;
+    if($answer){
+        unset($state['quiz']);$state['last_reply']=$now;cafeSave($path,$state);
+        cafeSend($cfg,'Nova',cafeQuizLabel($q['lang'],'correct').$q['answer'],(int)$m['message_id'],false);
+    }
+    return true;
+}
+function cafeQuizTick(array $cfg,array &$state,string $path,int $now): void {
+    $q=$state['quiz']??[];
+    if(!$q||$now<$q['expires'])return;
+    unset($state['quiz']);cafeSave($path,$state);
+    if($now>$q['expires']+1800||$now-(int)($state['last_reply']??0)<15)return;
+    $state['last_reply']=$now;cafeSave($path,$state);
+    cafeSend($cfg,'Nova',cafeQuizLabel($q['lang'],'expired').$q['answer'],(int)$q['message_id'],false);
+}
+function cafeEditVariant(string $lang): array {
+    return ['fa'=>['قهوهه مجازی آماده است! ☕','قهوه مجازی آماده است! ☕'],
+        'tr'=>['Sanal kahvee hazır! ☕','Sanal kahve hazır! ☕'],
+        'en'=>['Virtual coffeee is ready! ☕','Virtual coffee is ready! ☕'],
+        'ru'=>['Виртуальный кофее готов! ☕','Виртуальный кофе готов! ☕'],
+        'ar'=>['القهوةة الافتراضية جاهزة! ☕','القهوة الافتراضية جاهزة! ☕']][$lang];
+}
+function cafeEditTick(array $cfg,array &$state,string $path,int $now): void {
+    $job=$state['self_edit']??null;if(!$job)return;
+    if($now<(int)$job['due'])return;
+    unset($state['self_edit']);cafeSave($path,$state);
+    if(($cfg['self_edit_enabled']??false)!==true||$now>(int)$job['expires'])return;
+    // Only edit a message ID returned by Nova's own sendMessage; never user content.
+    try{cafeTg($cfg['bots']['Nova'],'editMessageText',['chat_id'=>$cfg['chat_id'],'message_id'=>(int)$job['message_id'],'text'=>cafeEditVariant($job['lang'])[1]]);}
+    catch(Throwable $e){/* optional, at most once */}
+}
+function cafeOccasion(string $date,string $lang): ?string {
+    // Fixed civil-calendar dates in Istanbul; no guessed religious or university dates.
+    $key=substr($date,5);
+    $bank=[
+        '01-01'=>['fa'=>'سال نو میلادی مبارک! برای همه دانشجوها سالی پر از موفقیت آرزو می‌کنیم. 🎉','tr'=>'Yeni yılınız kutlu olsun! Tüm öğrencilere başarılar. 🎉','en'=>'Happy New Year! Wishing all students a successful year. 🎉','ru'=>'С Новым годом! Успехов всем студентам. 🎉','ar'=>'عام ميلادي سعيد! نتمنى لجميع الطلاب عاماً ناجحاً. 🎉'],
+        '04-23'=>['fa'=>'۲۳ آوریل، روز حاکمیت ملی و کودک ترکیه مبارک. 🌷','tr'=>'23 Nisan Ulusal Egemenlik ve Çocuk Bayramı kutlu olsun. 🌷','en'=>'Happy National Sovereignty and Children’s Day in Türkiye. 🌷','ru'=>'С Днём национального суверенитета и детей в Турции. 🌷','ar'=>'تهانينا بيوم السيادة الوطنية والطفل في تركيا. 🌷'],
+        '05-19'=>['fa'=>'۱۹ مه، روز یادبود آتاتورک، جوانان و ورزش ترکیه مبارک.','tr'=>'19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı kutlu olsun.','en'=>'Happy Commemoration of Atatürk, Youth and Sports Day in Türkiye.','ru'=>'С Днём памяти Ататюрка, молодёжи и спорта в Турции.','ar'=>'تهانينا بيوم إحياء ذكرى أتاتورك والشباب والرياضة في تركيا.'],
+        '10-29'=>['fa'=>'روز جمهوری ترکیه مبارک. 🇹🇷','tr'=>'29 Ekim Cumhuriyet Bayramı kutlu olsun. 🇹🇷','en'=>'Happy Republic Day in Türkiye. 🇹🇷','ru'=>'С Днём Республики в Турции. 🇹🇷','ar'=>'تهانينا بعيد الجمهورية في تركيا. 🇹🇷']
+    ];return $bank[$key][$lang]??null;
+}
+function cafeOccasionTick(array $cfg,array &$state,string $path,int $now): void {
+    $day=date('Y-m-d',$now);$hour=(int)date('G',$now);
+    if(($cfg['occasions_enabled']??false)!==true||($state['occasion_day']??'')===$day||$hour<10||$hour>=18||$now-(int)($state['last_reply']??0)<900)return;
+    $line=cafeOccasion($day,$cfg['language']);if($line===null)return;
+    $state['occasion_day']=$day;$state['last_reply']=$now;cafeSave($path,$state);cafeSend($cfg,'Atlas',$line);
+}
 function cafeFunTick(array $cfg,array &$state,string $path,int $now): void {
     if(($cfg['fun_enabled']??false)!==true||($state['fun_day']??'')===date('Y-m-d',$now)
         ||!empty($state['queue'])||$now-(int)($state['last_reply']??0)<900)return;
     $hour=(int)date('G',$now);if($hour<15||$hour>=20)return;
     $state['fun_day']=date('Y-m-d',$now);
     if(random_int(1,100)>30){cafeSave($path,$state);return;}
-    $kind=random_int(0,1)?'joke':'quiz';
-    $state['fun_index'][$kind]=($state['fun_index'][$kind]??-1)+1;
-    $state['last_reply']=$now;cafeSpend($state,'Nova',3);cafeSave($path,$state);
-    cafeSend($cfg,'Nova',cafeFun($cfg['language'],$kind,$state['fun_index'][$kind]));
+    if(($cfg['quizzes_enabled']??false)===true&&random_int(0,1)===1&&empty($state['quiz'])){
+        cafeSave($path,$state);if(cafeQuizStart($cfg,$state,$path,$now))return;
+    }
+    $state['last_reply']=$now;cafeSpend($state,'Nova',3);
+    $typo=($cfg['self_edit_enabled']??false)===true&&empty($state['self_edit'])&&random_int(1,100)<=20;
+    $text=$typo?cafeEditVariant($cfg['language'])[0]:cafeRotate($state,$cfg['language'],'Nova','joke');
+    cafeSave($path,$state);
+    $sent=cafeSend($cfg,'Nova',$text);
+    if($typo&&(int)($sent['message_id']??0)>0){
+        $state['self_edit']=['message_id'=>(int)$sent['message_id'],'lang'=>$cfg['language'],'due'=>$now+random_int(60,180),'expires'=>$now+600];cafeSave($path,$state);
+    }
 }
 function cafePrune(array &$state,int $now): void {
     foreach(['welcomes','warnings'] as $field)foreach($state[$field]??[] as $key=>$item)
@@ -466,11 +576,11 @@ function cafePrune(array &$state,int $now): void {
 }
 function cafeAdminAlias(string $text): ?array {
     $aliases=[
-        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake'],
-        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake'],
-        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake'],
-        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake'],
-        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake']
+        'en'=>['start'=>'start','stop'=>'stop','pause'=>'stop','resume'=>'start','status'=>'status','help'=>'help','demo'=>'demo','clear'=>'clear','sleep'=>'sleep','wake'=>'wake','quiz'=>'quiz'],
+        'fa'=>['استارت'=>'start','شروع'=>'start','توقف'=>'stop','استاپ'=>'stop','ادامه'=>'start','وضعیت'=>'status','راهنما'=>'help','تست'=>'demo','پاکسازی'=>'clear','خواب'=>'sleep','بیدار'=>'wake','مسابقه'=>'quiz'],
+        'tr'=>['başlat'=>'start','baslat'=>'start','durdur'=>'stop','devam'=>'start','durum'=>'status','yardım'=>'help','yardim'=>'help','test'=>'demo','temizle'=>'clear','uyu'=>'sleep','uyan'=>'wake','yarışma'=>'quiz','yarisma'=>'quiz'],
+        'ru'=>['старт'=>'start','запуск'=>'start','стоп'=>'stop','пауза'=>'stop','продолжить'=>'start','статус'=>'status','помощь'=>'help','тест'=>'demo','очистить'=>'clear','сон'=>'sleep','проснись'=>'wake','викторина'=>'quiz'],
+        'ar'=>['ابدأ'=>'start','بدء'=>'start','توقف'=>'stop','استئناف'=>'start','الحالة'=>'status','مساعدة'=>'help','اختبار'=>'demo','مسح'=>'clear','نوم'=>'sleep','استيقظ'=>'wake','مسابقة'=>'quiz']
     ];
     $text=trim($text);if(!str_starts_with($text,'!')||strlen($text)>80)return null;
     $key=substr($text,1);
@@ -499,14 +609,19 @@ function cafeAdminVerified(array $m,array $cfg): bool {
 function cafeAdminApply(array &$state,array $cfg,string $action,int $now): string {
     switch($action){
         case 'start':$state['paused']=false;$state['sleep_until']=0;return 'started';
-        case 'stop':$state['paused']=true;$state['queue']=[];return 'stopped';
-        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];return 'sleeping';
+        case 'stop':$state['paused']=true;$state['queue']=[];unset($state['quiz'],$state['self_edit']);return 'stopped';
+        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];unset($state['quiz'],$state['self_edit']);return 'sleeping';
         case 'wake':$state['sleep_until']=0;return 'awake';
         case 'clear':$state['queue']=[];return 'cleared';
         case 'demo':
             if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
             if(!empty($state['queue']))return 'busy';
             $state['queue']=cafePlan($cfg,$now,true);return 'demo';
+        case 'quiz':
+            if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
+            if(($cfg['quizzes_enabled']??false)!==true)return 'quiz_off';
+            if(!empty($state['quiz'])||($state['quiz_day']??'')===date('Y-m-d',$now))return 'quiz_busy';
+            return 'quiz';
         case 'status':return 'status';
         default:return 'help';
     }
@@ -519,7 +634,15 @@ function cafeAdminText(string $lang,string $result,array $state): string {
         'ru'=>['started'=>'Кафе запущено.','stopped'=>'Кафе на паузе, очередь очищена.','sleeping'=>'Режим сна на восемь часов, очередь очищена.','awake'=>'Режим сна завершён.','cleared'=>'Очередь очищена.','inactive'=>'Сначала запустите или разбудите кафе.','busy'=>'Диалог уже в очереди.','demo'=>'Тестовый диалог в очереди.','status'=>'Состояние кафе','help'=>'Команды: !старт !стоп !статус !тест !очистить !сон !проснись !помощь'],
         'ar'=>['started'=>'تم تشغيل المقهى.','stopped'=>'تم إيقاف المقهى ومسح طابور الحوار.','sleeping'=>'وضع النوم لثماني ساعات؛ تم مسح الطابور.','awake'=>'انتهى وضع النوم.','cleared'=>'تم مسح طابور الحوار.','inactive'=>'شغّل المقهى أو أيقظه أولاً.','busy'=>'يوجد حوار في الطابور.','demo'=>'تمت جدولة حوار تجريبي.','status'=>'حالة المقهى','help'=>'أوامر المدير: !ابدأ !توقف !الحالة !اختبار !مسح !نوم !استيقظ !مساعدة']
     ];
-    $text=$labels[$lang][$result];
+    $quizLabels=[
+        'fa'=>['quiz'=>'مسابقه آماده شد.','quiz_busy'=>'امروز مسابقه فعال یا برگزار شده است.','quiz_off'=>'مسابقات در تنظیمات غیرفعال‌اند.','command'=>'!مسابقه'],
+        'tr'=>['quiz'=>'Yarışma hazır.','quiz_busy'=>'Bugün zaten bir yarışma var.','quiz_off'=>'Yarışmalar kapalı.','command'=>'!yarışma'],
+        'en'=>['quiz'=>'Quiz started.','quiz_busy'=>'A quiz is active or was already attempted today.','quiz_off'=>'Quizzes are disabled.','command'=>'!quiz'],
+        'ru'=>['quiz'=>'Викторина началась.','quiz_busy'=>'Сегодня викторина уже была или идёт.','quiz_off'=>'Викторины отключены.','command'=>'!викторина'],
+        'ar'=>['quiz'=>'بدأت المسابقة.','quiz_busy'=>'توجد مسابقة اليوم أو بدأت بالفعل.','quiz_off'=>'المسابقات معطلة.','command'=>'!مسابقة']
+    ][$lang];
+    $text=$labels[$lang][$result]??$quizLabels[$result];
+    if($result==='help')$text.=' '.$quizLabels['command'];
     if($result==='status'){
         $status=['en'=>['paused','sleeping','active','Queue','AI tokens'],'fa'=>['متوقف','خواب','فعال','صف','توکن AI'],'tr'=>['duraklatıldı','uykuda','aktif','Kuyruk','AI token'],'ru'=>['пауза','сон','активно','Очередь','Токены ИИ'],'ar'=>['متوقف','نائم','نشط','الطابور','رموز الذكاء الاصطناعي']][$lang];
         $text.=': '.$status[($state['paused']??false)?0:(($state['sleep_until']??0)>time()?1:2)]
@@ -535,6 +658,7 @@ function cafeAdminHandle(array $m,array $cfg,array &$state,string $path): void {
     if((int)$m['message_id']<=(int)($state['last_admin_message_id']??0))return;
     $state['last_admin_message_id']=(int)$m['message_id'];
     $result=cafeAdminApply($state,$cfg,$cmd['action'],$now);cafeSave($path,$state);
+    if($result==='quiz'){if(!cafeQuizStart($cfg,$state,$path,$now))$result='quiz_busy';}
     try{cafeSend($cfg,'Atlas',cafeAdminText($cmd['lang'],$result,$state),(int)$m['message_id'],false);}
     catch(Throwable $e){/* persisted action is not retried if acknowledgement fails */}
 }
@@ -604,6 +728,10 @@ function cafeRun(string $configPath,string $mode): void {
                 if(($state['paused']??false)||($state['sleep_until']??0)>time())continue;
                 // Legacy slash commands are also owner/admin only; natural replies stay public.
                 if(str_starts_with($text,'/')&&!cafeAdminVerified($m,$cfg))continue;
+                if(cafeQuizAnswer($m,$cfg,$state['quiz']??[],time())!==null){
+                    if($persona==='Nova')cafeQuizHandle($m,$cfg,$state,$path,time());
+                    continue;
+                }
                 if($persona==='Atlas'){
                     cafeCollectWelcome($u,$cfg,$state,time());cafeSave($path,$state);
                     if(cafeModerate($u['message']??[],$cfg,$state,$path))continue;
@@ -648,6 +776,9 @@ function cafeRun(string $configPath,string $mode): void {
         cafeWelcomeTick($cfg,$state,$path,time());
         cafeQueueTick($cfg,$state,$path);
         cafeRelationshipTick($cfg,$state,$path,time());
+        cafeQuizTick($cfg,$state,$path,time());
+        cafeEditTick($cfg,$state,$path,time());
+        cafeOccasionTick($cfg,$state,$path,time());
         cafeFunTick($cfg,$state,$path,time());
         if(($cfg['rest_messages_enabled']??false)===true&&empty($state['rest_announced'])
             &&($state['ai_blocked']??false)&&$hour>=10&&$hour<21&&time()-(int)($state['last_reply']??0)>=15){
@@ -705,6 +836,13 @@ function cafeSelfTest(): void {
         if(cafeLocal('Atlas','hello',$l)['text']===''||cafeWelcomeText('Nova',$l,0)===''||cafeWarnText($l,1,'')===''||count(cafePlan(['language'=>$l],1000,true))!==4||cafeRelationshipLine($l,'reconcile')===''||cafeFun($l,'joke',0)==='')throw new RuntimeException('Language coverage test failed');
     }
     if(cafeLocale('مرحبا','fa')!=='ar'||cafeLocale('ممنون','ar')!=='fa')throw new RuntimeException('Arabic detection test failed');
+    foreach(['fa','tr','en','ru','ar'] as $l){
+        if(count(cafeQuizBank($l))!==4||cafeOccasion('2027-01-01',$l)===null||cafeOccasion('2027-01-02',$l)!==null||cafeEditVariant($l)[0]===cafeEditVariant($l)[1])throw new RuntimeException('Entertainment language test failed');
+    }
+    $q=['message_id'=>99,'correct'=>1,'expires'=>time()+3600];
+    $qm=array_replace($m,['reply_to_message'=>['message_id'=>99],'text'=>'B']);
+    if(cafeQuizAnswer($qm,$cfg,$q,time())!==true||cafeQuizAnswer(array_replace($qm,['text'=>'A']),$cfg,$q,time())!==false||cafeQuizAnswer(array_replace($qm,['message_thread_id'=>43]),$cfg,$q,time())!==null||cafeQuizAnswer($qm,$cfg,$q,time()+3601)!==null)throw new RuntimeException('Quiz routing test failed');
+    if(cafeAdminAlias('!مسابقه')['action']!=='quiz'||cafeAdminAlias('!yarışma')['action']!=='quiz'||cafeAdminAlias('!مسابقة')['action']!=='quiz')throw new RuntimeException('Quiz admin alias test failed');
     echo "Cafe social pilot 08 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
