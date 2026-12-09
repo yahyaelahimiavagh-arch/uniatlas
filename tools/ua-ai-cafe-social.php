@@ -329,7 +329,7 @@ function cafeFictionLiveRoom(array $state,int $now): int {
     return max(0,['quiet'=>3,'warming'=>5,'lively'=>7][$mode]-(int)($state['activity'][$day]['auto']??0));
 }
 function cafeFictionLiveDue(array $cfg,array $state,int $now): bool {
-    if(!cafeFictionLive($cfg)||!cafeFictionAvailable($cfg,$state,$now)||($state['ai_blocked']??false)||cafeFictionLiveRoom($state,$now)<2)return false;
+    if(!cafeFictionLive($cfg)||!cafeFictionAvailable($cfg,$state,$now)||($state['ai_blocked']??false)||cafeFictionLiveRoom($state,$now)<2||cafeWeeklySlot($now)==='rest')return false;
     $hour=(int)date('G',$now);if($hour<10||$hour>=17)return false;
     $redirect=isset($state['fiction_redirect_theme'])&&($state['fiction_redirect_until']??0)>$now;
     if($redirect)return $now-(int)($state['fiction_redirect_at']??0)>=180&&$now-(int)($state['last_human']??0)>=180;
@@ -406,7 +406,7 @@ function cafeFictionRedirectTheme(string $text,array $state): string {
     return $themes[((int)($state['fiction_theme_index']??0)+1)%count($themes)];
 }
 function cafeFictionLiveRedirect(array $cfg,array &$state,array $m,string $username,int $botId,int $now): bool {
-    if(!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['paused']??false)||($state['sleep_until']??0)>$now)return false;
+    if(!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['paused']??false)||($state['sleep_until']??0)>$now||!cafeCharacterPair($state,$now))return false;
     $r=cafeEligible($m,$cfg,$username,$botId);
     if($r===null||$r['mode']!=='reply'||trim($r['body'])===''||cafeSeriousTopic($r['body']))return false;
     if($r['message_id']<=(int)($state['fiction_redirect_message']??0))return false;
@@ -1772,7 +1772,7 @@ function cafeAdminApply(array &$state,array $cfg,string $action,int $now): strin
         case 'stop':$state['paused']=true;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at']);return 'stopped';
         case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at']);return 'sleeping';
         case 'wake':$state['sleep_until']=0;$state['resume_at']=$now;return 'awake';
-        case 'clear':$state['queue']=[];unset($state['fiction_draft']);return 'cleared';
+        case 'clear':$state['queue']=[];unset($state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at']);return 'cleared';
         case 'demo':
             if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
             if(!cafeCharacterPair($state,$now))return 'inactive';
@@ -2135,12 +2135,12 @@ function cafeRun(string $configPath,string $mode): void {
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
             $poll=$state['native_quiz']??null;
-            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft'],$state['welcomes'],$state['fiction_draft']);}else{$state['sleep_until']=0;$state['resume_at']=time();}
+            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft'],$state['welcomes'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at']);}else{$state['sleep_until']=0;$state['resume_at']=time();}
             if($state['paused']){cafeSave($path,$state);cafeNativeClose($cfg,$poll);}
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
-            $state['queue']=[];unset($state['ai_draft'],$state['fiction_draft']);cafeSave($path,$state);echo "Queue cleared.\n";return;
+            $state['queue']=[];unset($state['ai_draft'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at']);cafeSave($path,$state);echo "Queue cleared.\n";return;
         }
         if($mode==='--demo'){
             if(($state['paused']??false)||($state['sleep_until']??0)>time())throw new RuntimeException('Cafe inactive');
