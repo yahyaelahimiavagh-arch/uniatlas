@@ -1,0 +1,29 @@
+name: AI Cafe pilot checks
+on:
+  pull_request:
+    paths:
+      - 'tools/ua-ai-cafe*.php'
+      - '.github/workflows/ai-cafe-pilot.yml'
+  push:
+    branches: ['dev/ai-cafe-pilot']
+    paths:
+      - 'tools/ua-ai-cafe*.php'
+      - '.github/workflows/ai-cafe-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  local-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PHP version
+        run: php --version
+      - name: Lint and offline self-tests
+        run: |
+          php -l tools/ua-ai-cafe.php
+          php tools/ua-ai-cafe.php --self-test
+          php -l tools/ua-ai-cafe-social.php
+          php tools/ua-ai-cafe-social.php --self-test
