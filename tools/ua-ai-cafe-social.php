@@ -326,7 +326,10 @@ function cafePlan(array $cfg,int $now,bool $demo=false,?array $article=null,?arr
     return $queue;
 }
 function cafeDue(array &$queue,int $now): ?array {
-    while($queue && (int)$queue[0]['expires']<$now)array_shift($queue);
+    while($queue && (int)$queue[0]['expires']<$now){
+        if(!empty($queue[0]['story'])){$queue=[];return null;}
+        array_shift($queue);
+    }
     if(!$queue || (int)$queue[0]['due']>$now)return null;
     return array_shift($queue);
 }
@@ -1073,7 +1076,7 @@ function cafeStoryTick(array $cfg,array &$state,string $path,int $now): void {
     $state['story']['last_arc']=$now;$state['story']['friendly_days']=[];
     $lines=cafeStoryLines($cfg['language']);
     $state['queue']=[];
-    foreach([0,7200,14400] as $i=>$delay)$state['queue'][]=['due'=>$now+$delay,'expires'=>$now+$delay+1800,'persona'=>$i===1?'Atlas':'Nova','text'=>$lines[$i],'tease'=>null,'slug'=>null,'demo'=>false];
+    foreach([0,7200,14400] as $i=>$delay)$state['queue'][]=['due'=>$now+$delay,'expires'=>$now+$delay+1800,'persona'=>$i===1?'Atlas':'Nova','text'=>$lines[$i],'tease'=>null,'slug'=>null,'demo'=>false,'story'=>true];
     cafeSave($path,$state);
 }
 function cafeActivityDay(array &$state,int $now): void {
@@ -1194,6 +1197,7 @@ function cafeRun(string $configPath,string $mode): void {
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         cafeActivityDay($state,time());
+        if(isset($state['story']['friendly_days']))foreach($state['story']['friendly_days'] as $d=>$v)if($d<date('Y-m-d',strtotime('-13 days')))unset($state['story']['friendly_days'][$d]);
         if($mode==='--status'){
             echo json_encode(['weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
@@ -1281,7 +1285,7 @@ function cafeRun(string $configPath,string $mode): void {
                     $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
                 }
                 cafeSend($cfg,$persona,$result['text'],$request['message_id']);
-                if($persona==='Atlas'&&in_array($request['mode'],['reply','mention'],true)&&$kind!==null&&in_array($kind,['greeting','thanks','coffee','laugh'],true)){
+                if(($cfg['story_arcs_enabled']??false)===true&&$persona==='Atlas'&&in_array($request['mode'],['reply','mention'],true)&&$kind!==null&&in_array($kind,['greeting','thanks','coffee','laugh'],true)){
                     cafeStoryAttention($state,time());cafeSave($path,$state);
                 }
                 if(!empty($cfg['reactions']))try{
@@ -1317,7 +1321,7 @@ function cafeRun(string $configPath,string $mode): void {
             $queueCfg=$cfg;if($adaptive)$queueCfg['typing_tease']=false;
             if(empty($state['queue'][0]['demo']))cafeAutoDispatch($cfg,$state,$path,function()use($queueCfg,&$state,$path){cafeQueueTick($queueCfg,$state,$path);});
             if(!$adaptive||$activity!=='quiet')cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeRelationshipTick($cfg,$state,$path,time());});
-            if(!$adaptive||$activity!=='quiet'||in_array($slot,['quiz','fun'],true)){
+            if(!$adaptive||$slot==='quiz'){
                 $funCfg=$cfg;
                 if($adaptive&&$slot==='quiz')$funCfg['_weekly_quiz']=true;
                 cafeAutoDispatch($cfg,$state,$path,function()use($funCfg,&$state,$path){cafeFunTick($funCfg,$state,$path,time());});
@@ -1424,6 +1428,8 @@ function cafeSelfTest(): void {
     if(!cafeStoryReady($story,$now))throw new RuntimeException('Story accumulation test failed');
     $story['story']['last_arc']=$now;
     if(cafeStoryReady($story,$now))throw new RuntimeException('Story cooldown test failed');
+    $stale=[['story'=>true,'due'=>100,'expires'=>200],['story'=>true,'due'=>300,'expires'=>500]];
+    if(cafeDue($stale,350)!==null||$stale!==[])throw new RuntimeException('Stale story test failed');
     echo "Cafe social pilot 12 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
