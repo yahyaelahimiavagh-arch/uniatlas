@@ -181,6 +181,29 @@ try:
             assert HOST+'?lang='+l+'&ua_route=forms%2F'+key in Page(html).href,u
             assert hub in Page(html).href,u
         assert get('/seo.php?lang='+l+'&page=form&id=unknown')[0]==404
+    transit_ids=["m1a","m1b","m2","m3","m4","m5","m6","m7","m8","m9","m11","t1","t2","t3","t4","t5","t6","f1","f2","f4","tf1","tf2","b1","mb"]
+    transit_data=json.loads((ROOT/'public/assets/metro-data.json').read_text(encoding='utf-8'))
+    transit_rows={x['id'].lower():x for x in transit_data['lines']}
+    for l in LOCALES:
+        hub=HOST+'seo.php?lang='+l+'&page=tool&id=metro'
+        hub_page=Page(get(local(hub))[2])
+        titles=set()
+        for key in transit_ids:
+            u=HOST+'seo.php?lang='+l+'&page=line&id='+key
+            assert u in listed and u in hub_page.href,u
+            assert set(check(u,listed))==set(LOCALES)|{'x-default'}
+            status,h,html=get(local(u));assert status==200
+            title=re.search(rb'<title>(.*?)</title>',html,re.S).group(1)
+            assert title not in titles;titles.add(title)
+            page=Page(html)
+            assert HOST+'?lang='+l+'&ua_route=metro' in page.href and hub in page.href,u
+            assert transit_rows[key]['source'] in page.href,u
+            for station in transit_rows[key]['stations']+transit_rows[key]['branch']:
+                import html as html_lib
+                assert ('<li>'+html_lib.escape(station).replace('&#x27;','&#039;')+'</li>').encode() in html,u
+        for key in ('f3','b2','unknown'):
+            assert HOST+'seo.php?lang='+l+'&page=line&id='+key not in listed
+            assert get('/seo.php?lang='+l+'&page=line&id='+key)[0]==404
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
