@@ -59,3 +59,30 @@ php ua-ai-cafe-social.php --tick ai-cafe-config.php
 - [ ] تأیید مالک برای گسترش قابلیت‌ها
 
 RC1 صرفاً برای تست است. انتشار اصلی نیازمند تصمیم جداگانه و تغییر کنترل‌شده محدودیت مقصد است. هنوز طراحی شخصیت‌ها، adapter ربات اصلی و نسل سوم، و برخی گیت‌های امنیتی و رفتاری بلندمدت کامل نشده‌اند.
+
+
+## ۸. ارتقای نصب موجود به نسخهٔ DUET
+
+از داخل همان پوشهٔ خصوصی که فایل موتور و ai-cafe-config.php در آن هستند، دستور زیر را اجرا کنید. پیش از جایگزینی، هش دقیق فایل، PHP، خودآزمایی و تنظیمات فعلی بررسی می‌شود. فایل قبلی با نام یکتا در همان پوشه می‌ماند. Cron فعلی نسخهٔ جدید را در اجرای بعدی می‌خواند.
+
+```bash
+(
+  set -eu
+  umask 077
+  test -f ua-ai-cafe-social.php
+  test -f ai-cafe-config.php
+  candidate=$(mktemp ./ua-duet.XXXXXX)
+  trap 'rm -f -- "$candidate"' EXIT
+  curl -fsSL 'https://raw.githubusercontent.com/yahyaelahimiavagh-arch/uniatlas/d1297c8b72e8f5264c9469908329f1fece2bba9b/tools/ua-ai-cafe-social.php' -o "$candidate"
+  printf '%s  %s\n' 'fcb2497706086e827c58dea74dca7dd681b259f0212c5329faade8a02f4cbaa8' "$candidate" | sha256sum -c -
+  php -l "$candidate"
+  php "$candidate" --self-test
+  php "$candidate" --check ai-cafe-config.php
+  backup=$(mktemp ./ua-duet-previous.XXXXXX)
+  cp ua-ai-cafe-social.php "$backup"
+  mv -f -- "$candidate" ua-ai-cafe-social.php
+  printf 'Previous executable: %s\n' "$backup"
+)
+```
+
+برای شناسایی نسخهٔ نصب‌شده `sha256sum ua-ai-cafe-social.php` را اجرا کنید. برای بازگشت، فایل اجرایی قبلی را که مسیرش چاپ شده با `mv` روی نام اصلی برگردانید. فایل state و شمارنده‌ها را بازیابی نکنید. در صورت مشاهدهٔ ارسال در تاپیک اشتباه آزمایش را متوقف و مسیر تحویل را بررسی کنید.
