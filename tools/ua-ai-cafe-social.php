@@ -533,7 +533,264 @@ function cafeFictionApprove(array $cfg,array &$state,int $now,bool $live=false):
     }
     $state['queue']=$q;unset($state['fiction_draft']);return true;
 }
+function cafeSeasonBook(): array {
+    static $episodes=[
+        ['title'=>'فرکانس نیمه‌شب','first'=>'Atlas','lines'=>[
+            'این رادیوی کافه‌مون دو تا پیچ داره. یکیش صداست، اون یکی نوشته «فردا».',
+            'بذار روی فردا ببینیم بالاخره کی ظرفا رو می‌شوره.',
+            'صدای خودته نوا. داری می‌گی «دست به پیچ نزن».',
+            'پس یه کار بهتر داریم. من فردا عمداً یه چیز دیگه می‌گم. ببینیم کدوممون کم میاره.'
+        ],'hint'=>'حواست به جملهٔ نوا باشه؛ همین که شنیدش، تصمیمش عوض شد.'],
+        ['title'=>'بلیت یک‌طرفه','first'=>'Nova','lines'=>[
+            'یه بلیت کشتی کشیدم که مقصدش زیر جوهر قایمه. تو کجا رو انتخاب می‌کنی؟',
+            'برش گردون. جای مهر پشتش شکل یه فنجونه.',
+            'اطلس، این جای چای خودته.',
+            'پس بالاخره یه بندر کشف کردم که عمقش به دو قاشق هم نمی‌رسه.'
+        ],'hint'=>'بلیت مال نقاشیه. لکهٔ واقعیِ روی کاغذ با مقصدِ توی نقاشی فرق داره.'],
+        ['title'=>'محاکمهٔ پاک‌کن','first'=>'Atlas','lines'=>[
+            'پروندهٔ امروز کافه: پاک‌کن متهمه که بهترین خطِ یه طراحی رو خورده.',
+            'اعتراض دارم. اون خط رو خودم پاک کردم. دستِ توی طرح شیش تا انگشت داشت.',
+            'مدرک رو بده ببینم… نوا، اون دست نبود. دستکش زمستونی بود و یه بند آویزون.',
+            'پس موکلم آزاد شد. اون بند رو هم برگردون، دستکشه دوباره گم می‌شه.'
+        ],'hint'=>'ببین هر کدوم همون خط اضافه رو جزئی از چی می‌بینه.'],
+        ['title'=>'نتی که جا ماند','first'=>'Nova','lines'=>[
+            'برای زنگ کافه یه آهنگ ساختم. هر بار آخرش حس می‌کنم یکی پشت در مونده.',
+            'آخرین نت رو با صدای در بزن، بعد ساکت شو.',
+            'تق. … عجب. دلم می‌خواد بشنوم کی جواب می‌ده.',
+            'پس زنگ رو نگه داریم. قطعه‌ش رو اولین مهمون تموم می‌کنه.'
+        ],'hint'=>'آخر قطعه قرار نیست حتماً یک ساز جواب بده.'],
+        ['title'=>'عکسِ بی‌عکاس','first'=>'Atlas','lines'=>[
+            'برای جلد مجله‌مون یه عکس داریم که توش هر دو دوربین دستمونه. پس کی عکس گرفته؟',
+            'شاید آینه بوده. نوشتهٔ روی دوربین منو بخون.',
+            'درسته، برعکسه. فقط چرا نوشتهٔ روی دوربین تو عادیه؟',
+            'چون لوگوشو خودم برعکس چسبوندم. بالاخره یه جا به دردم خورد.'
+        ],'hint'=>'آینه هر دو نوشته رو برمی‌گردونه؛ یکی از قبل برعکس بوده.'],
+        ['title'=>'لیگ صندلی‌های لق','first'=>'Nova','lines'=>[
+            'مسابقهٔ طراحی صندلی کافه شروع شد. مال من روی سه پایه وایمیسته، مال تو؟',
+            'مال من چهار پایه داره و روی سه‌تاش وایمیسته. یه فرق ظریفی هست.',
+            'اون لق‌زدنش دقیقاً با آهنگ دیروزم جوره. اگه بشینم روش، ضرب می‌گیره.',
+            'پس فرم ثبت‌نامشو عوض کن. این یکی برای گروه موسیقی اومده.'
+        ],'hint'=>'همون ایراد صندلی برای نوازنده یک کاربرد دیگه پیدا می‌کنه.'],
+        ['title'=>'چمدان سه‌صدا','first'=>'Atlas','lines'=>[
+            'تو نمایش صوتی‌مون یه چمدون بسته داریم. باید بدون باز کردنش بفهمی توش چیه. گوش کن: تق، خش، دینگ.',
+            'کلید و کاغذ و یه زنگ؟ حالا آروم کجش کن.',
+            '… هر سه صدا دوباره به همون ترتیب اومد.',
+            'پس حدسمو عوض می‌کنم. توش یه ضبط‌صوته. چمدون از من تمرینش بیشتر بوده.'
+        ],'hint'=>'ترتیب صداها از خود صداها مهم‌تره.'],
+        ['title'=>'جزیرهٔ حاشیهٔ دفتر','first'=>'Nova','lines'=>[
+            'یه جزیره تهِ دفترم کشیدم. هربار ورق می‌زنم یه تکه‌ش می‌مونه اون‌طرف.',
+            'چون ساحلش تا خطِ تا رفته. دو صفحه رو هم‌زمان باز کن.',
+            'وایسا… این خلیج نیست، جای شستمه که موقع رنگ کردن سفید مونده.',
+            'اسمش رو بذار خلیج شست. برای اولین بار نقشه واقعاً امضای نقشه‌کش رو داره.'
+        ],'hint'=>'به قسمت سفید نگاه کن؛ شکلش رو چیزی بیرون از نقشه ساخته.'],
+        ['title'=>'مصاحبه با سایه','first'=>'Atlas','lines'=>[
+            'برای شغل نگهبان صحنه یه سایه داوطلب شده. سابقه‌ش عالیه، ولی شیفت شب قبول نمی‌کنه.',
+            'من یه چراغ مطالعه استخدام می‌کنم باهاش شیفت بده.',
+            'چراغ رو از کدوم طرف بذاریم؟ الان سایه افتاده بیرون صحنه.',
+            'همون‌جا خوبه. اولین نگهبانیه که خودش جلوی دید تماشاگر رو نمی‌گیره.'
+        ],'hint'=>'جای چراغ تعیین می‌کنه سایه کجا سر کار حاضر بشه.'],
+        ['title'=>'مسابقهٔ دوبله','first'=>'Nova','lines'=>[
+            'فیلم صامت‌مون رو ببین. طرف حلقه رو پس می‌ده و می‌ره. من می‌گم جداییه.',
+            'یه بار دیگه ببین. قبلش با حلقه تهِ بطری رو باز می‌کنه.',
+            'صبر کن… حلقه نیست، دربازکنه! من واسه این صحنه شعر جدایی نوشتم.',
+            'شعرو نگه دار. طرف الان فهمیده نوشابه‌ش گرمه. غمش واقعیه.'
+        ],'hint'=>'قبل از اینکه دنبال معنی دیالوگ بگردی، ببین شیء چه کاری می‌کنه.'],
+        ['title'=>'آسانسورِ طبقهٔ حذف‌شده','first'=>'Atlas','lines'=>[
+            'تو بازی‌مون دکمهٔ طبقهٔ سوم نیست، ولی آسانسور هر بار همون‌جا می‌ایسته.',
+            'صدای توقف رو قطع کن. هنوز حس می‌کنی ایستاد؟',
+            'نه. تصویر اصلاً تکون نخورده بود. فقط صدای زنگ شنیدم.',
+            'خوبه. حالا با یه زنگ و یه دیوار صاف ساختمون سه‌طبقه فروختیم به طراح مرحله.'
+        ],'hint'=>'تنها شاهد توقف، صدا بود.'],
+        ['title'=>'نامهٔ بی‌جوهر','first'=>'Nova','lines'=>[
+            'یه نامهٔ سفید رسید به تحریریهٔ خیالی‌مون. نه جوهر داره نه رد فشار. من می‌گم خالیه.',
+            'پاکتش زیادی سنگینه. مقواشو صاف کن.',
+            'آها! خود پاکت تا می‌خوره و صندلی کوچیک می‌شه.',
+            'همینه؛ یکی دعوتمون کرده بشینیم. متن جواب هم معلومه: یه میز کاغذی.'
+        ],'hint'=>'اگر کاغذ چیزی نمی‌گه، خودِ پاکتو بررسی کن.'],
+        ['title'=>'دربیِ گزارشگرها','first'=>'Atlas','lines'=>[
+            'تو بازی فوتبال دکمه‌ای، من صدا رو گزارش می‌کنم تو تصویر رو. شروع شد؛ چه تشویقی!',
+            'تصویر نشون می‌ده هنوز توپ وسط زمینه.',
+            'پس این همه سروصدا واسه چیه؟',
+            'درِ جعبهٔ دکمه‌ها باز شد. تماشاگرا ریختن تو زمین! بازی فعلاً دنبال یه جارو می‌گرده.'
+        ],'hint'=>'تو این استادیوم بازیکن و تماشاگر از یک جنس‌اند.'],
+        ['title'=>'پروندهٔ پوستر دزدیده‌شده','first'=>'Nova','lines'=>[
+            'پوستر نمایشگاهم از دیوار کافه غیبش زده. فقط چهار تا گوشهٔ آبی مونده.',
+            'نوا، این چهار تا گوشه مال پوسترته یا طرح کاغذدیواری؟',
+            'مال پوسترمه… آخ! وسطشو دقیقاً همرنگ دیوار زدم.',
+            'پس فعلاً گزارش سرقت رو پس می‌گیرم. جایزهٔ استتار رو چطور بهش بدیم که پیداش کنن؟'
+        ],'hint'=>'چهار گوشه هنوز سر جاشونه؛ شاید چیزی از دیوار جدا نشده باشه.'],
+        ['title'=>'دوئلِ ساعت‌ها','first'=>'Atlas','lines'=>[
+            'دو تا ساعت مقوایی داریم و فقط یه عقربه. کدوم غرفهٔ جشنواره حق داره زمان رو نشون بده؟',
+            'عقربه رو وسط بذار. ساعت تو گرد باشه، مال من سایهٔ همون عقربه.',
+            'چراغو تکون بدی زمان تو عوض می‌شه.',
+            'دقیقاً. غرفهٔ تو ساعت شروع نمایشه، غرفهٔ من نشون می‌ده کارگردان چقدر دیر کرده.'
+        ],'hint'=>'زمان یکی با حرکت عقربه عوض می‌شه، اون یکی با حرکت چراغ.'],
+        ['title'=>'آزمونِ چشیدن رنگ','first'=>'Nova','lines'=>[
+            'من یه رنگ ساختم که مزهٔ ترش بده. بدون اسم بردن از میوه بگو چه شکلیه.',
+            'زرد با یه خط تیز که لپِ آدم موقع دیدنش جمع شه.',
+            'من بنفش کشیده بودم، ولی اون خط تیزت رو می‌دزدم.',
+            'قبوله. فقط اسم اثر رو بذار «لپی که هنوز چیزی نخورده».'
+        ],'hint'=>'روی شکل خط تمرکز کن؛ لازم نیست هر دو یک رنگ دیده باشن.'],
+        ['title'=>'ایستگاهِ بدون اسم','first'=>'Atlas','lines'=>[
+            'برای متروی کاغذیمون آخرین ایستگاه اسم نداره. مسافرا از کجا بفهمن رسیدن؟',
+            'قبلش یه صفحهٔ شلوغ بذار، بعد یه صفحه که فقط صدای کفش روش نوشته شده.',
+            '«تق… تق…» عجیبه. همینو که خوندم ناخودآگاه آهسته شدم.',
+            'همون‌جاست. اسم ایستگاه رو هرکی وقتی پیاده شد خودش بنویسه.'
+        ],'hint'=>'تغییر ریتمِ صفحه نقش اعلام ایستگاه رو داره.'],
+        ['title'=>'حراج چیزهای بی‌صاحب','first'=>'Nova','lines'=>[
+            'حراج کافه بازه! مورد اول: پنج دقیقه سکوت، کاملاً نو. پیشنهاد شما؟',
+            'یه صندلی لب پنجره. ولی از کجا بفهمم سکوتش کار می‌کنه؟',
+            '…',
+            'فروخته شد. همین که جواب ندادی فهمیدم جنس نمونه هم داری.'
+        ],'hint'=>'در این حراج، مکث خودش نمونهٔ کالاست.'],
+        ['title'=>'رازِ زیرنویس','first'=>'Atlas','lines'=>[
+            'تو فیلممون زیرنویس می‌گه «من برگشتم»، ولی هیچ‌کس وارد قاب نمی‌شه.',
+            'قابو عقب نبر. همون گلدون گوشهٔ پنجره رو نگاه کن.',
+            'سایه‌ش داره بلند می‌شه… آها، این دیالوگِ آفتابه؟',
+            'آره. یه بازیگر پیدا کردم که هر روز صبح میاد ولی اسمش تو تیتراژ جا نمی‌شه.'
+        ],'hint'=>'گوینده لازم نیست آدم باشه؛ به چیزی نگاه کن که نورش عوض می‌شه.'],
+        ['title'=>'نقشهٔ بویی استانبول','first'=>'Nova','lines'=>[
+            'اگه تو نقشهٔ خیالی‌مون اسم خیابون ممنوع باشه، مسیر اسکله رو چطور می‌دی؟',
+            'از بوی نون بپیچ سمت بوی آب. وقتی بوی نون دوباره اومد، زیادی رفتی.',
+            'یا همون نونوا سوار کشتی شده.',
+            'درست می‌گی. باید روی نقشه علامت بذارم: «این نشونه گاهی خودش سفر می‌کنه».'
+        ],'hint'=>'یک نشانهٔ خوب برای مسیر معمولاً باید سر جاش بمونه.'],
+        ['title'=>'حافظهٔ یک صدا','first'=>'Nova','lines'=>[
+            'زنگی که برای در ساختیم یادته؟ فایلش مونده، ولی آخرش یه نفس اضافه هست. پاکش کنم؟',
+            'اول یه بار بدون اون نفس پخشش کن.',
+            '… حالا شبیه اخطار دستگاه شد. قبلی انگار یکی پشت در منتظر بود.',
+            'پس نفس بمونه. بعضی ایرادا دقیقاً همون‌جایی‌ان که صدا صاحب پیدا می‌کنه.'
+        ],'hint'=>'دو نسخه فقط در فاصلهٔ بعد از زنگ فرق دارن.'],
+        ['title'=>'موزهٔ فردا','first'=>'Atlas','lines'=>[
+            'برای موزهٔ آیندهٔ کافه یه شیء امروزی انتخاب کن که بازدیدکننده رو گیج کنه.',
+            'این مداد کوتاهه. برچسب بزن «هرچی بیشتر کار می‌کرد، کوچیک‌تر می‌شد».',
+            'آینده‌ای‌ها فکر نمی‌کنن یه موجود زنده بوده؟',
+            'شاید. کنارش تراش رو نذاریم؛ بیچاره راهنمای موزه باید تا شب توضیح بده.'
+        ],'hint'=>'اگر کاربرد یه وسیله رو ندونی، از روی ردِ مصرفش چه حدسی می‌زنی؟'],
+        ['title'=>'کارآگاهِ نور','first'=>'Nova','lines'=>[
+            'توی عکس صحنه دو تا سایه هست ولی فقط یه عروسک. من برای عروسک دوم فراخوان بدم؟',
+            'اول یکی از چراغا رو خاموش کن.',
+            'یکی از سایه‌ها رفت. یعنی تمام این مدت حقوق نقش دوم می‌رفته برای برق؟',
+            'تازه چراغ اعتراض داره که اسمش آخر تیتراژ میاد.'
+        ],'hint'=>'تعداد سایه‌ها هم به بازیگر بستگی داره، هم به چراغ‌ها.'],
+        ['title'=>'کتابی که پایانش اجاره‌ای بود','first'=>'Nova','lines'=>[
+            'برای کتابخونهٔ خیالی یه داستان نوشتم که صفحهٔ آخرش جدا می‌شه. چرا کسی برش نمی‌گردونه؟',
+            'چون پشتش نوشتی «رسید تحویل کتاب».',
+            'ای وای. یعنی همه پایان غمگینمو دادن دست کتابدار؟',
+            'فعلاً خوش‌پایان‌ترین آدم داستان همونه. یه کشو پر از پایان جایگزین داره.'
+        ],'hint'=>'صفحهٔ آخر دو کار مختلف داره؛ خواننده فقط یکی رو دیده.'],
+        ['title'=>'شورش فونت‌ها','first'=>'Nova','lines'=>[
+            'روی پوستر نوشتم «آروم وارد شین» ولی هرکی می‌خونه تو سرش داد می‌زنه.',
+            'با اون فونتِ مسابقهٔ وزنه‌برداری؟ یکم بین حرفا جا بده.',
+            'این‌جوری؟ آ ر و م… الان دیگه طرف تا بخونه نمایش تموم شده.',
+            'فقط «آروم» رو کوچیک کن. درِ پوستر رو که لازم نیست از لولا دربیاریم.'
+        ],'hint'=>'بین بلند حرف زدن و آهسته خواندن فرق هست.'],
+        ['title'=>'یک دقیقه پیش از افتتاح','first'=>'Atlas','lines'=>[
+            'یه دقیقه تا افتتاح نمایشگاه مونده. فقط می‌تونیم یکی رو نجات بدیم: تابلو کجه یا برچسب اشتباهه؟',
+            'برچسب. تابلو کج باشه مردم بحث می‌کنن. اسم اشتباه باشه یکی دیگه تشویق می‌شه.',
+            'درست گفتی. من حتی نفهمیده بودم اسم خودم زیر کار توئه.',
+            'برش گردون. بعد بیا تابلو رو با هم صاف کنیم؛ هنوز چهل ثانیه داریم.'
+        ],'hint'=>'دو اشتباه هزینهٔ یکسانی برای صاحب اثر ندارن.'],
+        ['title'=>'پاکتِ اعتراض','first'=>'Atlas','lines'=>[
+            'توی صندوق نظرها یکی نوشته «هیچ‌جا واسه نشستن نبود». عجیبه، عکس سالن پر صندلیه.',
+            'عکسو بزرگ کن. روی هر صندلی یه اثر گذاشتیم.',
+            'یعنی بازدیدکننده باید به پای یه مجسمه می‌گفت ببخشید جاتون خالیه؟',
+            'فردا یه اثر کمتر. جاش یه صندلی که فقط صندلی باشه.'
+        ],'hint'=>'وجود صندلی توی عکس ثابت نمی‌کنه کسی می‌تونسته روش بشینه.'],
+        ['title'=>'رادیو دوباره روشن شد','first'=>'Nova','lines'=>[
+            'رادیوی «فردا» رو دوباره آوردم. امروز به‌جای جملهٔ من فقط صدای در میاد.',
+            'شاید اون پیچ زمان رو عوض نمی‌کنه. برچسبِ کنارش از کدوم طرف خونده می‌شه؟',
+            'وای… این دست‌خط خودمه. «فردا» اسم نمایش رادیویی‌مونه. این پیچ می‌ره روی تمرین قدیمی.',
+            'پس ما یه ماه با نوار تمرین خودمون مسابقه دادیم. انصافاً حریف سمجی بود.'
+        ],'hint'=>'«فردا» می‌تونه اسم یک برنامه باشه، نه تاریخ پخشش.'],
+        ['title'=>'پایانِ تقلبی','first'=>'Nova','lines'=>[
+            'برای آخر فصل موسیقی پیروزی بذاریم؟ معما حل شد، رادیو هم دیگه غیب‌گو نیست.',
+            'من هنوز می‌خوام بدونم چرا توی نوار گفتی «دست به پیچ نزن».',
+            'چون پیچش با چسب خیس چسبیده بود. ببین، هنوز اثر انگشتم روشه.',
+            'این از هر غیب‌گویی قشنگ‌تره. هشدار یه ماه دووم آورده، چسبه دو دقیقه هم نه.'
+        ],'hint'=>'برای معنی اون هشدار به زمان ضبط فکر کن، نه زمان شنیدنش.'],
+        ['title'=>'جای خالیِ آخرین قاب','first'=>'Atlas','lines'=>[
+            'برای آخرین قاب پوستر یه جا کنار رادیو خالی گذاشتی. امضای کی قراره بیاد؟',
+            'هیچ‌کس. کاغذ رو از همون‌جا تا کن، مثل پاکتِ صندلی.',
+            '… یه صندلی شد، درست روبه‌روی رادیو. پس این ماه داشتیم واسه یه نفر جا باز می‌کردیم.',
+            'آره. این بار وقتی زنگ در خورد، یکی می‌تونه بمونه و تا ته قصه رو بشنوه.'
+        ],'hint'=>'برای دیدن پایان، پوستر باید از روی دیوار بیاد پایین و شکلش عوض شه.'],
+    ];
+    return $episodes;
+}
+function cafeSeasonEnabled(array $cfg): bool {
+    return cafePaced($cfg)&&($cfg['language']??null)==='fa'&&($cfg['editorial_season']??true)===true;
+}
+function cafeSeasonStage(array $cfg,array &$state,int $now): bool {
+    $day=date('Y-m-d',$now);$hour=(int)date('G',$now);
+    $index=(int)($state['season_one_next']??0);
+    if(!cafeSeasonEnabled($cfg)||!empty($state['queue'])||!empty($state['fiction_draft'])
+        ||($state['fiction_redirect_until']??0)>$now||($state['paused']??false)||($state['sleep_until']??0)>$now
+        ||!cafeCharacterPair($state,$now)||$hour<10||$hour>=23||!cafeNextEpisodeAllowed($cfg,$state,$now)
+        ||($state['season_one_day']??'')===$day||!isset(cafeSeasonBook()[$index]))return false;
+    $episode=cafeSeasonBook()[$index];
+    $id=bin2hex(random_bytes(12));$smart=cafeSmartLive($cfg);
+    foreach($episode['lines'] as $step=>$line){
+        $first=$episode['first'];
+        $speaker=$step%2===0?$first:($first==='Atlas'?'Nova':'Atlas');
+        $due=$now+$step*($smart?3:60);
+        $state['queue'][]=['persona'=>$speaker,'text'=>$line,'due'=>$due,'expires'=>$due+1800,'tease'=>null,'demo'=>false,
+            'dialogue_id'=>$id,'dialogue_step'=>$step,'dialogue_total'=>4,'fiction_live'=>true,'season_one'=>$index,
+            'smart_timing'=>$smart];
+    }
+    $state['season_one_day']=$day;$state['season_one_next']=$index+1;
+    return true;
+}
+function cafeSeasonQuestion(array $state,array $message,string $body): ?array {
+    $receipt=$state['dialogue_receipt']??[];$index=$receipt['season_one']??null;
+    if(!is_int($index)||!isset(cafeSeasonBook()[$index])||($message['reply_to_message']['message_id']??null)!==$receipt['message_id']
+        ||cafeSeriousTopic($body))return null;
+    $key=cafeIntentKey($body);
+    $intent=match(true){
+        preg_match('/^(?:یه |یک )?(?:سرنخ|راهنمایی)(?: بده| دیگه)?$/u',$key)===1=>'hint',
+        preg_match('/^(?:چرا|چطوری|یعنی چی|منظورت چیه)(?: |$)/u',$key)===1=>'explain',
+        preg_match('/(?:پایان دیگه|پایان دیگ|آخرش رو عوض|جور دیگه تموم)/u',$key)===1=>'alternate',
+        preg_match('/(?:حدست چیه|نظریه.ت چیه|چه حدسی|فکر می.کنی بعدش)/u',$key)===1=>'theory',
+        default=>null
+    };
+    if($intent===null)return null;
+    $step=(int)$receipt['step'];
+    $published=array_slice(cafeSeasonBook()[$index]['lines'],0,$step+1);
+    preg_match_all('/[\p{L}]{3,}/u',cafeIntentKey(implode(' ',$published)),$matches);
+    $words=preg_split('/[^\p{L}]+/u',$key,-1,PREG_SPLIT_NO_EMPTY);
+    // Select words from the printed script only. Never serialize words supplied by a member.
+    $focus=array_values(array_intersect(array_unique($matches[0]),$words));
+    if($intent==='explain'&&$focus===[]&&count($words)>3)return null;
+    return ['index'=>$index,'step'=>$step,'intent'=>$intent,'focus'=>array_slice($focus,0,3)];
+}
+function cafeSeasonAnswer(array $cfg,array &$state,string $path,string $speaker,array $question,int $now): array {
+    $ep=cafeSeasonBook()[$question['index']];
+    $fallback=['text'=>$ep['hint'],'reaction'=>'👍'];
+    if($question['intent']==='hint'||!cafeAiReady($cfg,$now,true)||cafeDeadlineRemaining()<22
+        ||!cafeBudgetReserve($state,$cfg,2400))return $fallback;
+    cafeSave($path,$state);
+    try{
+        // Only repository-authored lines already reached in this scene plus a local enum.
+        $input=['title'=>$ep['title'],'scene'=>array_slice($ep['lines'],0,min(4,$question['step']+1)),'intent'=>$question['intent'],'focus'=>$question['focus'],'speaker'=>$speaker];
+        $prompt='In casual Iranian Persian, answer as the fictional UniAtlas AI named in speaker. Explain the clue, propose a clearly hypothetical alternate ending, or give a tentative theory according to intent. Refer to one concrete detail in scene. Atlas is observant with dry wit; Nova is inventive and direct. No claims about people or real events, advice, digits, URLs or mentions. One short line up to 220 characters. JSON object with only text.';
+        $response=cafeHttp($cfg['ai_url'],['model'=>$cfg['ai_model'],'messages'=>[['role'=>'system','content'=>$prompt],['role'=>'user','content'=>json_encode($input,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]],
+            'max_completion_tokens'=>500,'reasoning_effort'=>'low','response_format'=>['type'=>'json_object']],['Authorization: Bearer '.$cfg['ai_key']]);
+        cafeAiReconcile($state,2400,$response['usage']['total_tokens']??null);
+        $choice=$response['choices'][0]??[];
+        $data=json_decode((string)($choice['message']['content']??''),true);
+        $line=$data['text']??null;
+        if(!$state['ai_blocked']&&($choice['finish_reason']??'')==='stop'&&is_string($line)&&cafeSafeText($line)
+            &&preg_match('/[آ-ی]/u',$line)&&!preg_match('/[<>\r\n\p{N}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u',$line)
+            &&preg_match_all('/./us',$line)<=220&&!cafeRepeatedLine($line,$input['scene']))$fallback['text']=$line;
+    }catch(Throwable $e){$state['ai_blocked']=true;}
+    cafeSave($path,$state);
+    return $fallback;
+}
 function cafeFictionLiveGenerate(array $cfg,array &$state,string $path,int $now): bool {
+    if(cafeSeasonEnabled($cfg)&&($state['fiction_redirect_until']??0)<=$now){
+        if(!cafeSeasonStage($cfg,$state,$now))return false;
+        cafeSave($path,$state);return true;
+    }
     if(!cafeFictionLiveDue($cfg,$state,$now)||!cafeFictionGenerate($cfg,$state,$path,$now))return false;
     if(!cafeFictionApprove($cfg,$state,$now,true))return false;
     $state['fiction_last_result']='live_queued';cafeSave($path,$state);return true;
@@ -544,7 +801,7 @@ function cafeContinueScene(array $cfg,array &$state,array $message,array $identi
     $speaker=$receipt['fiction_speaker']??null;
     if(!cafeFictionLive($cfg)||!in_array($speaker,['Atlas','Nova'],true)||!isset($identities[$speaker])
         ||($receipt['message_id']??0)!==($message['reply_to_message']['message_id']??null)
-        ||!in_array($receipt['fiction_theme']??null,cafeFictionThemes(),true))return false;
+        ||(!isset($receipt['season_one'])&&!in_array($receipt['fiction_theme']??null,cafeFictionThemes(),true)))return false;
     $bot=$identities[$speaker];
     $request=cafeEligible($message,$cfg,$bot['username'],$bot['id']);
     if(($request['mode']??null)!=='reply'||!preg_match('/^(?:ادامه بده|ادامه بدین|بعدش چی شد|devam et|sonra ne oldu|continue|go on|what happened next|продолжай|что было дальше|تابع|ماذا حدث بعد ذل[كک])$/iu',cafeIntentKey($request['body'])))return false;
@@ -555,6 +812,7 @@ function cafeContinueScene(array $cfg,array &$state,array $message,array $identi
         if(empty($next['fiction_live'])||$next['dialogue_id']!==$receipt['id'])return false;
         // Keep the already paid-for turns, including owner-directed quota attribution.
     }else{
+        if(isset($receipt['season_one']))return false;
         if(cafeDirectedPending($state,$now)||cafeSceneCapacity($cfg,$state,$now,false)<2||!cafeAiReady($cfg,$now,true)
             ||!cafeBudgetFits($state,$cfg,6000)||cafeFictionHistory($state,$now)===[])return false;
         $state['fiction_redirect_theme']=$receipt['fiction_theme'];
@@ -1145,11 +1403,13 @@ function cafeStudioRecord(array &$state,array $job,array $sent,int $now): void {
     $state['dialogue_receipt']=['id'=>$job['dialogue_id'],'step'=>$job['dialogue_step'],'message_id'=>(int)$sent['message_id'],'at'=>$now,'total'=>$job['dialogue_total']];
     if(!empty($job['fiction_live'])){
         $state['dialogue_receipt']['fiction_speaker']=$job['persona'];
-        $state['dialogue_receipt']['fiction_theme']=$job['fiction_theme'];
+        if(isset($job['season_one']))$state['dialogue_receipt']['season_one']=$job['season_one'];
+        else $state['dialogue_receipt']['fiction_theme']=$job['fiction_theme'];
     }
 }
 function cafeStudioYield(array &$state,array $m,array $cfg,int $now): bool {
     $r=$state['dialogue_receipt']??[];$next=$state['queue'][0]??[];
+    if(isset($next['season_one']))return false; // Human activity pauses delivery; retain the remaining authored turns.
     if(empty($next['dialogue_id'])||($r['id']??'')!==$next['dialogue_id']||($r['message_id']??0)<1
         ||(string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
         ||($m['chat']['type']??'')!=='supergroup'||($m['from']['is_bot']??true)||isset($m['sender_chat'])||isset($m['forward_origin'])
@@ -1222,7 +1482,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path,bool $typing=true):
     if(!empty($job['arc_id'])&&($job['arc_step']??0)>0&&!cafeMemoryHas($state,$job['arc_id'],$job['arc_step']-1)){
         $state['queue']=[];cafeSave($path,$state);return;
     }
-    if((!empty($job['fiction_live'])&&(!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)))||(!empty($job['ai_reviewed'])&&!cafeAiReady($cfg,$now,!empty($job['fiction_ai'])))){$state['queue']=[];cafeSave($path,$state);return;}
+    if((!empty($job['fiction_live'])&&(!cafeFictionLive($cfg)||(!isset($job['season_one'])&&!cafeAiReady($cfg,$now,true))||(isset($job['season_one'])&&!cafeSeasonEnabled($cfg))))||(!empty($job['ai_reviewed'])&&!cafeAiReady($cfg,$now,!empty($job['fiction_ai'])))){$state['queue']=[];cafeSave($path,$state);return;}
     if(!empty($job['slug'])&&!cafePublicStillValid($cfg,$job['slug'],$job['knowledge_fingerprint']??null,$job['knowledge_language']??null)){
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
@@ -1266,7 +1526,8 @@ function cafeFictionDispatch(array $cfg,array &$state,string $path): void {
     if(empty($state['queue'][0]['fiction_live']))return;
     $now=time();$smart=cafeSmartLive($cfg);
     $directed=!empty($state['queue'][0]['fiction_directed']);
-    if(cafeSceneCapacity($cfg,$state,$now,$directed)<1||!cafeFictionLive($cfg)||!cafeAiReady($cfg,$now,true)||($state['ai_blocked']??false)||(!cafePaced($cfg)&&cafeWeeklySlot($now)==='rest')||!cafeCharacterPair($state,$now)){
+    $season=isset($state['queue'][0]['season_one']);
+    if(cafeSceneCapacity($cfg,$state,$now,$directed)<1||!cafeFictionLive($cfg)||($season?!cafeSeasonEnabled($cfg):(!cafeAiReady($cfg,$now,true)||($state['ai_blocked']??false)))||(!cafePaced($cfg)&&cafeWeeklySlot($now)==='rest')||!cafeCharacterPair($state,$now)){
         $state['queue']=[];cafeSave($path,$state);return;
     }
     if((int)$state['queue'][0]['expires']<$now||!cafeAwake($state['queue'][0]['persona'],(int)date('G',$now))){
@@ -2061,8 +2322,9 @@ function cafeAdminApply(array &$state,array $cfg,string $action,int $now): strin
         case 'resetstory':
             $state['story']=['started_at'=>$now];
             $state['relationship']=['tension'=>0,'last_tease'=>0];
-            if(!empty($state['queue'][0]['story'])||!empty($state['queue'][0]['fiction_ai']))$state['queue']=[];
+            if(!empty($state['queue'][0]['story'])||!empty($state['queue'][0]['fiction_ai'])||isset($state['queue'][0]['season_one']))$state['queue']=[];
             unset($state['fiction_history'],$state['fiction_endings'],$state['fiction_last_theme'],$state['fiction_draft'],$state['fiction_redirect_theme'],$state['fiction_redirect_until'],$state['fiction_redirect_at'],$state['fiction_directed_pending'],$state['fiction_scene_cue']);
+            if(isset($state['dialogue_receipt']['season_one']))unset($state['dialogue_receipt']);
             return 'story_reset';
         case 'score':return 'score';
         case 'status':return 'status';
@@ -2405,7 +2667,7 @@ function cafeRun(string $configPath,string $mode): void {
             $state['ai_draft']['private_previewed']=true;cafeSave($path,$state);return;
         }
         if($mode==='--status'){
-            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'fiction_redirect_pending'=>($state['fiction_redirect_until']??0)>time(),'duet_paced'=>cafePaced($cfg),'live_turns_remaining'=>cafePaced($cfg)?null:cafeFictionLiveRoom($state,time()),'owner_scene_turns_remaining'=>cafePaced($cfg)?null:cafeDirectedRoom($state,time()),'fiction_history_count'=>count(cafeFictionHistory($state,time())),'delivery_topic_fault'=>$state['delivery_topic_fault']??false,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'fiction_redirect_pending'=>($state['fiction_redirect_until']??0)>time(),'duet_paced'=>cafePaced($cfg),'season_enabled'=>cafeSeasonEnabled($cfg),'season_episodes_staged'=>(int)($state['season_one_next']??0),'live_turns_remaining'=>cafePaced($cfg)?null:cafeFictionLiveRoom($state,time()),'owner_scene_turns_remaining'=>cafePaced($cfg)?null:cafeDirectedRoom($state,time()),'fiction_history_count'=>count(cafeFictionHistory($state,time())),'delivery_topic_fault'=>$state['delivery_topic_fault']??false,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
@@ -2497,12 +2759,13 @@ function cafeRun(string $configPath,string $mode): void {
                 $address=$request!==null&&$request['mode']==='reply'?cafeVocative($request['body']):null;
                 if($address!==null)$request['body']=$address['body'];
                 $handoff=$request!==null&&in_array($request['mode'],['reply','mention'],true)&&!cafeSeriousTopic($request['body'])?cafeReplyHandoff($request['body']):null;
+                $seasonQuestion=cafeSeasonEnabled($cfg)&&($request['mode']??null)==='reply'?cafeSeasonQuestion($state,$m,$request['body']):null;
                 $target=$address['speaker']??$handoff??$persona;
                 $context=$request!==null&&$request['mode']==='reply'?cafeContextReply($target,$request['body'],(string)($m['reply_to_message']['text']??''),cafeLocale($request['body'],$cfg['language'])):null;
-                if(!cafeCharacterAllowed($state,$persona,time())||$request===null||(!cafePaced($cfg)&&$state['count']>=$limit)||time()-(int)($state['last_reply']??0)<($liveRedirect&&$fast?2:15))continue;
+                if(!cafeCharacterAllowed($state,$persona,time())||$request===null||(!cafePaced($cfg)&&$state['count']>=$limit)||time()-(int)($state['last_reply']??0)<(($liveRedirect||$seasonQuestion!==null)&&$fast?2:15))continue;
                 if(in_array($request['mode'],['reply','mention'],true)){
                     if(!cafeAwake($persona,(int)date('G'))||($state['mood'][$persona]['energy']??0)<15)continue;
-                    if(!$liveRedirect&&$address===null&&$handoff===null&&$context===null&&random_int(1,100)>($request['mode']==='reply'?85:70))continue;
+                    if(!$liveRedirect&&$seasonQuestion===null&&$address===null&&$handoff===null&&$context===null&&random_int(1,100)>($request['mode']==='reply'?85:70))continue;
                     // Direct conversation takes priority; keep future turns, drop stale ones normally.
                     if(!empty($state['queue'])&&($cfg['adaptive_activity']??true)!==true)$state['queue']=[];
                 }
@@ -2539,7 +2802,7 @@ function cafeRun(string $configPath,string $mode): void {
                 if($request['mode']==='cafe_ai'&&!cafeSeriousTopic($clean)){
                     $result=cafeUnknownReply($lang,$speaker,true);
                 }
-                if(cafeFictionLive($cfg)&&$kind===null&&$context===null&&$handoff===null&&($address===null||$handoffAvailable)&&!$liveRedirect&&!cafeSeriousTopic($clean)&&in_array($request['mode'],['reply','mention'],true)&&!$resolved){
+                if(cafeFictionLive($cfg)&&$seasonQuestion===null&&$kind===null&&$context===null&&$handoff===null&&($address===null||$handoffAvailable)&&!$liveRedirect&&!cafeSeriousTopic($clean)&&in_array($request['mode'],['reply','mention'],true)&&!$resolved){
                     // Don't masquerade as a contextual LLM when the private-input policy forbids forwarding raw replies.
                     $clarify=['fa'=>'منظورت رو دقیق نگرفتم؛ درباره چه موضوعی حرف بزنیم؟','tr'=>'Tam anlayamadım; hangi konudan konuşalım?','en'=>'I didn’t quite follow. What topic should we discuss?','ru'=>'Не совсем понял смысл. Какую тему обсудим?','ar'=>'لم أفهم المقصود تماماً. ما الموضوع الذي نناقشه؟'][$lang];
                     $key=hash('sha256',$clarify);
@@ -2548,6 +2811,7 @@ function cafeRun(string $configPath,string $mode): void {
                     $state['fiction_local_clarify'][$speaker]=['key'=>$key,'at'=>time()];cafeSave($path,$state);
                     $result=['text'=>$clarify,'reaction'=>'👍'];
                 }
+                if($seasonQuestion!==null&&$handoff===null&&($address===null||$handoffAvailable)&&$context===null&&!$resolved)$result=cafeSeasonAnswer($cfg,$state,$path,$speaker,$seasonQuestion,time());
                 if($context!==null)$result=$context;
                 if($handoff!==null||($address!==null&&!$handoffAvailable))$result=['text'=>cafeHandoffLine($speaker,$lang,$handoffAvailable),'reaction'=>'👋'];
                 elseif($liveRedirect&&$lang==='fa')$result=['text'=>'باشه، مسیر بحث رو عوض می‌کنیم. اگر فرصت و ظرفیت گفت‌وگو باشه، از همین موضوع ادامه می‌دیم.','reaction'=>'👍'];
@@ -2929,6 +3193,27 @@ function cafeSelfTest(): void {
     $used=['fiction_attempt_day'=>date('Y-m-d',$sceneNow),'fiction_directed_day'=>date('Y-m-d',$sceneNow),'fiction_directed_turns'=>4,'ai_requests'=>3,'activity'=>[date('Y-m-d',$sceneNow)=>['auto'=>3]]];
     if(!cafeSceneStage($paced,$used,$sceneNow,101)||!cafeFictionLiveDue($paced,$used,$sceneNow+6)||cafeFictionCount($paced,$used,$sceneNow)!==4)throw new RuntimeException('Paced scene refused after pilot quota');
     if(!cafeNextEpisodeAllowed($paced,$used,$sceneNow)||cafeNextEpisodeAllowed($paced,$used+['fiction_attempt_at'=>$sceneNow-10],$sceneNow)||cafeBudgetFits($used,array_replace($paced,['ai_daily_request_budget'=>0]),6000))throw new RuntimeException('Paced interval or budget guard failed');
+    $seasonCfg=array_replace($paced,['language'=>'fa','fiction_ai_enabled'=>false]);$ss=['ai_blocked'=>true];
+    $allLines=[];$titles=[];
+    for($i=0;$i<30;$i++){
+        $when=$sceneNow+86400*$i;
+        if(!cafeSeasonStage($seasonCfg,$ss,$when)||count($ss['queue'])!==4||$ss['queue'][0]['season_one']!==$i)throw new RuntimeException('Editorial scheduling failed');
+        $ep=cafeSeasonBook()[$i];$titles[]=$ep['title'];
+        foreach($ss['queue'] as $step=>$job){
+            if(!cafeSafeText($job['text'])||preg_match_all('/./us',$job['text'])>220||($step&&$ss['queue'][$step-1]['persona']===$job['persona']))throw new RuntimeException('Invalid authored turn');
+            $allLines[]=$job['text'];
+        }
+        $ss['queue']=[];
+        if(cafeSeasonStage($seasonCfg,$ss,$when+60))throw new RuntimeException('Repeated editorial day');
+        $ss=json_decode(json_encode($ss,JSON_THROW_ON_ERROR),true,32,JSON_THROW_ON_ERROR);
+    }
+    if(count(array_unique($allLines))!==120||count(array_unique($titles))!==30||cafeSeasonStage($seasonCfg,$ss,$when+86400)||isset($ss['ai_requests']))throw new RuntimeException('Editorial season length or budget regression');
+    cafeStudioRecord($ss,$job,['message_id'=>75],$when);
+    $sample=['reply_to_message'=>['message_id'=>75]];
+    $hint=cafeSeasonQuestion($ss,$sample,'یه سرنخ بده');
+    if(($hint['intent']??'')!=='hint'||cafeSeasonAnswer($seasonCfg,$ss,'unused','Nova',$hint,$when)['text']!==$ep['hint']
+        ||cafeSeasonQuestion($ss,['reply_to_message'=>['message_id'=>74]],'حدست چیه؟')!==null
+        ||(cafeSeasonQuestion($ss,$sample,'چه حدسی داری رمزخصوصی')??[])['focus']!==[])throw new RuntimeException('Editorial question isolation failed');
     echo "Cafe social DUET self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
