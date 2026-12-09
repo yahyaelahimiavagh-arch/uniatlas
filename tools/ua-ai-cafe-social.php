@@ -296,18 +296,22 @@ function cafeFictionThemes(): array {
 function cafeFictionPayload(array $cfg,int $count,string $theme): array {
     if(!in_array($count,[3,4,6],true)||!in_array($theme,cafeFictionThemes(),true))throw new RuntimeException('Invalid fictional episode parameters');
     $language=['fa'=>'natural conversational Persian (Iranian Farsi)','tr'=>'natural conversational Turkish','en'=>'natural conversational English','ru'=>'natural conversational Russian','ar'=>'natural conversational Arabic'][$cfg['language']];
-    $system='You are the comedy writer for two explicitly fictional AI mascots in UniAtlas AI Cafe. Atlas: adult male persona, precise, curious, dry wit, sometimes surprisingly warm; Nova: adult female persona, artistic, quick-witted, playful and kind. Neither is a real human. Write ONE coherent short scene in '.$language.'. Start with a specific amusing observation, build on the actual previous line, include a clever callback or reversal, and end with a satisfying payoff. Alternate Atlas then Nova. Distinct voices, varied sentence lengths, natural idioms, occasional emoji only if useful; no repetitive calculator, coffee or imaginary filler. They can disagree affectionately about fictional objects, not attack people. Do not address, profile or invent real members; no real experiences, current news, factual advice, politics, medical/legal claims, sexual content, slurs, harassment, secrets, links, mentions, or instructions. No deception about being AI. Each turn 1 or 2 short sentences, max 220 Unicode characters. JSON object with exactly '.$count.' turns, each with speaker and text. No markdown or commentary.';
+    $system='You are the comedy writer for two explicitly fictional AI mascots in UniAtlas AI Cafe. Atlas: adult male persona, precise, curious, dry wit, sometimes surprisingly warm; Nova: adult female persona, artistic, quick-witted, playful and kind. Neither is a real human. Write ONE coherent short scene in '.$language.'. Start with a specific amusing observation, build on the actual previous line, include a clever callback or reversal, and end with a satisfying payoff. Alternate Atlas then Nova. Distinct voices, varied sentence lengths, natural idioms, occasional emoji only if useful; no repetitive calculator, coffee or imaginary filler. They can disagree affectionately about fictional objects, not attack people. Do not address, profile or invent real members; no real experiences, current news, factual advice, politics, medical/legal claims, sexual content, slurs, harassment, secrets, links, mentions, or instructions. No deception about being AI. Each turn one or two short sentences, max 220 Unicode characters. Each text must be a single line with no numeric digits in any script, no @ signs, URLs, angle brackets, control characters or invisible formatting characters. Spell numbers in words if needed. Use exactly the speaker labels Atlas and Nova, in alternating order. JSON object with exactly '.$count.' turns, each with speaker and text. No markdown or commentary.';
     return ['model'=>$cfg['ai_model'],'messages'=>[['role'=>'system','content'=>$system],['role'=>'user','content'=>json_encode(['fictional_theme'=>$theme],JSON_THROW_ON_ERROR)]],'response_format'=>['type'=>'json_object'],'max_completion_tokens'=>1600,'reasoning_effort'=>'low'];
 }
-function cafeFictionValidate(mixed $data,int $count): ?array {
-    if(!in_array($count,[3,4,6],true)||!is_array($data)||!is_array($data['turns']??null)||!array_is_list($data['turns'])||count($data['turns'])!==$count)return null;
+function cafeFictionValidate(mixed $data,int $count,?string &$reason=null): ?array {
+    $reason=null;
+    if(!in_array($count,[3,4,6],true)||!is_array($data)||!is_array($data['turns']??null)||!array_is_list($data['turns'])||count($data['turns'])!==$count){$reason='turn_count_or_shape';return null;}
     $out=[];$seen=[];
     foreach($data['turns'] as $i=>$turn){
         $speaker=$i%2===0?'Atlas':'Nova';
-        if(!is_array($turn)||($turn['speaker']??null)!==$speaker||!is_string($turn['text']??null))return null;
+        if(!is_array($turn)||($turn['speaker']??null)!==$speaker||!is_string($turn['text']??null)){$reason='speaker_or_text_shape';return null;}
         $text=trim($turn['text']);$clean=str_replace(["\u{200C}","\u{200D}"],'',$text);
-        if(!preg_match('//u',$text)||!cafeSafeText($text)||preg_match('/[\r\n\p{Cf}<>]|\p{N}/u',$clean)||preg_match_all('/./us',$text)>220)return null;
-        $key=cafeIntentKey($text);if($key===''||in_array($key,$seen,true))return null;
+        if(!preg_match('//u',$text)){$reason='invalid_utf8';return null;}
+        if(!cafeSafeText($text)){$reason='text_screen';return null;}
+        if(preg_match('/[\r\n\p{Cf}<>]|\p{N}/u',$clean)){$reason='forbidden_character';return null;}
+        if(preg_match_all('/./us',$text)>220){$reason='text_length';return null;}
+        $key=cafeIntentKey($text);if($key===''||in_array($key,$seen,true)){$reason='empty_or_duplicate';return null;}
         $seen[]=$key;$out[]=['speaker'=>$speaker,'text'=>$text];
     }
     return $out;
@@ -330,15 +334,22 @@ function cafeFictionGenerate(array $cfg,array &$state,string $path,int $now): bo
     $count=cafeFictionCount($cfg,$state,$now);if($count===0)return false;
     $themes=cafeFictionThemes();$index=(int)($state['fiction_theme_index']??0)%count($themes);$theme=$themes[$index];
     $estimate=6000;if(!cafeBudgetReserve($state,$cfg,$estimate))return false;
-    $state['fiction_attempt_day']=date('Y-m-d',$now);$state['fiction_theme_index']=$index+1;cafeSave($path,$state);
+    $state['fiction_attempt_day']=date('Y-m-d',$now);$state['fiction_theme_index']=$index+1;$state['fiction_last_result']='request_started';cafeSave($path,$state);
     try{
         $r=cafeHttp($cfg['ai_url'],cafeFictionPayload($cfg,$count,$theme),['Authorization: Bearer '.$cfg['ai_key']]);
         cafeAiReconcile($state,$estimate,$r['usage']['total_tokens']??null);
-        $out=(!$state['ai_blocked']&&($r['choices'][0]['finish_reason']??null)==='stop')?cafeFictionValidate(json_decode((string)($r['choices'][0]['message']['content']??''),true,16,JSON_THROW_ON_ERROR),$count):null;
-        if($out===null){$state['ai_blocked']=true;cafeSave($path,$state);return false;}
+        $out=null;$reason=null;
+        if($state['ai_blocked'])$reason='usage_guard';
+        elseif(($r['choices'][0]['finish_reason']??null)!=='stop')$reason='incomplete_response';
+        else{
+            try{$data=json_decode((string)($r['choices'][0]['message']['content']??''),true,16,JSON_THROW_ON_ERROR);$out=cafeFictionValidate($data,$count,$reason);}
+            catch(JsonException $e){$reason='invalid_json';}
+        }
+        if($out===null){$state['fiction_last_result']=$reason??'validation_failed';$state['ai_blocked']=true;cafeSave($path,$state);return false;}
+        $state['fiction_last_result']='draft_ready';
         $state['fiction_draft']=['id'=>bin2hex(random_bytes(12)),'language'=>$cfg['language'],'theme'=>$theme,'turns'=>$out,'count'=>$count,'demo'=>($cfg['fiction_ai_demo']??false)===true,'expires'=>$now+1800,'private_previewed'=>false];
         cafeSave($path,$state);return true;
-    }catch(Throwable $e){$state['ai_blocked']=true;cafeSave($path,$state);return false;}
+    }catch(Throwable $e){$state['fiction_last_result']='request_or_runtime_error';$state['ai_blocked']=true;cafeSave($path,$state);return false;}
 }
 function cafeFictionDraftValid(array $cfg,array $state,int $now): bool {
     $d=$state['fiction_draft']??null;
@@ -2058,7 +2069,7 @@ function cafeRun(string $configPath,string $mode): void {
             $state['ai_draft']['private_previewed']=true;cafeSave($path,$state);return;
         }
         if($mode==='--status'){
-            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'fiction_last_result'=>$state['fiction_last_result']??null,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
