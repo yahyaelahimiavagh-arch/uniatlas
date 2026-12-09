@@ -54,6 +54,11 @@ def check(u,listed):
     for href in page.href:
         if href and href.startswith(HOST+'seo.php?'):assert href in listed,(u,href)
     assert any(a.get('name')=='twitter:card' and a.get('content')=='summary' for a in page.meta)
+    assert alt==groups[u],u
+    if q.get('page',['home'])[0]=='guide':
+        assert len(re.findall(rb'<time datetime="\\d{4}-\\d{2}-\\d{2}">',b))>=2
+        article=next(x for x in schemas if x.get('@type')=='Article')
+        assert article.get('citation') and 'datePublished' not in article and 'dateModified' not in article
     return alt
 try:
     for _ in range(40):
@@ -65,6 +70,37 @@ try:
     status,h,b=get('/sitemap.php');assert status==200 and 'xml' in h.get('Content-Type','')
     urls=[x.text for x in ET.fromstring(b).findall('s:url/s:loc',ns)]
     listed=set(urls);assert len(urls)==len(listed) and HOST in listed
+    ns['xhtml']='http://www.w3.org/1999/xhtml'
+    groups={}
+    for entry in ET.fromstring(b).findall('s:url',ns):
+        u=entry.find('s:loc',ns).text
+        alt={x.attrib['hreflang']:x.attrib['href'] for x in entry.findall('xhtml:link',ns)}
+        assert entry.find('s:lastmod',ns) is None, 'no unverified modification dates'
+        groups[u]=alt
+        if u==HOST:assert not alt;continue
+        lang=parse_qs(urlsplit(u).query)['lang'][0]
+        assert alt[lang]==u and set(alt.values())<=listed
+        if 'tr' in alt:assert alt['x-default']==alt['tr']
+    for u,alt in groups.items():
+        for target in alt.values():assert groups[target]==alt,(u,target)
+    assert get('/sitemap.php','HEAD')[2]==b''
+    status,h,icon=get('/favicon.php')
+    assert status==200 and h.get('Content-Type')=='image/png' and icon[:8]==b'\\x89PNG\\r\\n\\x1a\\n'
+    assert int.from_bytes(icon[16:20],'big')==96 and int.from_bytes(icon[20:24],'big')==96
+    import struct,zlib
+    offset=8;ended=False
+    while offset<len(icon):
+        assert offset+12<=len(icon)
+        size=struct.unpack('>I',icon[offset:offset+4])[0]
+        data=icon[offset+4:offset+8+size]
+        assert offset+12+size<=len(icon)
+        assert zlib.crc32(data)==struct.unpack('>I',icon[offset+8+size:offset+12+size])[0], 'PNG CRC'
+        offset+=12+size
+        if data[:4]==b'IEND':ended=True;break
+    assert ended and offset==len(icon)
+    assert get('/favicon.php','HEAD')[2]==b''
+    root=Page(get('/')[2])
+    assert any(x.get('rel')=='icon' and x.get('href')=='/favicon.php' for x in root.links)
     assert all(u==HOST or u.startswith(HOST+'seo.php?lang=') for u in listed)
     for l in LOCALES:
         home=HOST+'seo.php?lang='+l
