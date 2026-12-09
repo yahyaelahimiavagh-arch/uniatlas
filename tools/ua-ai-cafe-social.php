@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 10, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 11, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -810,7 +810,7 @@ function cafeQuizStart(array $cfg,array &$state,string $path,int $now): bool {
         // No duplicate fallback on rejected or ambiguous network request.
         $sent=cafeTg($cfg['bots']['Nova'],'sendPoll',cafeNativeQuizPayload($cfg,$q));
         $id=(int)($sent['message_id']??0);if($id<1)return false;
-        $state['native_quiz']=['message_id'=>$id,'expires'=>time()+600];cafeSave($path,$state);return true;
+        $state['native_quiz']=['message_id'=>$id,'poll_id'=>(string)($sent['poll']['id']??''),'expires'=>time()+600];cafeSave($path,$state);return true;
     }
     $text=cafeQuizLabel($lang,'intro')."\n".$q['question'];
     foreach($q['options'] as $i=>$opt)$text.="\n".chr(65+$i).') '.$opt;
@@ -841,7 +841,7 @@ function cafeQuizHandle(array $m,array $cfg,array &$state,string $path,int $now)
 }
 function cafeQuizTick(array $cfg,array &$state,string $path,int $now): void {
     $q=$state['quiz']??[];
-    if(isset($state['native_quiz'])&&$now>=($state['native_quiz']['expires']??0)){unset($state['native_quiz']);cafeSave($path,$state);}
+    if(isset($state['native_quiz'])&&$now>=($state['native_quiz']['expires']??0)+3600){unset($state['native_quiz']);cafeSave($path,$state);}
     if(!$q||$now<$q['expires'])return;
     unset($state['quiz']);cafeSave($path,$state);
     if($now>$q['expires']+1800||$now-(int)($state['last_reply']??0)<15)return;
@@ -885,8 +885,8 @@ function cafeFunTick(array $cfg,array &$state,string $path,int $now): void {
         ||!empty($state['queue'])||$now-(int)($state['last_reply']??0)<900)return;
     $hour=(int)date('G',$now);if($hour<15||$hour>=20)return;
     $state['fun_day']=date('Y-m-d',$now);
-    if(random_int(1,100)>30){cafeSave($path,$state);return;}
-    if(($cfg['quizzes_enabled']??false)===true&&random_int(0,1)===1&&empty($state['quiz'])){
+    if(empty($cfg['_weekly_quiz'])&&random_int(1,100)>30){cafeSave($path,$state);return;}
+    if(($cfg['quizzes_enabled']??false)===true&&(!empty($cfg['_weekly_quiz'])||random_int(0,1)===1)&&empty($state['quiz'])){
         cafeSave($path,$state);if(cafeQuizStart($cfg,$state,$path,$now))return;
     }
     $state['last_reply']=$now;cafeSpend($state,'Nova',3);
@@ -994,6 +994,62 @@ function cafeAdminHandle(array $m,array $cfg,array &$state,string $path): void {
     try{cafeSend($cfg,'Atlas',cafeAdminText($cmd['lang'],$result,$state),(int)$m['message_id'],false);}
     catch(Throwable $e){/* persisted action is not retried if acknowledgement fails */}
 }
+function cafeActivityDay(array &$state,int $now): void {
+    $day=date('Y-m-d',$now);
+    $state['activity'][$day]=$state['activity'][$day]??['human'=>0,'auto'=>0,'votes'=>0];
+    foreach($state['activity'] as $d=>$v)if($d<date('Y-m-d',strtotime('-13 days',$now)))unset($state['activity'][$d]);
+}
+function cafeActivityObserve(array $m,array $cfg,array &$state,int $now): void {
+    // Count fresh human messages once via Atlas only; no participant IDs or text retained.
+    if((string)($m['chat']['id']??'')!==(string)$cfg['chat_id']||(int)($m['message_thread_id']??0)!==(int)$cfg['topic_id']
+        ||($m['chat']['type']??'')!=='supergroup'||($m['from']['is_bot']??true)||isset($m['sender_chat'])
+        ||!is_string($m['text']??null)||trim($m['text'])===''||preg_match('/^[!\/]/',ltrim($m['text']))
+        ||(int)($m['date']??0)<$now-180||(int)($m['date']??0)>$now+10)return;
+    $id=(int)($m['message_id']??0);
+    if($id<1||$id<=(int)($state['activity_last_message']??0))return;
+    $state['activity_last_message']=$id;$state['last_human']=$now;
+    cafeActivityDay($state,$now);
+    $day=date('Y-m-d',$now);$state['activity'][$day]['human']=min(1000,$state['activity'][$day]['human']+1);
+}
+function cafeActivityMode(array $state,int $now): string {
+    $total=0;
+    for($i=0;$i<3;$i++){
+        $day=date('Y-m-d',strtotime("-$i days",$now));$a=$state['activity'][$day]??[];
+        $total+=(int)($a['human']??0)+min(10,(int)($a['votes']??0));
+    }
+    return $total>=60?'lively':($total>=12?'warming':'quiet');
+}
+function cafeAutoAllowed(array $cfg,array $state,int $now): bool {
+    if(($cfg['adaptive_activity']??true)!==true)return true;
+    $day=date('Y-m-d',$now);$mode=cafeActivityMode($state,$now);
+    $cap=['quiet'=>3,'warming'=>5,'lively'=>7][$mode];
+    if(($state['activity'][$day]['auto']??0)>=$cap)return false;
+    // Don't interrupt real conversations; direct human replies and admin actions are independent.
+    return $now-(int)($state['last_human']??0)>=180 && $now-(int)($state['last_auto']??0)>=($mode==='quiet'?3600:1200);
+}
+function cafeAutoDispatch(array $cfg,array &$state,string $path,callable $task): void {
+    $now=time();if(!cafeAutoAllowed($cfg,$state,$now))return;
+    $before=(int)($state['last_reply']??0);
+    try{$task();}finally{
+        if((int)($state['last_reply']??0)!==$before){
+            cafeActivityDay($state,$now);$day=date('Y-m-d',$now);
+            $state['activity'][$day]['auto']++;$state['last_auto']=$now;cafeSave($path,$state);
+        }
+    }
+}
+function cafeWeeklySlot(int $now): string {
+    return [1=>'science',2=>'discussion',3=>'quiz',4=>'discussion',5=>'fun',6=>'quiz',7=>'rest'][(int)date('N',$now)];
+}
+function cafePollAggregate(array $poll,array &$state,int $now): void {
+    $q=$state['native_quiz']??[];
+    if(!$q||empty($q['poll_id'])||($poll['id']??'')!==$q['poll_id']||($poll['is_anonymous']??false)!==true
+        ||($poll['type']??'')!=='quiz'||($poll['is_closed']??false)!==true||!is_int($poll['total_voter_count']??null))return;
+    cafeActivityDay($state,$now);$day=date('Y-m-d',$now);
+    $votes=max(0,min(10000,$poll['total_voter_count']));
+    $state['activity'][$day]['votes']=min(10000,$state['activity'][$day]['votes']+$votes);
+    $state['quiz_summary']=['day'=>$day,'votes'=>$votes]; // no voter data, no public shaming of zero turnout
+    unset($state['native_quiz']);
+}
 function cafeRun(string $configPath,string $mode): void {
     $real=realpath($configPath);
     if($real===false || !is_file($real)) throw new RuntimeException('Private config missing');
@@ -1037,8 +1093,9 @@ function cafeRun(string $configPath,string $mode): void {
         if(!is_array($state))throw new RuntimeException('Invalid state');
         $day=date('Y-m-d');
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
+        cafeActivityDay($state,time());
         if($mode==='--status'){
-            echo json_encode(['paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
@@ -1063,12 +1120,18 @@ function cafeRun(string $configPath,string $mode): void {
             $me=cafeTg($token,'getMe',[]);
             $username=(string)($me['username']??'');
             if($username==='')throw new RuntimeException('Bot identity missing');
-            $updates=cafeTg($token,'getUpdates',['offset'=>(int)($state['offsets'][$persona]??0),'limit'=>20,'timeout'=>0,'allowed_updates'=>['message','chat_member']]);
+            $updates=cafeTg($token,'getUpdates',['offset'=>(int)($state['offsets'][$persona]??0),'limit'=>20,'timeout'=>0,'allowed_updates'=>$persona==='Nova'?['message','poll']:['message','chat_member']]);
             foreach($updates as $u){
                 $state['offsets'][$persona]=(int)$u['update_id']+1;
                 // Persist offset before side effects: at-most-once delivery on failure.
                 cafeSave($path,$state);
+                if($persona==='Nova'&&isset($u['poll'])){
+                    cafePollAggregate($u['poll'],$state,time());cafeSave($path,$state);continue;
+                }
                 $m=$u['message']??[];
+                if($persona==='Atlas'&&!($state['paused']??false)&&($state['sleep_until']??0)<=time()){
+                    cafeActivityObserve($m,$cfg,$state,time());cafeSave($path,$state);
+                }
                 $text=is_string($m['text']??null)?trim($m['text']):'';
                 if(str_starts_with($text,'!')){
                     if($persona==='Atlas')cafeAdminHandle($m,$cfg,$state,$path);
@@ -1090,8 +1153,8 @@ function cafeRun(string $configPath,string $mode): void {
                 if(in_array($request['mode'],['reply','mention'],true)){
                     if(!cafeAwake($persona,(int)date('G'))||($state['mood'][$persona]['energy']??0)<15)continue;
                     if(random_int(1,100)>($request['mode']==='reply'?85:70))continue;
-                    // A direct conversation takes priority over scripted turns; no raw chat history stored.
-                    if(!empty($state['queue']))$state['queue']=[];
+                    // Direct conversation takes priority; keep future turns, drop stale ones normally.
+                    if(!empty($state['queue'])&&($cfg['adaptive_activity']??true)!==true)$state['queue']=[];
                 }
                 cafeSpend($state,$persona,5);
                 $state['count']++;$state['last_reply']=time();cafeSave($path,$state);
@@ -1125,22 +1188,41 @@ function cafeRun(string $configPath,string $mode): void {
         }
         if(($state['paused']??false)||($state['sleep_until']??0)>time())return;
         $hour=(int)date('G');
-        if(($cfg['daily_discussion']??false)===true && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
+        $adaptive=($cfg['adaptive_activity']??true)===true;
+        $slot=cafeWeeklySlot(time());$activity=cafeActivityMode($state,time());
+        $discussionDay=!$adaptive||($activity==='quiet'?in_array($slot,['science','discussion'],true):$slot!=='rest');
+        if(($cfg['daily_discussion']??false)===true && $discussionDay && cafeAutoAllowed($cfg,$state,time()) && $hour>=10 && $hour<17 && empty($state['queue']) && ($state['discussion_day']??'')!==$day){
             $state['discussion_day']=$day;cafeSave($path,$state);
             $article=cafeArticle($cfg);$batch=cafeBatch($cfg,$state,$path,$article);
-            $state['queue']=cafePlan($cfg,time(),false,$article,$batch);cafeSave($path,$state);
+            $state['queue']=cafePlan($cfg,time(),false,$article,$batch);
+            if($adaptive&&$activity==='quiet'){
+                $state['queue']=array_slice($state['queue'],0,2);
+                $state['queue'][1]['due']=time()+random_int(5400,10800);
+                $state['queue'][1]['expires']=$state['queue'][1]['due']+1800;
+                foreach($state['queue'] as &$j)$j['tease']=null;unset($j);
+            }
+            cafeSave($path,$state);
         }
-        cafeWelcomeTick($cfg,$state,$path,time());
-        cafeQueueTick($cfg,$state,$path);
-        cafeRelationshipTick($cfg,$state,$path,time());
         cafeQuizTick($cfg,$state,$path,time());
         cafeEditTick($cfg,$state,$path,time());
-        cafeOccasionTick($cfg,$state,$path,time());
-        cafeFunTick($cfg,$state,$path,time());
+        if(!$adaptive||$activity!=='quiet'||$slot!=='rest'){
+            cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeOccasionTick($cfg,$state,$path,time());});
+            cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeWelcomeTick($cfg,$state,$path,time());});
+            // A typing joke is an additional message; disable it in adaptive mode for predictable volume.
+            $queueCfg=$cfg;if($adaptive)$queueCfg['typing_tease']=false;
+            cafeAutoDispatch($cfg,$state,$path,function()use($queueCfg,&$state,$path){cafeQueueTick($queueCfg,$state,$path);});
+            if(!$adaptive||$activity!=='quiet')cafeAutoDispatch($cfg,$state,$path,function()use($cfg,&$state,$path){cafeRelationshipTick($cfg,$state,$path,time());});
+            if(!$adaptive||$activity!=='quiet'||in_array($slot,['quiz','fun'],true)){
+                $funCfg=$cfg;
+                if($adaptive&&$slot==='quiz')$funCfg['_weekly_quiz']=true;
+                cafeAutoDispatch($cfg,$state,$path,function()use($funCfg,&$state,$path){cafeFunTick($funCfg,$state,$path,time());});
+            }
+        }
         if(($cfg['rest_messages_enabled']??false)===true&&empty($state['rest_announced'])
-            &&($state['ai_blocked']??false)&&$hour>=10&&$hour<21&&time()-(int)($state['last_reply']??0)>=15){
+            &&($state['ai_blocked']??false)&&$hour>=10&&$hour<21&&(!$adaptive||$activity!=='quiet')&&cafeAutoAllowed($cfg,$state,time())&&time()-(int)($state['last_reply']??0)>=15){
             $state['rest_announced']=true;$state['last_reply']=time();cafeSave($path,$state);
             $lines=['fa'=>'مغز دیجیتالی‌م امروز مرخصی گرفته؛ فعلاً با قهوه و جواب‌های آماده سر می‌کنم. ☕','tr'=>'Dijital beynim bugün molada. Kahve ve hazır cevaplarla devam! ☕','en'=>'My digital brain is taking a break; coffee and local replies for now! ☕','ru'=>'Мой цифровой мозг отдыхает. Пока кофе и готовые ответы! ☕','ar'=>'عقلي الرقمي في استراحة اليوم؛ نكتفي بالقهوة والردود الجاهزة! ☕'];
+            cafeActivityDay($state,time());$state['activity'][$day]['auto']++;$state['last_auto']=time();cafeSave($path,$state);
             cafeSend($cfg,'Nova',$lines[$cfg['language']],null,false);
         }
     }finally{flock($lock,LOCK_UN);fclose($lock);}
@@ -1210,7 +1292,19 @@ function cafeSelfTest(): void {
     $draft['approved']=true;$approved=cafeApprovedTrivia([$draft]);
     if(count($approved)!==1||!isset(cafeNativeQuizPayload($cfg,$approved[0])['description']))throw new RuntimeException('Reviewed trivia test failed');
     if(cafeScienceReply('why is Mars red?','en','Atlas')===null||cafeScienceReply('چرا مریخ قرمز است؟','fa','Nova')===null||cafeScienceReply('mars','en','Atlas')!==null)throw new RuntimeException('Science reflex test failed');
-    echo "Cafe social pilot 10 self-test passed.\n";
+    $now=time();$act=[];cafeActivityDay($act,$now);
+    if(cafeActivityMode($act,$now)!=='quiet'||!cafeAutoAllowed([],$act,$now))throw new RuntimeException('Quiet startup test failed');
+    $am=array_replace($m,['text'=>'ordinary message','message_id'=>200]);
+    cafeActivityObserve($am,$cfg,$act,$now);cafeActivityObserve($am,$cfg,$act,$now);
+    $d=date('Y-m-d',$now);
+    if($act['activity'][$d]['human']!==1||cafeAutoAllowed([],$act,$now))throw new RuntimeException('Activity counting test failed');
+    $act['last_human']=$now-4000;$act['activity'][$d]['auto']=3;
+    if(cafeAutoAllowed([],$act,$now))throw new RuntimeException('Quiet cap test failed');
+    $act['activity'][$d]['human']=15;if(cafeActivityMode($act,$now)!=='warming'||!cafeAutoAllowed([],$act,$now))throw new RuntimeException('Warm mode test failed');
+    $act['native_quiz']=['poll_id'=>'p1'];$poll=['id'=>'p1','type'=>'quiz','is_anonymous'=>true,'is_closed'=>true,'total_voter_count'=>1];
+    cafePollAggregate(array_replace($poll,['id'=>'wrong']),$act,$now);cafePollAggregate($poll,$act,$now);cafePollAggregate($poll,$act,$now);
+    if($act['activity'][$d]['votes']!==1||isset($act['native_quiz']))throw new RuntimeException('Anonymous quiz aggregation test failed');
+    echo "Cafe social pilot 11 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
