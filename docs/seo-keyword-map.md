@@ -4,7 +4,7 @@
 
 ## Existing guide inventory and target phrases
 
-60 repository guides × five locales = 300 candidate localized title targets. The 12 P1 guides receive revised search-facing titles (H1, title, linked guide labels and Article headline); other rows retain current titles as starting hypotheses. Canonicals, slugs, content, review dates, publication gates, translations and app/Telegram titles remain unchanged. Each URL is conditional on the existing publication gate. Do not create one page per query variation.
+60 repository guides × five locales = 300 candidate localized title targets. The 24 P1 guides receive revised search-facing titles (H1, title, linked guide labels and Article headline); other rows retain current titles as starting hypotheses. Canonical URLs, slugs, publication gates and original app/Telegram titles are retained; four document guides were separately re-reviewed and improved on 2026-12-10. Each URL is conditional on the existing publication gate. Do not create one page per query variation.
 
 | Priority | Slug | Locale | Candidate target/title | Existing canonical URL |
 |---|---|---|---|---|
@@ -68,36 +68,36 @@
 | P2 | ismek-free-courses-2026 | fa | دوره‌های رایگان İSMEK | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=ismek-free-courses-2026 |
 | P2 | ismek-free-courses-2026 | ar | دورات İSMEK المجانية | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=ismek-free-courses-2026 |
 | P2 | ismek-free-courses-2026 | ru | Бесплатные курсы İSMEK | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=ismek-free-courses-2026 |
-| P2 | github-education-students | tr | GitHub Education | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=github-education-students |
-| P2 | github-education-students | en | GitHub Education | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=github-education-students |
-| P2 | github-education-students | fa | GitHub Education دانشجویی | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=github-education-students |
-| P2 | github-education-students | ar | GitHub Education للطلاب | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=github-education-students |
-| P2 | github-education-students | ru | GitHub Education для студентов | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=github-education-students |
-| P2 | jetbrains-education | tr | JetBrains öğrenci lisansı | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=jetbrains-education |
-| P2 | jetbrains-education | en | JetBrains student license | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=jetbrains-education |
-| P2 | jetbrains-education | fa | لایسنس دانشجویی JetBrains | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=jetbrains-education |
-| P2 | jetbrains-education | ar | ترخيص JetBrains للطلاب | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=jetbrains-education |
-| P2 | jetbrains-education | ru | Студенческая лицензия JetBrains | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=jetbrains-education |
+| P1 | github-education-students | tr | GitHub Education öğrenci erişimi | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=github-education-students |
+| P1 | github-education-students | en | GitHub Education access for students | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=github-education-students |
+| P1 | github-education-students | fa | دسترسی دانشجویی به GitHub Education | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=github-education-students |
+| P1 | github-education-students | ar | الوصول الطلابي إلى GitHub Education | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=github-education-students |
+| P1 | github-education-students | ru | Доступ студентов к GitHub Education | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=github-education-students |
+| P1 | jetbrains-education | tr | JetBrains öğrenci lisansı nasıl alınır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=jetbrains-education |
+| P1 | jetbrains-education | en | How to get a JetBrains student license | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=jetbrains-education |
+| P1 | jetbrains-education | fa | نحوه دریافت لایسنس دانشجویی JetBrains | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=jetbrains-education |
+| P1 | jetbrains-education | ar | كيفية الحصول على ترخيص JetBrains للطلاب | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=jetbrains-education |
+| P1 | jetbrains-education | ru | Как получить студенческую лицензию JetBrains | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=jetbrains-education |
 | P2 | autodesk-education | tr | Autodesk eğitim erişimi | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=autodesk-education |
 | P2 | autodesk-education | en | Autodesk Education access | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=autodesk-education |
 | P2 | autodesk-education | fa | دسترسی آموزشی Autodesk | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=autodesk-education |
 | P2 | autodesk-education | ar | الوصول التعليمي إلى Autodesk | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=autodesk-education |
 | P2 | autodesk-education | ru | Доступ к Autodesk Education | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=autodesk-education |
-| P2 | post-graduation-residence | tr | Mezuniyet sonrası ikamet | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=post-graduation-residence |
-| P2 | post-graduation-residence | en | Residence after graduation | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=post-graduation-residence |
-| P2 | post-graduation-residence | fa | اقامت پس از فارغ‌التحصیلی | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=post-graduation-residence |
-| P2 | post-graduation-residence | ar | الإقامة بعد التخرج | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=post-graduation-residence |
-| P2 | post-graduation-residence | ru | Вид на жительство после окончания университета | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=post-graduation-residence |
-| P2 | address-change-deadline | tr | Adres değişikliğini bildirme | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=address-change-deadline |
-| P2 | address-change-deadline | en | Reporting an address change | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=address-change-deadline |
-| P2 | address-change-deadline | fa | اعلام تغییر آدرس | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=address-change-deadline |
-| P2 | address-change-deadline | ar | الإبلاغ عن تغيير العنوان | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=address-change-deadline |
-| P2 | address-change-deadline | ru | Уведомление о смене адреса | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=address-change-deadline |
-| P2 | foreign-tax-number | tr | Yabancılar için vergi kimlik numarası | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=foreign-tax-number |
-| P2 | foreign-tax-number | en | Tax number for foreign nationals | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=foreign-tax-number |
-| P2 | foreign-tax-number | fa | دریافت شماره مالیاتی اتباع خارجی | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=foreign-tax-number |
-| P2 | foreign-tax-number | ar | الرقم الضريبي للأجانب | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=foreign-tax-number |
-| P2 | foreign-tax-number | ru | Налоговый номер для иностранцев | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=foreign-tax-number |
+| P1 | post-graduation-residence | tr | Türkiye’de mezuniyet sonrası ikamet izni | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=post-graduation-residence |
+| P1 | post-graduation-residence | en | Residence permits after university graduation in Turkey | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=post-graduation-residence |
+| P1 | post-graduation-residence | fa | اقامت پس از فارغ‌التحصیلی از دانشگاه در ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=post-graduation-residence |
+| P1 | post-graduation-residence | ar | الإقامة بعد التخرج الجامعي في تركيا | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=post-graduation-residence |
+| P1 | post-graduation-residence | ru | ВНЖ после окончания университета в Турции | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=post-graduation-residence |
+| P1 | address-change-deadline | tr | Türkiye’de adres değişikliği bildirimi | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=address-change-deadline |
+| P1 | address-change-deadline | en | Reporting an address change in Turkey | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=address-change-deadline |
+| P1 | address-change-deadline | fa | نحوه اعلام تغییر آدرس در ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=address-change-deadline |
+| P1 | address-change-deadline | ar | الإبلاغ عن تغيير العنوان في تركيا | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=address-change-deadline |
+| P1 | address-change-deadline | ru | Уведомление о смене адреса в Турции | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=address-change-deadline |
+| P1 | foreign-tax-number | tr | Yabancılar için vergi kimlik numarası nasıl alınır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=foreign-tax-number |
+| P1 | foreign-tax-number | en | How foreigners can obtain a tax identification number in Turkey | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=foreign-tax-number |
+| P1 | foreign-tax-number | fa | نحوه دریافت شماره مالیاتی برای اتباع خارجی در ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=foreign-tax-number |
+| P1 | foreign-tax-number | ar | كيفية الحصول على رقم ضريبي للأجانب في تركيا | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=foreign-tax-number |
+| P1 | foreign-tax-number | ru | Как иностранцу получить налоговый номер в Турции | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=foreign-tax-number |
 | P1 | foreign-student-gss | tr | Yabancı öğrenciler için GSS sağlık sigortası başvurusu | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=foreign-student-gss |
 | P1 | foreign-student-gss | en | GSS public health insurance application for international students in Turkey | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=foreign-student-gss |
 | P1 | foreign-student-gss | fa | درخواست بیمه درمانی GSS برای دانشجویان خارجی در ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=foreign-student-gss |
@@ -128,16 +128,16 @@
 | P2 | unity-student-plan | fa | طرح دانشجویی Unity | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=unity-student-plan |
 | P2 | unity-student-plan | ar | خطة Unity للطلاب | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=unity-student-plan |
 | P2 | unity-student-plan | ru | Студенческий план Unity | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=unity-student-plan |
-| P2 | figma-education | tr | Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=figma-education |
-| P2 | figma-education | en | Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=figma-education |
-| P2 | figma-education | fa | Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=figma-education |
-| P2 | figma-education | ar | Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=figma-education |
-| P2 | figma-education | ru | Figma Education для студентов | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=figma-education |
-| P2 | kent-lokantalari | tr | Kent Lokantaları | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=kent-lokantalari |
-| P2 | kent-lokantalari | en | Affordable meals at Kent Lokantaları | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=kent-lokantalari |
-| P2 | kent-lokantalari | fa | غذای اقتصادی Kent Lokantası | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=kent-lokantalari |
-| P2 | kent-lokantalari | ar | وجبات اقتصادية في Kent Lokantaları | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=kent-lokantalari |
-| P2 | kent-lokantalari | ru | Недорогие обеды в Kent Lokantaları | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=kent-lokantalari |
+| P1 | figma-education | tr | Figma Education öğrenci erişimi | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=figma-education |
+| P1 | figma-education | en | Figma Education access for students | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=figma-education |
+| P1 | figma-education | fa | دسترسی دانشجویی به Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=figma-education |
+| P1 | figma-education | ar | الوصول الطلابي إلى Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=figma-education |
+| P1 | figma-education | ru | Доступ студентов к Figma Education | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=figma-education |
+| P1 | kent-lokantalari | tr | İstanbul Kent Lokantaları nereden bulunur? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=kent-lokantalari |
+| P1 | kent-lokantalari | en | Where to find Istanbul Kent Lokantaları | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=kent-lokantalari |
+| P1 | kent-lokantalari | fa | رستوران‌های شهری Kent Lokantaları استانبول را از کجا پیدا کنیم؟ | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=kent-lokantalari |
+| P1 | kent-lokantalari | ar | أين تجد مطاعم Kent Lokantaları في إسطنبول؟ | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=kent-lokantalari |
+| P1 | kent-lokantalari | ru | Где найти муниципальные столовые Kent Lokantaları в Стамбуле | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=kent-lokantalari |
 | P2 | turkiye-scholarships-eligibility | tr | Türkiye Bursları kimlere açık? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=turkiye-scholarships-eligibility |
 | P2 | turkiye-scholarships-eligibility | en | Who can apply for Türkiye Scholarships? | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=turkiye-scholarships-eligibility |
 | P2 | turkiye-scholarships-eligibility | fa | شرایط بورسیه Türkiye Bursları | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=turkiye-scholarships-eligibility |
@@ -153,11 +153,11 @@
 | P1 | registered-address-document | fa | نحوه دریافت گواهی آدرس محل سکونت از ای‌دولت ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=registered-address-document |
 | P1 | registered-address-document | ar | كيفية الحصول على وثيقة عنوان السكن من e-Devlet | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=registered-address-document |
 | P1 | registered-address-document | ru | Как получить справку о зарегистрированном адресе через e-Devlet | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=registered-address-document |
-| P2 | graduate-certificate-edevlet | tr | Mezuniyet belgesi sorgulama | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=graduate-certificate-edevlet |
-| P2 | graduate-certificate-edevlet | en | University graduation certificate | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=graduate-certificate-edevlet |
-| P2 | graduate-certificate-edevlet | fa | گواهی فارغ‌التحصیلی دانشگاه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=graduate-certificate-edevlet |
-| P2 | graduate-certificate-edevlet | ar | وثيقة التخرج الجامعي | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=graduate-certificate-edevlet |
-| P2 | graduate-certificate-edevlet | ru | Справка об окончании университета | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=graduate-certificate-edevlet |
+| P1 | graduate-certificate-edevlet | tr | e-Devlet üniversite mezuniyet belgesi nasıl alınır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=graduate-certificate-edevlet |
+| P1 | graduate-certificate-edevlet | en | How to check your university graduation certificate on e-Devlet | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=graduate-certificate-edevlet |
+| P1 | graduate-certificate-edevlet | fa | نحوه دریافت گواهی فارغ‌التحصیلی دانشگاه از ای‌دولت | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=graduate-certificate-edevlet |
+| P1 | graduate-certificate-edevlet | ar | كيفية الاستعلام عن شهادة التخرج الجامعي عبر e-Devlet | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=graduate-certificate-edevlet |
+| P1 | graduate-certificate-edevlet | ru | Как получить справку об окончании вуза через e-Devlet | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=graduate-certificate-edevlet |
 | P2 | criminal-record-edevlet | tr | Adli sicil kaydı | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=criminal-record-edevlet |
 | P2 | criminal-record-edevlet | en | Criminal record certificate | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=criminal-record-edevlet |
 | P2 | criminal-record-edevlet | fa | گواهی سوءپیشینه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=criminal-record-edevlet |
@@ -193,11 +193,11 @@
 | P2 | tax-debt-inquiry | fa | استعلام بدهی مالیاتی | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=tax-debt-inquiry |
 | P2 | tax-debt-inquiry | ar | الاستعلام عن الديون الضريبية | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=tax-debt-inquiry |
 | P2 | tax-debt-inquiry | ru | Проверка налоговой задолженности | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=tax-debt-inquiry |
-| P2 | verify-barcode-document | tr | Barkodlu belge doğrulama | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=verify-barcode-document |
-| P2 | verify-barcode-document | en | Verify a barcoded document | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=verify-barcode-document |
-| P2 | verify-barcode-document | fa | تأیید اصالت مدرک بارکددار | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=verify-barcode-document |
-| P2 | verify-barcode-document | ar | التحقق من الوثائق ذات الباركود | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=verify-barcode-document |
-| P2 | verify-barcode-document | ru | Проверка документа со штрихкодом | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=verify-barcode-document |
+| P1 | verify-barcode-document | tr | e-Devlet barkodlu belge doğrulama nasıl yapılır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=verify-barcode-document |
+| P1 | verify-barcode-document | en | How to verify an e-Devlet barcoded document | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=verify-barcode-document |
+| P1 | verify-barcode-document | fa | نحوه تأیید اصالت مدرک بارکددار ای‌دولت | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=verify-barcode-document |
+| P1 | verify-barcode-document | ar | كيفية التحقق من وثيقة e-Devlet ذات الباركود | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=verify-barcode-document |
+| P1 | verify-barcode-document | ru | Как проверить документ e-Devlet по штрихкоду | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=verify-barcode-document |
 | P2 | university-edevlet-services | tr | Üniversitelerin e-Devlet hizmetleri | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=university-edevlet-services |
 | P2 | university-edevlet-services | en | University e-Devlet services | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=university-edevlet-services |
 | P2 | university-edevlet-services | fa | خدمات دانشگاه‌ها در e-Devlet | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=university-edevlet-services |
@@ -213,11 +213,11 @@
 | P2 | gsb-dormitory-application | fa | درخواست خوابگاه دانشجویی GSB (KYK) | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=gsb-dormitory-application |
 | P2 | gsb-dormitory-application | ar | التقديم للسكن الطلابي لدى GSB | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=gsb-dormitory-application |
 | P2 | gsb-dormitory-application | ru | Заявление на студенческое общежитие GSB | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=gsb-dormitory-application |
-| P2 | ibb-library-membership-guide | tr | İBB kütüphanelerine üyelik | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=ibb-library-membership-guide |
-| P2 | ibb-library-membership-guide | en | Joining Istanbul municipal libraries | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=ibb-library-membership-guide |
-| P2 | ibb-library-membership-guide | fa | عضویت کتابخانه‌های شهرداری استانبول | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=ibb-library-membership-guide |
-| P2 | ibb-library-membership-guide | ar | العضوية في مكتبات بلدية إسطنبول | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=ibb-library-membership-guide |
-| P2 | ibb-library-membership-guide | ru | Членство в библиотеках муниципалитета Стамбула | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=ibb-library-membership-guide |
+| P1 | ibb-library-membership-guide | tr | İBB kütüphane üyeliği nasıl yapılır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=ibb-library-membership-guide |
+| P1 | ibb-library-membership-guide | en | How to join Istanbul municipal libraries | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=ibb-library-membership-guide |
+| P1 | ibb-library-membership-guide | fa | نحوه عضویت در کتابخانه‌های شهرداری استانبول | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=ibb-library-membership-guide |
+| P1 | ibb-library-membership-guide | ar | كيفية التسجيل في مكتبات بلدية إسطنبول | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=ibb-library-membership-guide |
+| P1 | ibb-library-membership-guide | ru | Как записаться в муниципальные библиотеки Стамбула | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=ibb-library-membership-guide |
 | P2 | ibb-library-catalog-guide | tr | İBB kütüphane kataloğunda kitap ara | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=ibb-library-catalog-guide |
 | P2 | ibb-library-catalog-guide | en | Search the Istanbul municipal library catalogue | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=ibb-library-catalog-guide |
 | P2 | ibb-library-catalog-guide | fa | جستجوی کتاب در کتابخانه‌های استانبول | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=ibb-library-catalog-guide |
@@ -258,21 +258,21 @@
 | P1 | international-dormitory-application | fa | نحوه درخواست خوابگاه GSB برای دانشجویان خارجی در ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=international-dormitory-application |
 | P1 | international-dormitory-application | ar | كيفية التقديم على سكن GSB للطلاب الدوليين في تركيا | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=international-dormitory-application |
 | P1 | international-dormitory-application | ru | Как иностранным студентам подать заявку на общежитие GSB в Турции | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=international-dormitory-application |
-| P2 | international-dormitory-result | tr | Uluslararası öğrenci yurt başvuru sonucu | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=international-dormitory-result |
-| P2 | international-dormitory-result | en | International student dormitory result | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=international-dormitory-result |
-| P2 | international-dormitory-result | fa | نتیجه درخواست خوابگاه دانشجویان خارجی | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=international-dormitory-result |
-| P2 | international-dormitory-result | ar | نتيجة طلب السكن للطلاب الدوليين | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=international-dormitory-result |
-| P2 | international-dormitory-result | ru | Результат заявки на общежитие для иностранных студентов | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=international-dormitory-result |
+| P1 | international-dormitory-result | tr | Yabancı öğrenci GSB yurt başvuru sonucu sorgulama | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=international-dormitory-result |
+| P1 | international-dormitory-result | en | How to check GSB dormitory results for international students | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=international-dormitory-result |
+| P1 | international-dormitory-result | fa | نحوه مشاهده نتیجه خوابگاه GSB برای دانشجویان خارجی | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=international-dormitory-result |
+| P1 | international-dormitory-result | ar | الاستعلام عن نتيجة طلب سكن GSB للطلاب الدوليين | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=international-dormitory-result |
+| P1 | international-dormitory-result | ru | Как проверить результат заявки иностранного студента на общежитие GSB | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=international-dormitory-result |
 | P1 | kyk-scholarship-loan-application | tr | KYK burs ve öğrenim kredisi başvurusu nasıl yapılır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=kyk-scholarship-loan-application |
 | P1 | kyk-scholarship-loan-application | en | How to apply for KYK scholarships and student loans in Turkey | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=kyk-scholarship-loan-application |
 | P1 | kyk-scholarship-loan-application | fa | نحوه درخواست بورسیه و وام دانشجویی KYK در ترکیه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=kyk-scholarship-loan-application |
 | P1 | kyk-scholarship-loan-application | ar | كيفية التقديم على منحة وقرض الطلاب KYK في تركيا | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=kyk-scholarship-loan-application |
 | P1 | kyk-scholarship-loan-application | ru | Как подать заявку на стипендию или студенческий кредит KYK в Турции | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=kyk-scholarship-loan-application |
-| P2 | kyk-scholarship-loan-result | tr | KYK burs ve kredi başvuru sonucu | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=kyk-scholarship-loan-result |
-| P2 | kyk-scholarship-loan-result | en | KYK scholarship and loan results | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=kyk-scholarship-loan-result |
-| P2 | kyk-scholarship-loan-result | fa | نتیجه بورسیه و وام KYK | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=kyk-scholarship-loan-result |
-| P2 | kyk-scholarship-loan-result | ar | نتائج المنح والقروض KYK | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=kyk-scholarship-loan-result |
-| P2 | kyk-scholarship-loan-result | ru | Результат заявки на стипендию или кредит KYK | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=kyk-scholarship-loan-result |
+| P1 | kyk-scholarship-loan-result | tr | KYK burs ve kredi sonucu nereden sorgulanır? | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=kyk-scholarship-loan-result |
+| P1 | kyk-scholarship-loan-result | en | Where to check KYK scholarship and loan results | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=kyk-scholarship-loan-result |
+| P1 | kyk-scholarship-loan-result | fa | نحوه مشاهده نتایج بورسیه و وام KYK | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=kyk-scholarship-loan-result |
+| P1 | kyk-scholarship-loan-result | ar | أين تستعلم عن نتائج المنح والقروض KYK؟ | https://uniatlas.elahimiavagh.com/seo.php?lang=ar&page=guide&id=kyk-scholarship-loan-result |
+| P1 | kyk-scholarship-loan-result | ru | Где проверить результаты стипендии и кредита KYK | https://uniatlas.elahimiavagh.com/seo.php?lang=ru&page=guide&id=kyk-scholarship-loan-result |
 | P2 | dormitory-residence-certificate | tr | Yurtta barınma belgesi | https://uniatlas.elahimiavagh.com/seo.php?lang=tr&page=guide&id=dormitory-residence-certificate |
 | P2 | dormitory-residence-certificate | en | Dormitory residence certificate | https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=guide&id=dormitory-residence-certificate |
 | P2 | dormitory-residence-certificate | fa | گواهی سکونت در خوابگاه | https://uniatlas.elahimiavagh.com/seo.php?lang=fa&page=guide&id=dormitory-residence-certificate |
