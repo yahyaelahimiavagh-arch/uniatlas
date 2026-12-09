@@ -65,5 +65,38 @@
       "hat",
       "tarife"
     ]
+  },
+  {
+    "id": "gsb-kygm",
+    "name": "GSB / KYGM",
+    "url": "https://kygm.gsb.gov.tr/Duyurular/",
+    "terms": [
+      "burs",
+      "kredi",
+      "yurt",
+      "öğrenci"
+    ]
+  },
+  {
+    "id": "istanbul-erasmus",
+    "name": "İstanbul Üniversitesi Erasmus",
+    "url": "https://erasmus.istanbul.edu.tr/tr/duyurular/",
+    "terms": [
+      "öğrenci",
+      "öğrenim",
+      "staj",
+      "başvuru"
+    ]
+  },
+  {
+    "id": "fsm-graduate",
+    "name": "FSMVÜ Lisansüstü",
+    "url": "https://lisansustu.fsm.edu.tr/",
+    "terms": [
+      "başvuru",
+      "öğrenci",
+      "lisansüstü",
+      "burs"
+    ]
   }
 ]

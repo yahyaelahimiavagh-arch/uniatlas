@@ -25,9 +25,10 @@ foreach(PUBLIC_LANGUAGES as $locale){
 }
 uaRefreshKeyboard(123,'ru',static function(){throw new RuntimeException('mock delivery failure');});
 $a=strpos($src,'function sendMenu(');$z=strpos($src,'function uaRussianMenu(',$a);$menu=substr($src,$a,$z-$a);
-ok(!str_contains($menu,"'is_persistent'")&&!str_contains($menu,"'one_time_keyboard'"),'no reply keyboard');
-ok(strpos($menu,'uaRefreshKeyboard($chat,$locale')<strpos($menu,'uaInlineMenu($chat,$locale)'),'remove legacy keyboard before inline menu');
-ok(str_contains($src,'hidemenu')&&str_contains($src,"'remove_keyboard'=>true"),'explicit legacy hide command');
-ok(str_contains($src,'/menuinline')&&str_contains($src,'uanav:'),'legacy routes retained');
-ok(str_contains($src,'uamn:'),'collapsible navigation');
+ok(str_contains($menu,"'keyboard'=>uaReplyMenuRows(\$locale)"),'reply keyboard default');
+ok(str_contains($menu,"'is_persistent'=>false,'one_time_keyboard'=>false"),'reusable non-forced keyboard');
+ok(str_contains($menu,'uaInlineMenu($chat,$locale)'),'inline fallback');
+ok(str_contains($src,'hidemenu')&&str_contains($src,"'remove_keyboard'=>true"),'explicit hide');
+ok(str_contains($src,'menuinline')&&str_contains($src,'uanav:'),'legacy routes retained');
+ok(str_contains($src,'uamn:keyboard'),'keyboard reopen callback');
 echo "Keyboard refresh tests passed\n";
