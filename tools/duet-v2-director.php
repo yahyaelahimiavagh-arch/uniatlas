@@ -36,6 +36,12 @@ function duetV2Decide(array $context, int $now): array
         if (($session['next_turn_due'] ?? 0) > $now) {
             return $decision('WAIT', 'natural_pause');
         }
+        if (($context['budget_available'] ?? false) !== true) {
+            return $decision('WAIT', 'budget');
+        }
+        if (($context['proposals_ready'] ?? true) !== true) {
+            return $decision('WAIT', 'proposals_pending');
+        }
         $candidates = [];
         foreach (['Atlas', 'Nova'] as $speaker) {
             $proposal = $context['proposals'][$speaker] ?? [];
@@ -92,6 +98,8 @@ function duetV2SelfTest(): void
         ['budget exhausted', array_replace($base,['budget_available'=>false]), 'WAIT', null],
         ['continue after eight turns', $base+['session'=>$session,'proposals'=>['Nova'=>$good]], 'CONTINUE', 'Nova'],
         ['same speaker allowed', $base+['session'=>$session+['last_speaker'=>'Atlas'],'proposals'=>['Atlas'=>$good]], 'CONTINUE', 'Atlas'],
+        ['pending proposals', $base+['session'=>$session,'proposals_ready'=>false], 'WAIT', null],
+        ['active budget exhausted', array_replace($base,['budget_available'=>false,'session'=>$session,'proposals'=>['Nova'=>$good]]), 'WAIT', null],
         ['avoid filler', $base+['session'=>$session], 'CLOSE', null],
         ['resolved topic', $base+['session'=>$session+['finished'=>true]], 'CLOSE', null],
         ['unsupported source', $base+['session'=>$session,'proposals'=>['Nova'=>$good+['source_required'=>true]]], 'CLOSE', null],
