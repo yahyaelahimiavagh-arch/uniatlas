@@ -1,0 +1,18 @@
+name: DUET v2 offline director
+on:
+  push:
+    branches: [dev/duet-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP runtime and offline behavior
+        run: |
+          php --version
+          php -l tools/duet-v2-director.php
+          php tools/duet-v2-director.php --self-test
