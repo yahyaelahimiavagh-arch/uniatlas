@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/* AI Cafe social pilot 08, test destination only. Never run alongside pilot 01. */
+/* AI Cafe social pilot 09, test destination only. Never run alongside pilot 01. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function cafeHttp(string $url, ?array $payload = null, array $headers = []): array {
@@ -52,7 +52,25 @@ function cafeSafeText(string $s): bool {
     // Conservative screening; not a complete PII detector or moderation system.
     return $s!=='' && strlen($s)<=900 && !preg_match('~https?://|www\.|@|[\p{N}]{5,}|(?:\+?\d[\s().-]*){7,}|[\x00-\x08\x0B-\x1F]~u',$s);
 }
+function cafeLanguageScores(array $scores): ?string {
+    $scores=array_filter($scores,static fn($v,$k)=>in_array($k,['fa','ar','tr','en','ru'],true)&&is_numeric($v)&&is_finite((float)$v),ARRAY_FILTER_USE_BOTH);
+    arsort($scores,SORT_NUMERIC);$keys=array_keys($scores);
+    if(count($keys)<2)return null;
+    // Similarity margin, not calibrated probability. Conservative provisional threshold.
+    return (float)$scores[$keys[0]]>=0.35 && (float)$scores[$keys[0]]-(float)$scores[$keys[1]]>=0.08?$keys[0]:null;
+}
+function cafeLocalLanguage(string $s): ?string {
+    if(!class_exists(\LanguageDetection\Language::class)||!function_exists('mb_strlen'))return null;
+    $s=trim(preg_replace('/@[a-zA-Z0-9_]+/','',$s));
+    // Upstream documents poor reliability for short texts. Keep short-message heuristics.
+    if(mb_strlen($s,'UTF-8')<65||preg_match_all('/\p{L}+/u',$s)<8)return null;
+    try{
+        $detector=new \LanguageDetection\Language(['fa','ar','tr','en','ru']);
+        return cafeLanguageScores($detector->detect($s)->close());
+    }catch(Throwable $e){return null;}
+}
 function cafeLocale(string $s, string $default): string {
+    $local=cafeLocalLanguage($s);if($local!==null)return $local;
     if(preg_match('/[پچژگ]|می‌|ممنون|امتحان|درود|چطوری|خوش آمد/u',$s))return 'fa';
     if(preg_match('/[ةىأإؤئ]|شكرا|شكرًا|مرحبا|كيف|دراسة|الجامعة|السلام عليكم/u',$s))return 'ar';
     if (preg_match('/[\x{0600}-\x{06ff}]/u',$s)) return in_array($default,['fa','ar'],true)?$default:'fa';
@@ -303,7 +321,14 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
         }
     }
     $state['last_reply']=time();cafeSpend($state,$job['persona'],4);cafeSave($path,$state);
-    cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
+    $sent=cafeSend($cfg,$job['persona'],$job['text'],null,true,$tease);
+    if(($cfg['mutual_reactions_enabled']??false)===true && (int)($sent['message_id']??0)>0 && random_int(1,100)<=20){
+        $other=$job['persona']==='Atlas'?'Nova':'Atlas';
+        if(cafeAwake($other,(int)date('G'))&&($state['relationship']['quarrel_until']??0)<=time()){
+            try{cafeTg($cfg['bots'][$other],'setMessageReaction',['chat_id'=>$cfg['chat_id'],'message_id'=>(int)$sent['message_id'],'reaction'=>[['type'=>'emoji','emoji'=>$other==='Nova'?'😂':'👍']]]);}
+            catch(Throwable $e){/* no retry: Telegram may not allow bot-on-bot reactions */}
+        }
+    }
     echo "Scheduled turn sent: ".$job['persona']."\n";
 }
 function cafeAwake(string $persona,int $hour): bool {
@@ -679,6 +704,13 @@ function cafeRun(string $configPath,string $mode): void {
         if(!is_array($cfg['admin_user_ids'])||count($cfg['admin_user_ids'])>10)throw new RuntimeException('Invalid administrator allowlist');
         foreach($cfg['admin_user_ids'] as $id)if((!is_int($id)&&!is_string($id))||!preg_match('/^[1-9][0-9]{0,15}$/D',(string)$id))throw new RuntimeException('Invalid administrator ID');
     }
+    if(($cfg['local_language_library']??false)===true){
+        // Fixed private install path, never a user-supplied autoload path.
+        $loader=$dir.'/ai-cafe-deps/vendor/autoload.php';
+        if(!is_readable($loader)||!extension_loaded('mbstring'))throw new RuntimeException('Local language dependency unavailable');
+        require_once $loader;
+        if(!class_exists(\LanguageDetection\Language::class))throw new RuntimeException('Local language library missing');
+    }
     if($mode==='--check'){echo "Test destination and configuration valid; no network requests made.\n";return;}
     if(($cfg['enabled']??false)!==true) {echo "Cafe disabled.\n";return;}
     umask(0077);
@@ -847,7 +879,8 @@ function cafeSelfTest(): void {
     $qm=array_replace($m,['reply_to_message'=>['message_id'=>99],'text'=>'B']);
     if(cafeQuizAnswer($qm,$cfg,$q,time())!==true||cafeQuizAnswer(array_replace($qm,['text'=>'A']),$cfg,$q,time())!==false||cafeQuizAnswer(array_replace($qm,['message_thread_id'=>43]),$cfg,$q,time())!==null||cafeQuizAnswer($qm,$cfg,$q,time()+3601)!==null)throw new RuntimeException('Quiz routing test failed');
     if(cafeAdminAlias('!مسابقه')['action']!=='quiz'||cafeAdminAlias('!yarışma')['action']!=='quiz'||cafeAdminAlias('!مسابقة')['action']!=='quiz')throw new RuntimeException('Quiz admin alias test failed');
-    echo "Cafe social pilot 08 self-test passed.\n";
+    if(cafeLanguageScores(['fa'=>0.68,'ar'=>0.42])!=='fa'||cafeLanguageScores(['ar'=>0.51,'fa'=>0.49])!==null||cafeLanguageScores(['xx'=>0.99,'en'=>0.4])!==null)throw new RuntimeException('Language margin test failed');
+    echo "Cafe social pilot 09 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
