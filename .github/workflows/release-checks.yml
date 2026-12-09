@@ -38,6 +38,7 @@ jobs:
           php tests/notice-priority.php
           php tests/opportunities.php
           php tests/calendar.php
+          php tests/ai-connect.php
           php tests/public-guides.php
           php tests/russian-staging.php
           php tests/archive-pagination.php
@@ -54,6 +55,7 @@ jobs:
         run: |
           node --version
           node --check public/assets/app.js
+          node --check public/assets/ai-connect.js
           node --check public/assets/student-auth.js
           node tests/student-auth-ui.mjs
           node --check public/assets/grade-calculator.js

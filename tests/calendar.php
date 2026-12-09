@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../src/ai-connect.php';
 if(PHP_SAPI!=='cli')exit(1);
 function expect($ok,string $name):void{if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
 $src=file_get_contents(__DIR__.'/../public/webhook.php');
@@ -17,5 +18,5 @@ try{
     expect(uaCalendarItems('en','all','2026-12-14')===[],'review cutoff');
     $p=uaCalendarPayload($x,'fa',$day,-1000000000000,2);
     expect(str_contains($p['text'],'4 روز مانده')&&$p['message_thread_id']===2,'countdown and topic');
-    expect(count($p['reply_markup']['inline_keyboard'])===3,'official links');
+    expect(count($p['reply_markup']['inline_keyboard'])===6,'official and AI links');
 }finally{foreach([$root.'/fixture.php',$root.'/assets/app.js'] as $f)if(is_file($f))unlink($f);rmdir($root.'/assets');rmdir($root);}
