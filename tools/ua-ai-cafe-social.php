@@ -348,7 +348,7 @@ function cafeKnowledgeTopic(array $article): string {
     return cafeIstanbulTopic((string)$article['title']);
 }
 function cafeIntentKey(string $text): string {
-    $text=str_replace(["\u{200C}","\u{200D}",'ي','ك','ى'],[' ',' ','ی','ک','ی'],$text);
+    $text=str_replace(["\u{200C}","\u{200D}",'ي','ك','ى','İ'],[' ',' ','ی','ک','ی','i'],$text);
     $text=trim(preg_replace('/[\s؟?!.,،]+/u',' ',$text));
     return function_exists('mb_strtolower')?mb_strtolower($text,'UTF-8'):strtolower($text);
 }
@@ -1647,8 +1647,8 @@ function cafeRun(string $configPath,string $mode): void {
                         }elseif(cafeQuestionLike($clean))$result=cafeUnknownReply($lang,$persona);
                     }
                 }
-                if($request['mode']==='cafe_ai'){
-                    $result=['text'=>'External user AI remains disabled pending privacy and moderation acceptance; local replies only.','reaction'=>'👍'];
+                if($request['mode']==='cafe_ai'&&!cafeSeriousTopic($clean)){
+                    $result=cafeUnknownReply($lang,$persona,true);
                 }
                 cafeSend($cfg,$persona,$result['text'],$request['message_id']);
                 if(($cfg['story_arcs_enabled']??false)===true&&$persona==='Atlas'&&in_array($request['mode'],['reply','mention'],true)&&$kind!==null&&in_array($kind,['greeting','thanks','coffee','laugh'],true)){
@@ -1843,7 +1843,7 @@ function cafeSelfTest(): void {
     foreach(['fa','tr','en','ru','ar'] as $l)foreach(['general','course','residence','transport','cafe'] as $t)if(count(cafeStudioLocal($l,$t))!==2)throw new RuntimeException('Studio local language test failed');
     $fallback=cafeStudioPlan(['language'=>'fa'],$at,null,null,4);
     if(count($fallback)!==4||$fallback[0]['slug']!==null||$fallback[0]['persona']===$fallback[1]['persona']||$fallback[2]['persona']===$fallback[3]['persona'])throw new RuntimeException('Studio offline fallback test failed');
-    if(cafeGuideIntent('دوره‌های رایگان İSMEK؟','fa')!=='ismek-free-courses-2026'&&cafeGuideIntent('دوره‌های رایگان ismek؟','fa')!=='ismek-free-courses-2026')throw new RuntimeException('Persian intent test failed');
+    if(cafeGuideIntent('دوره‌های رایگان İSMEK؟','fa')!=='ismek-free-courses-2026'||cafeGuideIntent('دوره‌های رایگان ismek؟','fa')!=='ismek-free-courses-2026')throw new RuntimeException('Persian intent test failed');
     foreach(['fa'=>'گواهی دانشجویی','tr'=>'öğrenci belgesi','en'=>'student certificate','ru'=>'справка студента','ar'=>'شهادة الطالب'] as $l=>$query){
         if(cafeGuideIntent($query,$l)!=='student-certificate-edevlet'||cafeGuideIntent($query.' extra',$l)!==null||cafeUnknownReply($l,'Atlas')['text']===cafeUnknownReply($l,'Nova')['text'])throw new RuntimeException('Guide intent test failed');
     }
