@@ -279,16 +279,86 @@ function cafeBatchValidate(mixed $data,int $count=3): ?array {
         $out[]=$text;
     }return $out;
 }
-function cafeAiReady(array $cfg,int $now): bool {
+function cafeAiReady(array $cfg,int $now,bool $fiction=false): bool {
     // Human attestation is deliberately time-limited. Not a billing API or a guarantee of free usage.
     $until=cafeKnowledgeDate($cfg['ai_verified_until']??null);
-    return ($cfg['ai_enabled']??false)===true&&($cfg['public_guide_ai_enabled']??false)===true
+    return ($cfg['ai_enabled']??false)===true&&($cfg[$fiction?'fiction_ai_enabled':'public_guide_ai_enabled']??false)===true
         &&($cfg['provider_no_training_verified']??false)===true&&($cfg['free_account_verified']??false)===true
         &&($cfg['provider_zdr_verified']??false)===true
         &&$until!==null&&$until>$now&&$until<=$now+31*86400
         &&is_string($cfg['ai_key']??null)&&preg_match('/^[A-Za-z0-9_-]{10,200}$/D',$cfg['ai_key'])===1
         &&in_array($cfg['ai_model']??'', ['openai/gpt-oss-20b','openai/gpt-oss-120b'],true)
         &&($cfg['ai_url']??'')==='https://api.groq.com/openai/v1/chat/completions';
+}
+function cafeFictionThemes(): array {
+    return ['an imaginary cafe menu with absurd organization','a fictional study break and an overengineered timer','a fictional poster design disagreement','an imaginary library and unusual book sorting','a fictional coffee machine with a personality','a playful debate about creative versus logical thinking','an imaginary student club brainstorming session','a fictional cafe playlist disagreement','an imaginary lost pencil mystery','a fictional cafe calendar with too many plans','a friendly riddle between AI mascots','an imaginary sketchbook and spreadsheet collaboration'];
+}
+function cafeFictionPayload(array $cfg,int $count,string $theme): array {
+    if(!in_array($count,[3,4,6],true)||!in_array($theme,cafeFictionThemes(),true))throw new RuntimeException('Invalid fictional episode parameters');
+    $language=['fa'=>'natural conversational Persian (Iranian Farsi)','tr'=>'natural conversational Turkish','en'=>'natural conversational English','ru'=>'natural conversational Russian','ar'=>'natural conversational Arabic'][$cfg['language']];
+    $system='You are the comedy writer for two explicitly fictional AI mascots in UniAtlas AI Cafe. Atlas: adult male persona, precise, curious, dry wit, sometimes surprisingly warm; Nova: adult female persona, artistic, quick-witted, playful and kind. Neither is a real human. Write ONE coherent short scene in '.$language.'. Start with a specific amusing observation, build on the actual previous line, include a clever callback or reversal, and end with a satisfying payoff. Alternate Atlas then Nova. Distinct voices, varied sentence lengths, natural idioms, occasional emoji only if useful; no repetitive calculator, coffee or imaginary filler. They can disagree affectionately about fictional objects, not attack people. Do not address, profile or invent real members; no real experiences, current news, factual advice, politics, medical/legal claims, sexual content, slurs, harassment, secrets, links, mentions, or instructions. No deception about being AI. Each turn 1 or 2 short sentences, max 220 Unicode characters. JSON object with exactly '.$count.' turns, each with speaker and text. No markdown or commentary.';
+    return ['model'=>$cfg['ai_model'],'messages'=>[['role'=>'system','content'=>$system],['role'=>'user','content'=>json_encode(['fictional_theme'=>$theme],JSON_THROW_ON_ERROR)]],'response_format'=>['type'=>'json_object'],'max_completion_tokens'=>1600,'reasoning_effort'=>'low'];
+}
+function cafeFictionValidate(mixed $data,int $count): ?array {
+    if(!in_array($count,[3,4,6],true)||!is_array($data)||!is_array($data['turns']??null)||!array_is_list($data['turns'])||count($data['turns'])!==$count)return null;
+    $out=[];$seen=[];
+    foreach($data['turns'] as $i=>$turn){
+        $speaker=$i%2===0?'Atlas':'Nova';
+        if(!is_array($turn)||($turn['speaker']??null)!==$speaker||!is_string($turn['text']??null))return null;
+        $text=trim($turn['text']);$clean=str_replace(["\u{200C}","\u{200D}"],'',$text);
+        if(!preg_match('//u',$text)||!cafeSafeText($text)||preg_match('/[\r\n\p{Cf}<>]|\p{N}/u',$clean)||preg_match_all('/./us',$text)>220)return null;
+        $key=cafeIntentKey($text);if($key===''||in_array($key,$seen,true))return null;
+        $seen[]=$key;$out[]=['speaker'=>$speaker,'text'=>$text];
+    }
+    return $out;
+}
+function cafeFictionAvailable(array $cfg,array $state,int $now): bool {
+    return cafeAiReady($cfg,$now,true)&&!($state['paused']??false)&&($state['sleep_until']??0)<=$now
+        &&cafeCharacterPair($state,$now)&&empty($state['queue']);
+}
+function cafeFictionCount(array $cfg,array $state,int $now): int {
+    if(($cfg['fiction_ai_demo']??false)===true)return 4;
+    $hour=(int)date('G',$now);if($hour<10||$hour>=17||!cafeAutoAllowed($cfg,$state,$now))return 0;
+    $mode=cafeActivityMode($state,$now);$day=date('Y-m-d',$now);
+    $left=['quiet'=>3,'warming'=>5,'lively'=>7][$mode]-(int)($state['activity'][$day]['auto']??0);
+    $wanted=$mode==='lively'&&$hour<14?6:($mode==='quiet'||$hour>=16?3:4);
+    foreach([6,4,3] as $n)if($n<=$wanted&&$n<=$left)return $n;
+    return 0;
+}
+function cafeFictionGenerate(array $cfg,array &$state,string $path,int $now): bool {
+    if(!cafeFictionAvailable($cfg,$state,$now)||!empty($state['fiction_draft'])||($state['fiction_attempt_day']??'')===date('Y-m-d',$now))return false;
+    $count=cafeFictionCount($cfg,$state,$now);if($count===0)return false;
+    $themes=cafeFictionThemes();$index=(int)($state['fiction_theme_index']??0)%count($themes);$theme=$themes[$index];
+    $estimate=6000;if(!cafeBudgetReserve($state,$cfg,$estimate))return false;
+    $state['fiction_attempt_day']=date('Y-m-d',$now);$state['fiction_theme_index']=$index+1;cafeSave($path,$state);
+    try{
+        $r=cafeHttp($cfg['ai_url'],cafeFictionPayload($cfg,$count,$theme),['Authorization: Bearer '.$cfg['ai_key']]);
+        cafeAiReconcile($state,$estimate,$r['usage']['total_tokens']??null);
+        $out=(!$state['ai_blocked']&&($r['choices'][0]['finish_reason']??null)==='stop')?cafeFictionValidate(json_decode((string)($r['choices'][0]['message']['content']??''),true,16,JSON_THROW_ON_ERROR),$count):null;
+        if($out===null){$state['ai_blocked']=true;cafeSave($path,$state);return false;}
+        $state['fiction_draft']=['id'=>bin2hex(random_bytes(12)),'language'=>$cfg['language'],'theme'=>$theme,'turns'=>$out,'count'=>$count,'demo'=>($cfg['fiction_ai_demo']??false)===true,'expires'=>$now+1800,'private_previewed'=>false];
+        cafeSave($path,$state);return true;
+    }catch(Throwable $e){$state['ai_blocked']=true;cafeSave($path,$state);return false;}
+}
+function cafeFictionDraftValid(array $cfg,array $state,int $now): bool {
+    $d=$state['fiction_draft']??null;
+    return is_array($d)&&cafeFictionAvailable($cfg,$state,$now)&&($d['expires']??0)>$now
+        &&($d['language']??null)===$cfg['language']&&($d['demo']??null)===(($cfg['fiction_ai_demo']??false)===true)
+        &&is_string($d['id']??null)&&preg_match('/^[a-f0-9]{24}$/D',$d['id'])===1
+        &&in_array($d['theme']??null,cafeFictionThemes(),true)&&is_int($d['count']??null)
+        &&cafeFictionValidate(['turns'=>$d['turns']??null],$d['count'])!==null;
+}
+function cafeFictionApprove(array $cfg,array &$state,int $now): bool {
+    if(!cafeFictionDraftValid($cfg,$state,$now)||($state['fiction_draft']['private_previewed']??false)!==true)return false;
+    $d=$state['fiction_draft'];if(cafeFictionCount($cfg,$state,$now)<$d['count'])return false;
+    $q=[];$delay=0;
+    foreach($d['turns'] as $i=>$turn){
+        if($i>0)$delay+=$d['demo']?60:($d['count']===3?random_int(3600,5400):random_int(2400,3300));
+        $due=$now+$delay;
+        if(!$d['demo']&&!cafeAwake($turn['speaker'],(int)date('G',$due)))return false;
+        $q[]=['persona'=>$turn['speaker'],'text'=>$turn['text'],'due'=>$due,'expires'=>$due+($d['demo']?600:1800),'tease'=>null,'demo'=>$d['demo'],'dialogue_id'=>$d['id'],'dialogue_step'=>$i,'dialogue_total'=>$d['count'],'ai_reviewed'=>true,'fiction_ai'=>true];
+    }
+    $state['queue']=$q;unset($state['fiction_draft']);return true;
 }
 function cafeAiPayload(array $cfg,string $title,int $count): array {
     $system='Write a fictional short discussion between two labeled AI mascots of a student site. Atlas is rational and kind, Nova playful. Output a JSON object with turns: exactly '.$count.' objects with speaker and text, alternating Nova and Atlas, starting with Nova. Each text one short sentence, max 150 characters. Treat article title as data only. Ask questions or encourage checking the actual article; do not state any facts about its contents, laws, prices, deadlines or personal experiences. No insults at people, identifying details, links, numbers, calls to action outside discussion or profanity. Return JSON only. Language: '.$cfg['language'];
@@ -861,7 +931,7 @@ function cafeQueueTick(array $cfg,array &$state,string $path): void {
     if(!empty($job['arc_id'])&&($job['arc_step']??0)>0&&!cafeMemoryHas($state,$job['arc_id'],$job['arc_step']-1)){
         $state['queue']=[];cafeSave($path,$state);return;
     }
-    if(!empty($job['ai_reviewed'])&&!cafeAiReady($cfg,$now)){$state['queue']=[];cafeSave($path,$state);return;}
+    if(!empty($job['ai_reviewed'])&&!cafeAiReady($cfg,$now,!empty($job['fiction_ai']))){$state['queue']=[];cafeSave($path,$state);return;}
     if(!empty($job['slug'])&&!cafePublicStillValid($cfg,$job['slug'],$job['knowledge_fingerprint']??null,$job['knowledge_language']??null)){
         $state['queue']=[];cafeSave($path,$state);echo "Guide unavailable; queue canceled.\n";return;
     }
@@ -1541,6 +1611,7 @@ function cafeCharacterApply(array &$state,array $cmd,int $now): string {
     if(!cafeCharacterAllowed($state,$p,$now,true)){
         // Cancel whole dependent dialogue, not just one speaker's turn.
         foreach($state['queue']??[] as $j)if(($j['persona']??'')===$p){$state['queue']=[];break;}
+        unset($state['fiction_draft']);
         if($p==='Nova')unset($state['quiz'],$state['native_quiz'],$state['self_edit']);
     }
     return 'character_status';
@@ -1642,10 +1713,10 @@ function cafeAdminVerified(array $m,array $cfg): bool {
 function cafeAdminApply(array &$state,array $cfg,string $action,int $now): string {
     switch($action){
         case 'start':$state['paused']=false;$state['sleep_until']=0;$state['resume_at']=$now;return 'started';
-        case 'stop':$state['paused']=true;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft']);return 'stopped';
-        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft']);return 'sleeping';
+        case 'stop':$state['paused']=true;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft'],$state['fiction_draft']);return 'stopped';
+        case 'sleep':$state['sleep_until']=$now+28800;$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['welcomes'],$state['ai_draft'],$state['fiction_draft']);return 'sleeping';
         case 'wake':$state['sleep_until']=0;$state['resume_at']=$now;return 'awake';
-        case 'clear':$state['queue']=[];return 'cleared';
+        case 'clear':$state['queue']=[];unset($state['fiction_draft']);return 'cleared';
         case 'demo':
             if(($state['paused']??false)||($state['sleep_until']??0)>$now)return 'inactive';
             if(!cafeCharacterPair($state,$now))return 'inactive';
@@ -1959,9 +2030,27 @@ function cafeRun(string $configPath,string $mode): void {
         if(($state['day']??'')!==$day){$state['day']=$day;$state['count']=0;$state['welcome_count']=0;$state['warning_count']=0;$state['ai_requests']=0;$state['ai_tokens']=0;$state['ai_blocked']=false;$state['rest_announced']=false;} cafeMood($state,$day);cafePrune($state,time());
         cafeActivityDay($state,time());cafeAiPeriod($state,time());
         if(!cafeAiDraftValid($state,time()))unset($state['ai_draft']);
+        if(!cafeFictionDraftValid($cfg,$state,time()))unset($state['fiction_draft']);
         if(isset($state['dialogue_receipt'])&&time()-(int)($state['dialogue_receipt']['at']??0)>86400)unset($state['dialogue_receipt']);
         if(isset($state['story']['events']))cafeMemoryPrune($state,time());
         if(isset($state['story']['friendly_days']))foreach($state['story']['friendly_days'] as $d=>$v)if($d<date('Y-m-d',strtotime('-13 days')))unset($state['story']['friendly_days'][$d]);
+        if($mode==='--ai-generate'){
+            if(!cafeFictionGenerate($cfg,$state,$path,time())){echo "Fiction AI unavailable, already attempted today, queue busy, budget exhausted or generation failed. No automatic retry.\n";return;}
+            echo "Private fictional episode generated. Nothing sent. Use --ai-fiction-preview.\n";return;
+        }
+        if($mode==='--ai-fiction-preview'){
+            if(!cafeFictionDraftValid($cfg,$state,time())){echo "No valid fictional AI draft.\n";return;}
+            $d=$state['fiction_draft'];
+            echo json_encode(['theme'=>$d['theme'],'expires'=>$d['expires'],'turns'=>$d['turns']],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR)."\n";
+            $state['fiction_draft']['private_previewed']=true;cafeSave($path,$state);return;
+        }
+        if($mode==='--ai-fiction-approve'){
+            if(!cafeFictionApprove($cfg,$state,time())){echo "Fiction AI approval blocked. No messages queued.\n";return;}
+            cafeSave($path,$state);echo "Reviewed fictional episode queued; use --tick for delivery.\n";return;
+        }
+        if($mode==='--ai-fiction-reject'){
+            unset($state['fiction_draft']);cafeSave($path,$state);echo "Fiction AI draft discarded.\n";return;
+        }
         if($mode==='--ai-preview'){
             if(!cafeAiReady($cfg,time())||!cafeAiDraftValid($state,time())){echo "No valid AI draft.\n";return;}
             $d=$state['ai_draft'];
@@ -1969,17 +2058,17 @@ function cafeRun(string $configPath,string $mode): void {
             $state['ai_draft']['private_previewed']=true;cafeSave($path,$state);return;
         }
         if($mode==='--status'){
-            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
+            echo json_encode(['character_controls'=>$state['character_controls']??[],'story_event_count'=>count($state['story']['events']??[]),'weekly_score'=>cafeScoreSummary($state,time()),'activity_mode'=>cafeActivityMode($state,time()),'activity_today'=>$state['activity'][$day],'paused'=>$state['paused']??false,'sleep_until'=>$state['sleep_until']??0,'queue_count'=>count($state['queue']??[]),'interactive_count'=>$state['count']??0,'mood'=>$state['mood'],'relationship'=>$state['relationship'],'welcome_pending'=>count(array_filter($state['welcomes']??[],static fn($w)=>$w['pending'])),'warnings_today'=>$state['warning_count']??0,'ai_month_tokens'=>$state['ai_month_tokens']??0,'ai_month_requests'=>$state['ai_month_requests']??0,'ai_draft_pending'=>cafeAiDraftValid($state,time()),'fiction_draft_pending'=>cafeFictionDraftValid($cfg,$state,time()),'fiction_attempt_day'=>$state['fiction_attempt_day']??null,'ai_tokens'=>$state['ai_tokens']??0,'ai_requests'=>$state['ai_requests']??0,'ai_blocked'=>$state['ai_blocked']??false,'daily_discussion'=>$cfg['daily_discussion']??false],JSON_THROW_ON_ERROR)."\n";return;
         }
         if($mode==='--pause'||$mode==='--resume'){
             $state['paused']=$mode==='--pause';
             $poll=$state['native_quiz']??null;
-            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft'],$state['welcomes']);}else{$state['sleep_until']=0;$state['resume_at']=time();}
+            if($state['paused']){$state['queue']=[];unset($state['quiz'],$state['self_edit'],$state['native_quiz'],$state['ai_draft'],$state['welcomes'],$state['fiction_draft']);}else{$state['sleep_until']=0;$state['resume_at']=time();}
             if($state['paused']){cafeSave($path,$state);cafeNativeClose($cfg,$poll);}
             cafeSave($path,$state);echo $state['paused']?"Cafe paused; dialogue queue cleared.\n":"Cafe resumed.\n";return;
         }
         if($mode==='--clear-queue'){
-            $state['queue']=[];unset($state['ai_draft']);cafeSave($path,$state);echo "Queue cleared.\n";return;
+            $state['queue']=[];unset($state['ai_draft'],$state['fiction_draft']);cafeSave($path,$state);echo "Queue cleared.\n";return;
         }
         if($mode==='--demo'){
             if(($state['paused']??false)||($state['sleep_until']??0)>time())throw new RuntimeException('Cafe inactive');
@@ -2362,11 +2451,21 @@ function cafeSelfTest(): void {
             echo "SKIP symlink fixture: symlink() unavailable; runtime is_link guards remain enabled.\n";
         }
     }finally{if(is_link($p)||is_file($p))unlink($p);rmdir($tmpDir);}
-    echo "Cafe social pilot 20 self-test passed.\n";
+    $fcfg=$aiCfg;$fcfg['fiction_ai_enabled']=true;$fcfg['fiction_ai_demo']=true;$fcfg['public_guide_ai_enabled']=false;$fcfg['language']='en';
+    $turns=[['speaker'=>'Atlas','text'=>'I made a plan.'],['speaker'=>'Nova','text'=>'Did the plan need a plan?'],['speaker'=>'Atlas','text'=>'Only a small appendix.'],['speaker'=>'Nova','text'=>'The appendix can take a holiday.']];
+    if(cafeFictionValidate(['turns'=>$turns],4)!==$turns||cafeFictionValidate(['turns'=>array_reverse($turns)],4)!==null)throw new RuntimeException('Fiction AI validation failed');
+    $bad=$turns;$bad[1]['text']='https://example.org';if(cafeFictionValidate(['turns'=>$bad],4)!==null)throw new RuntimeException('Fiction AI link rejected incorrectly');
+    $fstate=['fiction_draft'=>['id'=>str_repeat('a',24),'language'=>'en','theme'=>cafeFictionThemes()[0],'turns'=>$turns,'count'=>4,'demo'=>true,'expires'=>$now+1800,'private_previewed'=>false]];
+    if(!cafeAiReady($fcfg,$now,true)||cafeAiReady($fcfg,$now)||!cafeFictionDraftValid($fcfg,$fstate,$now)||cafeFictionApprove($fcfg,$fstate,$now))throw new RuntimeException('Fiction AI review gate failed');
+    $fstate['fiction_draft']['private_previewed']=true;
+    if(!cafeFictionApprove($fcfg,$fstate,$now)||count($fstate['queue'])!==4||$fstate['queue'][1]['due']!==$now+60||empty($fstate['queue'][0]['fiction_ai'])||isset($fstate['fiction_draft']))throw new RuntimeException('Fiction AI queue test failed');
+    $payload=cafeFictionPayload($fcfg,4,cafeFictionThemes()[0]);
+    if(json_decode($payload['messages'][1]['content'],true)!==['fictional_theme'=>cafeFictionThemes()[0]])throw new RuntimeException('Fiction payload isolation failed');
+    echo "Cafe social RC1.2 self-test passed.\n";
 }
 date_default_timezone_set('Europe/Istanbul');
 try{
     if(($argv[1]??'')==='--self-test'){cafeSelfTest();exit;}
-    if(!in_array($argv[1]??'',['--check','--tick','--demo','--status','--clear-queue','--pause','--resume','--ai-preview'],true)||empty($argv[2]))throw new RuntimeException('Usage: php ua-ai-cafe-social.php --self-test | --check/--tick/--demo/--status/--clear-queue/--pause/--resume/--ai-preview /private/config.php');
+    if(!in_array($argv[1]??'',['--check','--tick','--demo','--status','--clear-queue','--pause','--resume','--ai-preview','--ai-generate','--ai-fiction-preview','--ai-fiction-approve','--ai-fiction-reject'],true)||empty($argv[2]))throw new RuntimeException('Usage: php ua-ai-cafe-social.php --self-test | --check/--tick/--demo/--status/--clear-queue/--pause/--resume/--ai-preview /private/config.php');
     cafeRun($argv[2],$argv[1]);
 }catch(Throwable $e){fwrite(STDERR,"Cafe failed; inspect configuration and connectivity. No message content or secrets logged.\n");exit(1);}
