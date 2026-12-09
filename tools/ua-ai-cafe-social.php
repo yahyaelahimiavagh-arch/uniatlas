@@ -1871,6 +1871,7 @@ function cafeRun(string $configPath,string $mode): void {
         || !is_string($cfg['site_url']??null)||rtrim($cfg['site_url'],'/')!==CAFE_SITE) throw new RuntimeException('Invalid configuration');
     foreach(['Atlas','Nova'] as $name) if(!preg_match('/^\d+:[A-Za-z0-9_-]+$/D',$cfg['bots'][$name]??'')) throw new RuntimeException('Invalid token');
     if($cfg['bots']['Atlas']===$cfg['bots']['Nova']) throw new RuntimeException('Bots must be distinct');
+    if(($cfg['enabled']??false)===true)foreach($cfg['bots'] as $token)if(str_contains($token,'REPLACE_ME'))throw new RuntimeException('Replace placeholder bot credentials');
     if((string)$cfg['chat_id']!==CAFE_TEST_CHAT||(int)$cfg['topic_id']!==CAFE_TEST_TOPIC)throw new RuntimeException('Pilot destination blocked');
     if(isset($cfg['admin_user_ids'])){
         if(!is_array($cfg['admin_user_ids'])||count($cfg['admin_user_ids'])>10)throw new RuntimeException('Invalid administrator allowlist');
@@ -1893,6 +1894,7 @@ function cafeRun(string $configPath,string $mode): void {
     }
     if($mode==='--check'){echo "Test destination and configuration valid; no network requests made.\n";return;}
     if(($cfg['enabled']??false)!==true) {echo "Cafe disabled.\n";return;}
+    if($mode==='--tick'&&(!extension_loaded('curl')||PHP_INT_SIZE<8||PHP_VERSION_ID<80100))throw new RuntimeException('Host runtime requirements not met');
     umask(0077);
     $lockPath=$dir.'/ai-cafe.lock';
     if(is_link($lockPath)||(file_exists($lockPath)&&(!is_file($lockPath)||(fileperms($lockPath)&0077)!==0)))throw new RuntimeException('Unsafe lock file');
