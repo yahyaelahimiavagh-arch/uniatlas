@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/ai-connect.php';
 // Public, reviewed guide retrieval only. Never record query text or personal widget values.
 function uaNativeLocale(mixed $l): string {
     $l=is_string($l)?strtolower(explode('-',$l)[0]):'';
@@ -42,7 +43,9 @@ function uaNativeGuideText(array $g,string $locale): string {
 function uaNativeGuideResult(array $g,string $locale,?string $url): array {
     $w=uaNativeWords($locale);
     $r=['type'=>'article','id'=>$g['slug'],'title'=>$g['title'],'description'=>$g['summary'],'input_message_content'=>['message_text'=>uaNativeGuideText($g,$locale),'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true]]];
-    if($url!==null)$r['reply_markup']=['inline_keyboard'=>[[['text'=>$w[2],'url'=>$url]]]];
+    $rows=$url!==null?[[['text'=>$w[2],'url'=>$url]]]:[];
+    uaAiAppend($rows,$locale,$g['title'],$g['sources'][0]['url']??'',$g['verified_at']??'',$g['slug']);
+    if($rows)$r['reply_markup']=['inline_keyboard'=>$rows];
     return $r;
 }
 function uaNativeRich(array $g,string $locale): array {
