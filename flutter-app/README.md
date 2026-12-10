@@ -18,3 +18,6 @@ Web, Telegram and Flutter share the same reviewed source data and additive API c
 
 ## SDK compatibility
 Flutter 3.50 formally deprecated the in-SDK Material library. Use the official standalone material_ui 1.13.0 package and its localization delegates, per https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui . The first CI failed only on three deprecation diagnostics; tests/build were skipped. Keep strict analysis enabled; verify the migrated build before merge.
+
+## Android foundation acceptance (2026-12-10)
+CI runs 48517239225 and 48517239266 succeeded for d620970; the owner installed the debug APK and reported the guest-reader smoke checklist passed on a physical Android phone, with a screenshot of the Turkish catalog. This is a development acceptance only. Native design parity, durable settings, native auth, iOS build/device checks and distribution signing remain future work. The debug artifact is temporary; no store release or web deployment was performed.
