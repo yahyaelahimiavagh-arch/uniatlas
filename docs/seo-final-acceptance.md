@@ -14,3 +14,6 @@ Full crawl of every localized sitemap URL with canonical, hreflang, metadata, en
 - Maintain editorial review: eight guides checked Dec 10, remaining 52 earlier; all current guide validity through Jan 5, 2027. Review before expiry (internal Dec 24 target). No new news work or costs.
 
 Release candidate not merged or deployed by this task. Actual Google/Bing report access and production metrics are unavailable in this repository check.
+
+## Metadata correction — 2026-12-10
+Full-crawl CI 48483691380 passed both jobs: 895 localized pages plus root, all 896 reachable, zero same-language duplicate title groups, 60 duplicate description groups. Root cause: guide collection reused home description and 11 category collections reused the first article summary, in five languages. Replace these with 60 distinct, useful localized collection descriptions and visible intro copy, preserving guide summaries, canonical URLs and source dates. Existing description values reflect the currently listed topic scope; no new factual claims. Exact same-language duplicate titles/descriptions now fail the full-crawl release test (project quality gate, not a Google ranking rule). Manifest refreshed. New CI and live release pending; no merge or deploy executed.
