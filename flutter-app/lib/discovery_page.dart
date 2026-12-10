@@ -54,7 +54,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             padding: const EdgeInsets.all(16),
             itemCount: shown.length + 1,
             itemBuilder: (context,index) {
-              if (index == 0) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (index == 0) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (university) ...[
                   Text(t(locale,'partialDirectory')),
                   const SizedBox(height: 12),
@@ -66,7 +67,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 if (feed.stale) Padding(padding: const EdgeInsets.all(12), child: Text(t(locale,'staleNotices')))
                 else if (shown.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(t(locale,'discoveryEmpty'))),
                 const SizedBox(height: 12),
-              ]);
+                ]);
+              }
               final item = shown[index-1];
               return Card(elevation: 0,child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
@@ -103,7 +105,9 @@ class DiscoveryDetail extends StatelessWidget {
   Future<void> _open(BuildContext context,Uri url) async {
     try {
       if (url.scheme == 'https' && url.host.isNotEmpty && url.userInfo.isEmpty &&
-          await launchUrl(url,mode: LaunchMode.externalApplication)) return;
+          await launchUrl(url,mode: LaunchMode.externalApplication)) {
+        return;
+      }
     } catch (_) { /* Show localized failure. */ }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t(locale,'linkError'))));
