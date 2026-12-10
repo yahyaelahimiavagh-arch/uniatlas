@@ -81,6 +81,10 @@ PDF CI passed (48584576162, 48584577841). Native auth is staged: account entry o
 
 0.9.3 correction passed (web 48598626647, Flutter 48598625983). Connect draft challenge/exchange to shared guard, single-use store, provider exchange, risk policy, deadline/current-policy recheck and existing-account-only serialized admission. Native pilot allowlist applies regardless of public web enrollment; step-up fails closed. Mock-port tests cover ordering, replay, policy changes, expiry and denial. HTTP release gate stays false; no manifest deployment, live session, database/config change or merge. Next native UI/session lifecycle integration, device OAuth and step-up validation.
 
+### Native account lifecycle 0.9.5+16 — candidate
+
+0.9.4 web CI passed; Flutter analysis, tests, APK and artifact upload succeeded, overall workflow finalizing at inspection. Connect account screen to capability gate, Google gesture, secure storage, verified status, confirmed server logout and retry. Build-time public OAuth client ID required. Mock tests exercise lifecycle; live gate stays false and manifest unchanged. Real device OAuth, native step-up and release acceptance pending. No merge.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

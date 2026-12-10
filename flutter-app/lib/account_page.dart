@@ -1,46 +1,116 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'strings.dart';
+import 'package:http/http.dart' as http;
+import 'native_auth.dart';
+import 'native_session.dart';
+import 'account_lifecycle.dart';
 
 const _words=<String,List<String>>{
-  'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et'],
-  'en':['My account','Sign in with Google','Native sign-in is not enabled yet. You can open your existing web account in the secure browser.','Open web account','Continue as guest'],
-  'fa':['حساب من','ورود با گوگل','ورود داخل اپلیکیشن هنوز فعال نشده است. می‌توانید حساب موجود وب را در مرورگر امن باز کنید.','باز کردن حساب وب','ادامه به‌عنوان مهمان'],
-  'ar':['حسابي','تسجيل الدخول بواسطة Google','لم يُفعّل تسجيل الدخول داخل التطبيق بعد. يمكنك فتح حسابك الحالي في المتصفح الآمن.','فتح حساب الويب','المتابعة كضيف'],
-  'ru':['Мой аккаунт','Войти через Google','Вход в приложении ещё не включён. Можно открыть существующий аккаунт в безопасном браузере.','Открыть веб-аккаунт','Продолжить как гость'],
+  'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı."],
+  'en':['My account','Sign in with Google','Native sign-in is not enabled yet. You can open your existing web account in the secure browser.','Open web account','Continue as guest',"Sign out","Checking session…","Operation could not be completed. Retry.","Retry","Session verified by server."],
+  'fa':['حساب من','ورود با گوگل','ورود داخل اپلیکیشن هنوز فعال نشده است. می‌توانید حساب موجود وب را در مرورگر امن باز کنید.','باز کردن حساب وب','ادامه به‌عنوان مهمان',"خروج از حساب","در حال بررسی نشست…","انجام عملیات ممکن نشد. دوباره تلاش کنید.","تلاش مجدد","نشست توسط سرور تأیید شد."],
+  'ar':['حسابي','تسجيل الدخول بواسطة Google','لم يُفعّل تسجيل الدخول داخل التطبيق بعد. يمكنك فتح حسابك الحالي في المتصفح الآمن.','فتح حساب الويب','المتابعة كضيف',"تسجيل الخروج","جارٍ التحقق من الجلسة…","تعذر إكمال العملية. حاول مجدداً.","إعادة المحاولة","تم التحقق من الجلسة."],
+  'ru':['Мой аккаунт','Войти через Google','Вход в приложении ещё не включён. Можно открыть существующий аккаунт в безопасном браузере.','Открыть веб-аккаунт','Продолжить как гость',"Выйти","Проверка сессии…","Не удалось завершить операцию. Повторите попытку.","Повторить","Сессия подтверждена сервером."],
 };
 String accountTitle(String locale)=>_words[locale]![0];
 
-class AccountPage extends StatelessWidget {
-  const AccountPage({super.key,required this.locale});
+class AccountPage extends StatefulWidget {
+  const AccountPage({super.key,required this.locale,this.lifecycle});
   final String locale;
+  final AccountLifecycle? lifecycle;
+  @override
+  State<AccountPage> createState()=>_AccountPageState();
+}
 
-  Future<void> _open(BuildContext context) async {
+class _AccountPageState extends State<AccountPage> {
+  late final http.Client? _client=widget.lifecycle==null?http.Client():null;
+  late final AccountLifecycle _life=widget.lifecycle??AccountLifecycle.production(NativeSessionApi(_client!));
+  NativeAccount? _account;
+  bool _busy=true,_enabled=false,_error=false;
+  List<String> get w=>_words[widget.locale]!;
+
+  @override
+  void initState() {
+    super.initState();
+    _run('restore');
+  }
+
+  @override
+  void dispose() {
+    _client?.close();
+    super.dispose();
+  }
+
+  Future<void> _run(String action) async {
+    setState(() { _busy=true; _error=false; _account=null; _enabled=false; });
+    try {
+      NativeAccount? account;
+      if(action=='login') {
+        account=await _life.signIn();
+      } else if(action=='logout') {
+        await _life.signOut();
+      } else {
+        account=await _life.restore();
+      }
+      final enabled=account==null&&await _life.loginEnabled();
+      if(mounted) {
+        setState(() { _account=account; _enabled=enabled; });
+      }
+    } catch (_) {
+      if(mounted) {
+        setState(() { _error=true; });
+      }
+    } finally {
+      if(mounted) {
+        setState(() { _busy=false; });
+      }
+    }
+  }
+
+  Future<void> _open() async {
     try {
       if(await launchUrl(Uri.https('uniatlas.elahimiavagh.com','/student-account.html',
-        {'lang':locale}),mode:LaunchMode.externalApplication)) {
+        {'lang':widget.locale}),mode:LaunchMode.externalApplication)) {
         return;
       }
     } catch (_) { /* Localized error. */ }
-    if(context.mounted) {
+    if(mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:Text(t(locale,'linkError'))));
+        SnackBar(content:Text(t(widget.locale,'linkError'))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final w=_words[locale]!;
-    return Scaffold(appBar:AppBar(title:Text(w[0])),
+    final account=_account;
+    return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(24),children:[
         const Icon(Icons.account_circle_outlined,size:72),
         const SizedBox(height:16),
-        Text(w[1],style:Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height:12),
-        Text(w[2]),
-        const SizedBox(height:16),
-        FilledButton(onPressed:()=>_open(context),child:Text(w[3])),
-        TextButton(onPressed:()=>Navigator.of(context).pop(),child:Text(w[4])),
-      ])));
+        if(_busy) ...[
+          const LinearProgressIndicator(),Text(w[6]),
+        ] else if(_error) ...[
+          Text(w[7]),
+          FilledButton(onPressed:()=>_run('restore'),child:Text(w[8])),
+          OutlinedButton(onPressed:()=>_run('logout'),child:Text(w[5])),
+        ] else if(account!=null) ...[
+          Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
+          Text(account.email),Text(w[9]),
+          FilledButton(onPressed:()=>_run('logout'),child:Text(w[5])),
+        ] else ...[
+          Text(w[1],style:Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height:12),
+          if(_enabled)
+            FilledButton(onPressed:()=>_run('login'),child:Text(w[1]))
+          else
+            Text(w[2]),
+        ],
+        if(!_busy) ...[
+          const SizedBox(height:16),
+          OutlinedButton(onPressed:_open,child:Text(w[3])),
+          TextButton(onPressed:()=>Navigator.of(context).pop(),child:Text(w[4])),
+        ],
+      ]))));
   }
 }
