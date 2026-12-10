@@ -73,6 +73,10 @@ PDF CI passed (48584576162, 48584577841). Native auth is staged: account entry o
 
 0.9.1 CI passed (web 48589770878, Flutter 48589770950). Add draft native POST capabilities/status/logout endpoint, isolated bearer envelope authenticated by domain-separated HMAC, existing session lookup and revocation, account scope and rate guard. Reject browser cookie/Origin transport. Native login remains hard-disabled; no issuance, no production manifest entries. Add Dart HTTPS session client and secure-storage adapter, disable Android backup in generated manifest, test transport/invalid-session contracts. No changes to existing web account API, database or private configuration. Locked one-time handoff storage, native risk/step-up, actual provider exchange, platform secure-store acceptance and UI wiring remain pending. No merge.
 
+### Native one-use handoff and risk gate 0.9.3+14 — candidate
+
+0.9.2 CI passed (web 48593009111, Flutter 48593009199). Add atomic private single-host handoff storage and bounded expiry, hashed handles, S256 proof, one-use consumption and policy fingerprint; test disk lock contention, malformed state, replay and expiry. Preserve smart-login identity, peer and forced/trial step-up rules; required native step-up remains blocked pending implementation. Draft API parses challenge/exchange but hard-denies them; Dart client and mock contract added. No live dispatch, token issuance, manifest deployment, policy/database change or merge. Actual provider/guard/admission orchestration and UI lifecycle pending.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

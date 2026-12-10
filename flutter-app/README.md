@@ -60,3 +60,6 @@ Official native Google SDK and private server-code exchange helper added. Still 
 
 ## Native session transport 0.9.2+13
 Draft native API capabilities/status/logout and secure-store adapter. Existing database sessions remain shared for revocation; browser cookies are not accepted by native transport. Login is explicitly disabled, no live endpoint or token issuance. Native risk, one-use challenge persistence and device acceptance remain pending. No merge.
+
+## Native handoff 0.9.3+14
+0.9.2 CI passed. Private locked, bounded, single-use handoff store and smart risk decision with tests. Dart challenge/exchange contract is mock-tested; draft server actions remain explicitly disabled. No provider or session issuance integration, native step-up or live deployment yet. No merge.

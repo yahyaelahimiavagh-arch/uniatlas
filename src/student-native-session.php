@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/student-native-auth.php';
 require_once __DIR__.'/student-auth-pilot.php';
+require_once __DIR__.'/student-native-handoff.php';
 
 // Domain-separated mobile bearer envelope. Only issue after a verified native
 // admission and completed risk/step-up. Browser cookies alone cannot authorize it.
@@ -25,6 +26,11 @@ function ua_student_native_request(string $raw):?array{
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;$keys=array_keys($p);sort($keys);
     if(in_array($action,['capabilities','status','logout'],true)&&$keys===['action'])return $p;
+    if($action==='challenge'&&$keys===['action','proof']&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
+    if($action==='exchange'&&$keys===['action','code','handle','verifier']
+        &&is_string($p['code'])&&ua_student_native_code_valid($p['code'])
+        &&is_string($p['handle'])&&preg_match('/^[a-f0-9]{64}$/D',$p['handle'])
+        &&is_string($p['verifier'])&&preg_match('/^[A-Za-z0-9_-]{43,128}$/D',$p['verifier']))return $p;
     return null;
 }
 // Draft dispatcher, intentionally not deployed in the manifest. No login or
@@ -34,6 +40,7 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
     $p=ua_student_native_request($raw);
     if($p===null)return [400,['error'=>'invalid_request']];
     if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false]];
+    if(in_array($p['action'],['challenge','exchange'],true))return [503,['error'=>'login_disabled']];
     try{
         $pilot=ua_student_pilot_load($root);
         if($pilot===null)return [503,['error'=>'unavailable']];

@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/student-native-handoff.php';
+function nh_assert(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);}
+$now=time();$policy=str_repeat('a',64);$verifier=str_repeat('b',43);
+$proof=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
+$state=[];$handle=ua_native_handoff_create($state,$proof,$policy,$now);
+nh_assert(is_string($handle)&&isset($state[hash('sha256',$handle)])&&!isset($state[$handle]),'hashed handle');
+nh_assert(ua_native_handoff_take($state,$handle,$verifier,$policy,$now),'valid');
+nh_assert(!ua_native_handoff_take($state,$handle,$verifier,$policy,$now),'replay');
+$handle=ua_native_handoff_create($state,$proof,$policy,$now);
+nh_assert(!ua_native_handoff_take($state,$handle,str_repeat('c',43),$policy,$now)&&$state===[],'wrong proof consumed');
+$handle=ua_native_handoff_create($state,$proof,$policy,$now);
+nh_assert(!ua_native_handoff_take($state,$handle,$verifier,str_repeat('f',64),$now),'changed policy');
+$handle=ua_native_handoff_create($state,$proof,$policy,$now);
+nh_assert(!ua_native_handoff_take($state,$handle,$verifier,$policy,$now+301)&&$state===[],'expiry');
+nh_assert(ua_native_handoff_state(['bad'=>[]],$now)===null,'corrupt state');
+for($i=0;$i<UA_NATIVE_HANDOFF_MAX;$i++)nh_assert(is_string(ua_native_handoff_create($state,$proof,$policy,$now)),'bounded create');
+nh_assert(ua_native_handoff_create($state,$proof,$policy,$now)===null,'capacity');
+nh_assert(is_string(ua_native_handoff_create($state,$proof,$policy,$now+301))&&count($state)===1,'cleanup expiry');
+
+$base=sys_get_temp_dir().'/ua-native-test-'.bin2hex(random_bytes(8));
+$root=$base.'/uniatlas_private';$dir=$root.'/student-auth-runtime';
+mkdir($dir,0700,true);
+try{
+    $handle=ua_native_handoff_transaction($root,static function(array &$s)use($proof,$policy,$now){return ua_native_handoff_create($s,$proof,$policy,$now);});
+    nh_assert(is_string($handle),'persistent create');
+    $consume=static function(array &$s)use($handle,$verifier,$policy,$now){return ua_native_handoff_take($s,$handle,$verifier,$policy,$now);};
+    nh_assert(ua_native_handoff_transaction($root,$consume)===true,'persistent consume');
+    nh_assert(ua_native_handoff_transaction($root,$consume)===false,'persistent replay');
+    $lock=fopen($dir.'/native-handoff.lock','c+b');flock($lock,LOCK_EX);
+    try{nh_assert(ua_native_handoff_transaction($root,$consume)===null,'lock contention');}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
+    file_put_contents($dir.'/native-handoff.json','broken');
+    nh_assert(ua_native_handoff_transaction($root,$consume)===null,'corrupt file denied');
+}finally{
+    foreach(glob($dir.'/*')?:[] as $file)unlink($file);
+    rmdir($dir);rmdir($root);rmdir($base);
+}
+$identity=['provider'=>'google','subject'=>'123','email'=>'test@gmail.com','email_authoritative'=>true];
+$pilot=['emails'=>['test@gmail.com']];$risk=['require_stepup'=>false];
+nh_assert(ua_native_risk_decision($identity,$pilot,$risk,1)==='eligible','normal smart risk');
+nh_assert(ua_native_risk_decision($identity,$pilot,$risk,10)==='step_up_required','peer pressure');
+nh_assert(ua_native_risk_decision($identity,$pilot,$risk,15)==='denied','peer cap');
+nh_assert(ua_native_risk_decision($identity,$pilot,['require_stepup'=>true],1)==='step_up_required','forced stepup');
+nh_assert(ua_native_risk_decision($identity,$pilot+['trial'=>['force_stepup'=>true,'email'=>'test@gmail.com']],$risk,1)==='step_up_required','trial stepup');
+nh_assert(ua_native_risk_decision($identity,$pilot,null,1)==='denied','missing risk');
+nh_assert(ua_native_risk_decision(null,$pilot,$risk,1)==='denied','unverified identity');
+nh_assert(UA_NATIVE_HANDOFF_READY===false,'release gate closed');
+echo "Native handoff persistence, replay and risk fixtures passed; issuance disabled\n";
