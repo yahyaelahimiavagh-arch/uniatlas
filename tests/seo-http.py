@@ -2,7 +2,8 @@
 import os, json, re, socket, subprocess, time, urllib.request, urllib.error, xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, urljoin
+from collections import defaultdict, deque
 ROOT=Path(__file__).resolve().parents[1]
 HOST='https://uniatlas.elahimiavagh.com/'
 LOCALES=('tr','en','fa','ar','ru')
@@ -27,7 +28,13 @@ class Page(HTMLParser):
         if t=='meta':self.meta.append(a)
         if t=='a':self.href.append(a.get('href'))
         if t=='h1':self.h1+=1
+checked_pages={}
+page_titles={}
+page_desc={}
+page_links={}
+
 def check(u,listed):
+    if u in checked_pages:return checked_pages[u]
     status,h,b=get(local(u));assert status==200,(u,status)
     assert 'text/html' in h.get('Content-Type','') and 'noindex' not in h.get('X-Robots-Tag','')
     page=Page(b);lang=parse_qs(urlsplit(u).query)['lang'][0]
@@ -66,6 +73,14 @@ def check(u,listed):
         article=next(x for x in schemas if x.get('@type')=='Article')
         assert article.get('citation') and 'datePublished' not in article and 'dateModified' not in article
         assert article['@id']==u+'#article' and web['mainEntity']['@id']==article['@id'] and article['mainEntityOfPage']['@id']==web['@id']
+    title=re.search(rb'<title>(.*?)</title>',b,re.S)
+    assert title and title.group(1).strip(),u
+    page_titles[u]=title.group(1).decode('utf-8')
+    page_desc[u]=next(a['content'] for a in page.meta if a.get('name')=='description')
+    page_links[u]=set(urljoin(u,v) for v in page.href if v)
+    if q.get('page',['home'])[0]=='guide':
+        assert set(article['citation'])<=page_links[u],u
+    checked_pages[u]=alt
     return alt
 try:
     for _ in range(40):
@@ -252,6 +267,44 @@ try:
         schemas=[json.loads(x) for x in re.findall(rb'<script type="application/ld[+]json">(.*?)</script>',raw,re.S)]
         org=next(n for x in schemas for n in x.get('@graph',[]) if n.get('@type')=='Organization')
         assert org['logo']['url']==logo and org['logo']['width']==512 and org['logo']['height']==512
+    # Full canonical crawl: no sampling gaps. Cached check results avoid repeat requests.
+    for u in sorted(listed-{HOST}):check(u,listed)
+    assert len(checked_pages)==len(listed)-1
+    page_links[HOST]=set(urljoin(HOST,v) for v in root.href if v)
+    reached={HOST}
+    todo=deque([HOST])
+    while todo:
+        for v in page_links.get(todo.popleft(),set()) & listed:
+            if v not in reached:reached.add(v);todo.append(v)
+    assert reached==listed,('orphan canonical pages',sorted(listed-reached)[:20])
+    by_title=defaultdict(list);by_desc=defaultdict(list)
+    for u in sorted(page_titles):
+        l=parse_qs(urlsplit(u).query)['lang'][0]
+        by_title[(l,page_titles[u])].append(u)
+        by_desc[(l,page_desc[u])].append(u)
+    title_dupes=[v for v in by_title.values() if len(v)>1]
+    desc_dupes=[v for v in by_desc.values() if len(v)>1]
+    print('Full SEO crawl:',len(checked_pages),'localized pages; reachable:',len(reached),'of',len(listed))
+    print('Same-language duplicate title groups:',len(title_dupes),'description groups:',len(desc_dupes))
+    for v in title_dupes[:10]:print('Title review:',', '.join(v))
+    for v in desc_dupes[:10]:print('Description review:',', '.join(v))
+    # Duplicates are editorial review signals, not automatically spam or a ranking penalty.
+    for u in listed:
+        assert urlsplit(u).netloc=='uniatlas.elahimiavagh.com'
+        assert urlsplit(u).path in ('/','/seo.php')
+        assert not (set(parse_qs(urlsplit(u).query)) - {'lang','page','id'})
+    for path in ('/seo.php?lang=tr&page[]=guide','/seo.php?lang=tr&page=guide&id[]=x','/seo.php?lang=tr&page=guide&id=%3Cscript%3E','/seo.php?lang=tr&page=guide&id=..%2Fprivate','/seo.php?lang=tr&page=unknown'):
+        st,h,raw=get(path)
+        assert st==404 and 'noindex' in h.get('X-Robots-Tag','') and 'no-store' in h.get('Cache-Control',''),path
+        assert b'<script>' not in raw,path
+    st,h,raw=get('/seo.php?lang=en&page=about',headers={'Host':'untrusted.invalid'})
+    assert st==200 and b'untrusted.invalid' not in raw
+    assert [a['href'] for a in Page(raw).links if a.get('rel')=='canonical']==[HOST+'seo.php?lang=en&page=about']
+    st,h,raw=get('/seo.php?lang=en&page=about&utm_source=fixture')
+    assert st==200 and [a['href'] for a in Page(raw).links if a.get('rel')=='canonical']==[HOST+'seo.php?lang=en&page=about']
+    for path in ('/student-account.html','/grade-calculator.html','/gpa-calculator.html'):
+        st,h,raw=get(path)
+        assert st==200 and any(a.get('name')=='robots' and 'noindex' in a.get('content','') for a in Page(raw).meta),path
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
