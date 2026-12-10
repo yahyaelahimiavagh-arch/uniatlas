@@ -11,13 +11,13 @@ void main() {
       expect(request.url.queryParameters['kind'], 'notices');
       expect(request.url.queryParameters['lang'], 'fa');
       expect(request.url.queryParameters['audience'], 'international');
-      return http.Response(jsonEncode({
+      return http.Response.bytes(utf8.encode(jsonEncode({
         'version':'1','language':'fa','audience':'international',
         'kind':'notices','stale':false,'checked':'2026-12-10',
         'items':[{'id':'fixture','title':'اطلاعیه','source':'Fixture',
           'url':'https://example.gov.tr/a','priority':'important',
           'checked':'2026-12-10','until':'2026-12-11'}],
-      }),200);
+      })),200, headers: {'content-type':'application/json; charset=utf-8'});
     }));
     final feed = await api.discovery('notices','fa', audience:'international');
     expect(feed.items.single.title,'اطلاعیه');
