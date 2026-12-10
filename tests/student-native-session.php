@@ -9,6 +9,12 @@ ns_assert(ua_student_native_unwrap('Bearer '.$token,$key)===null,'raw browser to
 ns_assert(ua_student_native_unwrap('Bearer '.$bearer,str_repeat('3',64))===null,'wrong key');
 ns_assert(ua_student_native_unwrap('Bearer '.substr($bearer,0,-1).'z',$key)===null,'tampered envelope');
 ns_assert(ua_student_native_bearer('bad',$key)===null,'bad token');
+$pilot=['emails'=>['pilot@gmail.com'],'public'=>['enabled'=>true,'enrollment_open'=>true,'max_accounts'=>null]];
+ns_assert(ua_student_native_account_allowed(['email'=>'pilot@gmail.com'],$pilot),'allowlisted native session');
+ns_assert(!ua_student_native_account_allowed(['email'=>'other@gmail.com'],$pilot),'public web account not native pilot');
+ns_assert(!ua_student_native_account_allowed(['email'=>'pilot@gmail.com'],array_replace($pilot,['emails'=>['other@gmail.com']])),'removed pilot account denied');
+ns_assert(!ua_student_native_account_allowed(null,$pilot),'missing account denied');
+ns_assert(!ua_student_native_account_allowed(['email'=>'PILOT@gmail.com'],$pilot),'noncanonical email denied');
 $server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
 ns_assert(ua_student_native_transport($server,[]),'native transport');
 foreach(['HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'HTTP_COOKIE'=>'x=y','HTTPS'=>'off','HTTP_HOST'=>'evil.example','REQUEST_METHOD'=>'GET','CONTENT_TYPE'=>'text/plain'] as $k=>$v){

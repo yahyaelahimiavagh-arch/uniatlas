@@ -36,6 +36,12 @@ function ua_student_native_request(string $raw):?array{
 }
 // Draft dispatcher, intentionally not deployed in the manifest. No login or
 // token issuance until native risk controls and physical OAuth tests are ready.
+// Native pilot is deliberately narrower than public web account scope.
+function ua_student_native_account_allowed(?array $account,array $pilot):bool{
+    $email=$account['email']??null;
+    return is_string($email)&&ua_student_email($email)===$email
+        &&is_array($pilot['emails']??null)&&in_array($email,$pilot['emails'],true);
+}
 function ua_student_native_session_dispatch(string $root,array $server,array $cookies,string $raw):array{
     if(!ua_student_native_transport($server,$cookies))return [403,['error'=>'request_denied']];
     $p=ua_student_native_request($raw);
@@ -56,10 +62,11 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
             ua_student_session_revoke($db,$token);
             return [200,['signed_out'=>true]];
         }
-        if(ua_student_native_load($root)===null)return [503,['error'=>'unavailable']];
+        $native=ua_student_native_load($root);
+        if($native===null)return [503,['error'=>'unavailable']];
         $account=ua_student_session_account($db,$token);
-        if($account===null||ua_student_account_scope($account,$pilot)===[])return [401,['error'=>'invalid_session']];
-        if(ua_student_pilot_load($root)!==$pilot)return [503,['error'=>'unavailable']];
+        if(!ua_student_native_account_allowed($account,$pilot))return [401,['error'=>'invalid_session']];
+        if(ua_student_pilot_load($root)!==$pilot||ua_student_native_load($root)!==$native)return [503,['error'=>'unavailable']];
         return [200,['account'=>$account]];
     }catch(Throwable $e){return [503,['error'=>'unavailable']];}
 }

@@ -42,3 +42,8 @@ Native account page uses secure storage, server status and explicit logout confi
 ## 9A Android OAuth identity tooling
 
 See [Android OAuth test identity](android-oauth-test-identity.md) for the actual 0.9.5+16 APK evidence, CI signature/identity verification, dedicated local pilot signing key workflow, and Google Cloud registration steps. No native login activation or actual registration yet.
+
+## 9B initial security review (2026-12-10)
+Owner-controlled Android pilot signing confirmed by screenshot; actual Google token exchange, audience/azp and empty redirect URI remain unverified. The endpoint is not deployed and its gate remains false. Static review found that native status used the public web scope helper, permitting an already-issued native session after removal from pilot allowlist when web enrollment is public. Require explicit canonical allowlisted email for native status and recheck both native and pilot policy before returning account; preserve logout when native policy disabled. Regression fixtures cover public-only and removed pilot accounts. New CI pending.
+
+Release blocker: n1 envelope authenticates but embeds the raw shared DB session token; stripping the envelope yields a browser-format secret, so reverse transport separation is incomplete. Do not enable issuance until native credentials use a separate domain at persistence/lookup, cross-transport rejection and shared account-wide revocation are integration-tested. Also review provider timeout/body limits, account switching and storage races, disabled-policy revalidation, native step-up and actual claim shape; do not relax azp or existing browser protection based on assumptions. No host changes or deployment manifest changes.
