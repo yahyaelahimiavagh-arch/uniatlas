@@ -16,9 +16,12 @@ def generate():
     for row in forms["templates"]:
         if set(row["title"]) != {"tr","en","fa","ar","ru"} or not row["fields"]:
             raise ValueError("Incomplete form")
+    hotspots = json.loads((ROOT / "public/assets/map-hotspots.json").read_text(encoding="utf-8"))
+    if hotspots["source"] != metro["officialMap"] or hotspots["version"] != 2:
+        raise ValueError("Map source mismatch")
     assets = ROOT / "flutter-app/assets"
     assets.mkdir(exist_ok=True)
-    for name, data in [("forms.json", forms), ("metro-data.json", metro)]:
+    for name, data in [("forms.json", forms), ("metro-data.json", metro), ("map-hotspots.json", hotspots)]:
         (assets / name).write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":

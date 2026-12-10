@@ -45,3 +45,6 @@ Native GPA/ECTS and final-grade calculators use existing web semantics and trans
 
 ## Forms and transit foundation 0.8.0+8
 Bootstrap extracts UA_FORMS and copies existing metro data as native assets. Form editors are local-only with Turkish text preview and explicit copy; PDF and print remain pending. Transit supports line/type/station search, branches, transfers and source links, official image zoom when online, and Google Maps search by station name. No route planner or real-time status. Native pinned image hotspots not implemented. Assets refresh at next native build. CI/device verification pending.
+
+## Native pinned map 0.8.1+9
+Use the same published hotspot coordinates and pinned map-reference.php image as web. Check SHA-256 and dimensions before enabling points. Fallback displays official image without points. Existing manually transcribed coordinates still require independent visual review. No routing. PDF/print and physical-device acceptance pending. CI pending; no merge.

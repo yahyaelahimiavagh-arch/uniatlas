@@ -15,3 +15,4 @@ key.properties
 /tool/__pycache__/
 /assets/forms.json
 /assets/metro-data.json
+/assets/map-hotspots.json

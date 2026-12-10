@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
+import 'pinned_map_page.dart';
 import 'strings.dart';
 
 const _labels=<String,List<String>>{
@@ -105,7 +106,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
       Text(w[6]),
       Text('${t(locale,'review')}: ${data['checked']}'),
       OutlinedButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>NetworkMap(locale:locale,source:data['officialMap'] as String))),
+        builder:(_)=>PinnedMapPage(locale:locale,transit:data))),
         child:Text(w[7])),
       _search(w[5]),
       Wrap(spacing:6,children:[
@@ -136,22 +137,6 @@ class _ResourcesPageState extends State<ResourcesPage> {
         )),
     ]);
   }
-}
-
-class NetworkMap extends StatelessWidget {
-  const NetworkMap({super.key,required this.locale,required this.source});
-  final String locale,source;
-  @override
-  Widget build(BuildContext context)=>Scaffold(
-    appBar:AppBar(title:Text(resourceTitle(locale,true))),
-    body:SafeArea(child:Column(children:[
-      Expanded(child:InteractiveViewer(minScale:1,maxScale:12,child:Center(
-        child:Image.network(safeResourceUrl(source).toString(),fit:BoxFit.contain,
-          errorBuilder:(context,error,stack)=>Text(t(locale,'error')))))),
-      Text(_labels[locale]![6]),
-      TextButton(onPressed:()=>_open(context,source,locale),child:Text(t(locale,'sourceLink'))),
-    ])),
-  );
 }
 
 class FormEditor extends StatefulWidget {
