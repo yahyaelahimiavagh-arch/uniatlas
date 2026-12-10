@@ -138,7 +138,9 @@ class DiscoveryItem {
         url = row['url'] == null ? null : Uri.parse(row['url'] as String),
         status = (row['priority'] ?? row['opportunity_type'] ?? row['status']) as String?,
         date = (row['checked'] ?? row['research_date']) as String?,
-        until = row['until'] as String? {
+        until = row['until'] as String?,
+        links = ((row['links'] as List?) ?? []).map((x) =>
+          DiscoveryLink.fromJson(x as Map<String, dynamic>)).toList() {
     if (id.isEmpty || title.isEmpty ||
         (url != null && (url!.scheme != 'https' || url!.host.isEmpty || url!.userInfo.isNotEmpty))) {
       throw const FormatException('Invalid discovery item');
@@ -147,4 +149,23 @@ class DiscoveryItem {
   final String id, title, source;
   final Uri? url;
   final String? status, date, until;
+  final List<DiscoveryLink> links;
+}
+
+class DiscoveryLink {
+  DiscoveryLink.fromJson(Map<String, dynamic> row)
+      : kind = row['kind'] as String,
+        url = Uri.parse(row['url'] as String),
+        source = Uri.parse(row['source'] as String),
+        status = row['status'] as String?,
+        date = row['research_date'] as String? {
+    for (final uri in [url, source]) {
+      if (uri.scheme != 'https' || uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.hasPort) {
+        throw const FormatException('Invalid directory link');
+      }
+    }
+  }
+  final String kind;
+  final Uri url, source;
+  final String? status, date;
 }

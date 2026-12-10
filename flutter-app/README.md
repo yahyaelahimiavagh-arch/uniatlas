@@ -33,3 +33,6 @@ Native design slice analysis, generator and Dart tests passed in run 48527871904
 
 ## Shared API 0.4.0+4
 Previous 0.3 Flutter and web CI passed. Candidate discovery endpoint reads existing web-published bundles and retains source/freshness/eligibility gates; native typed feed client and fixtures added, but UI still uses already-deployed v1 catalog/articles. New endpoint requires coordinated future web deployment; no live call to it is assumed. No merge yet.
+
+## Native discovery UI 0.5.0+5
+Previous discovery API CI passed. Native home shortcuts open native list/detail pages, including university search and service/source links. On older deployed backend, missing discovery.php is a localized unavailable state with retry; no fabricated content. Server deployment, device acceptance, university images and full home module parity are pending. This slice changes only Flutter and documentation.

@@ -5,6 +5,7 @@ import 'api.dart';
 import 'strings.dart';
 import 'design.dart';
 import 'preferences.dart';
+import 'discovery_page.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -140,6 +141,17 @@ class _AtlasShellState extends State<AtlasShell> {
       slug: guide.slug, audience: widget.prefs.audience),
   ));
 
+  Widget _discoveryTile(String kind, IconData icon) => Card(
+    elevation: 0, child: ListTile(
+      leading: Icon(icon,color: AtlasDesign.blue),
+      title: Text(t(widget.prefs.locale,kind)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => DiscoveryPage(api:widget.api,locale:widget.prefs.locale,
+          audience:widget.prefs.audience,kind:kind))),
+    ),
+  );
+
   Widget _guideTile(Guide guide) => Card(
     elevation: 0,
     child: ListTile(
@@ -232,6 +244,10 @@ class _AtlasShellState extends State<AtlasShell> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => setState(() => _tab = 1),
               )),
+              const SizedBox(height: 12),
+              _discoveryTile('notices',Icons.campaign_outlined),
+              _discoveryTile('opportunities',Icons.auto_awesome),
+              _discoveryTile('universities',Icons.school_outlined),
               const SizedBox(height: 12),
               Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
               if (data.guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
