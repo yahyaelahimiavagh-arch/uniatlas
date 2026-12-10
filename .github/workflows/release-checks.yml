@@ -21,6 +21,7 @@ jobs:
           php tests/student-accounts.php
           php tests/student-google.php
           php tests/student-google-identity.php
+          php tests/student-native-auth.php
           php tests/student-sessions.php
           php tests/student-auth-guard.php
           php tests/student-auth-pilot.php

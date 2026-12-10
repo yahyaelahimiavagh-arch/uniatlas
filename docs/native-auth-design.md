@@ -1,0 +1,17 @@
+# Native Google authentication — staged design
+
+This slice is intentionally not an enabled native login. Web cookies, Origin and CSRF checks remain intact. The mobile account entry opens the current account in the external browser; that is not a native session. Private PHP primitives and Dart proof/account model are tested offline, not exposed or manifest-deployed. No production policy change, database migration, credential exchange, session issuance or token storage.
+
+## Next implementation contract
+
+Use official Flutter google_sign_in 7.2.0 with the platform's registered OAuth client and existing web server client. Prefer one-time server authorization code exchange for the native handoff; verify platform behavior and returned authorized-party claim before enabling. Never trust a client-provided email, sub or JWT claims. Code goes only to the dedicated HTTPS native endpoint, which must require JSON, reject browser cookies and cross-origin requests, enforce native pilot policy, existing peer/rate and risk controls, bounded body and timeouts, single-use handoff challenge with S256 proof under a lock, and exchange directly with Google using private existing OAuth web credentials. Verify cryptographic ID token and audience, issuer, times, authoritative email and approved native azp. Do not persist Google access/refresh tokens. Reuse ua_student_auth_admit and existing identity subject, admission lock and account tables. Do not auto-link by email or bypass closed enrollment. Native pilot is explicitly disabled absent a separate private policy. The existing browser CAPTCHA step-up must not be bypassed: if risk or policy requires it, fail closed until a native-compatible step-up is implemented. Same account can have separate revocable sessions. Native API must use explicit bearer session transport, never fake browser Origin or copy browser cookies. Session secrets stored in platform secure storage, not SharedPreferences. Status/logout/delete and cross-platform revocation need integration tests, including token replay, app reinstall, account switching, cancellation and disabled policy.
+
+## Owner configuration required for live device testing
+
+Existing Google Cloud project uniatlas-517022; register Android OAuth client for actual application ID com.elahimiavagh.uniatlas and SHA-1 of the actual test APK signing certificate; separate release certificate as applicable. Register iOS client for actual bundle ID and configure reversed client ID URL scheme when iOS is prepared. Only public client IDs can appear in build configuration; never commit web OAuth secret or signing keys. Confirm exact audience/azp via authorized test on each platform. No billing change or new Firebase project. Do not activate native sign-in before server dispatch, secure storage, policy and physical device tests are completed.
+
+Official references:
+- https://pub.dev/packages/google_sign_in
+- https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+- https://developers.google.com/identity/openid-connect/openid-connect
+- https://developers.google.com/identity/protocols/oauth2/resources/oob-migration

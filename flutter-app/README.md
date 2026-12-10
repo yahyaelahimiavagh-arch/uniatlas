@@ -51,3 +51,6 @@ Use the same published hotspot coordinates and pinned map-reference.php image as
 
 ## Local form PDF and print 0.8.2+10
 Pinned-map CI passed. Turkish preview now has local A4 PDF creation, OS print/save and explicit sharing. PDF pages are rasterized (180 DPI) using device text shaping; no external fonts or form-data requests. PDFs are not searchable and print/share may create OS temporary files. Physical Android/iOS print/share and long-form visual checks remain pending. Packages pdf 3.13.1 and printing 5.15.1 pinned. No merge.
+
+## Native authentication boundary 0.9.0+11
+PDF CI passed. Native account screen opens the existing web account in an external browser, explicitly not a native login. Offline proof and account projection helpers plus private PHP identity/policy checks are tested candidates. See docs/native-auth-design.md. No active native endpoint, token exchange or stored credentials yet; existing browser security remains unchanged. No merge.
