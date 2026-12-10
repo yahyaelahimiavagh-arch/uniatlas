@@ -29,6 +29,10 @@ Native UI 0.2.0+2 passed Flutter CI 48526736112 and Web CI 48526735964 after bou
 
 Run 48527871904 passed generator, Flutter analysis and tests, but all Android build attempts failed with external Maven Central HTTP 429 resolving Kotlin BOM 2.2.20; Web CI 48527871924 passed. Add CI-only documented Google Cloud Maven Central mirror with exact-POM probes, retain Gradle Plugin Portal and Google repository, cache only Gradle downloaded modules and wrapper distributions, retain bounded 429 retry and strict failure handling. No app code, dependencies, web runtime or version changes. New CI build must pass before next implementation slice; device acceptance remains open. No merge until release readiness.
 
+### Shared discovery API 0.4.0+4 — candidate
+
+0.3 CI passed (Flutter 48529519205, web 48529519053) after Maven mirror/cache mitigation. Add GET /api/v1/discovery.php with universities, notices and opportunities from existing web-published JSON bundles, no evaluation of JS, partial-directory and field source/status/date labels, explicit notice freshness, same-day urgent approval, audience/locale/Russian review and existing source allowlist gates. Dart read contract and fixture tests added; no native screens use the new endpoint until deployment coordination. Public endpoint is additive and manifest-listed; no production deploy, account changes or duplicate editorial store. CI and independent HTTP/device acceptance remain pending. Next native university and home modules, graceful compatibility with older backend until authorized deploy. Keep PR #169 unmerged.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

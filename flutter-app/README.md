@@ -30,3 +30,6 @@ The existing web pages.css matte palette and original public SVG are authoritati
 
 ## CI dependency reliability (2026-12-10)
 Native design slice analysis, generator and Dart tests passed in run 48527871904; APK build failed on Maven Central HTTP 429 even after bounded backoff. CI now probes the exact Kotlin BOM/stdlib POMs on Google's documented Maven Central mirror, installs a repository init script only on successful probes, and retains the real Gradle Plugin Portal and Android Google repository. The cache is limited to downloaded Gradle modules and wrapper distributions, not credentials or signing material; existing retry still fails on real errors. This is a CI-only mitigation, not a guarantee of external availability. See https://docs.cloud.google.com/docs/buildpacks/java and https://blog.gradle.org/maven-central-mirror. No app code, dependency versions or production behavior changed. New APK build pending.
+
+## Shared API 0.4.0+4
+Previous 0.3 Flutter and web CI passed. Candidate discovery endpoint reads existing web-published bundles and retains source/freshness/eligibility gates; native typed feed client and fixtures added, but UI still uses already-deployed v1 catalog/articles. New endpoint requires coordinated future web deployment; no live call to it is assumed. No merge yet.

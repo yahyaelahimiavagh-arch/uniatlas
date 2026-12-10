@@ -36,6 +36,7 @@ jobs:
           php tests/native-extras.php
           php tests/russian-live-menu.php
           php tests/notice-priority.php
+          php tests/discovery-api.php
           php tests/opportunities.php
           php tests/calendar.php
           php tests/ai-connect.php

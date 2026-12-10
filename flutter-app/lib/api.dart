@@ -89,6 +89,17 @@ class AtlasApi {
     throw StateError('Article page limit exceeded');
   }
 
+  Future<DiscoveryFeed> discovery(String kind, String locale, {String audience = 'all'}) async {
+    if (!['universities', 'notices', 'opportunities'].contains(kind)) {
+      throw ArgumentError.value(kind);
+    }
+    final data = await _get('discovery', locale, {'kind': kind}, audience);
+    if (data['kind'] != kind || data['audience'] != audience) {
+      throw const FormatException('Incompatible discovery feed');
+    }
+    return DiscoveryFeed.fromJson(data);
+  }
+
   Future<Guide> detail(String locale, String slug, {String audience = 'all'}) async {
     final data = await _get('articles', locale, {'slug': slug}, audience);
     final items = data['items'] as List;
@@ -99,4 +110,41 @@ class AtlasApi {
     }
     return matches.single;
   }
+}
+
+class DiscoveryFeed {
+  DiscoveryFeed.fromJson(Map<String, dynamic> data)
+      : kind = data['kind'] as String,
+        stale = data['stale'] == true,
+        coverage = data['coverage'] as String?,
+        checked = data['checked'] as String?,
+        items = (data['items'] as List).map((row) =>
+          DiscoveryItem.fromJson(row as Map<String, dynamic>)).toList() {
+    if (stale && items.isNotEmpty) {
+      throw const FormatException('Stale feed must be empty');
+    }
+  }
+  final String kind;
+  final bool stale;
+  final String? coverage, checked;
+  final List<DiscoveryItem> items;
+}
+
+class DiscoveryItem {
+  DiscoveryItem.fromJson(Map<String, dynamic> row)
+      : id = row['id'] as String,
+        title = (row['title'] ?? row['name']) as String,
+        source = row['source'] as String,
+        url = row['url'] == null ? null : Uri.parse(row['url'] as String),
+        status = (row['priority'] ?? row['opportunity_type'] ?? row['status']) as String?,
+        date = (row['checked'] ?? row['research_date']) as String?,
+        until = row['until'] as String? {
+    if (id.isEmpty || title.isEmpty ||
+        (url != null && (url!.scheme != 'https' || url!.host.isEmpty || url!.userInfo.isNotEmpty))) {
+      throw const FormatException('Invalid discovery item');
+    }
+  }
+  final String id, title, source;
+  final Uri? url;
+  final String? status, date, until;
 }

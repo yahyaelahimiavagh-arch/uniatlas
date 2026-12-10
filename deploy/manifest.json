@@ -111,6 +111,7 @@
         "tools/ua-feedback-inbox.php": "df6a31a26738ea754759e0201da369f86e7b6cc3b0c5fced570170b79776c4f0",
         "src/feedback-plus.php": "b87ec7b856aacea358f862d0500979fb9b6f7e15fa87a2808e91d49107ffda20",
         "public/favicon.php": "2dae7554c33abe96be9a46e75741592d9c3f1c88e8a0acf2df0650f573bcc790",
-        "public/assets/uniatlas-brand-mark.svg": "d747fc5b2a410f978554c66afbe1d8b00c749d82b69d405ac1f9f0d16daad3ee"
+        "public/assets/uniatlas-brand-mark.svg": "d747fc5b2a410f978554c66afbe1d8b00c749d82b69d405ac1f9f0d16daad3ee",
+        "public/api/v1/discovery.php": "55781e1fc4ccf866092ddadbf3bf6a22c80c30323133defeb10d8379896ac6df"
     }
 }

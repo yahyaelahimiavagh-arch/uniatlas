@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+define('UA_DISCOVERY_TEST',true);
+require __DIR__.'/../public/api/v1/discovery.php';
+function checkDiscovery(bool $ok,string $label): void {if(!$ok)throw new RuntimeException($label);}
+$js=file_get_contents(__DIR__.'/../public/assets/app.js');
+$universities=uaDiscoveryBundle($js,'UA_UNIVERSITIES');
+$notice=uaDiscoveryBundle($js,'UA_OFFICIAL_NOTICES');
+$day=$notice['checked'];
+foreach(['tr','en','fa','ar','ru'] as $locale){
+    $u=uaDiscoveryProject($js,'universities',$locale,'all',$day);
+    checkDiscovery($u['coverage']==='partial_directory'&&array_column($u['items'],'id')===array_column($universities['records'],'id'),'directory parity '.$locale);
+    $n=uaDiscoveryProject($js,'notices',$locale,'all',$day);
+    checkDiscovery($n['stale']===false&&count($n['items'])<=8,'notice freshness '.$locale);
+    foreach($n['items'] as $x)checkDiscovery(uaDiscoveryOfficial($x['url'])&&$x['until']>=$day,'notice gates');
+    $o=uaDiscoveryProject($js,'opportunities',$locale,'all',$day);
+    checkDiscovery(count($o['items'])>0,'real opportunities '.$locale);
+    foreach($o['items'] as $x)checkDiscovery($x['until']>=$day&&uaDiscoveryHttps($x['url']),'opportunity gates');
+}
+$future=(new DateTimeImmutable($day))->modify('+3 days')->format('Y-m-d');
+$n=uaDiscoveryProject($js,'notices','en','all',$future);
+checkDiscovery($n['stale']===true&&$n['items']===[],'stale feed withheld');
+try{uaDiscoveryProject($js,'wrong','en','all',$day);throw new RuntimeException('invalid filter accepted');}catch(InvalidArgumentException $e){}
+checkDiscovery(!uaDiscoveryOfficial('https://fakegov.tr/a')&&!uaDiscoveryHttps('https://user@example.org'),'URL safety');
+echo "Shared discovery API fixtures passed\n";
