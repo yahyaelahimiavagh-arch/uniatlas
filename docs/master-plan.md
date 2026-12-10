@@ -45,6 +45,10 @@ Run 48541631331 passed strict Flutter analysis and 9 of 10 tests; the discovery 
 
 Previous retry fix passed Flutter 48542721419 and web 48542721410. Introduce public/assets/native-home.json v1, an additive data-only layout for existing native home modules. Server can reorder sections and omit optional notices, opportunities or universities; hero, explore and guides remain mandatory; guide count bounded 1–8. Native validates version, types, allowlist, duplicates and essential modules; failed request, malformed config, older backend and unsupported versions use local defaults without blocking existing content. No remote code, arbitrary routes or URL injection. Config is manifest-listed; existing web layout is not changed or controlled by this initial native contract. CI parser, real config and widget fixtures added. New CI and device checks pending; no production deployment or merge. Next student tools with shared calculation fixtures.
 
+### Native academic calculators 0.7.0+7 — candidate
+
+0.6 layout CI passed (Flutter 48544115131, web 48544115098). Port GPA/ECTS and final-grade integer-hundredths contracts to Dart using existing web fixture cases and translation parity across five locales. Native inputs, editable illustrative letter presets, same-basis credits, previous cumulative GPA, final target/minimum/actual, validation and reset. Header action opens local calculators even if guide API fails; no account, network calls, storage or new dependencies for calculation. No university-specific conversion or pass guarantee. New CI and device acceptance pending; other student tools, forms/map and account remain outstanding. No merge or deployment.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

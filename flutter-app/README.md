@@ -39,3 +39,6 @@ Previous discovery API CI passed. Native home shortcuts open native list/detail 
 
 ## Allowlisted home layout 0.6.0+6
 The previous retry regression CI passed. Native reads public/assets/native-home.json (v1) for ordering of existing modules, visibility of optional sections and guide preview count (1–8). Required hero/explore/guides cannot be removed. Invalid/missing config or network failure falls back to local defaults; no dynamic code or URLs. Existing web layout is unchanged; the config becomes available only after authorized deployment. CI and device acceptance of this slice pending.
+
+## Academic calculators 0.7.0+7
+Native GPA/ECTS and final-grade calculators use existing web semantics and translations; Dart tests read JSON fixture cases from the existing web tests. No network or persistent storage for calculator values. Header shortcut works when guide data is unavailable. Use actual university rules, not illustrative presets as authoritative grade conversions. Other toolkit features and device acceptance remain pending. No merge.

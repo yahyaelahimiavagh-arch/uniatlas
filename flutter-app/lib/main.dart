@@ -7,6 +7,8 @@ import 'design.dart';
 import 'preferences.dart';
 import 'discovery_page.dart';
 import 'home_layout.dart';
+import 'calculator_page.dart';
+import 'calculator_words.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -237,6 +239,9 @@ class _AtlasShellState extends State<AtlasShell> {
         BrandMark(), SizedBox(width: 8),
         Text('UniAtlas', style: TextStyle(fontWeight: FontWeight.w800, color: AtlasDesign.ink)),
       ]), actions: [
+        IconButton(tooltip: gpaWords[locale]![1],icon: const Icon(Icons.calculate_outlined),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => CalculatorHub(locale:locale)))),
         IconButton(tooltip: t(locale,'settings'), icon: const Icon(Icons.settings_outlined),
           onPressed: () => setState(() => _tab = 2)),
       ]),
