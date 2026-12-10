@@ -288,7 +288,9 @@ try:
     print('Same-language duplicate title groups:',len(title_dupes),'description groups:',len(desc_dupes))
     for v in title_dupes[:10]:print('Title review:',', '.join(v))
     for v in desc_dupes[:10]:print('Description review:',', '.join(v))
-    # Duplicates are editorial review signals, not automatically spam or a ranking penalty.
+    # Project editorial release gate: exact same-language duplicates must be reviewed and resolved.
+    assert not title_dupes,('duplicate titles',title_dupes)
+    assert not desc_dupes,('duplicate descriptions',desc_dupes)
     for u in listed:
         assert urlsplit(u).netloc=='uniatlas.elahimiavagh.com'
         assert urlsplit(u).path in ('/','/seo.php')
