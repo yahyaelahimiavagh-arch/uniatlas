@@ -57,3 +57,6 @@ PDF CI passed. Native account screen opens the existing web account in an extern
 
 ## Google provider adapters 0.9.1+12
 Official native Google SDK and private server-code exchange helper added. Still disabled: no public endpoint, UI login activation or token storage. CI checks only offline contracts. Actual OAuth registration, real device exchange and native risk/session integration remain pending. No merge.
+
+## Native session transport 0.9.2+13
+Draft native API capabilities/status/logout and secure-store adapter. Existing database sessions remain shared for revocation; browser cookies are not accepted by native transport. Login is explicitly disabled, no live endpoint or token issuance. Native risk, one-use challenge persistence and device acceptance remain pending. No merge.

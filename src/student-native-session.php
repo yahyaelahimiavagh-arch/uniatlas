@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/student-native-auth.php';
+require_once __DIR__.'/student-auth-pilot.php';
+
+// Domain-separated mobile bearer envelope. Only issue after a verified native
+// admission and completed risk/step-up. Browser cookies alone cannot authorize it.
+function ua_student_native_bearer(string $token,string $key):?string{
+    if(ua_student_session_digest_or_null($token)===null||!preg_match('/^[a-f0-9]{64}$/D',$key))return null;
+    return 'n1.'.$token.'.'.hash_hmac('sha256','ua-native-session-v1:'.$token,hex2bin($key));
+}
+function ua_student_native_unwrap(string $header,string $key):?string{
+    if(!preg_match('/^Bearer (n1\.([a-f0-9]{64})\.[a-f0-9]{64})$/D',$header,$m))return null;
+    $expected=ua_student_native_bearer($m[2],$key);
+    return $expected!==null&&hash_equals($expected,$m[1])?$m[2]:null;
+}
+function ua_student_native_transport(array $server,array $cookies):bool{
+    return ua_student_pilot_transport($server)&&($server['REQUEST_METHOD']??null)==='POST'
+        &&!isset($server['HTTP_ORIGIN'])&&!isset($server['HTTP_COOKIE'])&&$cookies===[]
+        &&strtolower(trim(explode(';',(string)($server['CONTENT_TYPE']??''),2)[0]))==='application/json';
+}
+function ua_student_native_request(string $raw):?array{
+    if(strlen($raw)>8192)return null;
+    try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
+    if(!is_array($p)||array_is_list($p))return null;
+    $action=$p['action']??null;$keys=array_keys($p);sort($keys);
+    if(in_array($action,['capabilities','status','logout'],true)&&$keys===['action'])return $p;
+    return null;
+}
+// Draft dispatcher, intentionally not deployed in the manifest. No login or
+// token issuance until native risk controls and physical OAuth tests are ready.
+function ua_student_native_session_dispatch(string $root,array $server,array $cookies,string $raw):array{
+    if(!ua_student_native_transport($server,$cookies))return [403,['error'=>'request_denied']];
+    $p=ua_student_native_request($raw);
+    if($p===null)return [400,['error'=>'invalid_request']];
+    if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false]];
+    try{
+        $pilot=ua_student_pilot_load($root);
+        if($pilot===null)return [503,['error'=>'unavailable']];
+        $header=$server['HTTP_AUTHORIZATION']??'';
+        if(!is_string($header))return [401,['error'=>'invalid_session']];
+        $token=ua_student_native_unwrap($header,$pilot['rate_key']);
+        if($token===null)return [401,['error'=>'invalid_session']];
+        if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
+        $db=ua_student_db($root);
+        // Revocation remains possible when native sign-in policy is disabled.
+        if($p['action']==='logout'){
+            ua_student_session_revoke($db,$token);
+            return [200,['signed_out'=>true]];
+        }
+        if(ua_student_native_load($root)===null)return [503,['error'=>'unavailable']];
+        $account=ua_student_session_account($db,$token);
+        if($account===null||ua_student_account_scope($account,$pilot)===[])return [401,['error'=>'invalid_session']];
+        if(ua_student_pilot_load($root)!==$pilot)return [503,['error'=>'unavailable']];
+        return [200,['account'=>$account]];
+    }catch(Throwable $e){return [503,['error'=>'unavailable']];}
+}

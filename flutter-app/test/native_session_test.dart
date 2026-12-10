@@ -1,0 +1,34 @@
+import 'dart:convert';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:uniatlas/native_session.dart';
+
+void main() {
+  final bearer='n1.${List.filled(64,'1').join()}.${List.filled(64,'2').join()}';
+  test('native session uses explicit bearer and never sends browser cookies',() async {
+    final api=NativeSessionApi(MockClient((request) async {
+      expect(request.url.scheme,'https');
+      expect(request.url.query,isEmpty);
+      expect(request.url.path,'/api/v1/student-native.php');
+      expect(request.headers['Authorization'],'Bearer $bearer');
+      expect(request.headers.keys.map((x)=>x.toLowerCase()),isNot(contains('cookie')));
+      expect(request.headers.keys.map((x)=>x.toLowerCase()),isNot(contains('origin')));
+      final action=(jsonDecode(request.body) as Map)['action'];
+      return http.Response(jsonEncode(action=='logout'?{'signed_out':true}:{
+        'account':{'id':'0123456789abcdef0123456789abcdef','email':'test@gmail.com','display_name':null},
+      }),200);
+    }));
+    expect((await api.status(bearer)).email,'test@gmail.com');
+    await api.logout(bearer);
+  });
+  test('closed or unavailable login stays disabled; invalid sessions are distinct',() async {
+    final closed=NativeSessionApi(MockClient((_) async=>http.Response('{"version":"1","login_enabled":false}',200)));
+    expect(await closed.loginEnabled(),false);
+    final missing=NativeSessionApi(MockClient((_) async=>http.Response('',404)));
+    expect(await missing.loginEnabled(),false);
+    final expired=NativeSessionApi(MockClient((_) async=>http.Response('',401)));
+    await expectLater(expired.status(bearer),throwsA(isA<NativeSessionInvalid>()));
+    await expectLater(expired.status('browser-cookie'),throwsFormatException);
+  });
+}

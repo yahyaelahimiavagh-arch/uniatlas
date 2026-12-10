@@ -20,6 +20,15 @@ s = p.read_text()
 if "android.permission.INTERNET" not in s:
     s = s.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
 s = s.replace('android:label="uniatlas"', 'android:label="UniAtlas"')
+root = ET.fromstring(s)
+app = root.find("application")
+if app is None:
+    raise ValueError("Android application missing")
+if 'android:allowBackup=' not in s:
+    s = s.replace("<application", '<application android:allowBackup="false"', 1)
+else:
+    import re
+    s = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', s, count=1)
 ET.fromstring(s)
 p.write_text(s)
 p = Path("ios/Runner/Info.plist")

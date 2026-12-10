@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/student-native-session.php';
+function ns_assert(bool $value,string $label):void{if(!$value)throw new RuntimeException($label);}
+$key=str_repeat('1',64);$token=str_repeat('2',64);
+$bearer=ua_student_native_bearer($token,$key);
+ns_assert(is_string($bearer)&&ua_student_native_unwrap('Bearer '.$bearer,$key)===$token,'native envelope');
+ns_assert(ua_student_native_unwrap('Bearer '.$token,$key)===null,'raw browser token rejected');
+ns_assert(ua_student_native_unwrap('Bearer '.$bearer,str_repeat('3',64))===null,'wrong key');
+ns_assert(ua_student_native_unwrap('Bearer '.substr($bearer,0,-1).'z',$key)===null,'tampered envelope');
+ns_assert(ua_student_native_bearer('bad',$key)===null,'bad token');
+$server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
+ns_assert(ua_student_native_transport($server,[]),'native transport');
+foreach(['HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'HTTP_COOKIE'=>'x=y','HTTPS'=>'off','HTTP_HOST'=>'evil.example','REQUEST_METHOD'=>'GET','CONTENT_TYPE'=>'text/plain'] as $k=>$v){
+    $bad=$server;$bad[$k]=$v;ns_assert(!ua_student_native_transport($bad,[]),'reject '.$k);
+}
+ns_assert(!ua_student_native_transport($server,['x'=>'y']),'no cookies');
+foreach(['{"action":"login"}','{"action":"status","email":"someone@example.org"}','{"action":"status","token":"abc"}','[]','{}'] as $body)
+    ns_assert(ua_student_native_request($body)===null,'reject request');
+ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"capabilities"}')===[200,['version'=>'1','login_enabled'=>false]],'closed login gate');
+ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"status"}')[0]===503,'no private policy');
+echo "Native bearer transport fixtures passed; no native login issuance or live API enabled\n";

@@ -69,6 +69,10 @@ PDF CI passed (48584576162, 48584577841). Native auth is staged: account entry o
 
 0.9 CI passed (web 48587188300, Flutter 48587188596). Add official google_sign_in 7.2.0 adapter and private fixed-endpoint authorization-code exchange with bounded JSON, TLS verification, no redirects, cryptographic ID token validation and existing stable-subject policy. Discard provider access/refresh tokens; no credential persistence or live requests in tests. Validate request and response fixtures. Not exposed or deployed, no UI connection, no session issuance, no new database tables or browser guard changes. Real native code/azp/redirect compatibility, risk step-up, single-use server challenge and secure bearer lifecycle remain release blockers. No merge.
 
+### Native session transport 0.9.2+13 — candidate
+
+0.9.1 CI passed (web 48589770878, Flutter 48589770950). Add draft native POST capabilities/status/logout endpoint, isolated bearer envelope authenticated by domain-separated HMAC, existing session lookup and revocation, account scope and rate guard. Reject browser cookie/Origin transport. Native login remains hard-disabled; no issuance, no production manifest entries. Add Dart HTTPS session client and secure-storage adapter, disable Android backup in generated manifest, test transport/invalid-session contracts. No changes to existing web account API, database or private configuration. Locked one-time handoff storage, native risk/step-up, actual provider exchange, platform secure-store acceptance and UI wiring remain pending. No merge.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.
