@@ -22,6 +22,21 @@ class IdentityTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     identity.certificate_digests(data)
 
+    def test_build_tools_37_scheme_label(self):
+        for label in ("V3.0 Signer:", "V2 Signer:", "V2.0 Signer:"):
+            self.assertEqual(identity.certificate_digests(CERT.replace("Signer #1", label))["1"],
+                             ":".join(["CD"] * 20))
+
+    def test_reject_rotation_hybrid_and_mixed_labels(self):
+        for label in ("V3.1 Signer:", "V3.2 Hybrid Classical Signer:", "Signer #2"):
+            with self.assertRaises(ValueError):
+                identity.certificate_digests(CERT.replace("Signer #1", label))
+        with self.assertRaises(ValueError):
+            identity.certificate_digests(CERT.replace("Signer #1", "V3.0 Signer:", 1))
+        self.assertEqual(identity.certificate_digests(CERT + "\n" +
+                         CERT.replace("Signer #1", "Source Stamp Signer"))["1"],
+                         ":".join(["CD"] * 20))
+
     def test_fingerprint_validation(self):
         self.assertEqual(identity.fingerprint("cd" * 20, 20), ":".join(["CD"] * 20))
         for value in ("cd", "z" * 40, ":" + "cd" * 20):

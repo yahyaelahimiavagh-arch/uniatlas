@@ -42,3 +42,6 @@ Official sources:
 
 ## Acceptance
 Pending: green CI report, stable local key creation and verified pilot APK, existing web client ID and Android OAuth registration, actual Google code exchange and audience/azp verification in restricted pilot. Native server gate remains false; no web runtime/deployment change or merge. Version remains 0.9.5+16 because this is build tooling and documentation only. iOS identity and production signing remain separate steps.
+
+## 9A follow-up (2026-12-10)
+Owner reports generating dedicated PKCS12 RSA-2048 pilot key on Termux, alias uniatlas-test, valid through Dec 7 2036 (keytool screenshot). Public fingerprint supplied for console registration; private key remains on owner device. Actual Google Cloud registration and pilot APK signing are not yet verified. CI 48608870956 succeeded in analysis, unit tests and APK build, but report failed with Missing signer certificate fingerprints after apksigner returned success. Build-tools 37 changes signer labels (e.g. V3.0 Signer:); support legacy and single-scheme labels with regression fixtures, still reject unknown/rotated/multiple signer formats. Actual runner output was not captured, so diagnosis is provisional until next CI. No deployment or gate changes.

@@ -51,13 +51,25 @@ def fingerprint(value, size):
 
 
 def certificate_digests(output):
+    # Build-tools 37 can label the signer by signature scheme rather than
+    # "Signer #1". This pilot supports one signer, no rotation or hybrid keys.
+    allowed_label = re.compile(r"(?:Signer #1|V[123](?:\.0)? Signer:)")
     result = {}
-    for match in re.finditer(
-        r"^Signer #(\d+) certificate SHA-(1|256) digest: ([0-9a-fA-F:]+)\s*$",
-        output, re.MULTILINE,
-    ):
-        signer, algorithm, value = match.groups()
-        if signer != "1" or algorithm in result:
+    labels = set()
+    for line in output.splitlines():
+        match = re.fullmatch(
+            r"[ \t]*(.*?)\s+certificate SHA-(1|256) digest:[ \t]*([0-9a-fA-F:]+)[ \t]*",
+            line,
+        )
+        if not match:
+            continue
+        label, algorithm, value = match.groups()
+        if label == "Source Stamp Signer":
+            continue
+        if not allowed_label.fullmatch(label):
+            raise ValueError("Unsupported APK signer label; rotation/multiple signers not supported")
+        labels.add(label)
+        if len(labels) != 1 or algorithm in result:
             raise ValueError("Expected exactly one APK signer")
         result[algorithm] = fingerprint(value, 20 if algorithm == "1" else 32)
     if set(result) != {"1", "256"}:
