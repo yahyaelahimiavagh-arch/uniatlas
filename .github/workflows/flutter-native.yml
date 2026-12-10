@@ -1,0 +1,35 @@
+name: Flutter native checks
+on:
+  pull_request:
+    paths:
+      - 'flutter-app/**'
+      - 'public/api/v1/**'
+      - 'public/guide-feed.php'
+      - 'src/catalog.php'
+      - 'data/**'
+      - '.github/workflows/flutter-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: flutter-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: false
+      - run: bash tool/bootstrap.sh
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug

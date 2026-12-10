@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+flutter create --platforms=android,ios --org com.elahimiavagh --project-name uniatlas --no-pub "$tmp/uniatlas"
+for platform in android ios; do
+  if [ ! -d "$platform" ]; then cp -R "$tmp/uniatlas/$platform" "$platform"; fi
+done
+python3 - <<'PY'
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import plistlib
+p = Path("android/app/src/main/AndroidManifest.xml")
+s = p.read_text()
+if "android.permission.INTERNET" not in s:
+    s = s.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n    <application', 1)
+s = s.replace('android:label="uniatlas"', 'android:label="UniAtlas"')
+ET.fromstring(s)
+p.write_text(s)
+p = Path("ios/Runner/Info.plist")
+data = plistlib.loads(p.read_bytes())
+data["CFBundleDisplayName"] = "UniAtlas"
+p.write_bytes(plistlib.dumps(data, sort_keys=False))
+PY
