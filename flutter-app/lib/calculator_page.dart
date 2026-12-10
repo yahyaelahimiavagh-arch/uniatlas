@@ -54,7 +54,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       {bool numeric = true}) => Padding(
     padding: const EdgeInsets.only(bottom:12),
     child: TextFormField(
-      key: ValueKey('${_epoch}_${identity}_${key}'),
+      key: ValueKey('${_epoch}_${identity}_$key'),
       initialValue: values[key]?.toString() ?? '',
       keyboardType: numeric ? const TextInputType.numberWithOptions(decimal:true) : TextInputType.text,
       textDirection: numeric ? TextDirection.ltr : null,
@@ -64,7 +64,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
   );
 
   Widget _course(int id,Map<String,Object?> row) => Card(
-    key: ValueKey('course-${_epoch}-$id'),
+    key: ValueKey('course-$_epoch-$id'),
     child: Padding(padding: const EdgeInsets.all(12),child: Column(children: [
       _input(w[6],row,'name','course$id',numeric:false),
       _input(w[7],row,'credits','course$id'),

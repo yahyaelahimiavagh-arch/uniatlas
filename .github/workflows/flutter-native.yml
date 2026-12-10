@@ -64,8 +64,12 @@ jobs:
             echo "::warning::Mirror probe failed; retaining default repositories."
           fi
       - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
+      - name: Flutter static analysis
+        id: flutter_analysis
+        run: flutter analyze
+      - name: Flutter tests (also run after analysis failure)
+        if: ${{ success() || (failure() && steps.flutter_analysis.outcome == 'failure') }}
+        run: flutter test
       - name: Build Android APK (bounded retry on repository throttling)
         shell: bash
         run: |

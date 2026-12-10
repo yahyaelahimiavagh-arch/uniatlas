@@ -46,7 +46,7 @@ void main() {
   });
   test('calculator labels stay identical to web in all five locales',() {
     for(final entry in {'gpa':gpaWords,'grade':gradeWords}.entries) {
-      final raw=File('../public/assets/'+entry.key+'-ui.js').readAsStringSync();
+      final raw=File('../public/assets/${entry.key}-ui.js').readAsStringSync();
       final match=RegExp(r'^const words=(\{.+\});$',multiLine:true).firstMatch(raw);
       expect(entry.value,jsonDecode(match!.group(1)!));
     }
