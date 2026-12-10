@@ -11,6 +11,8 @@ ns_assert(ua_student_native_unwrap('Bearer '.substr($bearer,0,-1).'z',$key)===nu
 ns_assert(ua_student_native_bearer('bad',$key)===null,'bad token');
 ns_assert(strlen(ua_student_native_digest($token))===32,'native digest length');
 ns_assert(ua_student_native_digest($token)!==ua_student_session_digest_or_null($token),'distinct digest domain');
+ns_assert(ua_student_native_digest($token)===hash('sha256','ua-native-session-v1:'.$token,true),'exact domain digest contract');
+ns_assert(ua_student_session_digest_or_null($token)===hash('sha256',$token,true),'browser digest unchanged');
 ns_assert(ua_student_native_digest('invalid')===null,'invalid native secret');
 $pilot=['emails'=>['pilot@gmail.com'],'public'=>['enabled'=>true,'enrollment_open'=>true,'max_accounts'=>null]];
 ns_assert(ua_student_native_account_allowed(['email'=>'pilot@gmail.com'],$pilot),'allowlisted native session');

@@ -1,0 +1,18 @@
+# UniAtlas Web–Native parity register (v2.8)
+Owner decision 2026-12-11. Initial audit against branch snapshot e3eff3b4271856327bb9dbf900dc26c3143d04a0; web release baseline 0.6.0-alpha.73.12 as recorded in master plan, not verified live. Native candidate 0.9.5+16. Status is preliminary code evidence, not device acceptance. No item is release-accepted by this document alone.
+
+| Capability | Web evidence | Native evidence / remaining work |
+|---|---|---|
+| Navigation, topics, search and guide details | public/assets/app.js route/renderRoute | flutter-app/lib/main.dart home/topics/settings, guide reader; compare all routes, search, history, links and error states |
+| Home features | app.js renderFeatured, renderLatest, renderRecent, renderOfficialCalendar, renderHomeUniversities, renderMyUniAtlas, renderHomeToolkit | main.dart + home_layout.dart initial modules; audit hero/featured and alert carousels, calendar/deadlines, previews, personal tools, visual/interaction parity |
+| University directory | app.js renderHomeUniversities and directory routes | discovery_page.dart initial screens; audit source/status, logos, campus assets and all service actions |
+| Notices/opportunities | app.js renderFeatured and official calendar; discovery source links | discovery_page.dart / public API candidate; deployment, freshness, date/audience and locale parity pending |
+| Forms, transit | app.js renderForms, existing map assets | resource_pages.dart, pinned_map_page.dart, form_pdf.dart; compare all templates, export/print, points/lines, official links and gestures |
+| Academic calculators | public/assets/gpa-calculator.js and grade-calculator.js | calculators.dart / calculator_page.dart, shared fixtures; physical visual and edge-case acceptance |
+| Student toolkit | app.js renderHomeToolkit, renderMyUniAtlas; student-auth.js showSync | checklist, budget, saved guides, dates, sync and conflict handling still require native parity |
+| Accounts | public/assets/student-auth.js renderOverview, showSessions, showSync, showAvatar, showName, renderHandoff | account_page.dart initial sign-in/status/logout; 9B security first, then profile, photo, academic data, session list/revocation, consent, export/delete, signup and recovery policy parity |
+| Settings and accessibility | web app.js routing and locale/audience behavior | main.dart/preferences.dart, five locales; audit all settings, RTL, screen reader, text scaling, responsive layouts |
+| Feedback, AI handoff, other web routes | master plan historical web feature slices; inspect actual route definitions and state before implementing | inventory incomplete; implement all applicable user-facing actions, not merely web links, subject to security constraints |
+| Offline and notifications | web behavior and reviewed source validity rules; inspect exact contracts | explicit freshness/expiry, local reminders and OS permission handling; no new paid dependency assumed |
+
+Acceptance per feature: record exact web entry point, baseline commit, native route/contract, normal and edge cases, all locales, data freshness and privacy rules, visual screenshot comparison, automated fixture, physical Android and iOS result, remaining discrepancy and owner approval for any exception. Re-audit changes to the reviewed web baseline before release. Do not treat web-only SEO as missing mobile UI; preserve the user-facing discovery/share behavior and source metadata. No claim that the current list is exhaustive; complete route and state inventory is mandatory. Keep all development on PR #169 and release gate closed until security, parity and device acceptance are proven.

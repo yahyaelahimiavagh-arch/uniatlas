@@ -20,7 +20,7 @@ function ua_student_native_unwrap(string $header,string $key):?string{
 // Both domains share the existing session table for account-wide revocation.
 function ua_student_native_digest(string $token):?string{
     return ua_student_session_digest_or_null($token)===null?null:
-        ua_student_digest('ua-native-session-v1:'.$token);
+        hash('sha256','ua-native-session-v1:'.$token,true);
 }
 function ua_student_native_session_account(PDO $db,string $token):?array{
     $digest=ua_student_native_digest($token);
