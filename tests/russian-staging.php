@@ -11,7 +11,7 @@ foreach($guides as $g){
     checkRu(($g['translation_review_ru']??'')==='approved','Russian translation reviewed');
     checkRu(count($g['sources']??[])>0,'Missing source');
 }
-checkRu(count(uaPublicGuides('ru','','','all','2026-12-07'))===60,'All 60 Russian translations are available during source validity');
+checkRu(count(uaPublicGuides('ru','','','all','2026-12-10'))===60,'All 60 Russian translations are available during source validity');
 $draft=json_decode(file_get_contents($root.'/content-review/ru-feed-translations.json'),true,512,JSON_THROW_ON_ERROR);
 checkRu(($draft['review_status']??null)==='approved','Feed review gate');
 foreach(['facts'=>'student-facts.json','opportunities'=>'student-opportunities.json','notices'=>'official-notices.json','calendar'=>'student-calendar.json'] as $kind=>$file){

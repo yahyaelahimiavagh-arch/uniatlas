@@ -32,7 +32,7 @@ function mount(target,locale,data,bundle,onStation){
  const box=E('section',undefined,'official-map-viewer'),title=E('h2',t[0]),tools=E('div',undefined,'om-tools'),status=E('p',undefined,'om-status'),help=E('p',t[7],'muted'),coverage=E('p',undefined,'muted');
  const view=E('div',undefined,'om-viewport');view.tabIndex=0;view.setAttribute('aria-label',t[0]);
  const stage=E('div',undefined,'om-stage'),img=E('img',undefined,'om-image'),overlay=E('div',undefined,'om-overlay');
- img.alt=t[0];img.draggable=false;img.referrerPolicy='no-referrer';stage.append(img,overlay);view.append(stage);
+ img.alt=({tr:'İstanbul raylı sistemler ağ haritası',en:'Istanbul rail transit network map',fa:'نقشه شبکه حمل‌ونقل ریلی استانبول',ar:'خريطة شبكة النقل بالسكك الحديدية في إسطنبول',ru:'Карта рельсового транспорта Стамбула'})[locale]||'Istanbul rail transit network map';img.draggable=false;img.referrerPolicy='no-referrer';stage.append(img,overlay);view.append(stage);
  const chooser=E('div',undefined,'om-chooser');chooser.hidden=true;chooser.setAttribute('role','region');
  const download=link('↓ '+t[6],data.officialMap),official=link(t[13]+' ↗',data.officialMap);download.classList.add('ua-map-download');
  const fullButton=button(t[4],()=>toggleFull());

@@ -5,7 +5,7 @@ function check($ok,string $name):void{if(!$ok)throw new RuntimeException('FAIL '
 $day='2026-12-06';
 foreach(['tr','en','fa','ar','ru'] as $locale){
     $rows=uaPublicGuides($locale,'','','all',$day);
-    check(count($rows)===32,'all guides '.$locale);
+    check(count($rows)===25,'all guides '.$locale);
     foreach($rows as $x){
         check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'callback bounds '.$x['slug']);
         check(strlen($x['body'])<3200&&count($x['sources'])>0,'readable body and sources');
@@ -13,11 +13,11 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
     }
 }
 check(!uaPublicGuides('fa','','','all','2027-01-06'),'expired guidance hidden');
-check(count(uaPublicGuides('fa','','','local',$day))<32,'audience filter');
+check(count(uaPublicGuides('fa','','','local',$day))<25,'audience filter');
 check(!uaPublicGuides('fa','','unknown','all',$day),'invalid audience');
 
 foreach(['tr','en','fa','ar','ru'] as $locale){
-    $rows=uaPublicGuides($locale,'','','all','2026-12-07');check(count($rows)===60,'60 launch guides '.$locale);
+    $rows=uaPublicGuides($locale,'','','all','2026-12-10');check(count($rows)===60,'60 launch guides '.$locale);
     foreach($rows as $x){check(strlen('pub:g:'.$locale.':'.$x['slug'])<=64,'launch callback bounds');check(count($x['sources'])>0&&strlen($x['body'])<3200,'launch article complete');}
 }
 
@@ -32,3 +32,21 @@ foreach($gssWords as $locale=>$term){$rows=uaPublicGuides($locale,'','foreign-st
 
 // Alpha.69 batch 3: transport exceptions and museum limits remain visible.
 foreach(['tr','en','fa','ar','ru'] as $locale){$rows=uaPublicGuides($locale,'','student-istanbulkart-online','all','2026-12-07');check(count($rows)===1&&strpos($rows[0]['body'],$locale==='fa'?'۹۷':'97')!==false,'temporary YOK exception '.$locale);$rows=uaPublicGuides($locale,'','discounted-museum-card-international','all','2026-12-07');$terms=['tr'=>'iki giriş','en'=>'two visits','fa'=>'دو بار','ar'=>'زيارتان','ru'=>'два посещения'];check(count($rows)===1&&strpos($rows[0]['summary'],$terms[$locale])!==false,'museum visit limit '.$locale);}
+
+// Dec 10 official public document service review; do not backdate new revisions.
+foreach(['tr','en','fa','ar','ru'] as $l){
+    foreach(['student-certificate-edevlet','transcript-edevlet','graduate-certificate-edevlet','verify-barcode-document'] as $id){
+        $rows=uaPublicGuides($l,'',$id,'all','2026-12-10');
+        check(count($rows)===1&&$rows[0]['verified_at']==='2026-12-10','document review '.$l.' '.$id);
+        check(!uaPublicGuides($l,'',$id,'all','2026-12-09'),'no backdated revised document '.$id);
+    }
+    $rows=uaPublicGuides($l,'','graduate-certificate-edevlet','all','2026-12-10');
+    check(in_array('https://www.turkiye.gov.tr/iletisim?hizli=CozumMerkeziV2&nodeId=153',array_column($rows[0]['sources'],'url'),true),'official graduation help '.$l);
+}
+
+foreach(['tr','en','fa','ar','ru'] as $l){
+ foreach(['github-education-students','jetbrains-education','autodesk-education','microsoft-education-a1'] as $id){
+ $rows=uaPublicGuides($l,'',$id,'all','2026-12-10');check(count($rows)===1&&$rows[0]['verified_at']==='2026-12-10'&&strlen($rows[0]['body'])<3200,'education benefit review '.$l.' '.$id);
+ check(!uaPublicGuides($l,'',$id,'all','2026-12-09'),'no backdating '.$id);
+ }
+}

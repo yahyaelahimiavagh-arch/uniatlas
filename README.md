@@ -1,32 +1,54 @@
 # UniAtlas — Istanbul student guide
 
-Working name, v0.6.0-alpha.31 development prototype (repository baseline; live deployment not independently verified). Free public information for Turkish and international students. Telegram chat, Telegram Mini App and future Flutter clients share a platform-neutral JSON API. No login required for reading; no paid dependencies.
+![UniAtlas brand mark](public/assets/uniatlas-brand-mark.svg)
+
+UniAtlas is an independent, free-to-read information project for Turkish and international students in Istanbul, founded and developed by Yahya Elahi Miavagh with AI-assisted engineering, drafting and translation. It is not an official university, government agency or application service.
+
+- [Visit UniAtlas](https://uniatlas.elahimiavagh.com/)
+- [Project case study and development background](https://elahimiavagh.com/projects/uniatlas/)
+- [Telegram bot](https://t.me/UniAtlasBot) · [Student community](https://t.me/IstanbulStudents)
+- [About and source policy](https://uniatlas.elahimiavagh.com/seo.php?lang=en&page=about) (candidate route; available after deployment)
+
+## What the repository contains
+
+The release candidate is 0.6.0-alpha.73.12; the [version file](public/version.json) identifies the checked-out build. Repository functionality and CI checks do not establish current production availability, traffic, rankings or scalability.
+
+| Area | Repository scope |
+| --- | --- |
+| Languages | Turkish, English, Persian, Arabic and Russian; RTL support |
+| Guidance | 60 source-linked guides with review dates and publication windows |
+| Universities | 61 directory records; explicitly partial, with source and access-status labels |
+| Student tools | Final grade and GPA calculators, budget, newcomer checklist, personal countdowns, map and forms |
+| Documents | 13 editable sample templates with Turkish output, plus official service links |
+| Transport | 26 recorded lines; 24 eligible for dedicated five-language search pages, with station sequences and source references |
+| Accounts | Optional account, academic profile and toolkit synchronization; public reading does not require login |
+| Telegram | Bot, Mini App, source-linked guides, quizzes, polls and bounded scheduling |
+| Search discovery | Server-rendered pages, canonical URLs, reciprocal hreflang, sitemap and image extension, source freshness gates, brand schema |
+
+These are repository counts, not audience measurements. Forms are independent samples; calculations depend on user inputs. Transport is a dated directory, not live service status. AI-assisted translations are not independent professional review. Refer to the relevant official institution before acting.
 
 ## Local run
-Requires PHP 8.1+ with curl for Telegram integration.
+
+PHP 8.1+; curl for Telegram and IndexNow integration; PDO with MySQL/MariaDB for database-backed features. Use Node.js and Python 3 for additional acceptance checks.
 
 ```sh
 php -S 127.0.0.1:8080 -t public
 ```
 
-Open http://127.0.0.1:8080 . API: `/api/v1/catalog.php?lang=tr&audience=all`. Run `php tests/smoke.php`.
+Open http://127.0.0.1:8080 . Public API example: `/api/v1/catalog.php?lang=tr&audience=all`. Run `php tests/smoke.php` for a basic smoke test. The [release checks workflow](.github/workflows/release-checks.yml) describes broader PHP, HTTP, Node and database fixtures. Tests are not a security certification.
 
-## Deploy
-Use HTTPS, PHP 8.1+, and set the web document root to `public/`. Do not expose `data/`, `src/`, or secrets. On shared hosting, place those folders outside the document root and retain relative paths (or adjust paths deliberately). Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (random 32+ safe characters), and `MINI_APP_URL` (HTTPS URL of public home) in server-side environment. Do not commit credentials. Set the bot webhook to `https://YOUR_HOST/webhook.php` with the same `secret_token` using Telegram Bot API; configure Mini App/menu button via BotFather if desired. `/start` opens the text navigation and offers the graphical app in private chat. Group messages are not archived. No student accounts yet. PDO/MySQL catalog and article APIs and an owner editorial workflow exist; keep database credentials private, verify migrations and backups before production changes.
+## Deployment and data boundaries
 
-## What is implemented in the repository
-- Five-language responsive web/Mini App (Russian on Alpha.62 draft; release acceptance pending), language and audience preferences, global search, separate pages, official metro map, editable Turkish forms and dual home carousels (did-you-know and dated important guidance), plus daily student opportunity.
-- University directory: 61 records, 204 links, 18 campus records; partial photo and field coverage.
-- Local student toolkit: newcomer checklist, TRY budget, personal countdowns and article/university bookmarks.
-- PDO catalog and publication-gated article API; Studio editor, review and import bundle (28 drafts, 112 language variants, not automatically published).
-- Telegram menus and query-based deep links, secret-verified webhook, published guides. Test-only fact/notice scheduling and manual delivery implemented; scheduled live acceptance pending.
-- Repository implementation does not establish production acceptance; source verification, live tests and publication remain separate.
+Use HTTPS and serve only `public/`. Keep `data/`, `src/`, private storage and credentials outside the web root. Set Telegram credentials and the webhook secret via server-side configuration; never commit secrets. Use `MINI_APP_URL` for the deployed public home. Validate backups, database migrations, deployment manifests and live behavior before release. The owner controls production publishing, account enrollment and scheduled delivery. See the [master plan](docs/master-plan.md) and [architecture](docs/architecture.md) for detailed procedures.
 
-## Next milestones
-1. Finish test-only Telegram automation and reliable verified feed refresh.
-2. Review and publish core content through a secure GitHub-first workflow; verify university and official date coverage.
-3. Run consolidated release acceptance, pilot, then web/Telegram launch.
+## Editorial and search quality
 
-Dedicated Studio UI is not required; existing implementation remains optional until equivalent secure publication workflow is validated. See [Master plan 1.7](docs/master-plan.md) for the authoritative checklist.
+- [Search and AI discovery policy](docs/search-ai-policy.md)
+- [Source freshness, editorial scope and content gaps](docs/seo-gap-review.md)
+- [Student tools](docs/seo-tools.md), [forms](docs/seo-forms.md) and [transport](docs/seo-transit.md)
+- [Performance and IndexNow](docs/seo-performance-indexnow.md)
+- [Entity identity](docs/seo-entity.md) and [image discovery](docs/seo-images.md)
 
-See `docs/architecture.md` and `docs/backlog.md`. No brand/domain clearance has been performed.
+The current priority is evergreen student guidance and practical tools. News expansion is deferred. No purchased backlinks, fabricated endorsements or claims of guaranteed indexing. New or modified guidance requires genuine source review; expiry is not extended automatically.
+
+For corrections, include the relevant public page URL and supporting official source. Do not include personal documents, access tokens or passwords in public issues. Contact and data practices are described in the [privacy notice](https://uniatlas.elahimiavagh.com/privacy.html). Public repository visibility does not itself grant a license to redistribute third-party assets; check applicable rights and terms.
