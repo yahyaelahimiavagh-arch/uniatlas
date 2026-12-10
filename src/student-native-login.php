@@ -84,16 +84,16 @@ function ua_native_login_http(string $root,array $server,array $p):array{
                 $db=ua_student_db($root);
                 // Reuse the existing serialized admission and stable provider
                 // subject. Enrollment is false for this native pilot.
-                $session=ua_student_admit_locked($db,$identity,'',null,false,$recheck);
+                $session=ua_student_native_admit($db,$identity,$recheck);
                 if($session===null)return null;
                 try{
                     $bearer=ua_student_native_bearer($session['token'],$key);
                     if($bearer===null||!$recheck()) {
-                        ua_student_session_revoke($db,$session['token']);return null;
+                        ua_student_native_session_revoke($db,$session['token']);return null;
                     }
                     return ['bearer'=>$bearer,'expires_in'=>$session['expires_in']];
                 }catch(Throwable $e){
-                    ua_student_session_revoke($db,$session['token']);return null;
+                    ua_student_native_session_revoke($db,$session['token']);return null;
                 }
             },
         ];

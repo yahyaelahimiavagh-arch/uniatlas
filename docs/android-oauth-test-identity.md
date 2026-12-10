@@ -59,3 +59,5 @@ The official Termux apksigner package wraps Android SDK apksigner. Install with 
 
 ## Signed pilot evidence (owner device, 2026-12-10)
 CI runs 48614576987 and 48614576980 completed successfully; separate OAuth artifact 16436963850. APK hash 98a0aa0a7cfa6c2c7a18ccd9cfbe91d543c2536bc8b6f30faf7276c0fd45ddaa verified by owner in Termux before re-signing. Owner screenshot shows apksigner Verifies, one RSA-2048 signer CN=UniAtlas Android Pilot, v2/v3 true, SHA-1 52:EF:E2:E3:EC:05:53:C4:C4:01:4F:2B:71:63:52:D8:D5:63:4E:33, SHA-256 F2:C5:86:38:1F:1B:94:A3:B9:BB:B4:67:DA:E8:1F:04:31:6F:25:0A:23:28:B1:0A:25:56:BC:BA:13:AC:4E:31. Owner-reported evidence, not independent access to the re-signed APK. Signing checkpoint accepted; installation, Google exchange and actual claims remain unverified. No server activation.
+
+Owner screenshot (Dec 10) confirms the locally signed pilot APK installed and displayed the Turkish home screen on a physical Android device. Initial launch accepted; no actual native login, provider claim or session storage acceptance.

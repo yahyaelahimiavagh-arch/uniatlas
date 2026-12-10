@@ -9,6 +9,9 @@ ns_assert(ua_student_native_unwrap('Bearer '.$token,$key)===null,'raw browser to
 ns_assert(ua_student_native_unwrap('Bearer '.$bearer,str_repeat('3',64))===null,'wrong key');
 ns_assert(ua_student_native_unwrap('Bearer '.substr($bearer,0,-1).'z',$key)===null,'tampered envelope');
 ns_assert(ua_student_native_bearer('bad',$key)===null,'bad token');
+ns_assert(strlen(ua_student_native_digest($token))===32,'native digest length');
+ns_assert(ua_student_native_digest($token)!==ua_student_session_digest_or_null($token),'distinct digest domain');
+ns_assert(ua_student_native_digest('invalid')===null,'invalid native secret');
 $pilot=['emails'=>['pilot@gmail.com'],'public'=>['enabled'=>true,'enrollment_open'=>true,'max_accounts'=>null]];
 ns_assert(ua_student_native_account_allowed(['email'=>'pilot@gmail.com'],$pilot),'allowlisted native session');
 ns_assert(!ua_student_native_account_allowed(['email'=>'other@gmail.com'],$pilot),'public web account not native pilot');
