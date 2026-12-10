@@ -227,6 +227,30 @@ try:
             page=Page(raw)
             assert 'https://international.uskudar.edu.tr/en/residence-permit' in page.href
             assert 'https://iro.sabanciuniv.edu/en/degree-students-guide/residence-permit' in page.href
+    # Brand asset is the original inline mark, not a resampled favicon.
+    import xml.etree.ElementTree as XML
+    status,h,svg=get('/assets/uniatlas-brand-mark.svg')
+    assert status==200 and 'image/svg+xml' in h.get('Content-Type','')
+    mark=XML.fromstring(svg)
+    assert mark.attrib['width']=='512' and mark.attrib['height']=='512'
+    original=re.search(rb'<svg class="ua-app-symbol"[^>]*>.*?</svg>',get('/')[2],re.S).group(0)
+    orig=XML.fromstring(original)
+    assert orig.attrib['viewBox']==mark.attrib['viewBox']
+    assert [XML.tostring(x) for x in orig]==[XML.tostring(x) for x in mark]
+    img_ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','image':'http://www.google.com/schemas/sitemap-image/1.1'}
+    img_entries={}
+    for entry in XML.fromstring(get('/sitemap.php')[2]).findall('s:url',img_ns):
+        images=entry.findall('image:image/image:loc',img_ns)
+        if images:img_entries[entry.find('s:loc',img_ns).text]=[x.text for x in images]
+    logo=HOST+'assets/uniatlas-brand-mark.svg'
+    assert img_entries=={HOST+'seo.php?lang='+l+'&page=about':[logo] for l in LOCALES}
+    for l in LOCALES:
+        _,_,raw=get('/seo.php?lang='+l+'&page=about')
+        assert ('src="'+logo+'"').encode() in raw
+        assert re.search(rb'<img[^>]+alt="[^"]+"',raw)
+        schemas=[json.loads(x) for x in re.findall(rb'<script type="application/ld[+]json">(.*?)</script>',raw,re.S)]
+        org=next(n for x in schemas for n in x.get('@graph',[]) if n.get('@type')=='Organization')
+        assert org['logo']['url']==logo and org['logo']['width']==512 and org['logo']['height']==512
     assert len(body)<200000
     print('SEO HTML bytes (fa home):',len(body))
     assert get('/seo.php','POST')[0]==405
