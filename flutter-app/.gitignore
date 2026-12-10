@@ -11,3 +11,5 @@ key.properties
 *.p12
 *.mobileprovision
 /assets/uniatlas-brand-mark.svg
+/lib/generated/design_tokens.dart
+/tool/__pycache__/

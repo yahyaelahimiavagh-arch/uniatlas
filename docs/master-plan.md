@@ -1,5 +1,5 @@
 # UniAtlas — Master plan
-Version 2.5 · 2026-12-10 · Public Alpha consolidation, student validation and organic discovery (planning revision, not a runtime release)
+Version 2.6 · 2026-12-10 · Istanbul-first Public Alpha and native Flutter cross-platform foundation (planning revision, not a runtime release)
 
 ## Native Flutter and shared-platform decision — 2026-12-10
 
@@ -20,6 +20,10 @@ Native debug build 0.1.0+1 at commit d62097054da31006dbe7acd69e7ab60212d26ef9 pa
 ### Native UI slice 0.2.0+2 — candidate
 
 Owner directs step-by-step development on the same PR #169 branch, with no merge until release readiness. Initial UI slice adds original web brand SVG via build-time copy, extracted native palette tokens, a compact home with real guide previews, separate topics/search and settings tabs, five-locale first-run language and audience selection, persisted non-sensitive local preferences and audience-filtered existing catalog/article API calls. No new backend, fabricated banners, web runtime edits, native account or production deployment. Tests cover RTL, audience forwarding, settings restoration and separation of topics. CI and physical-device acceptance pending. Full shared token contract, home content modules, university/notice API, launcher icon and native auth remain subsequent slices; avoid claiming design parity from this first shell.
+
+### Native design contract 0.3.0+3 — candidate
+
+Native UI 0.2.0+2 passed Flutter CI 48526736112 and Web CI 48526735964 after bounded retry for Maven HTTP 429. Physical device acceptance of 0.2 remains unreported. This slice uses the existing matte web palette (public/assets/pages.css) and original brand SVG as the build-time source of truth: deterministic Python generation of typed light/dark and brand color tokens and topic corner radius, shared original SVG, native light theme applies the generated palette. Dark tokens are prepared, not a dark-mode feature. CI watches both web source assets and runs generator tests plus native tests/build. No web runtime changes, font redistribution, new external services or remote UI execution. Native and web use distinct layout code; changing a token requires a new native build, not a live app update. Next: additive shared public APIs and contract fixtures, then real home modules/university/notice navigation. Keep PR #169 unmerged until release readiness. CI and device acceptance pending for 0.3.
 
 ## Current status and execution priorities — 2026-12-10
 

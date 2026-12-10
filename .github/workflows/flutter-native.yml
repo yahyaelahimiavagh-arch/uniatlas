@@ -5,6 +5,8 @@ on:
       - 'flutter-app/**'
       - 'public/api/v1/**'
       - 'public/guide-feed.php'
+      - 'public/assets/pages.css'
+      - 'public/assets/uniatlas-brand-mark.svg'
       - 'src/catalog.php'
       - 'data/**'
       - '.github/workflows/flutter-native.yml'
@@ -29,6 +31,7 @@ jobs:
           channel: stable
           flutter-version: '3.50.2'
           cache: false
+      - run: python3 -m unittest discover -s tool -p 'test_design_tokens.py'
       - run: bash tool/bootstrap.sh
       - run: flutter pub get
       - run: flutter analyze

@@ -244,7 +244,7 @@ class _AtlasShellState extends State<AtlasShell> {
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(labelText: t(locale,'search'),
                   prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AtlasDesign.radius)))),
               const SizedBox(height: 12),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 ChoiceChip(label: Text(t(locale,'all')), selected: _category.isEmpty,

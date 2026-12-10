@@ -24,3 +24,6 @@ CI runs 48517239225 and 48517239266 succeeded for d620970; the owner installed t
 
 ## Native UI slice 0.2.0+2
 Build-time original brand SVG copy from public/assets (no duplicate maintained artwork), native palette, home/topics/settings navigation, real article previews, first-run audience and language settings and preference persistence. Existing API audience filters are reused. CI and device acceptance pending. Full design parity and shared runtime layout contract remain future work. All further slices stay on the development branch until release readiness; no merge yet.
+
+## Shared design contract 0.3.0+3
+The existing web pages.css matte palette and original public SVG are authoritative for the initial native tokens. Bootstrap generates ignored lib/generated/design_tokens.dart from those sources; run python3 tool/design_tokens.py after editing the web palette. No maintained duplicate palette or artwork. The light theme consumes the generated tokens; dark values are generated for later use. CI triggers on both source assets and validates token generation; layout and typography remain native-specific, and installed apps need a new build for token changes. No font files or web runtime changes in this slice. Previous 0.2 CI succeeded after Maven 429 backoff; device acceptance still pending.

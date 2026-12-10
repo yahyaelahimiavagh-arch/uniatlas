@@ -1,20 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'generated/design_tokens.dart';
 
-// Initial native tokens matched to the existing web brand mark.
-// The original artwork is copied from the web source by bootstrap.sh.
+// The website CSS and original SVG are the source of these build-time values.
 abstract final class AtlasDesign {
-  static const blue = Color(0xff2f6bff);
-  static const violet = Color(0xff8b3dff);
-  static const cyan = Color(0xff16c9e8);
-  static const ink = Color(0xff0d1226);
-  static const canvas = Color(0xfff4f6f9);
-  static const radius = 20.0;
-  static ThemeData theme() => ThemeData(
-    colorScheme: ColorScheme.fromSeed(seedColor: blue),
-    scaffoldBackgroundColor: canvas,
-    useMaterial3: true,
-  );
+  static const blue = SharedDesignTokens.lightAccent;
+  static const violet = SharedDesignTokens.brandViolet;
+  static const cyan = SharedDesignTokens.brandCyan;
+  static const ink = SharedDesignTokens.lightInk;
+  static const canvas = SharedDesignTokens.lightCanvas;
+  static const surface = SharedDesignTokens.lightSurface;
+  static const muted = SharedDesignTokens.lightMuted;
+  static const outline = SharedDesignTokens.lightOutline;
+  static const radius = SharedDesignTokens.radius;
+
+  static ThemeData theme() {
+    final scheme = ColorScheme.fromSeed(seedColor: blue).copyWith(
+      primary: blue,
+      onPrimary: Colors.white,
+      surface: surface,
+      onSurface: ink,
+      onSurfaceVariant: muted,
+      outline: outline,
+      secondaryContainer: SharedDesignTokens.lightSelection,
+      onSecondaryContainer: ink,
+    );
+    return ThemeData(
+      colorScheme: scheme,
+      scaffoldBackgroundColor: canvas,
+      appBarTheme: const AppBarTheme(backgroundColor: canvas, foregroundColor: ink),
+      useMaterial3: true,
+    );
+  }
 }
 
 class BrandMark extends StatelessWidget {
