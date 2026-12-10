@@ -48,3 +48,6 @@ Bootstrap extracts UA_FORMS and copies existing metro data as native assets. For
 
 ## Native pinned map 0.8.1+9
 Use the same published hotspot coordinates and pinned map-reference.php image as web. Check SHA-256 and dimensions before enabling points. Fallback displays official image without points. Existing manually transcribed coordinates still require independent visual review. No routing. PDF/print and physical-device acceptance pending. CI pending; no merge.
+
+## Local form PDF and print 0.8.2+10
+Pinned-map CI passed. Turkish preview now has local A4 PDF creation, OS print/save and explicit sharing. PDF pages are rasterized (180 DPI) using device text shaping; no external fonts or form-data requests. PDFs are not searchable and print/share may create OS temporary files. Physical Android/iOS print/share and long-form visual checks remain pending. Packages pdf 3.13.1 and printing 5.15.1 pinned. No merge.

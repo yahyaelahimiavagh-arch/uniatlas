@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
+import 'form_pdf_actions.dart';
 import 'pinned_map_page.dart';
 import 'strings.dart';
 
@@ -184,6 +185,8 @@ class _FormEditorState extends State<FormEditor> {
             builder:(previewContext)=>Scaffold(appBar:AppBar(title:Text(w[2])),
               body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
                 Text(w[10]),
+                const SizedBox(height:12),
+                FormPdfActions(draft:draft,locale:widget.locale),
                 const SizedBox(height:12),
                 SelectableText(draft,textDirection:TextDirection.ltr),
                 FilledButton(onPressed:() async {
