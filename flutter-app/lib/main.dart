@@ -129,7 +129,7 @@ class _AtlasShellState extends State<AtlasShell> {
 
   Future<void> _refresh() async {
     final future = _load();
-    setState(() => _data = future);
+    setState(() { _data = future; });
     try { await future; } catch (_) { /* FutureBuilder displays failure. */ }
   }
 
@@ -329,7 +329,10 @@ class _GuidePageState extends State<GuidePage> {
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return FailureView(locale: locale,
-                onRetry: () => setState(() => _guide = widget.api.detail(locale, widget.slug, audience: widget.audience)));
+                onRetry: () {
+                  final next = widget.api.detail(locale, widget.slug, audience: widget.audience);
+                  setState(() { _guide = next; });
+                });
             }
             final guide = snapshot.data!;
             return ListView(padding: const EdgeInsets.all(20), children: [

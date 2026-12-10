@@ -41,4 +41,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t('fa','welcome')),findsOneWidget);
   });
+
+  testWidgets('home retry after network failure rebuilds with fresh data', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AtlasPreferences.key: jsonEncode({'locale':'en','audience':'all'}),
+    });
+    var articleRequests = 0;
+    final api = AtlasApi(MockClient((request) async {
+      if (request.url.path.endsWith('/articles.php') && ++articleRequests == 1) {
+        return http.Response('Unavailable',503);
+      }
+      return http.Response.bytes(utf8.encode(jsonEncode({
+        'version':'1','language':'en','items':[], 'has_more':false,
+      })),200,headers:{'content-type':'application/json; charset=utf-8'});
+    }));
+    await tester.pumpWidget(UniAtlasApp(api:api));
+    await tester.pumpAndSettle();
+    expect(find.text(t('en','error')),findsOneWidget);
+    await tester.tap(find.text(t('en','retry')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(),isNull);
+    expect(find.text(t('en','welcome')),findsOneWidget);
+    expect(articleRequests,2);
+  });
+
+  testWidgets('guide detail retry after failure does not return Future from setState', (tester) async {
+    var requests = 0;
+    final api = AtlasApi(MockClient((request) async {
+      requests++;
+      if (requests == 1) {
+        return http.Response('Unavailable',503);
+      }
+      return http.Response.bytes(utf8.encode(jsonEncode({
+        'version':'1','language':'en','items':[{
+          'slug':'fixture','category_id':'transport','title':'Fixture guide',
+          'summary':'Summary','body':'Verified fixture body',
+          'sources':[{'name':'Fixture source','url':'https://example.gov.tr/'}],
+        }],
+      })),200,headers:{'content-type':'application/json; charset=utf-8'});
+    }));
+    await tester.pumpWidget(MaterialApp(home:GuidePage(api:api,locale:'en',slug:'fixture')));
+    await tester.pumpAndSettle();
+    expect(find.text(t('en','error')),findsOneWidget);
+    await tester.tap(find.text(t('en','retry')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(),isNull);
+    expect(find.text('Fixture guide'),findsOneWidget);
+    expect(requests,2);
+  });
 }

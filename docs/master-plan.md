@@ -37,6 +37,10 @@ Run 48527871904 passed generator, Flutter analysis and tests, but all Android bu
 
 Shared API CI 48531413731 and web CI 48531413773 passed after explicit UTF-8 response fixture correction. Add native home shortcuts and native searchable university directory, university service detail/source links, notice and opportunity lists and detail, localized source/status/expiry labels, refresh, stale/empty/error distinction and retry. Existing guest reader unaffected; no new endpoint deployment, web runtime, database or dependencies in this slice. Older server 404 must show unavailable, not fake empty content. New backend deployment and independent physical-device checks needed for live data; logos, home carousel/inline previews, dynamic allowlisted layout and full university parity still outstanding. CI candidate pending. Keep PR #169 unmerged.
 
+### Native discovery retry regression — 2026-12-10
+
+Run 48541631331 passed strict Flutter analysis and 9 of 10 tests; the discovery retry widget failed because an expression-bodied setState callback returned the assigned Future. Web run 48541631352 passed. Correct synchronous block callbacks in discovery refresh, home refresh and guide detail retry; perform request creation before updating state. Preserve existing discovery retry regression and add home/detail recovery tests. No API, version, dependency or deployment change. New CI must confirm all tests and APK before the next slice. No merge.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

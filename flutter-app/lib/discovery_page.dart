@@ -22,7 +22,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
 
   Future<void> _refresh() async {
     final next = _load();
-    setState(() => _feed = next);
+    setState(() { _feed = next; });
     try { await next; } catch (_) { /* FutureBuilder handles the error. */ }
   }
 
