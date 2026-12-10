@@ -6,6 +6,7 @@ on:
       - 'public/api/v1/**'
       - 'public/guide-feed.php'
       - 'public/assets/pages.css'
+      - 'public/assets/native-home.json'
       - 'public/assets/uniatlas-brand-mark.svg'
       - 'src/catalog.php'
       - 'data/**'

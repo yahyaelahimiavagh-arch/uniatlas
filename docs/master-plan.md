@@ -41,6 +41,10 @@ Shared API CI 48531413731 and web CI 48531413773 passed after explicit UTF-8 res
 
 Run 48541631331 passed strict Flutter analysis and 9 of 10 tests; the discovery retry widget failed because an expression-bodied setState callback returned the assigned Future. Web run 48541631352 passed. Correct synchronous block callbacks in discovery refresh, home refresh and guide detail retry; perform request creation before updating state. Preserve existing discovery retry regression and add home/detail recovery tests. No API, version, dependency or deployment change. New CI must confirm all tests and APK before the next slice. No merge.
 
+### Allowlisted native home layout 0.6.0+6 — candidate
+
+Previous retry fix passed Flutter 48542721419 and web 48542721410. Introduce public/assets/native-home.json v1, an additive data-only layout for existing native home modules. Server can reorder sections and omit optional notices, opportunities or universities; hero, explore and guides remain mandatory; guide count bounded 1–8. Native validates version, types, allowlist, duplicates and essential modules; failed request, malformed config, older backend and unsupported versions use local defaults without blocking existing content. No remote code, arbitrary routes or URL injection. Config is manifest-listed; existing web layout is not changed or controlled by this initial native contract. CI parser, real config and widget fixtures added. New CI and device checks pending; no production deployment or merge. Next student tools with shared calculation fixtures.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

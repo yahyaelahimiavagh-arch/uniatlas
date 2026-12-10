@@ -6,6 +6,7 @@ import 'strings.dart';
 import 'design.dart';
 import 'preferences.dart';
 import 'discovery_page.dart';
+import 'home_layout.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -118,6 +119,7 @@ class _AtlasShellState extends State<AtlasShell> {
   String _category = '', _query = '';
   late final TextEditingController _search = TextEditingController();
   late Future<({List<Category> categories, List<Guide> guides})> _data = _load();
+  late Future<HomeLayout> _layout = HomeLayout.fetch(widget.api.client,widget.api.host);
 
   Future<({List<Category> categories, List<Guide> guides})> _load() async {
     final values = await Future.wait<Object>([
@@ -129,7 +131,8 @@ class _AtlasShellState extends State<AtlasShell> {
 
   Future<void> _refresh() async {
     final future = _load();
-    setState(() { _data = future; });
+    final layout = HomeLayout.fetch(widget.api.client,widget.api.host);
+    setState(() { _data = future; _layout = layout; });
     try { await future; } catch (_) { /* FutureBuilder displays failure. */ }
   }
 
@@ -163,6 +166,48 @@ class _AtlasShellState extends State<AtlasShell> {
       onTap: () => _open(guide),
     ),
   );
+
+  List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
+    for (final section in layout.sections) ...[
+      ...switch (section) {
+        'hero' => <Widget>[
+          Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [AtlasDesign.ink, AtlasDesign.blue]),
+                  borderRadius: BorderRadius.circular(AtlasDesign.radius),
+                ),
+                padding: const EdgeInsets.all(22),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const BrandMark(size: 70),
+                  const SizedBox(height: 12),
+                  Text(t(locale,'welcome'), style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Text(t(locale,'independent'), style: const TextStyle(color: Colors.white, height: 1.4)),
+                ]),
+              ),
+        ],
+        'explore' => <Widget>[
+          Card(elevation: 0, child: ListTile(
+                leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
+                title: Text(t(locale,'explore')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => setState(() => _tab = 1),
+              )),
+        ],
+        'notices' => <Widget>[_discoveryTile('notices',Icons.campaign_outlined)],
+        'opportunities' => <Widget>[_discoveryTile('opportunities',Icons.auto_awesome)],
+        'universities' => <Widget>[_discoveryTile('universities',Icons.school_outlined)],
+        'guides' => <Widget>[
+          Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
+              if (guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
+              for (final guide in guides.take(layout.guideLimit)) _guideTile(guide),
+              TextButton(onPressed: () => setState(() => _tab = 1), child: Text(t(locale,'viewAll'))),
+        ],
+        _ => <Widget>[],
+      },
+      const SizedBox(height: 12),
+    ],
+  ];
 
   Widget _settings(String locale) => ListView(padding: const EdgeInsets.all(20), children: [
     Text(t(locale,'settings'), style: Theme.of(context).textTheme.headlineSmall),
@@ -218,42 +263,16 @@ class _AtlasShellState extends State<AtlasShell> {
           final shown = data.guides.where((guide) =>
             (_category.isEmpty || guide.category == _category) &&
             '${guide.title} ${guide.summary}'.toLowerCase().contains(query)).toList();
-          return RefreshIndicator(onRefresh: _refresh, child: ListView(
+          return FutureBuilder<HomeLayout>(
+            future: _layout,
+            builder: (context, layoutSnapshot) {
+              final layout = layoutSnapshot.connectionState == ConnectionState.done
+                ? layoutSnapshot.data ?? HomeLayout.fallback : HomeLayout.fallback;
+              return RefreshIndicator(onRefresh: _refresh, child: ListView(
             key: ValueKey(_tab),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
-            children: _tab == 0 ? [
-              Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [AtlasDesign.ink, AtlasDesign.blue]),
-                  borderRadius: BorderRadius.circular(AtlasDesign.radius),
-                ),
-                padding: const EdgeInsets.all(22),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const BrandMark(size: 70),
-                  const SizedBox(height: 12),
-                  Text(t(locale,'welcome'), style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text(t(locale,'independent'), style: const TextStyle(color: Colors.white, height: 1.4)),
-                ]),
-              ),
-              const SizedBox(height: 16),
-              Card(elevation: 0, child: ListTile(
-                leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
-                title: Text(t(locale,'explore')),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => setState(() => _tab = 1),
-              )),
-              const SizedBox(height: 12),
-              _discoveryTile('notices',Icons.campaign_outlined),
-              _discoveryTile('opportunities',Icons.auto_awesome),
-              _discoveryTile('universities',Icons.school_outlined),
-              const SizedBox(height: 12),
-              Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
-              if (data.guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
-              for (final guide in data.guides.take(5)) _guideTile(guide),
-              TextButton(onPressed: () => setState(() => _tab = 1), child: Text(t(locale,'viewAll'))),
-            ] : [
+            children: _tab == 0 ? _homeChildren(locale,data.guides,layout) : [
               Text(t(locale,'topics'), style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 12),
               TextField(controller: _search,
@@ -274,7 +293,9 @@ class _AtlasShellState extends State<AtlasShell> {
               if (shown.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(t(locale,'empty'))),
               for (final guide in shown) _guideTile(guide),
             ],
-          ));
+              ));
+            },
+          );
         },
       )),
     );

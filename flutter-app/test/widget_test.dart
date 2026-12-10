@@ -32,7 +32,7 @@ void main() {
     await tester.tap(find.text(t('fa','topics')));
     await tester.pumpAndSettle();
     expect(find.byType(TextField),findsOneWidget);
-    expect(requests.every((uri) => uri.queryParameters['audience']=='international'),isTrue);
+    expect(requests.where((uri) => uri.path.startsWith('/api/')).every((uri) => uri.queryParameters['audience']=='international'),isTrue);
     final prefs = await AtlasPreferences.load();
     expect(prefs?.locale,'fa');
     expect(prefs?.audience,'international');
@@ -88,5 +88,28 @@ void main() {
     expect(tester.takeException(),isNull);
     expect(find.text('Fixture guide'),findsOneWidget);
     expect(requests,2);
+  });
+
+  testWidgets('server layout hides optional home module while retaining navigation', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      AtlasPreferences.key: jsonEncode({'locale':'en','audience':'all'}),
+    });
+    final api = AtlasApi(MockClient((request) async {
+      if (request.url.path == '/assets/native-home.json') {
+        return http.Response.bytes(utf8.encode(jsonEncode({
+          'version':1,'sections':['hero','explore','guides'],'guide_limit':2,
+        })),200);
+      }
+      return http.Response.bytes(utf8.encode(jsonEncode({
+        'version':'1','language':'en','items':[], 'has_more':false,
+      })),200);
+    }));
+    await tester.pumpWidget(UniAtlasApp(api:api));
+    await tester.pumpAndSettle();
+    expect(find.text(t('en','welcome')),findsOneWidget);
+    expect(find.text(t('en','explore')),findsOneWidget);
+    expect(find.text(t('en','notices')),findsNothing);
+    expect(find.text(t('en','topics')),findsOneWidget);
+    expect(tester.takeException(),isNull);
   });
 }

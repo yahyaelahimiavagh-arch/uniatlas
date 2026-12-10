@@ -36,3 +36,6 @@ Previous 0.3 Flutter and web CI passed. Candidate discovery endpoint reads exist
 
 ## Native discovery UI 0.5.0+5
 Previous discovery API CI passed. Native home shortcuts open native list/detail pages, including university search and service/source links. On older deployed backend, missing discovery.php is a localized unavailable state with retry; no fabricated content. Server deployment, device acceptance, university images and full home module parity are pending. This slice changes only Flutter and documentation.
+
+## Allowlisted home layout 0.6.0+6
+The previous retry regression CI passed. Native reads public/assets/native-home.json (v1) for ordering of existing modules, visibility of optional sections and guide preview count (1–8). Required hero/explore/guides cannot be removed. Invalid/missing config or network failure falls back to local defaults; no dynamic code or URLs. Existing web layout is unchanged; the config becomes available only after authorized deployment. CI and device acceptance of this slice pending.
