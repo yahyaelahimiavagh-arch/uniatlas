@@ -63,3 +63,6 @@ Draft native API capabilities/status/logout and secure-store adapter. Existing d
 
 ## Native handoff 0.9.3+14
 0.9.2 CI passed. Private locked, bounded, single-use handoff store and smart risk decision with tests. Dart challenge/exchange contract is mock-tested; draft server actions remain explicitly disabled. No provider or session issuance integration, native step-up or live deployment yet. No merge.
+
+## Native login orchestration 0.9.4+15
+0.9.3 CI passed. Staged server flow connects guard, handoff, Google exchange and existing-account admission with mock-port tests. Restricted allowlisted pilot only; no new account and no bypass of required step-up. Release gate and live deployment remain closed. UI/session lifecycle and device testing remain pending. No merge.

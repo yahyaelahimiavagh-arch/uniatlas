@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/student-native-auth.php';
 require_once __DIR__.'/student-auth-pilot.php';
 require_once __DIR__.'/student-native-handoff.php';
+require_once __DIR__.'/student-native-login.php';
 
 // Domain-separated mobile bearer envelope. Only issue after a verified native
 // admission and completed risk/step-up. Browser cookies alone cannot authorize it.
@@ -40,7 +41,7 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
     $p=ua_student_native_request($raw);
     if($p===null)return [400,['error'=>'invalid_request']];
     if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false]];
-    if(in_array($p['action'],['challenge','exchange'],true))return [503,['error'=>'login_disabled']];
+    if(in_array($p['action'],['challenge','exchange'],true))return ua_native_login_http($root,$server,$p);
     try{
         $pilot=ua_student_pilot_load($root);
         if($pilot===null)return [503,['error'=>'unavailable']];

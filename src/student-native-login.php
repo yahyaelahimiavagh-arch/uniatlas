@@ -1,0 +1,102 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/student-native-handoff.php';
+
+// Staged existing-account pilot. Never enable from request input or remotely
+// configurable UI. The HTTP release gate remains false pending device review.
+function ua_native_login_context(string $root):?array{
+    try{
+        $pilot=ua_student_pilot_load($root);
+        $native=ua_student_native_load($root);
+        $risk=ua_student_adaptive_config($root);
+        if($pilot===null||$native===null||$risk===null)return null;
+        $oauth=ua_student_oauth_settings(ua_student_private_json($root.'/google-oauth.json'));
+        if(in_array($oauth['client_id'],$native['authorized_clients'],true))return null;
+        return ['pilot'=>$pilot,'native'=>$native,'risk'=>$risk,'oauth'=>$oauth];
+    }catch(Throwable $e){return null;}
+}
+function ua_native_login_fingerprint(array $context):string{
+    // Only the digest is written to the private handoff file.
+    return hash('sha256',json_encode($context,JSON_THROW_ON_ERROR));
+}
+function ua_native_login_final_decision(?array $identity,array $context,?array $current,?int $peerCount,int $deadline,int $now):string{
+    if($current!==$context||$deadline<$now||$identity===null)return 'denied';
+    // Initial native pilot is existing-account only and explicitly allowlisted
+    // even if the existing web enrollment policy is public.
+    if(!in_array($identity['email']??null,$context['pilot']['emails'],true))return 'denied';
+    return ua_native_risk_decision($identity,$context['pilot'],$context['risk'],$peerCount);
+}
+// Isolated orchestration: testable ports allow CI to verify ordering without
+// contacting Google or writing to a production database. Production ports
+// are fixed closures below, never supplied by the request.
+function ua_native_login_flow(array $p,array $context,array $ports):array{
+    $now=$ports['now']();
+    $fingerprint=ua_native_login_fingerprint($context);
+    if(!$ports['guard']($now))return [429,['error'=>'try_later']];
+    if($p['action']==='challenge'){
+        $handle=$ports['create']($p['proof'],$fingerprint,$now);
+        if(!is_string($handle))return [503,['error'=>'unavailable']];
+        return [200,['handle'=>$handle,'expires_in'=>300]];
+    }
+    if($p['action']!=='exchange')return [400,['error'=>'invalid_request']];
+    $deadline=$ports['consume']($p['handle'],$p['verifier'],$fingerprint,$now);
+    if(!is_int($deadline)||$deadline<$now)return [403,['error'=>'login_denied']];
+    $peer=$ports['peer']($now);
+    if(!is_int($peer)||$peer<1||$peer>=15)return [429,['error'=>'try_later']];
+    // Native CAPTCHA is not implemented. Never bypass required step-up.
+    if(($context['risk']['require_stepup']??null)!==false||$peer>=10)
+        return [403,['error'=>'step_up_required']];
+    $identity=$ports['verify']($p['code'],$now);
+    $current=$ports['context']();
+    $decision=ua_native_login_final_decision($identity,$context,$current,$peer,$deadline,$ports['now']());
+    if($decision!=='eligible')return [403,['error'=>$decision==='step_up_required'?'step_up_required':'login_denied']];
+    $issued=$ports['admit']($identity,$context,$deadline);
+    if(!is_array($issued))return [403,['error'=>'login_denied']];
+    return [200,$issued];
+}
+function ua_native_login_http(string $root,array $server,array $p):array{
+    if(!UA_NATIVE_HANDOFF_READY)return [503,['error'=>'login_disabled']];
+    try{
+        $context=ua_native_login_context($root);
+        if($context===null)return [503,['error'=>'unavailable']];
+        // A previously issued bearer is not accepted during a login handoff.
+        if(isset($server['HTTP_AUTHORIZATION']))return [403,['error'=>'request_denied']];
+        $key=$context['pilot']['rate_key'];
+        $ports=[
+            'now'=>static fn()=>time(),
+            'guard'=>static fn(int $now)=>ua_student_guard_allow($root,$server,$key,$now),
+            'create'=>static fn(string $proof,string $fingerprint,int $now)=>
+                ua_native_handoff_transaction($root,static function(array &$s)use($proof,$fingerprint,$now){
+                    return ua_native_handoff_create($s,$proof,$fingerprint,$now);
+                }),
+            'consume'=>static fn(string $handle,string $verifier,string $fingerprint,int $now)=>
+                ua_native_handoff_transaction($root,static function(array &$s)use($handle,$verifier,$fingerprint,$now){
+                    $issued=$s[hash('sha256',$handle)]['issued_at']??null;
+                    if(!ua_native_handoff_take($s,$handle,$verifier,$fingerprint,$now)||!is_int($issued))return false;
+                    return $issued+300;
+                }),
+            'peer'=>static fn(int $now)=>ua_student_smart_peer_attempt($root,$server,$key,$now),
+            'verify'=>static fn(string $code,int $now)=>ua_student_native_exchange($root,$code,$now),
+            'context'=>static fn()=>ua_native_login_context($root),
+            'admit'=>static function(array $identity,array $expected,int $deadline)use($root,$key){
+                $recheck=static fn()=>UA_NATIVE_HANDOFF_READY&&time()<=$deadline&&ua_native_login_context($root)===$expected;
+                if(!$recheck())return null;
+                $db=ua_student_db($root);
+                // Reuse the existing serialized admission and stable provider
+                // subject. Enrollment is false for this native pilot.
+                $session=ua_student_admit_locked($db,$identity,'',null,false,$recheck);
+                if($session===null)return null;
+                try{
+                    $bearer=ua_student_native_bearer($session['token'],$key);
+                    if($bearer===null||!$recheck()) {
+                        ua_student_session_revoke($db,$session['token']);return null;
+                    }
+                    return ['bearer'=>$bearer,'expires_in'=>$session['expires_in']];
+                }catch(Throwable $e){
+                    ua_student_session_revoke($db,$session['token']);return null;
+                }
+            },
+        ];
+        return ua_native_login_flow($p,$context,$ports);
+    }catch(Throwable $e){return [503,['error'=>'unavailable']];}
+}

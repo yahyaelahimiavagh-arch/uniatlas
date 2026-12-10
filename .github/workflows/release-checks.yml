@@ -24,6 +24,7 @@ jobs:
           php tests/student-native-auth.php
           php tests/student-native-session.php
           php tests/student-native-handoff.php
+          php tests/student-native-login.php
           php tests/student-sessions.php
           php tests/student-auth-guard.php
           php tests/student-auth-pilot.php
