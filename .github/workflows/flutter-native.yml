@@ -33,7 +33,25 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --debug
+      - name: Build Android APK (bounded retry on repository throttling)
+        shell: bash
+        run: |
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if flutter build apk --debug 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if ! grep -Eqi 'status code 429|HTTP[^[:digit:]]*429|429 Too Many Requests' "$log"; then
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "::warning::Dependency repository throttled the build; retrying after backoff."
+            sleep "$((45 * attempt))"
+          done
+          exit 1
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
