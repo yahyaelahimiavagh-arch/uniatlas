@@ -33,6 +33,29 @@ jobs:
           cache: false
       - run: python3 -m unittest discover -s tool -p 'test_design_tokens.py'
       - run: bash tool/bootstrap.sh
+      - name: Cache Gradle dependency downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ runner.os }}-uniatlas-gradle-3.50.2-${{ hashFiles('flutter-app/pubspec.yaml', 'flutter-app/android/settings.gradle.kts', 'flutter-app/android/gradle/wrapper/gradle-wrapper.properties', 'flutter-app/tool/ci-maven-mirror.init.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-uniatlas-gradle-3.50.2-
+      - name: Configure documented Maven Central mirror for CI
+        shell: bash
+        run: |
+          mirror=https://maven-central.storage-download.googleapis.com/maven2
+          # Probe the exact two modules implicated in the prior failure.
+          # If unavailable, preserve the original repositories and retry policy.
+          if curl --fail --silent --show-error --location --max-time 20 --retry 1 -o /dev/null "$mirror/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.2.20/kotlin-gradle-plugins-bom-2.2.20.pom" &&
+             curl --fail --silent --show-error --location --max-time 20 --retry 1 -o /dev/null "$mirror/org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom"; then
+            mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+            cp tool/ci-maven-mirror.init.gradle "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/uniatlas-central.init.gradle"
+            echo "Maven Central mirror verified for both implicated POMs."
+          else
+            echo "::warning::Mirror probe failed; retaining default repositories."
+          fi
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
