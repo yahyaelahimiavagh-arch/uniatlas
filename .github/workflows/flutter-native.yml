@@ -28,7 +28,7 @@ permissions:
 jobs:
   android-debug:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: flutter-app
@@ -109,5 +109,43 @@ jobs:
         with:
           name: UniAtlas-Android-debug
           path: flutter-app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
+      # Separate, development-branch-only build. This public OAuth ID is
+      # not a secret; never introduce a signing key or OAuth client secret.
+      - name: Build Android OAuth pilot candidate (CI signer, owner must re-sign)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dev/flutter-native-foundation' }}
+        shell: bash
+        env:
+          UA_GOOGLE_SERVER_CLIENT_ID: '937824564963-si08eijdqkhh9ontb1c77in35a3dd9un.apps.googleusercontent.com'
+        run: |
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if flutter build apk --debug --dart-define=UA_GOOGLE_SERVER_CLIENT_ID="$UA_GOOGLE_SERVER_CLIENT_ID" 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if ! grep -Eqi 'status code 429|HTTP[^[:digit:]]*429|429 Too Many Requests' "$log"; then
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "::warning::Dependency repository throttled the build; retrying after backoff."
+            sleep "$((45 * attempt))"
+          done
+          exit 1
+      - name: Verify and stage OAuth pilot candidate
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dev/flutter-native-foundation' }}
+        run: |
+          mkdir -p build/oauth-pilot
+          cp build/app/outputs/flutter-apk/app-debug.apk build/oauth-pilot/uniatlas-oauth-ci.apk
+          python3 tool/android_identity.py build/oauth-pilot/uniatlas-oauth-ci.apk --output build/oauth-pilot/android-identity.json
+      - name: Upload OAuth pilot candidate (NOT owner-signed)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'dev/flutter-native-foundation' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniAtlas-Android-OAuth-pilot-CI
+          path: flutter-app/build/oauth-pilot/
           if-no-files-found: error
           retention-days: 3
