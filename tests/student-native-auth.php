@@ -30,3 +30,18 @@ na_assert(!ua_student_native_take($state,str_repeat('b',43),$now)&&$state===[],'
 $state=ua_student_native_challenge($proof,$now);
 na_assert(!ua_student_native_take($state,$verifier,$now+301),'expired proof');
 echo "Native identity and handoff proof fixtures passed; no live authentication enabled\n";
+
+$settings=['web'=>['project_id'=>UA_STUDENT_GOOGLE_PROJECT,'client_id'=>$web,
+    'client_secret'=>str_repeat('s',32)]];
+$form=ua_student_native_token_form($settings,'4/fixture-code');
+na_assert($form!==null&&$form['grant_type']==='authorization_code'&&$form['redirect_uri']==='','fixed exchange fields');
+na_assert(ua_student_native_token_form($settings,"code\nnext")===null,'invalid code');
+na_assert(ua_student_native_token_form($settings,str_repeat('x',4097))===null,'oversized code');
+na_assert(ua_student_native_token_form([], 'code')===null,'invalid settings');
+$reply=json_encode(['id_token'=>'abc.def.ghi','access_token'=>'discard','refresh_token'=>'discard']);
+na_assert(ua_student_native_token_reply(200,$reply)==='abc.def.ghi','only ID token returned');
+na_assert(ua_student_native_token_reply(400,$reply)===null,'error response');
+na_assert(ua_student_native_token_reply(200,'{"id_token":"bad"}')===null,'invalid JWT');
+na_assert(ua_student_native_token_reply(200,str_repeat('x',65537))===null,'oversized reply');
+na_assert(ua_student_native_exchange('/not-a-private-root','4/fixture-code',$now)===null,'no private config no exchange');
+echo "Native exchange request and response fixtures passed; live code exchange pending\n";

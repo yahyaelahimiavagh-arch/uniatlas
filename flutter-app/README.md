@@ -54,3 +54,6 @@ Pinned-map CI passed. Turkish preview now has local A4 PDF creation, OS print/sa
 
 ## Native authentication boundary 0.9.0+11
 PDF CI passed. Native account screen opens the existing web account in an external browser, explicitly not a native login. Offline proof and account projection helpers plus private PHP identity/policy checks are tested candidates. See docs/native-auth-design.md. No active native endpoint, token exchange or stored credentials yet; existing browser security remains unchanged. No merge.
+
+## Google provider adapters 0.9.1+12
+Official native Google SDK and private server-code exchange helper added. Still disabled: no public endpoint, UI login activation or token storage. CI checks only offline contracts. Actual OAuth registration, real device exchange and native risk/session integration remain pending. No merge.

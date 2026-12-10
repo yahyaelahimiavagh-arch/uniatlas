@@ -65,6 +65,10 @@ Pinned-map CI passed (Flutter 48559463213 and web 48559463210). Add local A4 PDF
 
 PDF CI passed (48584576162, 48584577841). Native auth is staged: account entry opens current web account in external browser, clearly not native login. Add private disabled-by-default native policy and verified-claim projection preserving stable Google subject, authorized native client, existing identity validation, S256 handoff proof and one-use/expiry test primitives, Dart proof/account projection, CI fixtures and OAuth setup/runbook. No public native dispatch, no token exchange or persistence, no changes to existing browser guard, admission, database, private settings, or production. Private helper deliberately not manifest-listed until real HTTP integration. Next: secure provider exchange, native risk/step-up, bearer session lifecycle and Google platform registration; physical tests mandatory. No merge.
 
+### Native Google provider adapters 0.9.1+12 — candidate
+
+0.9 CI passed (web 48587188300, Flutter 48587188596). Add official google_sign_in 7.2.0 adapter and private fixed-endpoint authorization-code exchange with bounded JSON, TLS verification, no redirects, cryptographic ID token validation and existing stable-subject policy. Discard provider access/refresh tokens; no credential persistence or live requests in tests. Validate request and response fixtures. Not exposed or deployed, no UI connection, no session issuance, no new database tables or browser guard changes. Real native code/azp/redirect compatibility, risk step-up, single-use server challenge and secure bearer lifecycle remain release blockers. No merge.
+
 ## Current status and execution priorities — 2026-12-10
 
 This section is the authoritative current planning snapshot; older schedules, checkboxes, candidate notes and release numbers below are retained as historical evidence, not current instructions. Resolve conflicts in favor of this section, existing security/editorial controls and explicit owner decisions. Do not infer that a repository feature is live or that a live feature has passed comprehensive acceptance.

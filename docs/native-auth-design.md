@@ -15,3 +15,9 @@ Official references:
 - https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
 - https://developers.google.com/identity/openid-connect/openid-connect
 - https://developers.google.com/identity/protocols/oauth2/resources/oob-migration
+
+## 0.9.1 provider adapters
+
+Private PHP exchange helper sends a single authorization code to the fixed Google token endpoint with server-only OAuth credentials; response body is bounded and redirects forbidden. Only the ID token is passed to the existing cryptographic verifier; other tokens are discarded. The strict azp policy is intentionally fail-closed until an authorized real-device exchange proves the actual claim shape. Flutter provider adapter uses google_sign_in 7.2.0 initialize, authenticate and authorizeServer with openid/email only. It is not connected to UI or HTTP. No native endpoint, session issuance, provider configuration or secret storage has been enabled. The empty redirect URI must be verified in the actual Android/iOS server-code exchange; do not relax validation to make a failing test pass. Native-compatible risk/step-up and one-time challenge storage are prerequisites for the next HTTP slice. Use secure platform storage only when session lifecycle is implemented.
+
+References: https://pub.dev/packages/google_sign_in/versions/7.2.0 and https://developers.google.com/identity/sign-in/web/server-side-flow

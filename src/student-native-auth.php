@@ -50,3 +50,65 @@ function ua_student_native_take(array &$state,string $verifier,int $now):bool{
     $actual=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
     return hash_equals($stored['proof'],$actual);
 }
+
+// Private authorization-code exchange. This helper has no HTTP entrypoint.
+// The future dispatcher must consume the handoff proof and enforce the
+// existing risk policy BEFORE allowing a session to be issued.
+function ua_student_native_code_valid(string $code):bool{
+    return strlen($code)>=1&&strlen($code)<=4096&&preg_match('/^[\x21-\x7e]+$/D',$code)===1;
+}
+function ua_student_native_token_form(array $settings,string $code):?array{
+    if(!ua_student_native_code_valid($code))return null;
+    try{$cfg=ua_student_oauth_settings($settings);}catch(Throwable $e){return null;}
+    // Native server auth code exchange; no client-supplied endpoint or redirect.
+    return ['code'=>$code,'client_id'=>$cfg['client_id'],'client_secret'=>$cfg['client_secret'],
+        'grant_type'=>'authorization_code','redirect_uri'=>''];
+}
+function ua_student_native_token_reply(int $status,string $raw):?string{
+    if($status!==200||strlen($raw)>65536)return null;
+    try{$data=json_decode($raw,true,16,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
+    $token=is_array($data)?($data['id_token']??null):null;
+    if(!is_string($token)||strlen($token)>16384||
+        !preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/D',$token))return null;
+    // Do not return or persist provider access/refresh tokens.
+    return $token;
+}
+function ua_student_native_exchange(string $root,string $code,int $now):?array{
+    try{
+        $root=realpath($root);
+        if($root===false||basename($root)!=='uniatlas_private'||str_contains($root,'/public_html/'))return null;
+        $native=ua_student_native_load($root);
+        if($native===null||!function_exists('curl_init'))return null;
+        $raw=ua_student_private_json($root.'/google-oauth.json');
+        $form=ua_student_native_token_form($raw,$code);
+        if($form===null)return null;
+        $autoload=$root.'/google-auth/vendor/autoload.php';
+        if(!is_file($autoload)||!is_readable($autoload))return null;
+        require_once $autoload;
+        $curl=curl_init('https://oauth2.googleapis.com/token');
+        if($curl===false)return null;
+        $reply='';
+        try{
+            curl_setopt_array($curl,[CURLOPT_POST=>true,
+                CURLOPT_POSTFIELDS=>http_build_query($form,'','&',PHP_QUERY_RFC3986),
+                CURLOPT_HTTPHEADER=>['Content-Type: application/x-www-form-urlencoded','Accept: application/json'],
+                CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,
+                CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,
+                CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>12,
+                CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$reply):int{
+                    if(strlen($reply)+strlen($chunk)>65536)return 0;
+                    $reply.=$chunk;return strlen($chunk);
+                }]);
+            $ok=curl_exec($curl);$status=curl_getinfo($curl,CURLINFO_RESPONSE_CODE);
+        }finally{curl_close($curl);}
+        if($ok===false)return null;
+        $token=ua_student_native_token_reply($status,$reply);
+        if($token===null)return null;
+        $client=new \Google\Client(['client_id'=>$form['client_id']]);
+        $client->setHttpClient(new \GuzzleHttp\Client(['timeout'=>10,'connect_timeout'=>5,
+            'verify'=>true,'allow_redirects'=>false]));
+        $claims=$client->verifyIdToken($token);
+        if(!is_array($claims)||ua_student_native_load($root)!==$native)return null;
+        return ua_student_native_verified_claims($claims,$form['client_id'],$native,$now);
+    }catch(Throwable $e){return null;}
+}
