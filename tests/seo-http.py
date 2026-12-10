@@ -215,6 +215,7 @@ try:
         u=HOST+'seo.php?lang='+l+'&page=about'
         status,h,html=get(local(u));assert status==200
         page=Page(html);assert 'https://elahimiavagh.com/' in page.href and 'https://t.me/YahyaElahi' in page.href
+        assert 'https://elahimiavagh.com/projects/uniatlas/' in page.href and 'https://github.com/yahyaelahimiavagh-arch/uniatlas' in page.href
         assert 'seo.php?lang='+l+'&page=about' in root.href
         graph=next(x['@graph'] for x in [json.loads(x) for x in re.findall(rb'<script type="application/ld[+]json">(.*?)</script>',html,re.S)] if '@graph' in x)
         node=next(x for x in graph if x.get('@type')=='AboutPage')
