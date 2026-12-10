@@ -66,3 +66,7 @@ Draft native API capabilities/status/logout and secure-store adapter. Existing d
 
 ## Native login orchestration 0.9.4+15
 0.9.3 CI passed. Staged server flow connects guard, handoff, Google exchange and existing-account admission with mock-port tests. Restricted allowlisted pilot only; no new account and no bypass of required step-up. Release gate and live deployment remain closed. UI/session lifecycle and device testing remain pending. No merge.
+
+## Android OAuth test identity (9A)
+
+See [Android OAuth test identity](../docs/android-oauth-test-identity.md). The read-only identity tool reports the actual APK application ID, certificate fingerprints and file hash after signature verification. CI debug signers are disposable; use a separate owner-controlled test key for Google OAuth. No key, credential or production configuration in CI. Version remains 0.9.5+16; actual stable signer and Google Cloud registration pending.

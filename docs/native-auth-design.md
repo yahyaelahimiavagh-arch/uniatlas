@@ -38,3 +38,7 @@ Connect the draft challenge/exchange dispatcher to fixed server ports: shared ra
 
 ## 0.9.5 UI and lifecycle
 Native account page uses secure storage, server status and explicit logout confirmation. Build-time public client IDs: UA_GOOGLE_SERVER_CLIENT_ID and UA_GOOGLE_IOS_CLIENT_ID. Missing configuration or disabled capability blocks sign-in. Expired sessions clear; network failures retain credentials for retry. Failed post-issuance status/storage triggers best-effort revocation; an orphan session can expire normally if revocation fails. Tests mock server and provider. Production gate and deployment manifest unchanged. Actual OAuth registration, device verification and step-up remain pending.
+
+## 9A Android OAuth identity tooling
+
+See [Android OAuth test identity](android-oauth-test-identity.md) for the actual 0.9.5+16 APK evidence, CI signature/identity verification, dedicated local pilot signing key workflow, and Google Cloud registration steps. No native login activation or actual registration yet.
