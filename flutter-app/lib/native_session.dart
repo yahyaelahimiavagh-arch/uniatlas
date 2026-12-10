@@ -80,47 +80,15 @@ class NativeSessionApi {
   Future<String> challenge(NativeAuthProof proof) async {
     final data=await _post('challenge',fields:{'proof':proof.challenge});
     final handle=data['handle'];
-    if(handle is! String||!RegExp(r'^[a-f0-9]{64}
-    final data=await _post('status',bearer:bearer);
-    return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
-  }
-  Future<void> logout(String bearer) async {
-    final data=await _post('logout',bearer:bearer);
-    if(data['signed_out']!=true) {
-      throw const FormatException('Logout not confirmed');
-    }
-  }
-}
-).hasMatch(handle)) {
+    if(handle is! String||!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)) {
       throw const FormatException('Invalid handoff');
     }
     return handle;
   }
+
   Future<String> exchange(String handle,NativeAuthProof proof,String code) async {
-    if(!RegExp(r'^[a-f0-9]{64}
-    final data=await _post('status',bearer:bearer);
-    return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
-  }
-  Future<void> logout(String bearer) async {
-    final data=await _post('logout',bearer:bearer);
-    if(data['signed_out']!=true) {
-      throw const FormatException('Logout not confirmed');
-    }
-  }
-}
-).hasMatch(handle)||code.isEmpty||code.length>4096||
-        !RegExp(r'^[\x21-\x7e]+
-    final data=await _post('status',bearer:bearer);
-    return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
-  }
-  Future<void> logout(String bearer) async {
-    final data=await _post('logout',bearer:bearer);
-    if(data['signed_out']!=true) {
-      throw const FormatException('Logout not confirmed');
-    }
-  }
-}
-).hasMatch(code)) {
+    if(!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)||code.isEmpty||code.length>4096||
+        !RegExp(r'^[\x21-\x7e]+$').hasMatch(code)) {
       throw const FormatException('Invalid exchange');
     }
     final data=await _post('exchange',fields:{
@@ -132,6 +100,7 @@ class NativeSessionApi {
     }
     return bearer;
   }
+
   Future<NativeAccount> status(String bearer) async {
     final data=await _post('status',bearer:bearer);
     return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
