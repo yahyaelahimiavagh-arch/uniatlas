@@ -19,3 +19,5 @@ Alpha.64 scope extension (Master Plan 2.0): responsive desktop browser shell wit
 
 ## Alpha.73.12 — brand and favicon candidate
 Keep the existing portfolio subdomain; prefer UniAtlas İstanbul in search with UniAtlas as alternate. Root and crawlable SEO pages share consistent brand structured data and link to the original creator. A stable /favicon.php URL serves the existing app mark as a square 96x96 PNG without GD or external network calls, compatible with the established PHP deployment approach. After release, verify GET/HEAD, image/png, 96x96 dimensions, robots access and root source; use Search Console URL Inspection to request homepage recrawl. No URL migration or change to localized landing canonicals, sitemap or publication gates. Google may choose a different site name or omit the favicon; recrawl is not proof of display.
+
+Final acceptance checklist: [SEO release acceptance](seo-final-acceptance.md). Earlier successful CI 48483341312 reported 896 sitemap URLs, 111 manifest files and both validation/database jobs green. Full-crawl extension pending CI; live host remains unverified. No automatic merge or deployment.
