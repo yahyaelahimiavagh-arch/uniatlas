@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -35,7 +36,7 @@ class NativeSessionInvalid implements Exception {
 }
 
 /// Separate HTTPS contract; no browser Origin, cookie or credentials in URL.
-/// Unconnected until the server can safely issue native sessions.
+/// The server capability gate is closed until restricted pilot approval.
 class NativeSessionApi {
   const NativeSessionApi(this.client);
   final http.Client client;
@@ -52,21 +53,36 @@ class NativeSessionApi {
     if(bearer!=null) {
       request.headers['Authorization']='Bearer $bearer';
     }
+    const limit=Duration(seconds:30);
+    final clock=Stopwatch()..start();
     final response=await client.send(request).timeout(const Duration(seconds:15));
-    if(response.statusCode==401) {
-      throw const NativeSessionInvalid();
-    }
-    if(response.statusCode!=200) {
-      throw StateError('Native session unavailable');
-    }
-    final data=<int>[];
-    await for(final chunk in response.stream.timeout(const Duration(seconds:15))) {
-      if(data.length+chunk.length>32768) {
-        throw const FormatException('Invalid session response');
+    final iterator=StreamIterator<List<int>>(response.stream);
+    try {
+      if(response.statusCode==401) {
+        throw const NativeSessionInvalid();
       }
-      data.addAll(chunk);
+      if(response.statusCode!=200) {
+        throw StateError('Native session unavailable');
+      }
+      final data=<int>[];
+      while(true) {
+        final remaining=limit-clock.elapsed;
+        if(remaining<=Duration.zero) {
+          throw TimeoutException('Native response deadline');
+        }
+        if(!await iterator.moveNext().timeout(remaining)) {
+          break;
+        }
+        final chunk=iterator.current;
+        if(data.length+chunk.length>32768) {
+          throw const FormatException('Invalid session response');
+        }
+        data.addAll(chunk);
+      }
+      return jsonDecode(utf8.decode(data)) as Map<String,dynamic>;
+    } finally {
+      await iterator.cancel();
     }
-    return jsonDecode(utf8.decode(data)) as Map<String,dynamic>;
   }
 
   Future<bool> loginEnabled() async {

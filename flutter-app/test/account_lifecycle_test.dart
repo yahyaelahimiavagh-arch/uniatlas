@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -13,6 +14,11 @@ class MemoryStore extends NativeSessionStore {
   Future<void> write(String next) async { value=next; }
   @override
   Future<void> clear() async { value=null; }
+}
+
+class LostWriteStore extends MemoryStore {
+  @override
+  Future<void> write(String next) async {}
 }
 
 void main() {
@@ -39,11 +45,11 @@ void main() {
       signOutProvider:() async { calls.add('provider_logout'); });
     expect((await life.signIn()).id,account['id']);
     expect(store.value,bearer);
-    expect(calls,['capabilities','challenge','google','exchange','status']);
+    expect(calls,['capabilities','provider_logout','challenge','google','exchange','status']);
     expect((await life.restore())?.email,account['email']);
     await life.signOut();
     expect(store.value,isNull);
-    expect(calls.sublist(5),['status','logout','provider_logout']);
+    expect(calls.sublist(6),['status','logout','provider_logout']);
   });
   test('network failure preserves session; expired session clears',() async {
     final store=MemoryStore()..value=bearer;
@@ -66,4 +72,65 @@ void main() {
     await expectLater(life.signIn(),throwsStateError);
     expect(calls,1);
   });
+  test('shared operation gate rejects concurrent page operations',() async {
+    final gate=AccountOperationGate();
+    final pending=Completer<void>();
+    final active=gate.run(()=>pending.future);
+    await expectLater(gate.run(() async {}),throwsStateError);
+    pending.complete();
+    await active;
+    expect(await gate.run(() async=>42),42);
+  });
+  test('failed switch revocation never opens new provider',() async {
+    final store=MemoryStore()..value=bearer;
+    var google=0;
+    final life=AccountLifecycle(NativeSessionApi(MockClient((request) async {
+      final action=(jsonDecode(request.body) as Map)['action'];
+      return action=='capabilities'
+        ?http.Response('{"version":"1","login_enabled":true}',200)
+        :http.Response('',503);
+    })),store,configured:true,requestCode:() async {google++;return 'fixture';},
+      signOutProvider:() async {});
+    await expectLater(life.switchAccount(),throwsStateError);
+    expect(store.value,bearer);
+    expect(google,0);
+  });
+  test('cancelled switch leaves guest and clears provider',() async {
+    final store=MemoryStore()..value=bearer;
+    final calls=<String>[];
+    final life=AccountLifecycle(NativeSessionApi(MockClient((request) async {
+      final action=(jsonDecode(request.body) as Map)['action'] as String;
+      calls.add(action);
+      return http.Response(jsonEncode(switch(action) {
+        'capabilities'=>{'version':'1','login_enabled':true},
+        'logout'=>{'signed_out':true},
+        _=>{'handle':handle},
+      }),200);
+    })),store,configured:true,requestCode:() async {throw StateError('cancelled');},
+      signOutProvider:() async {calls.add('provider_logout');});
+    await expectLater(life.switchAccount(),throwsStateError);
+    expect(store.value,isNull);
+    expect(calls,['capabilities','logout','provider_logout','capabilities',
+      'provider_logout','challenge','provider_logout']);
+  });
+  test('storage readback failure revokes newly issued session',() async {
+    final store=LostWriteStore();
+    final calls=<String>[];
+    final life=AccountLifecycle(NativeSessionApi(MockClient((request) async {
+      final action=(jsonDecode(request.body) as Map)['action'] as String;
+      calls.add(action);
+      return http.Response(jsonEncode(switch(action) {
+        'capabilities'=>{'version':'1','login_enabled':true},
+        'challenge'=>{'handle':handle},
+        'exchange'=>{'bearer':bearer},
+        'logout'=>{'signed_out':true},
+        _=>{'account':account},
+      }),200);
+    })),store,configured:true,requestCode:() async=>'fixture',
+      signOutProvider:() async {});
+    await expectLater(life.signIn(),throwsStateError);
+    expect(calls.last,'logout');
+    expect(store.value,isNull);
+  });
+
 }

@@ -1,6 +1,6 @@
 import 'package:google_sign_in/google_sign_in.dart';
 
-/// Deliberately not connected to AccountPage yet. No Google client secret,
+/// Provider adapter for the capability-gated account lifecycle. No Google client secret,
 /// access token, refresh token or server authorization code is stored.
 class GoogleNativeProvider {
   GoogleNativeProvider({required this.serverClientId,this.iosClientId});
@@ -16,8 +16,17 @@ class GoogleNativeProvider {
         (iosClientId!=null && !validClientId(iosClientId!))) {
       throw const FormatException('OAuth client configuration missing');
     }
-    return _initialization ??= GoogleSignIn.instance.initialize(
-      serverClientId:serverClientId,clientId:iosClientId);
+    return _initialization ??= _initialize();
+  }
+
+  Future<void> _initialize() async {
+    try {
+      await GoogleSignIn.instance.initialize(
+        serverClientId:serverClientId,clientId:iosClientId);
+    } catch (_) {
+      _initialization=null;
+      rethrow;
+    }
   }
 
   /// Call only from a user gesture after the backend is ready for a new

@@ -7,11 +7,11 @@ import 'native_session.dart';
 import 'account_lifecycle.dart';
 
 const _words=<String,List<String>>{
-  'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı."],
-  'en':['My account','Sign in with Google','Native sign-in is not enabled yet. You can open your existing web account in the secure browser.','Open web account','Continue as guest',"Sign out","Checking session…","Operation could not be completed. Retry.","Retry","Session verified by server."],
-  'fa':['حساب من','ورود با گوگل','ورود داخل اپلیکیشن هنوز فعال نشده است. می‌توانید حساب موجود وب را در مرورگر امن باز کنید.','باز کردن حساب وب','ادامه به‌عنوان مهمان',"خروج از حساب","در حال بررسی نشست…","انجام عملیات ممکن نشد. دوباره تلاش کنید.","تلاش مجدد","نشست توسط سرور تأیید شد."],
-  'ar':['حسابي','تسجيل الدخول بواسطة Google','لم يُفعّل تسجيل الدخول داخل التطبيق بعد. يمكنك فتح حسابك الحالي في المتصفح الآمن.','فتح حساب الويب','المتابعة كضيف',"تسجيل الخروج","جارٍ التحقق من الجلسة…","تعذر إكمال العملية. حاول مجدداً.","إعادة المحاولة","تم التحقق من الجلسة."],
-  'ru':['Мой аккаунт','Войти через Google','Вход в приложении ещё не включён. Можно открыть существующий аккаунт в безопасном браузере.','Открыть веб-аккаунт','Продолжить как гость',"Выйти","Проверка сессии…","Не удалось завершить операцию. Повторите попытку.","Повторить","Сессия подтверждена сервером."],
+  'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı.","Hesap değiştir","Mevcut oturum kapatılacak. Başka bir hesapla giriş yapmak istiyor musunuz?","İptal"],
+  'en':['My account','Sign in with Google','Native sign-in is not enabled yet. You can open your existing web account in the secure browser.','Open web account','Continue as guest',"Sign out","Checking session…","Operation could not be completed. Retry.","Retry","Session verified by server.","Switch account","Your current session will be signed out. Continue to another account?","Cancel"],
+  'fa':['حساب من','ورود با گوگل','ورود داخل اپلیکیشن هنوز فعال نشده است. می‌توانید حساب موجود وب را در مرورگر امن باز کنید.','باز کردن حساب وب','ادامه به‌عنوان مهمان',"خروج از حساب","در حال بررسی نشست…","انجام عملیات ممکن نشد. دوباره تلاش کنید.","تلاش مجدد","نشست توسط سرور تأیید شد.","تغییر حساب","نشست فعلی بسته خواهد شد. با حساب دیگری ادامه می‌دهید؟","انصراف"],
+  'ar':['حسابي','تسجيل الدخول بواسطة Google','لم يُفعّل تسجيل الدخول داخل التطبيق بعد. يمكنك فتح حسابك الحالي في المتصفح الآمن.','فتح حساب الويب','المتابعة كضيف',"تسجيل الخروج","جارٍ التحقق من الجلسة…","تعذر إكمال العملية. حاول مجدداً.","إعادة المحاولة","تم التحقق من الجلسة.","تبديل الحساب","سيتم تسجيل خروج الجلسة الحالية. هل تريد المتابعة بحساب آخر؟","إلغاء"],
+  'ru':['Мой аккаунт','Войти через Google','Вход в приложении ещё не включён. Можно открыть существующий аккаунт в безопасном браузере.','Открыть веб-аккаунт','Продолжить как гость',"Выйти","Проверка сессии…","Не удалось завершить операцию. Повторите попытку.","Повторить","Сессия подтверждена сервером.","Сменить аккаунт","Текущая сессия завершится. Продолжить с другим аккаунтом?","Отмена"],
 };
 String accountTitle(String locale)=>_words[locale]![0];
 
@@ -48,12 +48,14 @@ class _AccountPageState extends State<AccountPage> {
       NativeAccount? account;
       if(action=='login') {
         account=await _life.signIn();
+      } else if(action=='switch') {
+        account=await _life.switchAccount();
       } else if(action=='logout') {
         await _life.signOut();
       } else {
         account=await _life.restore();
       }
-      final enabled=account==null&&await _life.loginEnabled();
+      final enabled=await _life.loginEnabled();
       if(mounted) {
         setState(() { _account=account; _enabled=enabled; });
       }
@@ -65,6 +67,18 @@ class _AccountPageState extends State<AccountPage> {
       if(mounted) {
         setState(() { _busy=false; });
       }
+    }
+  }
+
+  Future<void> _switch() async {
+    final confirmed=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+      title:Text(w[10]),content:Text(w[11]),actions:[
+        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[12])),
+        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[10])),
+      ],
+    ));
+    if(confirmed==true&&mounted&&!_busy) {
+      await _run('switch');
     }
   }
 
@@ -97,6 +111,7 @@ class _AccountPageState extends State<AccountPage> {
         ] else if(account!=null) ...[
           Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
           Text(account.email),Text(w[9]),
+          if(_enabled) OutlinedButton(onPressed:_switch,child:Text(w[10])),
           FilledButton(onPressed:()=>_run('logout'),child:Text(w[5])),
         ] else ...[
           Text(w[1],style:Theme.of(context).textTheme.titleLarge),
