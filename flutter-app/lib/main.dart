@@ -3,13 +3,14 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'strings.dart';
+import 'design.dart';
+import 'preferences.dart';
 
 void main() => runApp(const UniAtlasApp());
 
 class UniAtlasApp extends StatefulWidget {
   const UniAtlasApp({super.key, this.api});
   final AtlasApi? api;
-
   @override
   State<UniAtlasApp> createState() => _UniAtlasAppState();
 }
@@ -17,7 +18,40 @@ class UniAtlasApp extends StatefulWidget {
 class _UniAtlasAppState extends State<UniAtlasApp> {
   late final http.Client? _ownedClient = widget.api == null ? http.Client() : null;
   late final AtlasApi _api = widget.api ?? AtlasApi(_ownedClient!);
-  String? _locale;
+  AtlasPreferences? _prefs;
+  String _language = 'tr';
+  bool _loaded = false, _saving = false, _languageChosen = false, _saveError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restore();
+  }
+
+  Future<void> _restore() async {
+    AtlasPreferences? prefs;
+    try { prefs = await AtlasPreferences.load(); } catch (_) { /* Start as guest. */ }
+    if (!mounted) return;
+    setState(() {
+      _prefs = prefs;
+      _language = prefs?.locale ?? 'tr';
+      _loaded = true;
+    });
+  }
+
+  Future<void> _save(String locale, String audience) async {
+    if (_saving) return;
+    setState(() { _saving = true; _saveError = false; });
+    final next = AtlasPreferences(locale, audience);
+    var saved = false;
+    try { saved = await next.save(); } catch (_) { /* Local storage unavailable. */ }
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _saveError = !saved;
+      if (saved) { _prefs = next; _language = locale; }
+    });
+  }
 
   @override
   void dispose() {
@@ -26,68 +60,68 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final locale = _locale ?? 'tr';
-    return MaterialApp(
-      title: 'UniAtlas',
-      debugShowCheckedModeBanner: false,
-      locale: Locale(locale),
-      supportedLocales: locales.map((code) => Locale(code)).toList(),
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff2f6bff)),
-        scaffoldBackgroundColor: const Color(0xfff4f6f9),
-        useMaterial3: true,
-      ),
-      home: _locale == null
-          ? Scaffold(
-              appBar: AppBar(title: const Text('UniAtlas')),
-              body: SafeArea(
-                child: ListView(
-                  padding: const EdgeInsets.all(24),
-                  children: [
-                    const Icon(Icons.public, size: 72, color: Color(0xff2f6bff)),
-                    const SizedBox(height: 20),
-                    Text(t(locale, 'language'), style: Theme.of(context).textTheme.headlineSmall),
-                    for (final language in languages.entries)
-                      ListTile(
-                        title: Text(language.value),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => setState(() => _locale = language.key),
-                      ),
-                  ],
-                ),
-              ),
-            )
-          : GuidesPage(
-              key: ValueKey(locale),
-              api: _api,
-              locale: locale,
-              onLanguage: (value) => setState(() => _locale = value),
-            ),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'UniAtlas',
+    debugShowCheckedModeBanner: false,
+    locale: Locale(_language),
+    supportedLocales: locales.map((code) => Locale(code)).toList(),
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    theme: AtlasDesign.theme(),
+    home: !_loaded
+      ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+      : _prefs == null
+        ? Scaffold(
+            appBar: AppBar(title: const Text('UniAtlas')),
+            body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
+              const Center(child: BrandMark(size: 100)),
+              const SizedBox(height: 24),
+              Text(t(_language, _languageChosen ? 'audience' : 'language'),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              if (!_languageChosen)
+                for (final entry in languages.entries)
+                  ListTile(title: Text(entry.value), trailing: const Icon(Icons.chevron_right),
+                    onTap: () => setState(() { _language = entry.key; _languageChosen = true; })),
+              if (_languageChosen)
+                for (final audience in audiences)
+                  ListTile(title: Text(t(_language, audience == 'all' ? 'everyone' : audience)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _saving ? null : () => _save(_language, audience)),
+              if (_saving) const LinearProgressIndicator(),
+              if (_saveError) Text(t(_language, 'saveError')),
+              if (_languageChosen) TextButton(onPressed: _saving ? null : () => setState(() {
+                _languageChosen = false; _saveError = false;
+              }), child: Text(t(_language, 'language'))),
+            ])),
+          )
+        : AtlasShell(
+            key: ValueKey('${_prefs!.locale}:${_prefs!.audience}'),
+            api: _api, prefs: _prefs!, saving: _saving, saveError: _saveError,
+            onPreferences: _save,
+          ),
+  );
 }
 
-class GuidesPage extends StatefulWidget {
-  const GuidesPage({super.key, required this.api, required this.locale, required this.onLanguage});
+class AtlasShell extends StatefulWidget {
+  const AtlasShell({super.key, required this.api, required this.prefs,
+    required this.saving, required this.saveError, required this.onPreferences});
   final AtlasApi api;
-  final String locale;
-  final ValueChanged<String> onLanguage;
-
+  final AtlasPreferences prefs;
+  final bool saving, saveError;
+  final Future<void> Function(String, String) onPreferences;
   @override
-  State<GuidesPage> createState() => _GuidesPageState();
+  State<AtlasShell> createState() => _AtlasShellState();
 }
 
-class _GuidesPageState extends State<GuidesPage> {
+class _AtlasShellState extends State<AtlasShell> {
+  int _tab = 0;
+  String _category = '', _query = '';
+  late final TextEditingController _search = TextEditingController();
   late Future<({List<Category> categories, List<Guide> guides})> _data = _load();
-  String _category = '';
-  String _query = '';
 
   Future<({List<Category> categories, List<Guide> guides})> _load() async {
     final values = await Future.wait<Object>([
-      widget.api.categories(widget.locale),
-      widget.api.guides(widget.locale),
+      widget.api.categories(widget.prefs.locale, audience: widget.prefs.audience),
+      widget.api.guides(widget.prefs.locale, audience: widget.prefs.audience),
     ]);
     return (categories: values[0] as List<Category>, guides: values[1] as List<Guide>);
   }
@@ -99,98 +133,134 @@ class _GuidesPageState extends State<GuidesPage> {
   }
 
   @override
+  void dispose() { _search.dispose(); super.dispose(); }
+
+  void _open(Guide guide) => Navigator.of(context).push(MaterialPageRoute<void>(
+    builder: (_) => GuidePage(api: widget.api, locale: widget.prefs.locale,
+      slug: guide.slug, audience: widget.prefs.audience),
+  ));
+
+  Widget _guideTile(Guide guide) => Card(
+    elevation: 0,
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      leading: const Icon(Icons.article_outlined, color: AtlasDesign.blue),
+      title: Text(guide.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(guide.summary, maxLines: 2, overflow: TextOverflow.ellipsis),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _open(guide),
+    ),
+  );
+
+  Widget _settings(String locale) => ListView(padding: const EdgeInsets.all(20), children: [
+    Text(t(locale,'settings'), style: Theme.of(context).textTheme.headlineSmall),
+    const SizedBox(height: 20),
+    Text(t(locale,'language'), style: Theme.of(context).textTheme.titleMedium),
+    for (final entry in languages.entries)
+      ListTile(title: Text(entry.value),
+        trailing: entry.key == locale ? const Icon(Icons.check, color: AtlasDesign.blue) : null,
+        onTap: widget.saving ? null : () => widget.onPreferences(entry.key, widget.prefs.audience)),
+    const Divider(),
+    Text(t(locale,'audience'), style: Theme.of(context).textTheme.titleMedium),
+    for (final audience in audiences)
+      ListTile(title: Text(t(locale,audience == 'all' ? 'everyone' : audience)),
+        trailing: audience == widget.prefs.audience ? const Icon(Icons.check, color: AtlasDesign.blue) : null,
+        onTap: widget.saving ? null : () => widget.onPreferences(locale, audience)),
+    if (widget.saving) const LinearProgressIndicator(),
+    if (widget.saveError) Text(t(locale,'saveError')),
+    const Divider(),
+    Text(t(locale,'independent')),
+  ]);
+
+  @override
   Widget build(BuildContext context) {
-    final locale = widget.locale;
+    final locale = widget.prefs.locale;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('UniAtlas'),
-        actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.language),
-            tooltip: t(locale, 'language'),
-            onSelected: widget.onLanguage,
-            itemBuilder: (_) => languages.entries.map((e) =>
-              PopupMenuItem(value: e.key, child: Text(e.value))).toList(),
-          ),
+      appBar: AppBar(title: const Row(children: [
+        BrandMark(), SizedBox(width: 8),
+        Text('UniAtlas', style: TextStyle(fontWeight: FontWeight.w800, color: AtlasDesign.ink)),
+      ]), actions: [
+        IconButton(tooltip: t(locale,'settings'), icon: const Icon(Icons.settings_outlined),
+          onPressed: () => setState(() => _tab = 2)),
+      ]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (index) => setState(() => _tab = index),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: t(locale,'home')),
+          NavigationDestination(icon: const Icon(Icons.grid_view_outlined), selectedIcon: const Icon(Icons.grid_view), label: t(locale,'topics')),
+          NavigationDestination(icon: const Icon(Icons.settings_outlined), selectedIcon: const Icon(Icons.settings), label: t(locale,'settings')),
         ],
       ),
-      body: SafeArea(
-        child: FutureBuilder(
-          future: _data,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError || !snapshot.hasData) {
-              return FailureView(locale: locale, onRetry: _refresh);
-            }
-            final data = snapshot.data!;
-            final query = _query.trim().toLowerCase();
-            final shown = data.guides.where((guide) =>
-                (_category.isEmpty || guide.category == _category) &&
-                '${guide.title} ${guide.summary}'.toLowerCase().contains(query)).toList();
-            return RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Card(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.school_outlined, size: 40),
-                          const SizedBox(height: 12),
-                          Text(t(locale, 'welcome'), style: Theme.of(context).textTheme.headlineSmall),
-                          const SizedBox(height: 8),
-                          Text(t(locale, 'independent')),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: InputDecoration(
-                      labelText: t(locale, 'search'),
-                      prefixIcon: const Icon(Icons.search),
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
+      body: SafeArea(child: _tab == 2 ? _settings(locale) : FutureBuilder(
+        future: _data,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError || !snapshot.hasData) {
+            return FailureView(locale: locale, onRetry: _refresh);
+          }
+          final data = snapshot.data!;
+          final query = _query.trim().toLowerCase();
+          final shown = data.guides.where((guide) =>
+            (_category.isEmpty || guide.category == _category) &&
+            '${guide.title} ${guide.summary}'.toLowerCase().contains(query)).toList();
+          return RefreshIndicator(onRefresh: _refresh, child: ListView(
+            key: ValueKey(_tab),
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: _tab == 0 ? [
+              Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [AtlasDesign.ink, AtlasDesign.blue]),
+                  borderRadius: BorderRadius.circular(AtlasDesign.radius),
+                ),
+                padding: const EdgeInsets.all(22),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const BrandMark(size: 70),
                   const SizedBox(height: 12),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    ChoiceChip(label: Text(t(locale, 'all')), selected: _category.isEmpty,
-                        onSelected: (_) => setState(() => _category = '')),
-                    for (final category in data.categories)
-                      ChoiceChip(label: Text(category.title), selected: _category == category.id,
-                          onSelected: (_) => setState(() => _category = category.id)),
-                  ]),
-                  const SizedBox(height: 16),
-                  Text(t(locale, 'guides'), style: Theme.of(context).textTheme.titleLarge),
-                  if (shown.isEmpty) Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(t(locale, 'empty')),
-                  ),
-                  for (final guide in shown)
-                    Card(
-                      child: ListTile(
-                        title: Text(guide.title),
-                        subtitle: Text(guide.summary, maxLines: 3, overflow: TextOverflow.ellipsis),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => GuidePage(api: widget.api, locale: locale, slug: guide.slug),
-                        )),
-                      ),
-                    ),
-                ],
+                  Text(t(locale,'welcome'), style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  Text(t(locale,'independent'), style: const TextStyle(color: Colors.white, height: 1.4)),
+                ]),
               ),
-            );
-          },
-        ),
-      ),
+              const SizedBox(height: 16),
+              Card(elevation: 0, child: ListTile(
+                leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
+                title: Text(t(locale,'explore')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => setState(() => _tab = 1),
+              )),
+              const SizedBox(height: 12),
+              Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
+              if (data.guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
+              for (final guide in data.guides.take(5)) _guideTile(guide),
+              TextButton(onPressed: () => setState(() => _tab = 1), child: Text(t(locale,'viewAll'))),
+            ] : [
+              Text(t(locale,'topics'), style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              TextField(controller: _search,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(labelText: t(locale,'search'),
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
+              const SizedBox(height: 12),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                ChoiceChip(label: Text(t(locale,'all')), selected: _category.isEmpty,
+                  onSelected: (_) => setState(() => _category = '')),
+                for (final category in data.categories)
+                  ChoiceChip(label: Text(category.title), selected: _category == category.id,
+                    onSelected: (_) => setState(() => _category = category.id)),
+              ]),
+              const SizedBox(height: 16),
+              Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
+              if (shown.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(t(locale,'empty'))),
+              for (final guide in shown) _guideTile(guide),
+            ],
+          ));
+        },
+      )),
     );
   }
 }
@@ -213,15 +283,15 @@ class FailureView extends StatelessWidget {
 }
 
 class GuidePage extends StatefulWidget {
-  const GuidePage({super.key, required this.api, required this.locale, required this.slug});
+  const GuidePage({super.key, required this.api, required this.locale, required this.slug, this.audience = 'all'});
   final AtlasApi api;
-  final String locale, slug;
+  final String locale, slug, audience;
   @override
   State<GuidePage> createState() => _GuidePageState();
 }
 
 class _GuidePageState extends State<GuidePage> {
-  late Future<Guide> _guide = widget.api.detail(widget.locale, widget.slug);
+  late Future<Guide> _guide = widget.api.detail(widget.locale, widget.slug, audience: widget.audience);
   Future<void> _open(Uri url) async {
     try {
       if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
@@ -243,7 +313,7 @@ class _GuidePageState extends State<GuidePage> {
             }
             if (snapshot.hasError || !snapshot.hasData) {
               return FailureView(locale: locale,
-                onRetry: () => setState(() => _guide = widget.api.detail(locale, widget.slug)));
+                onRetry: () => setState(() => _guide = widget.api.detail(locale, widget.slug, audience: widget.audience)));
             }
             final guide = snapshot.data!;
             return ListView(padding: const EdgeInsets.all(20), children: [

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+mkdir -p assets
+cp ../public/assets/uniatlas-brand-mark.svg assets/uniatlas-brand-mark.svg
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 flutter create --platforms=android,ios --org com.elahimiavagh --project-name uniatlas --no-pub "$tmp/uniatlas"

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 const locales = ['tr', 'en', 'fa', 'ar', 'ru'];
+const audiences = ['all', 'local', 'international'];
 
 class Source {
   const Source(this.name, this.url);
@@ -47,11 +48,12 @@ class AtlasApi {
   final String host;
 
   Future<Map<String, dynamic>> _get(
-      String endpoint, String locale, Map<String, String> args) async {
+      String endpoint, String locale, Map<String, String> args, String audience) async {
     if (!locales.contains(locale)) throw ArgumentError.value(locale);
+    if (!audiences.contains(audience)) throw ArgumentError.value(audience);
     final uri = Uri.https(host, '/api/v1/$endpoint.php', {
       'lang': locale,
-      'audience': 'all',
+      'audience': audience,
       ...args,
     });
     final response = await client.get(uri, headers: {
@@ -67,16 +69,16 @@ class AtlasApi {
     return data;
   }
 
-  Future<List<Category>> categories(String locale) async {
-    final data = await _get('catalog', locale, {});
+  Future<List<Category>> categories(String locale, {String audience = 'all'}) async {
+    final data = await _get('catalog', locale, {}, audience);
     return (data['items'] as List)
         .map((x) => Category.fromJson(x as Map<String, dynamic>)).toList();
   }
 
-  Future<List<Guide>> guides(String locale) async {
+  Future<List<Guide>> guides(String locale, {String audience = 'all'}) async {
     final guides = <String, Guide>{};
     for (var page = 1; page <= 20; page++) {
-      final data = await _get('articles', locale, {'page': '$page'});
+      final data = await _get('articles', locale, {'page': '$page'}, audience);
       for (final x in data['items'] as List) {
         final guide = Guide.fromJson(x as Map<String, dynamic>);
         guides[guide.slug] = guide;
@@ -87,8 +89,8 @@ class AtlasApi {
     throw StateError('Article page limit exceeded');
   }
 
-  Future<Guide> detail(String locale, String slug) async {
-    final data = await _get('articles', locale, {'slug': slug});
+  Future<Guide> detail(String locale, String slug, {String audience = 'all'}) async {
+    final data = await _get('articles', locale, {'slug': slug}, audience);
     final items = data['items'] as List;
     final matches = items.map((x) => Guide.fromJson(x as Map<String, dynamic>))
         .where((g) => g.slug == slug).toList();

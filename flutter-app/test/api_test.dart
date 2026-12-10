@@ -32,9 +32,10 @@ void main() {
   test('detail requests exact slug and retains source', () async {
     final api = AtlasApi(MockClient((request) async {
       expect(request.url.queryParameters['slug'], 'first');
+      expect(request.url.queryParameters['audience'], 'international');
       return response({'version':'1','language':'ru','items':[item('first', detail:true)]});
     }));
-    final guide = await api.detail('ru','first');
+    final guide = await api.detail('ru','first', audience:'international');
     expect(guide.body,'Body');
     expect(guide.sources.single.url.scheme,'https');
   });

@@ -10,3 +10,4 @@ ios/
 key.properties
 *.p12
 *.mobileprovision
+/assets/uniatlas-brand-mark.svg
