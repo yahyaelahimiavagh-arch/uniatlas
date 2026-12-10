@@ -1,0 +1,35 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uniatlas/resources.dart';
+
+void main() {
+  test('native forms exactly match published web bundle',() {
+    final js=File('../public/assets/app.js').readAsStringSync();
+    final match=RegExp(r'^const UA_FORMS=(.+);$',multiLine:true).firstMatch(js);
+    final raw=jsonDecode(File('assets/forms.json').readAsStringSync()) as Map<String,dynamic>;
+    expect(raw,jsonDecode(match!.group(1)!));
+    final forms=(raw['templates'] as List).cast<Map<String,dynamic>>();
+    expect(forms.length,13);
+    for(final form in forms) {
+      final draft=formDraft(form,{0:'Türkçe örnek <&>'});
+      expect(draft,contains(form['subject']));
+      expect(draft,contains('Türkçe örnek <&>'));
+      expect(draft,contains('Resmî form değildir'));
+      for(final clause in form['body'] as List) {
+        expect(draft,contains(clause));
+      }
+    }
+  });
+  test('native transit data retains actual lines, branches and transfers',() {
+    final raw=jsonDecode(File('assets/metro-data.json').readAsStringSync()) as Map<String,dynamic>;
+    expect(raw,jsonDecode(File('../public/assets/metro-data.json').readAsStringSync()));
+    final lines=(raw['lines'] as List).cast<Map<String,dynamic>>();
+    expect(lines.length,26);
+    expect(lineStations(lines.firstWhere((x)=>x['id']=='M2')),contains('Seyrantepe'));
+    expect(connections(raw,'M1A','Yenikapı'),contains('M2:Yenikapı'));
+    expect(()=>safeResourceUrl('http://example.org'),throwsFormatException);
+    expect(()=>safeResourceUrl('https://user@example.org'),throwsFormatException);
+    expect(safeResourceUrl(raw['officialMap'] as String).scheme,'https');
+  });
+}

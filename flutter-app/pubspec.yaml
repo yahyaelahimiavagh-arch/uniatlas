@@ -1,7 +1,7 @@
 name: uniatlas
 description: Native UniAtlas Istanbul student guide.
 publish_to: 'none'
-version: 0.7.0+7
+version: 0.8.0+8
 environment:
   sdk: '>=3.14.0 <4.0.0'
   flutter: '>=3.50.2'
@@ -21,3 +21,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/uniatlas-brand-mark.svg
+    - assets/forms.json
+    - assets/metro-data.json

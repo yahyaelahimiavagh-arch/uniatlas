@@ -42,3 +42,6 @@ The previous retry regression CI passed. Native reads public/assets/native-home.
 
 ## Academic calculators 0.7.0+7
 Native GPA/ECTS and final-grade calculators use existing web semantics and translations; Dart tests read JSON fixture cases from the existing web tests. No network or persistent storage for calculator values. Header shortcut works when guide data is unavailable. Use actual university rules, not illustrative presets as authoritative grade conversions. Other toolkit features and device acceptance remain pending. No merge.
+
+## Forms and transit foundation 0.8.0+8
+Bootstrap extracts UA_FORMS and copies existing metro data as native assets. Form editors are local-only with Turkish text preview and explicit copy; PDF and print remain pending. Transit supports line/type/station search, branches, transfers and source links, official image zoom when online, and Google Maps search by station name. No route planner or real-time status. Native pinned image hotspots not implemented. Assets refresh at next native build. CI/device verification pending.

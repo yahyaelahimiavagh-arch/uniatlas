@@ -13,3 +13,5 @@ key.properties
 /assets/uniatlas-brand-mark.svg
 /lib/generated/design_tokens.dart
 /tool/__pycache__/
+/assets/forms.json
+/assets/metro-data.json

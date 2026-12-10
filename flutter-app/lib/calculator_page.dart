@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'calculators.dart';
 import 'calculator_words.dart';
+import 'resource_pages.dart';
 
 class CalculatorHub extends StatelessWidget {
   const CalculatorHub({super.key,required this.locale});
@@ -17,6 +18,11 @@ class CalculatorHub extends StatelessWidget {
         title: Text(gradeWords[locale]![1]),trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => CalculatorPage(locale:locale,isGpa:false))))),
+      for(final transit in [false,true])
+        Card(child:ListTile(leading:Icon(transit?Icons.map_outlined:Icons.description_outlined),
+          title:Text(resourceTitle(locale,transit)),trailing:const Icon(Icons.chevron_right),
+          onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+            builder:(_)=>ResourcesPage(locale:locale,transit:transit))))),
     ])),
   );
 }

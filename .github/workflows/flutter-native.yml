@@ -7,6 +7,8 @@ on:
       - 'public/guide-feed.php'
       - 'public/assets/pages.css'
       - 'public/assets/native-home.json'
+      - 'public/assets/app.js'
+      - 'public/assets/metro-data.json'
       - 'public/assets/gpa-calculator.js'
       - 'public/assets/grade-calculator.js'
       - 'public/assets/gpa-ui.js'
