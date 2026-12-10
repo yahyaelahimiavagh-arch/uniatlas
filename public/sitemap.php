@@ -11,13 +11,15 @@ try{
     $esc=static fn(string $s): string=>htmlspecialchars($s,ENT_XML1|ENT_QUOTES,'UTF-8');
     $urls=[UA_SEO_BASE=>[]];
     foreach(UA_SEO_LOCALES as $l)foreach(uaSeoEntries($l) as [$p,$id])$urls[uaSeoUrl($l,$p,$id)]=uaSeoAlternates($p,$id);
-    $xml='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
+    $xml='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'."\n";
     foreach($urls as $u=>$alternates){
         $xml.='<url><loc>'.$esc($u).'</loc>';
         foreach($alternates as $v=>$target){
             if(!isset($urls[$target]))throw new RuntimeException('unlisted_alternate');
             $xml.='<xhtml:link rel="alternate" hreflang="'.$esc($v).'" href="'.$esc($target).'"/>';
         }
+        // Only include owned assets visibly embedded on these exact canonical pages.
+        if(str_ends_with($u,'&page=about'))$xml.='<image:image><image:loc>'.$esc(UA_SEO_BASE.'assets/uniatlas-brand-mark.svg').'</image:loc></image:image>';
         // Source review dates are not page modification dates. Omit unverifiable lastmod.
         $xml.='</url>'."\n";
     }
