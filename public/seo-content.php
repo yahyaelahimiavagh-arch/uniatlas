@@ -299,6 +299,8 @@ function uaSeoAboutBody(string $l): string {
     $w=uaSeoAboutWords($l);
     $out='<figure><img src="'.uaSeoH(UA_SEO_BASE.'assets/uniatlas-brand-mark.svg').'" width="128" height="128" alt="'.uaSeoH(uaSeoBrandAlt($l)).'" decoding="async"><figcaption>UniAtlas İstanbul</figcaption></figure><p>'.uaSeoH($w[1]).'</p><p>'.uaSeoH($w[8].': ').uaSeoA('https://elahimiavagh.com/','Yahya Elahi Miavagh').'</p>';
     for($i=2;$i<=6;$i+=2)$out.='<h2>'.uaSeoH($w[$i]).'</h2><p>'.uaSeoH($w[$i+1]).'</p>';
+    $projectLinks=['tr'=>['Proje vaka incelemesi','Kaynak kod deposu'],'en'=>['Project case study','Source code repository'],'fa'=>['مطالعه موردی پروژه','مخزن کد پروژه'],'ar'=>['دراسة حالة المشروع','مستودع الشفرة المصدرية'],'ru'=>['Описание проекта','Репозиторий исходного кода']][$l];
+    $out.='<p>'.uaSeoA('https://elahimiavagh.com/projects/uniatlas/',$projectLinks[0]).' · '.uaSeoA('https://github.com/yahyaelahimiavagh-arch/uniatlas',$projectLinks[1]).'</p>';
     return $out.'<p>'.uaSeoA('https://t.me/YahyaElahi',$w[9].' · @YahyaElahi').'</p><p>'.uaSeoA(UA_SEO_BASE.'privacy.html',uaSeoWords($l)[28]).' · '.uaSeoA(uaSeoUrl($l,'guides'),uaSeoWords($l)[3]).' · '.uaSeoA(uaSeoUrl($l,'tools'),uaSeoToolWords($l)['hub'][0]).' · '.uaSeoA(uaSeoUrl($l,'telegram'),uaSeoWords($l)[6]).'</p>';
 }
 function uaSeoPageEntity(string $l,string $p,string $id,string $title,string $desc): array {
