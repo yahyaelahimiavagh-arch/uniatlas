@@ -14,7 +14,7 @@ void main(){
    for(final link in [
      'https://example.org/#home','https://uniatlas.elahimiavagh.com.evil.org/#home',
      'https://user@uniatlas.elahimiavagh.com/#home','http://uniatlas.elahimiavagh.com/#home',
-     host+'student-account.html',host+'?token=abc','#home',
+     '${host}student-account.html','$host?token=abc','#home',
      '$host?ua_route=home&ua_route=metro','$host#forms/unknown','$host#article/../bad',
      '$host#account/delete',
    ]){expect(parsePublicLink(link),isNull,reason:link);}

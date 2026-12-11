@@ -1,23 +1,33 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Application-level public snapshots, not an HTTP response cache. The server
 // must explicitly permit offline_copy v1; no account or time-sensitive feeds.
+class _CacheState {
+  Future<void> tail=Future.value();
+  int generation=0;
+}
+
 class PublicContentCache {
-  PublicContentCache({DateTime Function()? now}):_now=now??DateTime.now;
+  PublicContentCache({DateTime Function()? now}):_now=now??DateTime.now,_state=_shared;
+  // Widget tests have separate fake-async zones and reset mock preferences.
+  // Production instances always share the serialization/generation boundary.
+  @visibleForTesting
+  PublicContentCache.testing({DateTime Function()? now}):_now=now??DateTime.now,_state=_CacheState();
+  static final _shared=_CacheState();
+  final _CacheState _state;
   final DateTime Function() _now;
   static const storageKey='uniatlas.public-content.v1';
   static const maxEntries=64,maxEntryBytes=524288,maxBytes=3145728;
   static const lifetime=Duration(days:14);
-  static Future<void> _tail=Future.value();
-  static int _generation=0;
-  int get generation=>_generation;
+  int get generation=>_state.generation;
   DateTime get now=>_now().toUtc();
-  static Future<T> _locked<T>(Future<T> Function() action) async{
-    final previous=_tail;
+  Future<T> _locked<T>(Future<T> Function() action) async{
+    final previous=_state.tail;
     final done=Completer<void>();
-    _tail=done.future;
+    _state.tail=done.future;
     await previous;
     try{return await action();}finally{done.complete();}
   }
@@ -76,7 +86,7 @@ class PublicContentCache {
     });}catch(_){/* No cache fallback for this request. */}
   }
   Future<void> clear() async{
-    _generation++;
+    _state.generation++;
     await _locked(() async{
       final prefs=await SharedPreferences.getInstance();
       if(!await prefs.remove(storageKey)){throw StateError('Cache clear failed');}

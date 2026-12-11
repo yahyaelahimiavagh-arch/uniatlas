@@ -14,3 +14,5 @@ Source candidate audited d79493d5f24af8541b91d5fc06cc1d0dd5929af0. Release check
 | Release | Full analyze/test, Android APK, owner signing and physical Android, iOS build/review, security/performance audit, repeat web CI and manifest review, explicit merge/deploy approval |
 
 Record exact device/build, locale, screenshots and pass/fail per flow. No claim of full parity or deployed backend. No gate changes or paid services.
+
+13A.1 integrated debugging candidate 0.11.18+49: reviewed CI 48773028322 web pass; Flutter 48773028632 compiles, 100 tests pass / 6 fail, analyzer only two interpolation lints; APK skipped. Fix both lints. Address six widget failures with explicit per-test cache lock state (production global serialization unchanged), mock preferences/secure storage, contract-valid discovery responses, banner-scoped assertions, dock keys and scroll-to-visible checks. Closed native login widget uses configured lifecycle with mocked explicit server denial, asserts no provider call and no sign-in button. Runtime auth gates unchanged. New CI must confirm actual fixes; do not claim pass. Remaining device, security, integration and APK acceptance per backlog.

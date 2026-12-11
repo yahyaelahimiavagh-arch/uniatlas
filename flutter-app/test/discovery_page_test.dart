@@ -6,6 +6,8 @@ import 'package:http/testing.dart';
 import 'package:uniatlas/api.dart';
 import 'package:uniatlas/discovery_page.dart';
 import 'package:uniatlas/strings.dart';
+import 'package:uniatlas/content_cache.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response response(String kind,List<Map<String,dynamic>> items,{bool stale=false}) =>
   http.Response.bytes(utf8.encode(jsonEncode({
@@ -17,21 +19,26 @@ Widget page(AtlasApi api,String kind) => MaterialApp(home:DiscoveryPage(
   api:api,locale:'en',audience:'all',kind:kind));
 
 void main() {
+  setUp(()=>SharedPreferences.setMockInitialValues({}));
   testWidgets('university search and source links stay native', (tester) async {
     final api = AtlasApi(MockClient((_) async => response('universities',[
       {'id':'first','name':'First University','source':'https://example.gov.tr/',
         'links':[{'kind':'calendar','url':'https://example.edu.tr/calendar',
           'source':'https://example.edu.tr/','status':'researched'}]},
       {'id':'second','name':'Second University','source':'https://example.gov.tr/'},
-    ])));
+    ])),cache:PublicContentCache.testing());
     await tester.pumpWidget(page(api,'universities'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField),'First');
     await tester.pumpAndSettle();
     expect(find.text('Second University'),findsNothing);
+    await tester.scrollUntilVisible(find.text('First University'),150);
     await tester.tap(find.text('First University'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text(t('en','calendar')),150);
     expect(find.text(t('en','calendar')),findsOneWidget);
+    expect(find.text('example.edu.tr'),findsWidgets);
+    expect(tester.takeException(),isNull);
   });
 
   testWidgets('older backend unavailable is distinct from empty stale notices', (tester) async {
