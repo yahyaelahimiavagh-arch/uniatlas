@@ -13,7 +13,8 @@ import 'workspace_cards.dart';
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
 class ToolkitPage extends StatefulWidget {
-  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0,this.store,this.privateWorkspace=false});
+  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0,this.store,this.privateWorkspace=false,this.cancelGuestDate});
+  final Future<void> Function(String id)? cancelGuestDate;
   final ToolkitStore? store;
   final bool privateWorkspace;
   final int initialSection;
@@ -73,11 +74,13 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
     }catch(_){if(mounted&&epoch==_epoch){setState((){_data=null;_failed=true;if(_privateScope){_hidePrivateData();}});}}
     finally{_finish();}
   }
-  Future<bool> _change(ToolkitSnapshot Function(ToolkitSnapshot) edit) async {
+  Future<bool> _change(ToolkitSnapshot Function(ToolkitSnapshot) edit,{Future<void> Function()? before}) async {
     if(_busy||(_privateScope&&!_foreground)){return false;}
     final epoch=++_epoch;
     setState((){_busy=true;_failed=false;});
     try{
+      if(before!=null){await before();}
+      if(!mounted||epoch!=_epoch){return false;}
       final next=await _store.change(edit);
       if(mounted&&epoch==_epoch){setState(()=>_data=next);return true;}
       return false;
@@ -94,6 +97,8 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
     if(mounted&&chosen!=null&&epoch==_epoch){setState(()=>_day=ToolkitSnapshot.dayString(chosen));}
   }
   Future<void> _addDate() async {
+    if(_busy||_data==null){return;}
+    if(_data!.dates.length>=100){return;}
     final day=_day;
     if(day==null||_title.text.trim().isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[25])));return;
@@ -102,6 +107,12 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
     if(await _change((s)=>s.addDate(title,day))&&mounted){
       setState((){_title.clear();_day=null;});
     }
+  }
+  Future<void> _removeDate(String id) async {
+    await _change((s)=>s.removeDate(id),before:_privateScope?null:() async {
+      final cancel=widget.cancelGuestDate??LocalReminders.instance.cancelDate;
+      await cancel(id);
+    });
   }
   String _deadline(String date){
     final days=ToolkitSnapshot.daysLeft(date,DateTime.now());
@@ -166,10 +177,11 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
           if(_store is! UnavailableToolkitStore&&(!widget.privateWorkspace||_store is AccountToolkitStore)) OutlinedButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(reminderTitle(widget.locale)),onPressed:_busy?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:widget.locale,accountStore:_store is AccountToolkitStore?_store:null)))),
           TextField(controller:_title,enabled:!_busy,maxLength:100,decoration:InputDecoration(labelText:w[16])),
           OutlinedButton(onPressed:_busy?null:_chooseDay,child:Text(_day??w[17])),
-          FilledButton(onPressed:_busy?null:_addDate,child:Text(w[18])),
+          FilledButton(onPressed:_busy||dates.length>=100?null:_addDate,child:Text(w[18])),
+          if(dates.length>=100) Text(w[26]),
           if(dates.isEmpty) Text(w[20]),
           for(final row in dates) ListTile(title:Text(row['title']!),subtitle:Text('${row['date']} · ${_deadline(row['date']!)}'),
-            trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:() async { if(!widget.privateWorkspace){try{await LocalReminders.instance.cancelDate(row['id']!);}catch(_){if(mounted){setState(()=>_failed=true);}return;}} await _change((s)=>s.removeDate(row['id']!)); })),
+            trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:()=>_removeDate(row['id']!))),
         ];
       default:
         final shown=data.saved.where((row)=>(_savedKind.isEmpty||row['path']!.startsWith('$_savedKind/'))&&
