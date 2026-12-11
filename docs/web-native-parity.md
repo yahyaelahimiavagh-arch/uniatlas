@@ -22,3 +22,6 @@ Native candidate session list and revoke-others/all implement web session manage
 
 ## 0.9.8+19 profile progress
 Display name and academic fields (university, program, degree, preferred locale) candidate implemented against existing web schema and directory. Shared web/native persistence tests added. Device, visual and CI acceptance pending. Avatar, export, deletion, sync, signup/step-up remain open.
+
+## 0.9.9+20 privacy progress
+Native candidate: own account export v1 preview/copy, previously consented avatar read/optional preview/remove, five-language privacy page. Native file save/share, fresh Google avatar opt-in and confirmed deletion still open; secure web fallback is temporary, not parity acceptance. Tests and device acceptance pending.

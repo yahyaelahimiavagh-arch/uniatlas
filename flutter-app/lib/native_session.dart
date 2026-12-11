@@ -112,7 +112,7 @@ class NativeSessionApi {
           break;
         }
         final chunk=iterator.current;
-        if(data.length+chunk.length>32768) {
+        if(data.length+chunk.length>(action=='account_export'?131072:32768)) {
           throw const FormatException('Invalid session response');
         }
         data.addAll(chunk);
@@ -166,6 +166,27 @@ class NativeSessionApi {
   Future<NativeAcademicProfile> academic(String bearer,{Map<String,String?>? profile}) async =>
     NativeAcademicProfile.fromJson(await _post(profile==null?'academic_get':'academic_save',
       bearer:bearer,fields:profile==null?const {}:{'profile':profile}));
+  Future<Map<String,dynamic>> exportAccount(String bearer) async {
+    final data=await _post('account_export',bearer:bearer);
+    final exported=data['export'];
+    if(exported is! Map<String,dynamic>||exported['format']!='uniatlas-account-export-v1') {
+      throw const FormatException('Invalid account export');
+    }
+    return exported;
+  }
+  Future<String?> avatar(String bearer,{bool remove=false}) async {
+    final data=await _post(remove?'avatar_remove':'avatar_get',bearer:bearer);
+    if(!data.containsKey('avatar_url')) {
+      throw const FormatException('Invalid avatar response');
+    }
+    final value=data['avatar_url'];
+    if(value==null) { return null; }
+    if(remove||value is! String||value.length>1024||value.contains('..')||
+       !RegExp(r'^https://lh[3-6]\.googleusercontent\.com/[A-Za-z0-9_./=+-]{1,950}$').hasMatch(value)) {
+      throw const FormatException('Invalid avatar response');
+    }
+    return value;
+  }
   Future<NativeSessionList> sessions(String bearer) async =>
     NativeSessionList.fromJson(await _post('sessions_list',bearer:bearer));
 

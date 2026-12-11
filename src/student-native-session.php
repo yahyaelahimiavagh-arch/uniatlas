@@ -4,6 +4,7 @@ require_once __DIR__.'/student-native-auth.php';
 require_once __DIR__.'/student-auth-pilot.php';
 require_once __DIR__.'/student-native-handoff.php';
 require_once __DIR__.'/student-native-login.php';
+require_once __DIR__.'/student-native-privacy.php';
 
 // Domain-separated mobile bearer envelope. Only issue after a verified native
 // admission and completed risk/step-up. Browser cookies alone cannot authorize it.
@@ -162,7 +163,7 @@ function ua_student_native_request(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;$keys=array_keys($p);sort($keys);
-    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get'],true)&&$keys===['action'])return $p;
+    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get','account_export','avatar_get','avatar_remove'],true)&&$keys===['action'])return $p;
     if($action==='profile_name'&&$keys===['action','display_name']&&is_string($p['display_name'])&&ua_student_display_name($p['display_name'])!==null)return $p;
     if($action==='academic_save'&&$keys===['action','profile']&&is_array($p['profile'])&&ua_student_academic_normalize($p['profile'])!==null)return $p;
     if($action==='challenge'&&$keys===['action','proof']&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
@@ -209,6 +210,14 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
         if(in_array($p['action'],['profile_name','academic_get','academic_save'],true)){
             $result=ua_student_native_profile($db,$token,$pilot,$p,$recheck);
             return $result===null?[403,['error'=>'request_denied']]:[200,$result];
+        }
+        if($p['action']==='account_export'){
+            $export=ua_student_native_export($db,$token,$pilot,$recheck);
+            return $export===null?[403,['error'=>'request_denied']]:[200,['export'=>$export]];
+        }
+        if(in_array($p['action'],['avatar_get','avatar_remove'],true)){
+            $avatar=ua_student_native_avatar($db,$token,$pilot,$p['action']==='avatar_remove',$recheck);
+            return $avatar===null?[403,['error'=>'request_denied']]:[200,$avatar];
         }
         if($p['action']==='sessions_list'){
             $list=ua_student_native_sessions_list($db,$token,$pilot);

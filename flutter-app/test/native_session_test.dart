@@ -67,4 +67,25 @@ void main() {
     expect((await api.academic(bearer,profile:data.profile)).profile['degree_level'],'bachelor');
   });
 
+  test('native privacy API reads export and consented avatar only',() async {
+    final actions=<String>[];
+    final api=NativeSessionApi(MockClient((request) async {
+      expect(request.headers['Authorization'],'Bearer $bearer');
+      final body=jsonDecode(request.body) as Map;
+      expect(body.keys,['action']);
+      final action=body['action'] as String;actions.add(action);
+      return http.Response(jsonEncode(switch(action){
+        'account_export'=>{'export':{'format':'uniatlas-account-export-v1','account':{'email':'test@gmail.com'}}},
+        'avatar_get'=>{'avatar_url':'https://lh3.googleusercontent.com/a-/fixture=s96-c'},
+        _=>{'avatar_url':null},
+      }),200);
+    }));
+    expect((await api.exportAccount(bearer))['format'],'uniatlas-account-export-v1');
+    expect(await api.avatar(bearer),'https://lh3.googleusercontent.com/a-/fixture=s96-c');
+    expect(await api.avatar(bearer,remove:true),isNull);
+    expect(actions,['account_export','avatar_get','avatar_remove']);
+    final invalid=NativeSessionApi(MockClient((_) async=>http.Response('{"avatar_url":"https://other.example/photo"}',200)));
+    await expectLater(invalid.avatar(bearer),throwsFormatException);
+  });
+
 }

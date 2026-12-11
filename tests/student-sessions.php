@@ -274,6 +274,30 @@ $encoded=json_encode($export,JSON_THROW_ON_ERROR);
 foreach([$session['token'],bin2hex(ua_student_digest($session['token'])),$peer['email'],$peer['subject'],'password_hash','profile_csrf','"revision"','"digest"'] as $secret)ss_assert(!str_contains($encoded,$secret),'export excludes secrets and other accounts');
 ss_assert(ua_student_account_export($db,$session['token'],[$peer['email']])===null,'export scope denies wrong email');
 ss_assert(ua_student_account_export($db,'invalid',[$fixture['email']])===null,'invalid export session');
+$privacyNative=ua_student_native_admit($db,$fixture,static fn()=>true);
+ss_assert(is_array($privacyNative),'native privacy fixture');
+$privacyToken=$privacyNative['token'];$privacyPilot=['emails'=>[$fixture['email']]];$privacyAllow=static fn()=>true;
+$nativeExport=ua_student_native_export($db,$privacyToken,$privacyPilot,$privacyAllow);
+ss_assert(is_array($nativeExport)&&$nativeExport['format']===$export['format'],'native export format');
+foreach(['account','linked_identities','academic_profile','academic_schema','cloud_toolkit','avatar_url','extras_schema'] as $field)
+    ss_assert($nativeExport[$field]===$export[$field],'native export same web field '.$field);
+ss_assert($nativeExport['sessions'][0]['current']===true,'native current session');
+$privacyJson=json_encode($nativeExport,JSON_THROW_ON_ERROR);
+foreach([$privacyToken,bin2hex(ua_student_native_digest($privacyToken)),$peer['email'],$peer['subject'],'password_hash','profile_csrf','"revision"','"digest"'] as $secret)
+    ss_assert(!str_contains($privacyJson,$secret),'native export excludes secrets and peer');
+ss_assert(ua_student_native_export($db,$session['token'],$privacyPilot,$privacyAllow)===null,'web token denied native export');
+ss_assert(ua_student_native_export($db,$privacyToken,['emails'=>[$peer['email']]],$privacyAllow)===null,'native export allowlist');
+ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,false,$privacyAllow)===['avatar_url'=>$photo],'native reads opted-in avatar');
+$privacyChecks=0;
+ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,true,static function()use(&$privacyChecks){return ++$privacyChecks<3;})===null,'avatar policy rollback');
+ss_assert(ua_student_avatar_read($db,$session['token'],[$fixture['email']])===$photo,'avatar retained after rollback');
+ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,true,$privacyAllow)===['avatar_url'=>null],'native removes avatar');
+ss_assert(ua_student_avatar_read($db,$session['token'],[$fixture['email']])===null,'avatar removed on web too');
+ss_assert(ua_student_toolkit_read($db,$session['token'],[$fixture['email']])===$lastCopy,'avatar removal preserves toolkit');
+ss_assert(ua_student_avatar_change($db,$session['token'],[$fixture['email']],$photoIdentity,$academic['id']),'restore existing cascade fixture');
+ua_student_native_session_revoke($db,$privacyToken);
+ss_assert(ua_student_native_export($db,$privacyToken,$privacyPilot,$privacyAllow)===null,'revoked native export denied');
+ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,false,$privacyAllow)===null,'revoked avatar denied');
 $peerExport=ua_student_account_export($db,$peerSession['token'],[$peer['email'],$fixture['email']]);
 ss_assert($peerExport['account']['email']===$peer['email']&&$peerExport['cloud_toolkit']===null&&$peerExport['avatar_url']===null,'peer export isolated');
 

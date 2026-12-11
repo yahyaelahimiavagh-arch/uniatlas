@@ -126,6 +126,11 @@ class AccountLifecycle {
   Future<NativeAcademicProfile> academic(String expectedId,{Map<String,String?>? profile})=>
     _profileOperation(expectedId,(bearer)=>api.academic(bearer,profile:profile));
 
+  Future<Map<String,dynamic>> exportAccount(String expectedId)=>
+    _profileOperation(expectedId,(bearer)=>api.exportAccount(bearer));
+  Future<String?> avatar(String expectedId,{bool remove=false})=>
+    _profileOperation(expectedId,(bearer)=>api.avatar(bearer,remove:remove));
+
   Future<NativeSessionList> sessions()=>_gate.run(() async {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }

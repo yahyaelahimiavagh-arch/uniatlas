@@ -28,6 +28,12 @@ ns_assert(ua_student_native_request('{"action":"profile_name","display_name":"Te
 ns_assert(ua_student_native_request('{"action":"profile_name","display_name":"<b>"}')===null,'invalid name');
 ns_assert(ua_student_native_request('{"action":"academic_get","account_id":"other"}')===null,'no target account');
 ns_assert(ua_student_native_request('{"action":"academic_save","profile":{"university_id":null,"program_name":null,"degree_level":"admin","preferred_locale":null}}')===null,'invalid degree');
+foreach(['account_export','avatar_get','avatar_remove'] as $action){
+    ns_assert(ua_student_native_request(json_encode(['action'=>$action]))===['action'=>$action],'native privacy action');
+    ns_assert(ua_student_native_request(json_encode(['action'=>$action,'account_id'=>'other']))===null,'no target account');
+}
+ns_assert(ua_student_native_request('{"action":"avatar_remove","avatar_url":"https://example.org"}')===null,'no arbitrary avatar');
+ns_assert(ua_student_native_request('{"action":"delete_account"}')===null,'no unverified deletion');
 $server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
 ns_assert(ua_student_native_transport($server,[]),'native transport');
 foreach(['HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'HTTP_COOKIE'=>'x=y','HTTPS'=>'off','HTTP_HOST'=>'evil.example','REQUEST_METHOD'=>'GET','CONTENT_TYPE'=>'text/plain'] as $k=>$v){
