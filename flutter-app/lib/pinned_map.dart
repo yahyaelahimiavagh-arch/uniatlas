@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:async';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
@@ -45,6 +46,10 @@ class PinnedMap {
     return List.unmodifiable(points);
   }
 
+  List<MapPoint> filtered(Set<String> lines)=>points.where((p)=>lines.contains(p.line)).toList();
+
+  Set<String> covered(Set<String> lines)=>filtered(lines).map((p)=>'${p.line}:${p.station}').toSet();
+
   bool matches(List<int> bytes) => sha256.convert(bytes).toString()==digest;
 
   List<MapPoint> nearby(double x,double y,double radius,String line) =>
@@ -62,12 +67,18 @@ class PinnedMap {
       throw StateError('Pinned image unavailable');
     }
     final bytes=BytesBuilder(copy:false);
-    await for(final chunk in response.stream.timeout(const Duration(seconds:15))) {
-      if(bytes.length+chunk.length>maxBytes) {
-        throw StateError('Image too large');
+    final iterator=StreamIterator<List<int>>(response.stream);
+    final timer=Stopwatch()..start();
+    try{
+      while(true){
+        final remaining=const Duration(seconds:30)-timer.elapsed;
+        if(remaining<=Duration.zero){throw TimeoutException('Map response deadline');}
+        if(!await iterator.moveNext().timeout(remaining)){break;}
+        final chunk=iterator.current;
+        if(bytes.length+chunk.length>maxBytes){throw StateError('Image too large');}
+        bytes.add(chunk);
       }
-      bytes.add(chunk);
-    }
+    }finally{await iterator.cancel();}
     final result=bytes.takeBytes();
     if(!matches(result)) {
       throw const FormatException('Image checksum mismatch');

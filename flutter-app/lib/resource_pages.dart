@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
 import 'form_pdf_actions.dart';
 import 'pinned_map_page.dart';
+import 'transit_station_page.dart';
 import 'strings.dart';
 
 const _labels=<String,List<String>>{
@@ -110,13 +111,12 @@ class _ResourcesPageState extends State<ResourcesPage> {
     final locale=widget.locale,w=_labels[locale]!;
     const types=['metro','tram','funicular','cable','rail','brt'];
     final lines=(data['lines'] as List).cast<Map<String,dynamic>>();
-    final shown=lines.where((l)=>(_filter.isEmpty||l['type']==_filter)&&
-        "${l['id']} ${l['name']??''} ${lineStations(l).join(' ')}".toLowerCase().contains(_query)).toList();
+    final shown=transitLines(data,type:_filter,query:_query);
     return ListView(padding:const EdgeInsets.all(16),children:[
       Text(w[6]),
       Text('${t(locale,'review')}: ${data['checked']}'),
       OutlinedButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>PinnedMapPage(locale:locale,transit:data))),
+        builder:(_)=>PinnedMapPage(locale:locale,transit:data,initialType:_filter))),
         child:Text(w[7])),
       _search(w[5]),
       Wrap(spacing:6,children:[
@@ -125,6 +125,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
           ChoiceChip(label:Text(w[11+i]),selected:_filter==types[i],
             onSelected:(_)=>setState(() { _filter=types[i]; })),
       ]),
+      Text('${shown.length} / ${lines.length}'),
       if(shown.isEmpty) Text(t(locale,'discoveryEmpty')),
       for(final line in shown)
         Card(child:ExpansionTile(
@@ -138,9 +139,8 @@ class _ResourcesPageState extends State<ResourcesPage> {
                 subtitle:connections(data,line['id'] as String,station).isEmpty?null:
                   Text('${w[8]}: ${connections(data,line['id'] as String,station).join(' · ')}'),
                 trailing:const Icon(Icons.location_on_outlined),
-                onTap:()=>_open(context,Uri.https('www.google.com','/maps/search/',{
-                  'api':'1','query':"İstanbul ${line['id']} $station istasyonu",
-                }).toString(),locale)),
+                onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TransitStationPage(
+                  locale:locale,data:data,lineId:line['id'] as String,station:station)))),
             TextButton(onPressed:()=>_open(context,line['source'] as String,locale),
               child:Text(t(locale,'sourceLink'))),
           ],

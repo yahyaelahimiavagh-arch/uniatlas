@@ -98,6 +98,28 @@ String formDraft(Map<String,dynamic> form,Map<int,String> values) {
   ].join('\n');
 }
 
+List<Map<String,dynamic>> transitLines(Map<String,dynamic> data,{String type='',String query=''})=>
+  (data['lines'] as List).cast<Map<String,dynamic>>().where((line){
+    if(type.isNotEmpty&&line['type']!=type){return false;}
+    final text=normalizeFormQuery("${line['id']} ${line['name']??''} ${lineStations(line).join(' ')}");
+    return text.contains(normalizeFormQuery(query.trim()));
+  }).toList();
+
+List<String> stationNeighbors(Map<String,dynamic> line,String station,{required bool branch}){
+  final route=(line[branch?'branch':'stations'] as List).cast<String>();
+  final i=route.indexOf(station);
+  if(i<0||route.length<2){return [];}
+  final loop=!branch&&line['loop']==true;
+  return <String>[
+    if(i>0) route[i-1] else if(loop) route.last,
+    if(i+1<route.length) route[i+1] else if(loop) route.first,
+  ].toSet().toList();
+}
+
+Uri stationMapsUri(String line,String station)=>Uri.https('www.google.com','/maps/search/',{
+  'api':'1','query':'İstanbul $line $station istasyonu',
+});
+
 List<String> lineStations(Map<String,dynamic> line) =>
   {...(line['stations'] as List).cast<String>(),
     ...(line['branch'] as List).cast<String>()}.toList();

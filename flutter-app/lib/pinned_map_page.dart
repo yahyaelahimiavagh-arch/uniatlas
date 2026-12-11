@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'pinned_map.dart';
 import 'resources.dart';
 import 'strings.dart';
+import 'transit_station_page.dart';
 
 const _words=<String,List<String>>{
   'tr':['İstanbul ulaşım haritası','Yakınlaştırıp istasyon noktasına dokunun. Noktalar görselden elle aktarıldı; bağımsız kontrol bekliyor.','Eşleşen görsel alınamadı; noktalar kapalı.','Tüm hatlar','İstasyon seçin','Google Haritalar’da ara'],
@@ -16,7 +17,8 @@ const _words=<String,List<String>>{
 };
 
 class PinnedMapPage extends StatefulWidget {
-  const PinnedMapPage({super.key,required this.locale,required this.transit});
+  const PinnedMapPage({super.key,required this.locale,required this.transit,this.initialType=''});
+  final String initialType;
   final String locale;
   final Map<String,dynamic> transit;
   @override
@@ -27,6 +29,9 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
   final _controller=TransformationController();
   final _client=http.Client();
   String _line='';
+  late String _type=widget.initialType;
+  String _query='';
+  List<String> get tw=>transitWords[widget.locale]??transitWords['en']!;
   late Future<({PinnedMap map,Uint8List bytes})> _image=_load();
   List<String> get w=>_words[widget.locale]!;
 
@@ -67,6 +72,21 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
     }
   }
 
+  Future<void> _station(String line,String station)=>Navigator.of(context).push(MaterialPageRoute<void>(
+    builder:(_)=>TransitStationPage(locale:widget.locale,data:widget.transit,lineId:line,station:station)));
+
+  void _zoom(Size viewport,double factor){
+    final old=_controller.value.getMaxScaleOnAxis();
+    final next=(old*factor).clamp(1.0,16.0).toDouble();
+    if(next==1){_controller.value=Matrix4.identity();return;}
+    final center=Offset(viewport.width/2,viewport.height/2);
+    final scene=_controller.toScene(center);
+    final matrix=Matrix4.identity();
+    matrix.setEntry(0,0,next);matrix.setEntry(1,1,next);matrix.setEntry(2,2,next);
+    matrix.setEntry(0,3,center.dx-scene.dx*next);matrix.setEntry(1,3,center.dy-scene.dy*next);
+    _controller.value=matrix;
+  }
+
   void _choose(List<MapPoint> points) {
     if(points.isEmpty) {
       return;
@@ -75,11 +95,9 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
       shrinkWrap:true,padding:const EdgeInsets.all(12),children:[
         Text(w[4],style:Theme.of(sheetContext).textTheme.titleLarge),
         for(final p in points)
-          ListTile(title:Text(p.station),subtitle:Text('${p.line} · ${w[5]}'),
-            trailing:const Icon(Icons.open_in_new),
-            onTap:()=>_open(Uri.https('www.google.com','/maps/search/',{
-              'api':'1','query':'İstanbul ${p.line} ${p.station} istasyonu',
-            }))),
+          ListTile(title:Text(p.station),subtitle:Text(p.line),
+            trailing:const Icon(Icons.chevron_right),
+            onTap:(){Navigator.of(sheetContext).pop();_station(p.line,p.station);}),
       ],
     )));
   }
@@ -108,36 +126,74 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
         }
         final map=snapshot.data!.map;
         final bytes=snapshot.data!.bytes;
+        final lines=transitLines(widget.transit,type:_type);
+        final selected=lines.where((l)=>_line.isEmpty||l['id']==_line).toList();
+        final ids=selected.map((l)=>l['id'] as String).toSet();
+        final covered=map.covered(ids);
+        final missing=[for(final l in selected) for(final s in lineStations(l))
+          if(!covered.contains('${l['id']}:$s')) (l['id'] as String,s)];
+        final total=selected.fold<int>(0,(n,l)=>n+lineStations(l).length);
         return Column(children:[
           Padding(padding:const EdgeInsets.all(8),child:Text(w[1])),
-          SizedBox(height:48,child:ListView(scrollDirection:Axis.horizontal,children:[
-            for(final id in ['',...map.points.map((p)=>p.line).toSet()])
+          SizedBox(height:44,child:ListView(scrollDirection:Axis.horizontal,children:[
+            for(var i=-1;i<transitTypes.length;i++) Padding(padding:const EdgeInsets.symmetric(horizontal:3),
+              child:ChoiceChip(label:Text(tw[i+4]),selected:_type==(i<0?'':transitTypes[i]),
+                onSelected:(_)=>setState((){_type=i<0?'':transitTypes[i];_line='';}))),
+          ])),
+          SizedBox(height:44,child:ListView(scrollDirection:Axis.horizontal,children:[
+            for(final id in ['',...lines.map((l)=>l['id'] as String)])
               Padding(padding:const EdgeInsets.symmetric(horizontal:3),child:ChoiceChip(
                 label:Text(id.isEmpty?w[3]:id),selected:_line==id,
-                onSelected:(_)=>setState(() { _line=id; }))),
+                onSelected:(_)=>setState((){_line=id;}))),
           ])),
-          Expanded(child:LayoutBuilder(builder:(context,box) {
-            final size=Size(box.maxWidth,box.maxWidth*map.height/map.width);
-            return Center(child:InteractiveViewer(transformationController:_controller,
-              minScale:1,maxScale:16,
-              child:SizedBox(width:size.width,height:size.height,
-                child:GestureDetector(behavior:HitTestBehavior.opaque,onTapUp:(details) {
-                  final scale=_controller.value.getMaxScaleOnAxis();
-                  if(scale<2) {
-                    return;
-                  }
-                  _choose(map.nearby(details.localPosition.dx*map.width/size.width,
-                    details.localPosition.dy*map.height/size.height,
-                    20*map.width/size.width/scale,_line));
-                },child:Stack(fit:StackFit.expand,children:[
-                  Image.memory(bytes,fit:BoxFit.fill),
-                  IgnorePointer(child:CustomPaint(painter:_Markers(map,_line))),
-                ])),
-              ),
-            ));
+          Expanded(child:LayoutBuilder(builder:(context,box){
+            final width=box.maxWidth<box.maxHeight*map.width/map.height?box.maxWidth:box.maxHeight*map.width/map.height;
+            final size=Size(width,width*map.height/map.width);
+            final viewport=Size(box.maxWidth,box.maxHeight);
+            return Stack(children:[
+              Positioned.fill(child:InteractiveViewer(transformationController:_controller,minScale:1,maxScale:16,
+                child:SizedBox(width:viewport.width,height:viewport.height,child:Center(
+                  child:SizedBox(width:size.width,height:size.height,child:GestureDetector(
+                    behavior:HitTestBehavior.opaque,onTapUp:(details){
+                      final scale=_controller.value.getMaxScaleOnAxis();
+                      if(scale<2){return;}
+                      final x=details.localPosition.dx*map.width/size.width,y=details.localPosition.dy*map.height/size.height;
+                      final radius=20*map.width/size.width/scale;
+                      _choose(map.filtered(ids).where((p)=>(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)<=radius*radius).toList());
+                    },child:Stack(fit:StackFit.expand,children:[
+                      Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0]),
+                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids))),
+                    ])),
+                  ),
+                )))),
+              PositionedDirectional(end:8,bottom:8,child:Card(child:Column(mainAxisSize:MainAxisSize.min,children:[
+                IconButton(tooltip:tw[0],icon:const Icon(Icons.add),onPressed:()=>_zoom(viewport,1.5)),
+                IconButton(tooltip:tw[1],icon:const Icon(Icons.remove),onPressed:()=>_zoom(viewport,1/1.5)),
+                IconButton(tooltip:tw[2],icon:const Icon(Icons.fit_screen),onPressed:()=>_controller.value=Matrix4.identity()),
+              ]))),
+            ]);
           })),
-          TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['officialMap'] as String)),
-            child:Text(t(widget.locale,'sourceLink'))),
+          ListTile(title:Text('${tw[10]}: ${covered.length} / $total'),
+            subtitle:Text(tw[21]),trailing:const Icon(Icons.list),
+            onTap:()=>showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(sheet)=>SafeArea(child:SizedBox(
+              height:MediaQuery.of(sheet).size.height*.65,child:ListView(padding:const EdgeInsets.all(16),children:[
+                Text(tw[11],style:Theme.of(sheet).textTheme.titleLarge),
+                for(final row in missing) ListTile(title:Text(row.$2),subtitle:Text(row.$1),onTap:(){Navigator.of(sheet).pop();_station(row.$1,row.$2);}),
+                if(missing.isEmpty) Text('0'),
+              ]),
+            ))))),
+          Padding(padding:const EdgeInsets.symmetric(horizontal:12),child:TextField(
+            decoration:InputDecoration(labelText:tw[12],prefixIcon:const Icon(Icons.search)),
+            onChanged:(q)=>setState(()=>_query=q))),
+          if(_query.trim().isNotEmpty) SizedBox(height:100,child:ListView(children:[
+            for(final l in selected) for(final s in lineStations(l))
+              if(normalizeFormQuery("${l['id']} $s").contains(normalizeFormQuery(_query.trim())))
+                ListTile(title:Text(s),subtitle:Text(l['id'] as String),onTap:()=>_station(l['id'] as String,s)),
+          ])),
+          Wrap(children:[
+            TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['officialMap'] as String)),child:Text(t(widget.locale,'sourceLink'))),
+            TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['mapPortal'] as String)),child:Text(tw[19])),
+          ]),
         ]);
       },
     )),
@@ -145,18 +201,18 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
 }
 
 class _Markers extends CustomPainter {
-  const _Markers(this.map,this.line);
+  const _Markers(this.map,this.lines);
   final PinnedMap map;
-  final String line;
+  final Set<String> lines;
   @override
   void paint(Canvas canvas,Size size) {
     final paint=Paint()..color=const Color(0xFF2462AD)..style=PaintingStyle.stroke..strokeWidth=0.6;
     for(final p in map.points) {
-      if(line.isEmpty||p.line==line) {
+      if(lines.contains(p.line)) {
         canvas.drawCircle(Offset(p.x/map.width*size.width,p.y/map.height*size.height),1.8,paint);
       }
     }
   }
   @override
-  bool shouldRepaint(covariant _Markers oldDelegate)=>oldDelegate.line!=line||oldDelegate.map!=map;
+  bool shouldRepaint(covariant _Markers oldDelegate)=>oldDelegate.lines!=lines||oldDelegate.map!=map;
 }
