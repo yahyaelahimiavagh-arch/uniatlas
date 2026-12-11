@@ -21,7 +21,7 @@
         "public/version.json": "0ce8fc4a40c30fbf6c744d614a6486c1175a6ebf9bf2dd094719665caeb16aaf",
         "public/webhook.php": "266644c37cd8adb60eb47d72f00821523b4d96c36f4b4a06fc118768a4d2a4f8",
         "public/guide-feed.php": "bc34a75b7d8262378dde6a6c50d3bd78d910b1b81b6f30cad7d7c8ba21037445",
-        "public/api/v1/articles.php": "94e0a570d7be60b5211140acaeec3d0bb0034c1c3508d624c705cf0714729825",
+        "public/api/v1/articles.php": "c2a433e239ee5361f27ce912b486afd7feef08c1cb505581af3b2710b82c4ccc",
         "public/bot-cover.php": "38eb005bd81bb54987f6d6f7b030de3f857ea28d13d6a8ab5fc46e0d18ecc2b2",
         "public/assets/cover-packs/pack-000.json": "6756b625d69592e2b3f28c7008f7dbe3025832eee6266fcf26f3f9b932cae33b",
         "public/assets/cover-packs/pack-001.json": "55190df1f3e9d0b54b1e3ac6223a7684b26dbcb5aa3ad1d0469542889450155c",
@@ -51,7 +51,7 @@
         "public/telegram/index.html": "70b24852765097ea52c20955dbb6defe6e7b913dac474039f99f4ced88d30d33",
         "public/ru/index.html": "45c043a0d3993ae11df71f18f48f5cdafa28335a0dba2f64b84c4ad2f746a886",
         "src/catalog.php": "6fe5dcab6f1670a797e514d2f59282da57991b6eb8cb6bf93b50d2f7b9a0d41c",
-        "public/api/v1/catalog.php": "57ca25c209ecefca2d7b1fce1add59314407396b485a380b0b88c0a016055c7a",
+        "public/api/v1/catalog.php": "dc5eec2caea7c8becc49c1b3c8ec75905f08a4424278bec712c3986a5cc64ff1",
         "public/seo-content.php": "452295d95b564fdec927f945cc8bb3d62f62f8a359d1a9c9adb9d5165e0cfbae",
         "public/seo.php": "ada2af133b528848a6871e3f9da9ff0c97b178429f50808a4551e64c049fa5ee",
         "public/sitemap.php": "9395a39555d6c380eba54e28c0d953291af5252cd7455ef09f257d64157c0831",
@@ -112,7 +112,7 @@
         "src/feedback-plus.php": "b87ec7b856aacea358f862d0500979fb9b6f7e15fa87a2808e91d49107ffda20",
         "public/favicon.php": "2dae7554c33abe96be9a46e75741592d9c3f1c88e8a0acf2df0650f573bcc790",
         "public/assets/uniatlas-brand-mark.svg": "d747fc5b2a410f978554c66afbe1d8b00c749d82b69d405ac1f9f0d16daad3ee",
-        "public/api/v1/discovery.php": "55781e1fc4ccf866092ddadbf3bf6a22c80c30323133defeb10d8379896ac6df",
+        "public/api/v1/discovery.php": "60ab9a7950072c39a3d9d0037b10cecc35628ce43e51959dc61123d7ee251b68",
         "public/assets/native-home.json": "7a916d3794b7c0ba37f95da6660ce55ad1b1b7cb56b9539604892fd4bcd45763"
     }
 }
