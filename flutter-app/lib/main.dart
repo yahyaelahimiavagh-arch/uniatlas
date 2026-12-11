@@ -402,8 +402,6 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
                 ])))))),
         ]);
       }),
-      const SizedBox(height:8),
-       OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3)),
     ]);
   }
 
@@ -442,31 +440,23 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       _homeModule('notices',locale,guides),
       TextButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(noticeCenterTitle(locale)),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
     ],
-    if(layout.sections.contains('opportunities')) _homeModule('opportunities',locale,guides),
+    if(layout.sections.contains('opportunities')) ...[
+      _homeModule('opportunities',locale,guides),
+      _discoveryTile('opportunities',Icons.auto_awesome),
+    ],
     _homeModule('calendar',locale,guides),
-    const SizedBox(height:12),
+    MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
+      resolveToolkit:_workspace,profileUniversity:(id) async=>(await _life.academic(id)).profile['university_id'],openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
+    _quickAccess(locale),
+    if(layout.sections.contains('universities')) HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>_openDirectory(widget.prefs.audience)),
     HomeToolkit(key:ValueKey('home-tools:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
       audience:widget.prefs.audience,resolve:_workspace,openToolkit:_openToolkit,
       openCalculator:(gpa)=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:gpa)))),
-    MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
-      resolveToolkit:_workspace,profileUniversity:(id) async=>(await _life.academic(id)).profile['university_id'],openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
-    for (final section in layout.editorialBody) ...[
-      ...switch (section) {
-        'explore' => <Widget>[
-          _quickAccess(locale),
-          Card(elevation: 0, child: ListTile(
-                leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
-                title: Text(t(locale,'explore')),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _selectTab(1),
-              )),
-        ],
-        'universities' => <Widget>[HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>_openDirectory(widget.prefs.audience))],
-        'guides' => <Widget>[
+    OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3)),
           if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
             Text(latestWords[locale]!,style:Theme.of(context).textTheme.titleLarge),
             BalancedGrid(gap:8,children:[
-              for(final g in currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).take(4))
+              for(final g in currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).take(layout.guideLimit<4?layout.guideLimit:4))
                 Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12),side:const BorderSide(color:AtlasDesign.outline)),
                   clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>_open(g),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                     Text(g.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w700,height:1.4)),
@@ -474,17 +464,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
                   ])))),
             ]),
           ],
-          Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
-              if (guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
-              for (final guide in guides.take(layout.guideLimit)) _guideTile(guide),
-              TextButton(onPressed: () => _selectTab(1), child: Text(t(locale,'viewAll'))),
-        ],
-        _ => <Widget>[],
-      },
-      const SizedBox(height: 12),
-    ],
-    if(layout.sections.contains('notices')) _discoveryTile('notices',Icons.campaign_outlined),
-    if(layout.sections.contains('opportunities')) _discoveryTile('opportunities',Icons.auto_awesome),
+    TextButton(onPressed:()=>_selectTab(1),child:Text(t(locale,'viewAll'))),
     RecentPanel(key:ValueKey('recent:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
       categories:categories,guides:guides,resolve:_workspace,openTopic:_openTopic,openGuide:_open),
     CommunityPanel(locale:locale),

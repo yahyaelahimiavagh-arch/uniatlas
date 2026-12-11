@@ -12,12 +12,12 @@ void main() {
     expect(layout.sections,HomeLayout.fallback.sections);
     expect(layout.guideLimit,5);
   });
-  test('supports reordering and removing optional modules', () {
+  test('accepts legacy reordering but keeps web sequence and optional presence', () {
     final layout = HomeLayout.parse({
       'version':1,'sections':['guides','hero','explore'],'guide_limit':2,
     });
     expect(layout.sections,['guides','hero','explore']);
-    expect(layout.editorialBody,['guides','explore']);
+    expect(layout.editorialBody,['explore','guides']);
     expect(HomeLayout.fallback.editorialBody,['explore','universities','guides']);
     expect(layout.guideLimit,2);
   });

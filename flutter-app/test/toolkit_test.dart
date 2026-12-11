@@ -31,6 +31,13 @@ void main(){
     expect(ToolkitSnapshot.daysLeft('2026-12-13',now),1);
     expect(()=>ToolkitSnapshot.parse({...snapshot.toJson(),'check':[0,0]}),throwsFormatException);
   });
+  test('budget draft previews exact cents, clearing to zero and invalid fields',(){
+    expect(ToolkitSnapshot.budgetDraft(['100,25','','0','1.05','','','']),[10025,0,0,105,0,0,0]);
+    expect(ToolkitSnapshot.budgetDraft(['-1','','','','','','']),isNull);
+    expect(ToolkitSnapshot.budgetDraft(['1.234','','','','','','']),isNull);
+    expect(ToolkitSnapshot.budgetDraft(['100000000.01','','','','','','']),isNull);
+    expect(ToolkitSnapshot.budgetDraft(['']),isNull);
+  });
   test('web order: upcoming deadlines first, saved newest first, stable ties',(){
     final data=ToolkitSnapshot.empty().addDate('Past','2026-12-11')
       .addDate('Later','2026-12-14').addDate('Today A','2026-12-12')

@@ -1,6 +1,6 @@
 # UniAtlas v2.9 — Completion tracker
-Updated 2026-12-11. Runtime candidate 0.11.42+73.
-Source checkpoint a696e3d89051b2dc0765cf270b2772e3b7b6d2b9.
+Updated 2026-12-11. Runtime candidate 0.11.44+75 (new CI pending).
+Last fully verified runtime source checkpoint a696e3d89051b2dc0765cf270b2772e3b7b6d2b9.
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
 
 Status vocabulary: OPEN, ACTIVE, IMPLEMENTED (code only), VERIFIED (specific
@@ -45,3 +45,5 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - Runtime a696e3d both Release 48812727494 and Flutter 48812727476 completed success. Android debug/OAuth pilot builds are CI-signed, not final release. New probe/tooling CI pending; runtime unchanged.
 
 - F0.3 baseline 321705c: both workflows success (48814515634/48814515471), smoke checker CI e121426 also green (48814423705/48814423681). 0.11.43+74 fixes date and bookmark order, RTL progress; adds source-linked route regression. Candidate CI pending. Direct live GET via web retrieval still inaccessible; not an HTTP result. F0.2 remains active.
+
+- F0.3/F1 targeted gap repair: 0.11.43 Release 48821528285 green; Flutter 48821528359 failed one interpolation lint and route fixture including 9 external document records. Scope template assertion to non-URL editable forms (retain links). 0.11.44+75 aligns home module order with index.html, removes duplicate generic explore/guide rows, preserves opportunity list and notice center; fixed order over legacy config ordering, optional sections retained. Budget draft live totals, empty=0, validation and explicit conflict-checked Save retained for guest/private. New CI pending; F0.2 live evidence and F0.3 inventory not closed.

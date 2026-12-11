@@ -37,3 +37,8 @@ device navigation verification. Toolkit ordering tests preserve stored snapshot
 and existing private authorization paths. Next: finish inventory of exact action
 controls and states; F0.2 live public smoke still pending. No gate, production
 or hosting changes. No feature expansion beyond parity.
+
+## 0.11.44+75 follow-up
+- Home ordering now follows inspected web sequence: editorial/news rail, My UniAtlas, shortcuts, university rail, toolkit, official services/documents, latest reviewed guides, recent, community/footer. Native opportunity list and notice center retained adjacent to respective modules. Extra generic guide/explore rows removed; all guides remain available through topics/search. Legacy layout ordering no longer rearranges these modules; optional presence still honored. Device visual review pending.
+- Budget preview recalculates exact monthly/annual cents locally on every valid edit; empty is zero, invalid draft cannot save. Explicit Save retained for both scopes to avoid unauthorized or unintended persistence, unlike web input-time persistence; guest autosave still a parity decision. No background upload.
+- Prior CI failed because formRecords merges editable templates and external document links; filter non-URL rows for template set comparison. No user-facing form/link removal. Fixed interpolation lint. Current CI pending.

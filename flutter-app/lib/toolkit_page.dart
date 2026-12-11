@@ -68,7 +68,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
       final data=await _store.read();
       if(mounted&&epoch==_epoch){setState((){
         _data=data;
-        for(var i=0;i<7;i++){_budget[i].text=ToolkitSnapshot.amount(data.budget[i]);}
+        for(var i=0;i<7;i++){_budget[i].text=data.budget[i]==0?'':ToolkitSnapshot.amount(data.budget[i]);}
       });}
     }catch(_){if(mounted&&epoch==_epoch){setState((){_data=null;_failed=true;if(_privateScope){_hidePrivateData();}});}}
     finally{_finish();}
@@ -107,6 +107,21 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
     final days=ToolkitSnapshot.daysLeft(date,DateTime.now());
     return days==0?w[21]:days<0?w[22]:'$days ${w[23]}';
   }
+  static const _budgetNote=<String,List<String>>{
+    'tr':['Geçerli bir tutar girin.','Kaydedilmemiş değişiklikler'],
+    'en':['Enter a valid amount.','Unsaved changes'],
+    'fa':['مبلغ معتبر وارد کنید.','تغییرات ذخیره نشده'],
+    'ar':['أدخل مبلغاً صالحاً.','تغييرات غير محفوظة'],
+    'ru':['Введите допустимую сумму.','Несохранённые изменения'],
+  };
+  Future<void> _saveBudget(ToolkitSnapshot data,List<int> values) async{
+    if(await _change((s){
+      if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}
+      return s.withBudget(values);
+    })&&mounted){
+      setState((){for(var i=0;i<7;i++){_budget[i].text=values[i]==0?'':ToolkitSnapshot.amount(values[i]);}});
+    }
+  }
   String _money(int value)=>'${ToolkitSnapshot.amount(value)} TRY';
   List<Widget> _content(ToolkitSnapshot data){
     switch(_section){
@@ -123,18 +138,25 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
         ];
       case 1:
         final labels=toolkitCosts[widget.locale]??toolkitCosts['en']!;
+        final note=_budgetNote[widget.locale]??_budgetNote['en']!;
+        final draft=ToolkitSnapshot.budgetDraft(_budget.map((c)=>c.text));
+        final monthly=draft?.fold<int>(0,(sum,v)=>sum+v);
+        final dirty=draft!=null&&draft.join(',')!=data.budget.join(',');
         return [
           Text(w[15]),
           WorkspaceGrid(columns:2,children:[
-            WorkspaceMetric(label:w[13],value:_money(data.monthly),icon:Icons.account_balance_wallet_outlined,positive:true),
-            WorkspaceMetric(label:w[14],value:_money(data.annual),icon:Icons.calendar_month_outlined,positive:true),
+            WorkspaceMetric(label:w[13],value:monthly==null?'—':_money(monthly),icon:Icons.account_balance_wallet_outlined,positive:true),
+            WorkspaceMetric(label:w[14],value:monthly==null?'—':_money(monthly*12),icon:Icons.calendar_month_outlined,positive:true),
           ]),
           const SizedBox(height:8),
-          for(var i=0;i<7;i++) TextField(controller:_budget[i],enabled:!_busy,
-            keyboardType:const TextInputType.numberWithOptions(decimal:true),
-            decoration:InputDecoration(labelText:labels[i],suffixText:'TRY')),
+          for(var i=0;i<7;i++) TextField(key:ValueKey('budget-field-$i'),controller:_budget[i],enabled:!_busy,
+            keyboardType:const TextInputType.numberWithOptions(decimal:true),textDirection:TextDirection.ltr,
+            onChanged:(_)=>setState((){}),
+            decoration:InputDecoration(labelText:labels[i],suffixText:'TRY',hintText:'0.00',
+              errorText:ToolkitSnapshot.budgetDraftCents(_budget[i].text)==null?note[0]:null)),
           const SizedBox(height:12),
-          FilledButton(onPressed:_busy?null:(){final values=_budget.map((c)=>c.text).toList();_change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(values.map(ToolkitSnapshot.cents).toList());});},child:Text(w[27])),
+          if(dirty) Text(note[1]),
+          FilledButton(onPressed:_busy||draft==null||!dirty?null:()=>_saveBudget(data,draft),child:Text(w[27])),
         ];
       case 2:
         final dates=data.orderedDates(DateTime.now());

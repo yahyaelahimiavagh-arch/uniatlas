@@ -28,6 +28,18 @@ class ToolkitSnapshot {
     if(value>10000000000){throw const FormatException('Amount limit');}
     return value;
   }
+  // An intentionally cleared budget field represents zero; malformed entries
+  // remain invalid rather than silently overwriting a stored amount.
+  static int? budgetDraftCents(String text){
+    final value=text.trim();
+    if(value.isEmpty){return 0;}
+    try{return cents(value);}on FormatException{return null;}
+  }
+  static List<int>? budgetDraft(Iterable<String> fields){
+    final values=fields.map(budgetDraftCents).toList();
+    if(values.length!=7||values.any((v)=>v==null)){return null;}
+    return values.cast<int>();
+  }
   static String amount(int cents)=>'${cents~/100}.${(cents%100).toString().padLeft(2,'0')}';
   String get fingerprint=>jsonEncode({
     'check':check,'budget':budget,

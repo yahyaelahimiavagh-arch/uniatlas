@@ -21,11 +21,11 @@ void main(){
      for(final id in publicFormIds) 'forms/$id',
      for(final type in ['article','university','topic']) ...[
        '$type/a','$type/abc-123','$type/','$type/UPPER','$type/../x',
-       for(final n in [40,41,60,61,100,101]) type+'/'+List.filled(n,'a').join(),
+       for(final n in [40,41,60,61,100,101]) '$type/${List.filled(n,'a').join()}',
      ],
      'forms/no-such-form','toolkit/delete','account','account/delete','https://example.com','',
    };
-   expect(formRecords(bundle).map((row)=>row['id']).toSet(),publicFormIds.toSet());
+   expect(formRecords(bundle).where((row)=>row['url']==null).map((row)=>row['id']).toSet(),publicFormIds.toSet());
    for(final raw in cases){expect(validPublicRoute(raw),expected(raw),reason:raw);}
  });
  test('public web routes',(){
