@@ -15,6 +15,7 @@ import 'toolkit.dart';
 import 'my_uniatlas_panel.dart';
 import 'offline_notice.dart';
 import 'reminder_page.dart';
+import 'notice_center_page.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -291,6 +292,7 @@ class _AtlasShellState extends State<AtlasShell> {
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
+    ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(noticeCenterTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
     ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:locale)))),
     ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
     Text(t(locale,'independent')),
@@ -307,6 +309,7 @@ class _AtlasShellState extends State<AtlasShell> {
         IconButton(tooltip: gpaWords[locale]![1],icon: const Icon(Icons.calculate_outlined),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => CalculatorHub(locale:locale)))),
+        IconButton(tooltip:noticeCenterTitle(locale),icon:const Icon(Icons.notifications_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
         IconButton(tooltip: toolkitTitle(locale),icon:const Icon(Icons.checklist),onPressed:_openToolkit),
         IconButton(tooltip: accountTitle(locale),icon: const Icon(Icons.account_circle_outlined),
           onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(

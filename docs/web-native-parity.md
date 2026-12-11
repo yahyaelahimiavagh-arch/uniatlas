@@ -46,3 +46,6 @@ Web autoText/autoTick rules adapted to foreground native account sync/editor rou
 
 ## 11A local reminder candidate 0.10.5+26
 Guest personal dates opt-in same-day or previous-day local notifications at approximately 09:00 Istanbul; no personal title in notification, deterministic IDs, capacity 48, cancel one/all and cancel before deleting guest date. Five locales, no remote provider, no exact-alarm request. Plugin/platform builds and physical delivery not verified. Account reminders, calendar export, notification tap navigation, official alerts/push remain open. No notification from cached official notices.
+
+## 11B notice center candidate 0.10.6+27
+Online reviewed notices, local priority filters and current selected university official-domain filter. No push service or complete university coverage. Source and expiry controls retained. Five languages. Fix timezone solver conflict. New tests and physical acceptance pending; calendar export and private account reminders remain open.
