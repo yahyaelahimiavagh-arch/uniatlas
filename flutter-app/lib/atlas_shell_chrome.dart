@@ -32,39 +32,51 @@ class _AtlasHeaderState extends State<AtlasHeader> with SingleTickerProviderStat
    final v=const Interval(.22,1,curve:Curves.easeOutCubic).transform(_intro.value);
    return Opacity(opacity:v,child:Transform.translate(offset:Offset(0,8*(1-v)),child:child));
  });
- Widget _action(String label,IconData icon,VoidCallback onTap,{bool selected=false})=>Tooltip(
+ Widget _action(String label,IconData icon,VoidCallback onTap,{required double width,required double height,bool selected=false})=>Tooltip(
    message:label,child:Semantics(button:true,selected:selected,child:Material(
      color:selected?const Color(0xffdbe8ff):AtlasDesign.surface,
      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12),side:const BorderSide(color:AtlasDesign.outline)),
-     child:InkWell(borderRadius:BorderRadius.circular(12),onTap:onTap,child:SizedBox(
-       width:44,height:44,child:Icon(icon,size:22,color:selected?AtlasDesign.blue:AtlasDesign.ink),
+     clipBehavior:Clip.antiAlias,child:InkWell(onTap:onTap,child:SizedBox(
+       width:width,height:height,child:Icon(icon,size:width<=38?20:22,color:selected?AtlasDesign.blue:AtlasDesign.ink),
      )),
    )));
  @override
  Widget build(BuildContext context)=>LayoutBuilder(builder:(context,box){
-   final compact=box.maxWidth<350;
+   final viewport=MediaQuery.sizeOf(context).width;
+   final tiny=viewport<=310,compact=viewport<=390,wide=viewport>=850;
+   final actionWidth=tiny?34.0:compact?38.0:wide?46.0:42.0;
+   final actionHeight=tiny?36.0:compact?40.0:actionWidth;
+   final gap=compact?5.0:6.0;
+   final frameWidth=tiny?38.0:compact?44.0:viewport>=700?62.0:54.0;
+   final frameHeight=tiny?43.0:compact?48.0:viewport>=700?66.0:58.0;
+   final markSize=tiny?33.0:compact?38.0:viewport>=700?50.0:45.0;
+   final targetWord=(viewport*(compact ? .29 : .3315)).clamp(compact?83.0:98.0,compact?116.0:144.0).toDouble();
+   final largeText=MediaQuery.textScalerOf(context).scale(1)>=1.4;
    return Row(children:[
      Expanded(child:Semantics(button:true,label:'UniAtlas',child:InkWell(
        borderRadius:BorderRadius.circular(12),onTap:widget.onHome,child:Row(children:[
-         _symbol(BrandMark(size:compact?34:44)),
-         const SizedBox(width:8),
-         Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
-           Align(alignment:AlignmentDirectional.centerStart,child:SizedBox(
-             height:22,child:_word(SvgPicture.asset('assets/uniatlas-wordmark.svg',fit:BoxFit.contain,
+         Container(key:const ValueKey('atlas-brand-frame'),width:frameWidth,height:frameHeight,
+           decoration:BoxDecoration(color:AtlasDesign.surface,border:Border.all(color:AtlasDesign.outline),borderRadius:BorderRadius.circular(compact?14:18)),
+           alignment:Alignment.center,child:_symbol(BrandMark(size:markSize))),
+         SizedBox(width:compact?7:12),
+         Expanded(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+           Align(alignment:AlignmentDirectional.centerStart,child:ConstrainedBox(
+             constraints:BoxConstraints(maxWidth:targetWord,maxHeight:26),
+             child:_word(SvgPicture.asset('assets/uniatlas-wordmark.svg',fit:BoxFit.contain,
                alignment:AlignmentDirectional.centerStart,excludeFromSemantics:true)))),
            Text('by ElahiMiavagh',maxLines:1,overflow:TextOverflow.ellipsis,
-             style:const TextStyle(fontSize:10,color:AtlasDesign.muted)),
-           if(!compact&&MediaQuery.textScalerOf(context).scale(1)<1.4)
+             style:TextStyle(fontSize:compact?10:12,height:1.25,color:AtlasDesign.muted)),
+           if(!tiny&&!largeText)
              Text(t(widget.locale,'welcome'),maxLines:1,overflow:TextOverflow.ellipsis,
-               style:const TextStyle(fontSize:10,color:AtlasDesign.muted)),
+               style:TextStyle(fontSize:compact?9:10,height:1.25,color:AtlasDesign.muted)),
          ])),
        ])))),
-     const SizedBox(width:4),
-     _action(serviceWords[widget.locale]![16],Icons.search,widget.onSearch),
-     const SizedBox(width:4),
-     _action(widget.accountLabel,Icons.account_circle_outlined,widget.onAccount),
-     const SizedBox(width:4),
-     _action(t(widget.locale,'settings'),Icons.settings_outlined,widget.onSettings,selected:widget.settingsSelected),
+     SizedBox(width:gap),
+     _action(serviceWords[widget.locale]![16],Icons.search,widget.onSearch,width:actionWidth,height:actionHeight),
+     SizedBox(width:gap),
+     _action(widget.accountLabel,Icons.account_circle_outlined,widget.onAccount,width:actionWidth,height:actionHeight),
+     SizedBox(width:gap),
+     _action(t(widget.locale,'settings'),Icons.settings_outlined,widget.onSettings,width:actionWidth,height:actionHeight,selected:widget.settingsSelected),
    ]);
  });
 }
