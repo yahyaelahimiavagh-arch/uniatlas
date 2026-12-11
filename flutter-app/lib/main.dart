@@ -16,6 +16,9 @@ import 'my_uniatlas_panel.dart';
 import 'offline_notice.dart';
 import 'reminder_page.dart';
 import 'notice_center_page.dart';
+import 'resource_pages.dart';
+import 'services_words.dart';
+import 'services_panel.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -189,6 +192,27 @@ class _AtlasShellState extends State<AtlasShell> {
     }
   }
 
+  void _openResource(bool transit)=>Navigator.of(context).push(MaterialPageRoute<void>(
+    builder:(_)=>ResourcesPage(locale:widget.prefs.locale,transit:transit)));
+  void _dock(int index){
+    if(index==0||index==1){_openResource(index==0);return;}
+    setState(()=>_tab=index==2?0:index==3?1:3);
+  }
+  Widget _quickAccess(String locale){
+    final w=serviceWords[locale]!;
+    final entries=[(w[0],Icons.train_outlined,()=>_openResource(true)),
+      (w[1],Icons.description_outlined,()=>_openResource(false)),
+      (w[3],Icons.grid_view_outlined,()=>setState(()=>_tab=1)),
+      (w[4],Icons.account_balance_outlined,()=>setState(()=>_tab=3))];
+    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(w[5],style:Theme.of(context).textTheme.titleLarge),
+      Wrap(spacing:8,runSpacing:8,children:[
+        for(final entry in entries) OutlinedButton.icon(onPressed:entry.$3,icon:Icon(entry.$2),label:Text(entry.$1)),
+      ]),
+      OfficialServicesPanel(locale:locale,home:true,openAll:()=>setState(()=>_tab=3)),
+    ]);
+  }
+
   Widget _discoveryTile(String kind, IconData icon) => Card(
     elevation: 0, child: ListTile(
       leading: Icon(icon,color: AtlasDesign.blue),
@@ -235,6 +259,7 @@ class _AtlasShellState extends State<AtlasShell> {
               ),
         ],
         'explore' => <Widget>[
+          _quickAccess(locale),
           Card(elevation: 0, child: ListTile(
                 leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
                 title: Text(t(locale,'explore')),
@@ -318,15 +343,17 @@ class _AtlasShellState extends State<AtlasShell> {
           onPressed: () => setState(() => _tab = 2)),
       ]),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
+        selectedIndex: _tab==1?3:_tab==3?4:2,
+        onDestinationSelected: _dock,
         destinations: [
+          NavigationDestination(icon:const Icon(Icons.train_outlined),label:serviceWords[locale]![0]),
+          NavigationDestination(icon:const Icon(Icons.description_outlined),label:serviceWords[locale]![1]),
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: t(locale,'home')),
           NavigationDestination(icon: const Icon(Icons.grid_view_outlined), selectedIcon: const Icon(Icons.grid_view), label: t(locale,'topics')),
-          NavigationDestination(icon: const Icon(Icons.settings_outlined), selectedIcon: const Icon(Icons.settings), label: t(locale,'settings')),
+          NavigationDestination(icon:const Icon(Icons.account_balance_outlined),label:serviceWords[locale]![4]),
         ],
       ),
-      body: SafeArea(child: _tab == 2 ? _settings(locale) : FutureBuilder(
+      body: SafeArea(child: _tab == 2 ? _settings(locale) : _tab==3?OfficialServicesPanel(locale:locale):FutureBuilder(
         future: _data,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {

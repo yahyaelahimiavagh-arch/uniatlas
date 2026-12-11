@@ -1,0 +1,27 @@
+# Stage 12A source parity audit — 2026-12-11
+Baseline: branch commit 38a268ae878450599f345a6c0cead52ce3075086, web version 0.6.0-alpha.73.12 recorded (not live verified). Source inspection, not visual/device acceptance. Previous CI: release 48747064048 success; Flutter 48747064064 analysis clean, 74 passed/5 failed. No feature is release-accepted.
+
+## Routes and user flows
+| Web source / entry | Native evidence at baseline | Gap / next acceptance |
+|---|---|---|
+| index.html dock: metro/forms/home/topics/services; app.js validAppRoute/renderRoute | main.dart three tabs, resource_pages reachable from CalculatorHub | 12A1 five dock entries, direct native map/forms and services panel; dock pages use pushed routes for map/forms, settings remains header; visual/Back acceptance |
+| app.js dashboard, services, officialItems, useful documents | no unified official service surface | 12A1 native public service list from bundled forms and exact five static web links, dedup, useful documents and quick access; original visual grids pending |
+| app.js toggleSearch/searchServices | main.dart topic query | 12A2 global grouped search across all categories, guides, universities, forms, services, calculator/toolkit routes; all-audience semantics and partial states |
+| app.js renderFeatured/discoverySlides/officialNoticeDeck/discoveryOpportunity | home layout tiles | 12A3 actual featured/facts/alert carousels, reviewed content and opportunity selection, image attribution and reduced motion |
+| app.js officialCalendarItems/renderOfficialCalendar | personal dates only | 12A3 official calendar projection with reviewed source, check/end/review dates, audience/locale and countdown; no cached official dates |
+| app.js renderLatest/renderRecent/rememberTopic | guide list only | latest 4 verified, recent 4 topic IDs, topic detail state and ordering |
+| app.js renderHomeUniversities/universityPage/universityProfile | discovery_page search/basic links, My UniAtlas | 12A4 eight home universities, directory filters type/service/sort, alias/campus search, source dates, logo/monogram/credits, coverage, campus/district/maps, Russian display names |
+| app.js renderForms/formsPage, UA_FORMS | resource_pages/FormEditor, form_pdf_actions | 13 web template routes, search normalization/categories/dedup/count/direct selection, Turkish draft field validation, export/print compare |
+| app.js metro route, metro.js, official-map.js | resource_pages/pinned_map_page | validate official image/version/hash, line filter/station gestures, maps links, transfer labels, no directions; visual/device review |
+| grade/gpa calculators separate web pages | calculator_page/calculators | verify all controls/limits/exports/locales; no claim of pixel parity |
+| app.js articlePage, native-mini.js | main.dart GuidePage | summary, reviewed date, Russian AI review notice, safe external sources, report bot deep link, AI handoff, share card; topic hierarchy/back path |
+| ai-connect.html + ai-connect.js | no native equivalent verified | 12A5 exact task modes/provider selection, preview and consent, clipboard, external handoff, provider preference; no paid AI or automatic private data transfer |
+| index.html community/about/footer; app.js uaCommunityLocale, setLocale | onboarding + locale/audience settings | 12A5 about/privacy, Telegram join/bot/language sync, developer and credits, feedback; native presentation, external only for external destination |
+| student-auth.js account overview and actions | prior stages account/profile/privacy/sync, native gate closed | 12A6 main signed-in dashboard and workspace, avatar fresh proof, delete, export file, enrollment/recovery and step-up policy; actual native OAuth pilot |
+| toolkit routes check/budget/dates/saved, My UniAtlas | native candidate | compare every field, state, save/clear, account/guest isolation, home compact summaries/collapsed state |
+| offline/notifications | native extensions | device acceptance, revocation and retention, real push separate opt-in/provider approval |
+| web launch routes, seo canonical pages, Telegram mini-app | native internal routes | app deep-link association and safe route parser; SEO/crawler-only markup not copied as UI; native share links and Telegram interop |
+| visuals.css/pages.css/style.css/visuals.js/liquid-glass.js/glass-ui.js | design.dart/generated tokens | 12B responsive geometry, brand wordmark, actual media, animation, RTL, accessibility, scaling/reduced-motion, screenshot matrix |
+
+## Acceptance
+Use source and device evidence, five locales, Android and iOS, guest and permitted pilot account, error/stale/offline, narrow/wide and text scaling. Do not count a web fallback as native parity. Source audit is expanded but not exhaustive for individual controls, CSS, all account modes or Telegram bot/admin-only routes; follow-up slices inspect the exact implementations. No deployment, native endpoint admission, production credentials, new paid service or merge. 
