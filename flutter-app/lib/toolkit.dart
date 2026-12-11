@@ -29,7 +29,11 @@ class ToolkitSnapshot {
     return value;
   }
   static String amount(int cents)=>'${cents~/100}.${(cents%100).toString().padLeft(2,'0')}';
-  String get fingerprint=>jsonEncode(toJson());
+  String get fingerprint=>jsonEncode({
+    'check':check,'budget':budget,
+    'saved':saved.map((row)=>{'path':row['path'],'title':row['title']}).toList(),
+    'dates':dates.map((row)=>{'id':row['id'],'title':row['title'],'date':row['date']}).toList(),
+  });
   int get monthly=>budget.fold(0,(a,b)=>a+b);
   int get annual=>monthly*12;
   int visibleCount(String audience)=>audience=='local'?6:9;

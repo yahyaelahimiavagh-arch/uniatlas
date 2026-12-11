@@ -1,6 +1,7 @@
 import 'native_auth.dart';
 import 'native_session.dart';
 import 'toolkit.dart';
+import 'account_toolkit_store.dart';
 import 'google_native_provider.dart';
 
 final _provider=GoogleNativeProvider(
@@ -132,6 +133,8 @@ class AccountLifecycle {
   Future<String?> avatar(String expectedId,{bool remove=false})=>
     _profileOperation(expectedId,(bearer)=>api.avatar(bearer,remove:remove));
 
+  AccountToolkitStore privateToolkit(String expectedId)=>AccountToolkitStore(
+    accountId:expectedId,authorize:(action)=>_profileOperation(expectedId,(_)=>action()));
   Future<NativeToolkitCopy> toolkit(String expectedId)=>
     _profileOperation(expectedId,(bearer)=>api.toolkit(bearer));
   Future<NativeToolkitCopy> saveToolkit(String expectedId,String? revision,ToolkitSnapshot? snapshot)=>

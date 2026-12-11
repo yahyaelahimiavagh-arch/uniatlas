@@ -5,7 +5,9 @@ import 'toolkit_words.dart';
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
 class ToolkitPage extends StatefulWidget {
-  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0});
+  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0,this.store,this.privateWorkspace=false});
+  final ToolkitStore? store;
+  final bool privateWorkspace;
   final int initialSection;
   final String locale,audience;
   final Future<void> Function(String path) openSaved;
@@ -13,7 +15,7 @@ class ToolkitPage extends StatefulWidget {
   State<ToolkitPage> createState()=>_ToolkitPageState();
 }
 class _ToolkitPageState extends State<ToolkitPage> {
-  final _store=ToolkitStore();
+  late final _store=widget.store??ToolkitStore();
   final _budget=List.generate(7,(_)=>TextEditingController());
   final _title=TextEditingController();
   ToolkitSnapshot? _data;
@@ -91,7 +93,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
             keyboardType:const TextInputType.numberWithOptions(decimal:true),
             decoration:InputDecoration(labelText:labels[i],suffixText:'TRY')),
           const SizedBox(height:12),
-          FilledButton(onPressed:_busy?null:()=>_change((s)=>s.withBudget(_budget.map((c)=>ToolkitSnapshot.cents(c.text)).toList())),child:Text(w[27])),
+          FilledButton(onPressed:_busy?null:()=>_change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(_budget.map((c)=>ToolkitSnapshot.cents(c.text)).toList());}),child:Text(w[27])),
         ];
       case 2:
         final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));
@@ -121,7 +123,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
     final data=_data;
     return Scaffold(appBar:AppBar(title:Text(w[0])),body:SafeArea(child:ListView(
       padding:const EdgeInsets.all(16),children:[
-        Text(w[9]),const SizedBox(height:12),
+        if(!widget.privateWorkspace) Text(w[9]),const SizedBox(height:12),
         Wrap(spacing:8,runSpacing:8,children:[
           for(var i=0;i<4;i++) ChoiceChip(label:Text(w[i+1]),selected:_section==i,
             onSelected:_busy?null:(_)=>setState(()=>_section=i)),
@@ -136,13 +138,14 @@ class _ToolkitPageState extends State<ToolkitPage> {
 }
 
 class ToolkitSaveButton extends StatefulWidget {
-  const ToolkitSaveButton({super.key,required this.locale,required this.path,required this.title});
+  const ToolkitSaveButton({super.key,required this.locale,required this.path,required this.title,this.store});
+  final ToolkitStore? store;
   final String locale,path,title;
   @override
   State<ToolkitSaveButton> createState()=>_ToolkitSaveButtonState();
 }
 class _ToolkitSaveButtonState extends State<ToolkitSaveButton> {
-  final _store=ToolkitStore();
+  late final _store=widget.store??ToolkitStore();
   bool _busy=true,_saved=false,_error=false;
   List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override
