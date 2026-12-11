@@ -181,7 +181,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
                 for(final row in missing) ListTile(title:Text(row.$2),subtitle:Text(row.$1),onTap:(){Navigator.of(sheet).pop();_station(row.$1,row.$2);}),
                 if(missing.isEmpty) Text('0'),
               ]),
-            ))))),
+            )))),
           Padding(padding:const EdgeInsets.symmetric(horizontal:12),child:TextField(
             decoration:InputDecoration(labelText:tw[12],prefixIcon:const Icon(Icons.search)),
             onChanged:(q)=>setState(()=>_query=q))),

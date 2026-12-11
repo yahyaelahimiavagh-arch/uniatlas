@@ -29,9 +29,9 @@ abstract final class AtlasDesign {
       colorScheme: scheme,
       scaffoldBackgroundColor: canvas,
       appBarTheme: const AppBarTheme(backgroundColor: canvas, foregroundColor: ink),
-      pageTransitionsTheme:const PageTransitionsTheme(builders:{
-        TargetPlatform.android:AtlasPageTransition(),
-        TargetPlatform.iOS:CupertinoPageTransitionsBuilder(),
+      pageTransitionsTheme:PageTransitionsTheme(builders:{
+        ...const PageTransitionsTheme().builders,
+        TargetPlatform.android:const AtlasPageTransition(),
       }),
       useMaterial3: true,
     );

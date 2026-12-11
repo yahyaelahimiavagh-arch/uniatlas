@@ -100,8 +100,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 await Navigator.of(context).push(MaterialPageRoute<void>(
                   builder:(_)=>DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt,host:widget.api.host,toolkitStore:store)));
               }
-              if(university) return Padding(padding:const EdgeInsets.only(bottom:8),child:UniversityCard(
-                item:item,host:widget.api.host,locale:locale,onTap:open));
+              if(university){return Padding(padding:const EdgeInsets.only(bottom:8),child:UniversityCard(
+                item:item,host:widget.api.host,locale:locale,onTap:open));}
               return Card(elevation: 0,child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
                 leading: university?UniversityMark(item:item,host:widget.api.host,size:48):Icon(widget.kind == 'notices' ? Icons.campaign_outlined : Icons.auto_awesome,color: AtlasDesign.blue),

@@ -110,10 +110,10 @@ List<String> stationNeighbors(Map<String,dynamic> line,String station,{required 
   final i=route.indexOf(station);
   if(i<0||route.length<2){return [];}
   final loop=!branch&&line['loop']==true;
-  return <String>[
+  return <String>{
     if(i>0) route[i-1] else if(loop) route.last,
     if(i+1<route.length) route[i+1] else if(loop) route.first,
-  ].toSet().toList();
+  }.toList();
 }
 
 Uri stationMapsUri(String line,String station)=>Uri.https('www.google.com','/maps/search/',{

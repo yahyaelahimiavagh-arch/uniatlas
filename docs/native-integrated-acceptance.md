@@ -1,0 +1,16 @@
+# Native integrated acceptance backlog — 2026-12-11
+Source candidate audited d79493d5f24af8541b91d5fc06cc1d0dd5929af0. Release checks 48772115912 passed; Flutter 48772115872 failed static analysis (35 diagnostics including cascading syntax errors) and tests; APK steps skipped. Candidate 0.11.17+48 fixes observed syntax and lint issues and implements manual public link routing. Rerun all checks.
+
+| Area | Remaining acceptance |
+|---|---|
+| Home, news, dates | Actual deployed feeds, stale behavior, image rights, swipe/scroll and reduced motion |
+| Header, topics, footer, university cards | Narrow, landscape, tablet, five locales, RTL, enlarged fonts, screen readers, screenshot comparison |
+| Search, guides, bookmarks, recent | Audience, stale source, account switch/revocation, privacy, read/clear |
+| Public routes | Manual open-link entry; OS App Links/Universal Links not enabled. Signing identity, assetlinks/AASA, warm/cold start, onboarding, browser fallback pending. Privacy policy remains web link; Telegram Mini App APIs distinct |
+| Forms, transit, calculators | All 13 Turkish forms, PDF/HTML print/share/cache, station marker alignment/transfers, gestures and viewport, rounding/input cases |
+| Toolkit, private workspace, sync | Guest/account separation, export/deletion, stale authorization, CAS/conflicts; secure purge/recovery unresolved |
+| Account | Gates closed. Actual Google exchange, fresh signed auth_time, deletion/lost response, enrollment/recovery and pilot acceptance remain blockers |
+| Notifications/offline | Permission/reboot, revocation, expiry, caches; remote push separate approval |
+| Release | Full analyze/test, Android APK, owner signing and physical Android, iOS build/review, security/performance audit, repeat web CI and manifest review, explicit merge/deploy approval |
+
+Record exact device/build, locale, screenshots and pass/fail per flow. No claim of full parity or deployed backend. No gate changes or paid services.

@@ -37,6 +37,7 @@ import 'atlas_shell_chrome.dart';
 import 'topic_cards.dart';
 import 'resources.dart';
 import 'atlas_footer.dart';
+import 'public_routes.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -433,6 +434,38 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[success?7:8])));
     }
   }
+  Future<void> _openPublicLink() async{
+    final locale=widget.prefs.locale;
+    final route=await askPublicRoute(context,locale);
+    if(route==null||!mounted){return;}
+    try{
+      if(['home','topics','settings','services'].contains(route)){
+        setState(()=>_tab=['home','topics','settings','services'].indexOf(route));return;
+      }
+      if(route=='universities'){await _openDirectory(widget.prefs.audience);return;}
+      if(route=='metro'||route=='forms'){_openResource(route=='metro');return;}
+      final parts=route.split('/'),id=parts.last;
+      if(parts.first=='forms'){
+        final data=await loadResource('forms');
+        final form=formRecords(data).singleWhere((f)=>f['id']==id);
+        if(!mounted){return;}
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>FormEditor(
+          locale:locale,form:form,copy:Map<String,dynamic>.from(data['copy'] as Map))));
+      }else if(parts.first=='toolkit'){
+        await _openToolkit(['check','budget','dates','saved'].indexOf(id));
+      }else if(parts.first=='article'||parts.first=='university'){
+        await _openSaved(route);
+      }else if(parts.first=='topic'){
+        final catalog=await widget.api.categoriesContent(locale,audience:widget.prefs.audience);
+        final topic=catalog.value.singleWhere((c)=>c.id==id);
+        if(!mounted){return;}
+        await _openTopic(topic);
+      }
+      _invalidateWorkspace();
+    }catch(_){
+      if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(locale,'error'))));}
+    }
+  }
   Widget _settings(String locale) => ListView(padding: const EdgeInsets.all(20), children: [
     Text(t(locale,'settings'), style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 20),
@@ -450,6 +483,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
+    ListTile(leading:const Icon(Icons.link),title:Text(publicRouteWords[locale]![0]),onTap:_openPublicLink),
     ListTile(leading:const Icon(Icons.checklist),title:Text(toolkitTitle(locale)),onTap:_openToolkit),
     ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(noticeCenterTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
     ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:_openReminders),
@@ -519,11 +553,6 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
               ]else if(topics.isEmpty) Text(t(locale,'empty')),
               const SizedBox(height:12),
               Text(t(locale,'independent')),
-            ]),
-              const SizedBox(height: 16),
-              Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
-              if (shown.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(t(locale,'empty'))),
-              for (final guide in shown) _guideTile(guide),
             ]),
             ],
               ));
