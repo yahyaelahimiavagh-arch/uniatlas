@@ -36,7 +36,8 @@ class AccountPage extends StatefulWidget {
   State<AccountPage> createState()=>_AccountPageState();
 }
 
-class _AccountPageState extends State<AccountPage> {
+class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
+  bool _needsRestore=false,_foreground=true;
   late final http.Client? _client=widget.lifecycle==null?http.Client():null;
   late final AccountLifecycle _life=widget.lifecycle??AccountLifecycle.production(NativeSessionApi(_client!));
   NativeAccount? _account;
@@ -49,16 +50,29 @@ class _AccountPageState extends State<AccountPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _run('restore');
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _client?.close();
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state!=AppLifecycleState.resumed){
+      _foreground=false;_needsRestore=true;
+      if(mounted){setState((){_account=null;_privateSnapshot=null;_enabled=false;});}
+    }else{
+      _foreground=true;
+      if(mounted&&!_busy&&_needsRestore&&ModalRoute.of(context)?.isCurrent==true){_run('restore');}
+    }
+  }
   Future<void> _run(String action) async {
+    _needsRestore=false;
     setState(() { _busy=true; _error=false; _account=null; _enabled=false; _privateSnapshot=null; _privateReadFailed=false; });
     try {
       NativeAccount? account;
@@ -82,7 +96,7 @@ class _AccountPageState extends State<AccountPage> {
           privateReadFailed=true;
         }
       }
-      if(mounted) {
+      if(mounted&&_foreground&&!_needsRestore) {
         setState(() { _account=account; _enabled=enabled;
           _privateSnapshot=snapshot; _privateReadFailed=privateReadFailed; });
       }
@@ -93,6 +107,7 @@ class _AccountPageState extends State<AccountPage> {
     } finally {
       if(mounted) {
         setState(() { _busy=false; });
+        if(_foreground&&_needsRestore&&ModalRoute.of(context)?.isCurrent==true){_run('restore');}
       }
     }
   }

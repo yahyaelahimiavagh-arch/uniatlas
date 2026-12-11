@@ -22,7 +22,9 @@ class ToolkitPage extends StatefulWidget {
   @override
   State<ToolkitPage> createState()=>_ToolkitPageState();
 }
-class _ToolkitPageState extends State<ToolkitPage> {
+class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
+  int _epoch=0;
+  bool _foreground=true,_reloadOnResume=false;
   late final _store=widget.store??ToolkitStore();
   final _budget=List.generate(7,(_)=>TextEditingController());
   final _title=TextEditingController();
@@ -33,9 +35,25 @@ class _ToolkitPageState extends State<ToolkitPage> {
   String _savedQuery='',_savedKind='';
   List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override
-  void initState(){super.initState();_load();}
+  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();}
   @override
-  void dispose(){for(final c in _budget){c.dispose();}_title.dispose();super.dispose();}
+  void dispose(){_epoch++;WidgetsBinding.instance.removeObserver(this);for(final c in _budget){c.dispose();}_title.dispose();super.dispose();}
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(!_privateScope){return;}
+    if(state!=AppLifecycleState.resumed){
+      _foreground=false;_epoch++;_reloadOnResume=true;
+      if(mounted){setState(_hidePrivateData);}
+    }else{
+      _foreground=true;
+      if(_reloadOnResume&&!_busy){_reloadOnResume=false;_load();}
+    }
+  }
+  void _finish(){
+    if(!mounted){return;}
+    setState(()=>_busy=false);
+    if(_privateScope&&_foreground&&_reloadOnResume){_reloadOnResume=false;_load();}
+  }
   void _hidePrivateData(){
     _data=null;
     for(final controller in _budget){controller.clear();}
@@ -43,40 +61,45 @@ class _ToolkitPageState extends State<ToolkitPage> {
   }
   bool get _privateScope=>widget.privateWorkspace||_store is AccountToolkitStore;
   Future<void> _load() async {
+    if(_privateScope&&!_foreground){_reloadOnResume=true;return;}
+    final epoch=++_epoch;
     setState((){_busy=true;_failed=false;if(_privateScope){_hidePrivateData();}});
     try{
       final data=await _store.read();
-      if(mounted){setState((){
+      if(mounted&&epoch==_epoch){setState((){
         _data=data;
         for(var i=0;i<7;i++){_budget[i].text=ToolkitSnapshot.amount(data.budget[i]);}
       });}
-    }catch(_){if(mounted){setState((){_data=null;_failed=true;if(_privateScope){_hidePrivateData();}});}}
-    finally{if(mounted){setState(()=>_busy=false);}}
+    }catch(_){if(mounted&&epoch==_epoch){setState((){_data=null;_failed=true;if(_privateScope){_hidePrivateData();}});}}
+    finally{_finish();}
   }
   Future<bool> _change(ToolkitSnapshot Function(ToolkitSnapshot) edit) async {
-    if(_busy){return false;}
+    if(_busy||(_privateScope&&!_foreground)){return false;}
+    final epoch=++_epoch;
     setState((){_busy=true;_failed=false;});
     try{
       final next=await _store.change(edit);
-      if(mounted){setState(()=>_data=next);}
-      return true;
-    }catch(_){
-      if(mounted){setState((){_failed=true;if(_privateScope){_hidePrivateData();}});}
+      if(mounted&&epoch==_epoch){setState(()=>_data=next);return true;}
       return false;
-    }finally{if(mounted){setState(()=>_busy=false);}}
+    }catch(_){
+      if(mounted&&epoch==_epoch){setState((){_failed=true;if(_privateScope){_hidePrivateData();}});}
+      return false;
+    }finally{_finish();}
   }
   Future<void> _chooseDay() async {
+    final epoch=_epoch;
     final today=DateTime.parse(ToolkitSnapshot.istanbulToday(DateTime.now()));
     final chosen=await showDatePicker(context:context,initialDate:_day==null?today:DateTime.parse(_day!),
       firstDate:DateTime(2000),lastDate:DateTime(2100,12,31));
-    if(mounted&&chosen!=null){setState(()=>_day=ToolkitSnapshot.dayString(chosen));}
+    if(mounted&&chosen!=null&&epoch==_epoch){setState(()=>_day=ToolkitSnapshot.dayString(chosen));}
   }
   Future<void> _addDate() async {
     final day=_day;
     if(day==null||_title.text.trim().isEmpty){
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[25])));return;
     }
-    if(await _change((s)=>s.addDate(_title.text,day))&&mounted){
+    final title=_title.text;
+    if(await _change((s)=>s.addDate(title,day))&&mounted){
       setState((){_title.clear();_day=null;});
     }
   }
@@ -111,7 +134,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
             keyboardType:const TextInputType.numberWithOptions(decimal:true),
             decoration:InputDecoration(labelText:labels[i],suffixText:'TRY')),
           const SizedBox(height:12),
-          FilledButton(onPressed:_busy?null:()=>_change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(_budget.map((c)=>ToolkitSnapshot.cents(c.text)).toList());}),child:Text(w[27])),
+          FilledButton(onPressed:_busy?null:(){final values=_budget.map((c)=>c.text).toList();return _change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(values.map(ToolkitSnapshot.cents).toList());});},child:Text(w[27])),
         ];
       case 2:
         final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));
