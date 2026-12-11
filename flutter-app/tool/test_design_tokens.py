@@ -18,7 +18,10 @@ class DesignTokenTests(unittest.TestCase):
         result = generate(self.css, self.svg)
         for name, value in {"topicHeight":128, "topicGap":8,
                             "topicIconSize":34, "topicFontSize":13,
-                            "dockHeight":59, "shortcutHeight":68}.items():
+                            "dockHeight":59, "shortcutHeight":68,
+                            "formHeight":62, "serviceHeight":51,
+                            "homeUniversityLogoHeight":83, "directoryLogoSize":64,
+                            "directoryCardHeight":100}.items():
             self.assertIn(f"static const {name} = {value}.0;", result)
         changed = self.css.replace(".cards .topic{min-height:128px", ".cards .topic{min-height:132px", 1)
         self.assertIn("static const topicHeight = 132.0;", generate(changed, self.svg))
