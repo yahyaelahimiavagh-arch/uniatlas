@@ -66,21 +66,21 @@ class ToolkitSnapshot {
     return result;
   }
   Map<String,Object> toJson()=>{'check':check,'budget':budget,'saved':saved,'dates':dates};
-  ToolkitSnapshot withCheck(int index,bool done)=>parse({...toJson(),'check':[
+  ToolkitSnapshot withCheck(int index,bool done)=>ToolkitSnapshot.parse({...toJson(),'check':[
     ...check.where((v)=>v!=index),if(done) index,
   ]});
-  ToolkitSnapshot withBudget(List<int> values)=>parse({...toJson(),'budget':values});
-  ToolkitSnapshot toggleSaved(String path,String title)=>parse({...toJson(),'saved':[
+  ToolkitSnapshot withBudget(List<int> values)=>ToolkitSnapshot.parse({...toJson(),'budget':values});
+  ToolkitSnapshot toggleSaved(String path,String title)=>ToolkitSnapshot.parse({...toJson(),'saved':[
     ...saved.where((row)=>row['path']!=path),
     if(!saved.any((row)=>row['path']==path)) {'path':path,'title':title},
   ]});
-  ToolkitSnapshot removeSaved(String path)=>parse({...toJson(),'saved':saved.where((row)=>row['path']!=path).toList()});
+  ToolkitSnapshot removeSaved(String path)=>ToolkitSnapshot.parse({...toJson(),'saved':saved.where((row)=>row['path']!=path).toList()});
   ToolkitSnapshot addDate(String title,String date){
     final random=Random.secure();
     final id=List.generate(16,(_)=>random.nextInt(256).toRadixString(16).padLeft(2,'0')).join();
-    return parse({...toJson(),'dates':[...dates,{'id':id,'title':title.trim(),'date':date}]});
+    return ToolkitSnapshot.parse({...toJson(),'dates':[...dates,{'id':id,'title':title.trim(),'date':date}]});
   }
-  ToolkitSnapshot removeDate(String id)=>parse({...toJson(),'dates':dates.where((row)=>row['id']!=id).toList()});
+  ToolkitSnapshot removeDate(String id)=>ToolkitSnapshot.parse({...toJson(),'dates':dates.where((row)=>row['id']!=id).toList()});
 }
 
 // Device-local guest snapshot; never silently uploaded or linked to an account.
