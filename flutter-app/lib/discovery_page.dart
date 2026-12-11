@@ -7,6 +7,9 @@ import 'toolkit_page.dart';
 import 'my_uniatlas_panel.dart';
 import 'offline_notice.dart';
 import 'toolkit.dart';
+import 'university_directory.dart';
+import 'university_words.dart';
+import 'university_widgets.dart';
 
 class DiscoveryPage extends StatefulWidget {
   const DiscoveryPage({super.key, required this.api, required this.locale,
@@ -19,7 +22,12 @@ class DiscoveryPage extends StatefulWidget {
 
 class _DiscoveryPageState extends State<DiscoveryPage> {
   late Future<DiscoveryFeed> _feed = _load();
-  String _query = '';
+  String _query = '',_type='all',_service='all';
+  bool _descending=false;
+  final _search=TextEditingController();
+  @override
+  void dispose(){_search.dispose();super.dispose();}
+  Widget _filter(String label,String value,Map<String,String> options,ValueChanged<String?> change)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label),DropdownButton<String>(isExpanded:true,value:value,items:[for(final option in options.entries) DropdownMenuItem(value:option.key,child:Text(option.value,overflow:TextOverflow.ellipsis))],onChanged:change)]);
 
   Future<DiscoveryFeed> _load() => widget.api.discovery(
     widget.kind, widget.locale, audience: widget.audience);
@@ -51,8 +59,8 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           }
           final feed = snapshot.data!;
           final university = widget.kind == 'universities';
-          final shown = feed.items.where((x) =>
-            !university || x.title.toLowerCase().contains(_query.trim().toLowerCase())).toList();
+          final w=universityWords[locale]!,d=directoryWords[locale]!;
+          final shown=university?filterUniversities(feed.items,locale,query:_query,type:_type,service:_service,descending:_descending):feed.items;
           return RefreshIndicator(onRefresh: _refresh, child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
@@ -64,9 +72,15 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 if (university) ...[
                   Text(t(locale,'partialDirectory')),
                   const SizedBox(height: 12),
-                  TextField(onChanged: (value) => setState(() => _query = value),
+                  TextField(controller:_search,onChanged: (value) => setState(() => _query = value),
                     decoration: InputDecoration(labelText: t(locale,'universitySearch'),
                       prefixIcon: const Icon(Icons.search), border: const OutlineInputBorder())),
+                  _filter(d[0],_type,{for(final e in universityTypes.entries)e.key:w[e.value]},(v)=>setState(()=>_type=v??'all')),
+                  _filter(d[1],_service,{'all':d[2],for(final e in universityServices.entries)e.key:w[e.value]},(v)=>setState(()=>_service=v??'all')),
+                  _filter(d[3],_descending?'desc':'asc',{'asc':d[4],'desc':d[5]},(v)=>setState(()=>_descending=v=='desc')),
+                  Text('${shown.length} / ${feed.items.length} ${w[6]}'),
+                  TextButton(onPressed:(){_search.clear();setState((){_query='';_type='all';_service='all';_descending=false;});},child:Text(d[6])),
+                  Text(d[8]),
                 ],
                 if (feed.checked != null) Text('${t(locale,'review')}: ${feed.checked}'),
                 if (feed.stale) Padding(padding: const EdgeInsets.all(12), child: Text(t(locale,'staleNotices')))
@@ -77,17 +91,15 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
               final item = shown[index-1];
               return Card(elevation: 0,child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
-                leading: Icon(university ? Icons.school_outlined :
-                  widget.kind == 'notices' ? Icons.campaign_outlined : Icons.auto_awesome,
-                  color: AtlasDesign.blue),
-                title: Text(item.title,style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: university ? null : Text([
+                leading: university?UniversityMark(item:item,host:widget.api.host,size:48):Icon(widget.kind == 'notices' ? Icons.campaign_outlined : Icons.auto_awesome,color: AtlasDesign.blue),
+                title: Text(university?universityName(item,locale):item.title,style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: university ? Text([universityTypeLabel(item,locale),if(universityName(item,locale)!=item.title)item.title,'${item.links.length} · ${d[7]}'].join('\n')) : Text([
                   item.source, if (item.status != null) _label(locale,item.status!),
                   if (item.until != null) '${t(locale,'validUntil')}: ${item.until}',
                 ].join('\n')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt))),
+                  builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt,host:widget.api.host))),
               ));
             },
           ));
@@ -103,7 +115,8 @@ String _label(String locale, String key) {
 }
 
 class DiscoveryDetail extends StatelessWidget {
-  const DiscoveryDetail({super.key, required this.item, required this.locale, required this.kind,this.cachedAt,this.toolkitStore});
+  const DiscoveryDetail({super.key, required this.item, required this.locale, required this.kind,this.cachedAt,this.toolkitStore,this.host='uniatlas.elahimiavagh.com'});
+  final String host;
   final ToolkitStore? toolkitStore;
   final DateTime? cachedAt;
   final DiscoveryItem item;
@@ -124,10 +137,23 @@ class DiscoveryDetail extends StatelessWidget {
   Widget build(BuildContext context) {
     final university = kind == 'universities';
     final source = Uri.tryParse(item.source);
+    final w=universityWords[locale]!;
     return Scaffold(appBar: AppBar(title: Text(t(locale,kind))),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         if(cachedAt!=null) OfflineNotice(locale:locale,at:cachedAt!),
-        Text(item.title,style: Theme.of(context).textTheme.headlineSmall),
+        if(university) Center(child:UniversityMark(item:item,host:host,size:120)),
+        Text(university?universityName(item,locale):item.title,style: Theme.of(context).textTheme.headlineSmall),
+        if(university) ...[
+          Text(universityTypeLabel(item,locale)),
+          if(universityName(item,locale)!=item.title) Text(item.title),
+          if(item.city!=null&&item.scopeNote==null) Text(item.city!),
+          if(item.scopeNote!=null) Text(item.scopeNote!),
+          if(item.scopeSource!=null) TextButton(onPressed:()=>_open(context,item.scopeSource!),child:Text(w[19])),
+          if(item.logo!=null) UniversityMediaCredit(media:item.logo!,locale:locale),
+          if(item.brandSource!=null) TextButton(onPressed:()=>_open(context,item.brandSource!),child:Text('${w[42]} · ${w[19]}')),
+          Text(w[32],style:Theme.of(context).textTheme.titleMedium),
+          Wrap(spacing:6,children:[for(final (kind,index) in [('website',33),('programs',34),('calendar',35),('obs',36),('campus',37)]) Chip(label:Text('${(kind=='campus'?item.campuses.isNotEmpty:item.links.any((l)=>l.kind==kind))?'✓':'–'} ${w[index]}'))]),
+        ],
         const SizedBox(height: 12),
         if (university) MyUniversityChoice(item:item,locale:locale),
         if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title,store:toolkitStore),
@@ -147,6 +173,21 @@ class DiscoveryDetail extends StatelessWidget {
             onTap: () => _open(context,link.url)),
           TextButton(onPressed: () => _open(context,link.source),child: Text(t(locale,'sourceLink'))),
         ])),
+        if(university) ...[
+          Text(w[14],style:Theme.of(context).textTheme.titleLarge),
+          if(item.campuses.isEmpty) Text(w[24]),
+          if(item.photo!=null) UniversityMediaCredit(media:item.photo!,locale:locale,image:true),
+          for(final campus in item.campuses) Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(campus.name,style:Theme.of(context).textTheme.titleMedium),Text(campus.district),Text(campus.address.isEmpty?w[24]:campus.address),
+            if(campus.reviewed!=null) Text('${w[22]}: ${campus.reviewed}'),
+            if(campus.photo!=null) UniversityMediaCredit(media:campus.photo!,locale:locale,image:true),
+            Wrap(children:[TextButton(onPressed:()=>_open(context,campusMap(item,campus)),child:Text(w[18])),
+              if(campus.source!=null) TextButton(onPressed:()=>_open(context,campus.source!),child:Text(w[19])),
+              if(campus.gallery!=null) TextButton(onPressed:()=>_open(context,campus.gallery!),child:Text(w[43])),]),
+          ]))),
+          if(item.gallery!=null) TextButton(onPressed:()=>_open(context,item.gallery!),child:Text(w[43])),
+          TextButton(onPressed:()=>_open(context,Uri.https('yokatlas.yok.gov.tr','/')),child:Text(w[25])),
+        ],
         const SizedBox(height: 16),
         Text(t(locale,'independent')),
       ])));

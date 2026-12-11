@@ -66,3 +66,6 @@ Grouped native public search across six web groups; all-audience API scope, loca
 
 ## 12A3 home discovery candidate 0.11.1+32
 Add dated facts/calendar API projection, native carousels, reviewed daily opportunity and official calendar countdown, latest reviewed guides. No cached dated feeds. Existing web image IDs loaded externally; visual/attribution and device review pending. Older deployment lacks facts/calendar; no deployment. Recent topics, university preview and full-screen hero still open.
+
+## 12A4 university candidate 0.11.2+33
+Add enriched directory projection, native filters, aliases/campus search, Russian names, eight home cards, hosted logos/monograms, source credits, campus photos/maps/gallery/coverage. Older server lacks enriched data; deployment pending. Locale collation and exact visuals, media rights and device acceptance pending. PageView compile fix included.

@@ -31,3 +31,6 @@ Global search candidate added, all-audience queries, six groups and direct nativ
 
 ### 12A3 follow-up
 Dated home facts, red notice slider, daily opportunity, calendar/countdown and latest four reviewed guides implemented as candidates. Calendar/facts additive API not deployed. Recent topics, home university cards, full-screen hero and visual/device acceptance pending.
+
+### 12A4 follow-up
+University metadata and UI candidate added; 61 source records, 51 campus records, 28 displayable hosted logo entries (not universal), 15 record-level photo entries. Held logos withheld. Network media and exact locale collation/device/rights review remain open. No deployment.

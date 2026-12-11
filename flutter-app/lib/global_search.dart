@@ -1,4 +1,5 @@
 import 'api.dart';
+import 'university_directory.dart';
 import 'calculator_words.dart';
 import 'official_services.dart';
 import 'resources.dart';
@@ -76,7 +77,7 @@ List<SearchHit> guideSearchHits(PublicContent<List<Guide>> data)=>[
 List<SearchHit> universitySearchHits(DiscoveryFeed data)=>[
  for(final u in data.items)
    if(RegExp(r'^[a-z0-9-]{1,60}$').hasMatch(u.id))
-     SearchHit(SearchKind.university,SearchGroup.universities,u.id,u.title,u.source,value:u,cachedAt:data.cachedAt),
+     SearchHit(SearchKind.university,SearchGroup.universities,u.id,u.title,universityTerms(u),value:u,cachedAt:data.cachedAt),
 ];
 Map<SearchGroup,List<SearchHit>> groupedSearch(List<SearchHit> entries,String query){
  if(query.trim().isEmpty){return {};}

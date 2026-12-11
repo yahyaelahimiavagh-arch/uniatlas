@@ -25,10 +25,18 @@ class NoticePreferences {
  }
 }
 String? universityNoticeDomain(DiscoveryItem? university){
- final uri=Uri.tryParse(university?.source??'');
+ if(university==null){return null;}
+ final domains=<String>{};
+ for(final link in university.links.where((l)=>l.kind=='website')){
+   if(!mySafeLink(link.url)){continue;}
+   final match=RegExp(r'(?:^|\.)([a-z0-9-]+\.edu\.tr)$').firstMatch(link.url.host.toLowerCase());
+   if(match!=null){domains.add(match.group(1)!);}
+ }
+ if(domains.length==1){return domains.single;}
+ if(domains.isNotEmpty){return null;}
+ final uri=Uri.tryParse(university.source);
  if(uri==null||!mySafeLink(uri)){return null;}
- final match=RegExp(r'(?:^|\.)([a-z0-9-]+\.edu\.tr)$').firstMatch(uri.host.toLowerCase());
- return match?.group(1);
+ return RegExp(r'(?:^|\.)([a-z0-9-]+\.edu\.tr)$').firstMatch(uri.host.toLowerCase())?.group(1);
 }
 bool noticeMatchesUniversity(DiscoveryItem item,String? domain){
  final uri=item.url;

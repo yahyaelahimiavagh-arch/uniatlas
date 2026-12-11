@@ -24,6 +24,7 @@ import 'global_search_page.dart';
 import 'home_modules.dart';
 import 'home_discovery.dart';
 import 'home_words.dart';
+import 'university_widgets.dart';
 import 'official_services.dart';
 
 void main() => runApp(const UniAtlasApp());
@@ -177,7 +178,7 @@ class _AtlasShellState extends State<AtlasShell> {
   }
   Future<void> _openUniversity(DiscoveryItem item,DateTime? cachedAt) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:cachedAt)));
+      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:cachedAt,host:widget.api.host)));
   }
   Future<void> _openAccountSaved(String path,ToolkitStore store)=>_openSaved(path,store:store);
   Future<void> _openSaved(String path,{ToolkitStore? store}) async {
@@ -325,7 +326,7 @@ class _AtlasShellState extends State<AtlasShell> {
         ],
         'notices' => <Widget>[_homeModule('notices',locale,guides),_discoveryTile('notices',Icons.campaign_outlined)],
         'opportunities' => <Widget>[_homeModule('opportunities',locale,guides),_discoveryTile('opportunities',Icons.auto_awesome)],
-        'universities' => <Widget>[_discoveryTile('universities',Icons.school_outlined)],
+        'universities' => <Widget>[HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DiscoveryPage(api:widget.api,locale:locale,audience:widget.prefs.audience,kind:'universities'))))],
         'guides' => <Widget>[
           if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
             Text(latestWords[locale]!,style:Theme.of(context).textTheme.titleLarge),
