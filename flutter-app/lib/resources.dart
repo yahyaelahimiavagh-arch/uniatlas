@@ -62,7 +62,7 @@ String formHtml(Map<String,dynamic> form,Map<int,String> values){
   String e(Object? v)=>escape.convert(v?.toString()??'');
   final fields=form['fields'] as List;
   final rows=[for(var i=0;i<fields.length;i++)
-    '<tr><th>${e((fields[i] as Map)['label'])}</th><td>${e(values[i]??'')}</td></tr>'].join();
+    '<tr><th>${e((fields[i] as Map)['label'])}</th><td>${(values[i]??'').trim().isEmpty?'&nbsp;<br>&nbsp;':e(values[i])}</td></tr>'].join();
   final body=(form['body'] as List).map((p)=>'<p>${e(p)}</p>').join();
   final signatures=(form['signature'] as List).map((s)=>'<div>${e(s)}<br><br>İmza:</div>').join();
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8">'
@@ -70,11 +70,11 @@ String formHtml(Map<String,dynamic> form,Map<int,String> values){
     '<meta name="viewport" content="width=device-width,initial-scale=1">'
     '<title>${e(form['subject'])}</title><style>@page{size:A4;margin:14mm}'
     '*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#111;margin:0 auto;max-width:185mm;padding:12px}'
-    'h1{font-size:17px;text-align:center}header,footer{font-size:10px;color:#555;border-bottom:1px solid #aaa;padding:7px 0}'
-    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}'
-    'th{width:39%;background:#f4f5f7}td{white-space:pre-wrap;height:26px}p{line-height:1.45}tr,.sign{break-inside:avoid}'
-    '.sign{display:flex;gap:24px;margin-top:24px}.sign div{flex:1;min-height:65px;border-top:1px solid #888;padding-top:6px}'
-    '</style></head><body><header>UniAtlas · Örnek belge / Resmî form değildir</header>'
+    'h1{font-size:17px;text-align:center;margin:0 0 8px}header{border-bottom:2px solid #254b78;padding-bottom:7px;margin-bottom:10px;font-size:10px;color:#555}footer{font-size:9px;color:#555;border-top:1px solid #aaa;margin-top:12px;padding-top:6px}'
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #aaa;padding:5px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}'
+    'th{width:39%;font-size:11px;background:#f4f5f7}td{white-space:pre-wrap;min-height:20px}p{line-height:1.45;margin:7px 0}tr,.sign{break-inside:avoid}'
+    '.sign{display:flex;gap:24px;margin-top:15px}.sign div{flex:1;min-height:65px;border-top:1px solid #888;padding-top:6px}'
+    '@media print{body{padding:0}}</style></head><body><header>UniAtlas · Örnek belge / Resmî form değildir</header>'
     '<h1>${e(form['subject'])}</h1><table>$rows</table>$body<div class="sign">$signatures</div>'
     '<footer>Örnek belge · Resmî form değildir. Üniversite örneklerinin kaynağı Marmara Fen Fakültesidir; kendi kurumunuzun şartlarını kontrol ediniz. Hukuki belgeler uzman incelemesi gerektirebilir. Kaynak: ${e(form['source'])}</footer></body></html>';
 }
