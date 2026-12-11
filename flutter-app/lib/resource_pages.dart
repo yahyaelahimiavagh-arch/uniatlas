@@ -350,6 +350,7 @@ class _FormEditorState extends State<FormEditor> {
         TextButton(onPressed:()=>_open(context,widget.form['source'] as String,widget.locale),
           child:Text(c('source'))),
         FilledButton(onPressed:() {
+          FocusManager.instance.primaryFocus?.unfocus();
           final draft=formDraft(widget.form,_values);
           final html=formHtml(widget.form,_values);
           Navigator.of(context).push(MaterialPageRoute<void>(
@@ -357,7 +358,7 @@ class _FormEditorState extends State<FormEditor> {
               body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
                 Text(w[10]),
                 const SizedBox(height:12),
-                FormPdfActions(draft:draft,locale:widget.locale),
+                FormPdfActions(draft:draft,locale:widget.locale,formId:widget.form['id'] as String),
                 OutlinedButton.icon(icon:const Icon(Icons.download_outlined),label:Text(c('download')),onPressed:() async{
                   try{
                     final box=previewContext.findRenderObject();
