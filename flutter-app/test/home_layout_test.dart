@@ -17,6 +17,8 @@ void main() {
       'version':1,'sections':['guides','hero','explore'],'guide_limit':2,
     });
     expect(layout.sections,['guides','hero','explore']);
+    expect(layout.editorialBody,['guides','explore']);
+    expect(HomeLayout.fallback.editorialBody,['explore','universities','guides']);
     expect(layout.guideLimit,2);
   });
   test('rejects remote code, unknown sections, duplicates and missing essential navigation', () {

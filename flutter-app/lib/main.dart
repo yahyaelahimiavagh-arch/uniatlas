@@ -364,31 +364,17 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       if(route=='topics'){setState(()=>_tab=1);}else{_openResource(route=='metro');}
     });
   List<Widget> _homeChildren(String locale,List<Category> categories,List<Guide> guides,HomeLayout layout) => [
+    _homeModule('facts',locale,guides),
+    ...[
+    if(layout.sections.contains('notices')) _homeModule('notices',locale,guides),
+    if(layout.sections.contains('opportunities')) _homeModule('opportunities',locale,guides),
+    _homeModule('calendar',locale,guides),
+    const SizedBox(height:12),
     Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
     MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
       resolveToolkit:_workspace,profileUniversity:(id) async=>(await _life.academic(id)).profile['university_id'],openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
-    RecentPanel(key:ValueKey('recent:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
-      categories:categories,guides:guides,resolve:_workspace,openTopic:_openTopic,openGuide:_open),
-    for (final section in layout.sections) ...[
+    for (final section in layout.editorialBody) ...[
       ...switch (section) {
-        'hero' => <Widget>[
-          Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [AtlasDesign.ink, AtlasDesign.blue]),
-                  borderRadius: BorderRadius.circular(AtlasDesign.radius),
-                ),
-                padding: const EdgeInsets.all(22),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const BrandMark(size: 70),
-                  const SizedBox(height: 12),
-                  Text(t(locale,'welcome'), style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text(t(locale,'independent'), style: const TextStyle(color: Colors.white, height: 1.4)),
-                ]),
-              ),
-          _homeModule('facts',locale,guides),
-          _homeModule('calendar',locale,guides),
-        ],
         'explore' => <Widget>[
           _quickAccess(locale),
           CommunityPanel(locale:locale),
@@ -399,8 +385,6 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
                 onTap: () => setState(() => _tab = 1),
               )),
         ],
-        'notices' => <Widget>[_homeModule('notices',locale,guides),_discoveryTile('notices',Icons.campaign_outlined)],
-        'opportunities' => <Widget>[_homeModule('opportunities',locale,guides),_discoveryTile('opportunities',Icons.auto_awesome)],
         'universities' => <Widget>[HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>_openDirectory(widget.prefs.audience))],
         'guides' => <Widget>[
           if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
@@ -416,6 +400,11 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       },
       const SizedBox(height: 12),
     ],
+    if(layout.sections.contains('notices')) _discoveryTile('notices',Icons.campaign_outlined),
+    if(layout.sections.contains('opportunities')) _discoveryTile('opportunities',Icons.auto_awesome),
+    RecentPanel(key:ValueKey('recent:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
+      categories:categories,guides:guides,resolve:_workspace,openTopic:_openTopic,openGuide:_open),
+    ].map((child)=>Padding(padding:const EdgeInsets.fromLTRB(16,0,16,10),child:child)),
   ];
 
   Future<void> _clearOffline(String locale) async{
@@ -510,9 +499,9 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
               return RefreshIndicator(onRefresh: _refresh, child: ListView(
             key: ValueKey(_tab),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: _tab==0?const EdgeInsets.only(bottom:16):const EdgeInsets.all(16),
             children: [
-              if(data.cachedAt!=null) OfflineNotice(locale:locale,at:data.cachedAt!),
+              if(data.cachedAt!=null) Padding(padding:_tab==0?const EdgeInsets.symmetric(horizontal:16):EdgeInsets.zero,child:OfflineNotice(locale:locale,at:data.cachedAt!)),
               ...(_tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
               Text(t(locale,'topics'), style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 12),

@@ -17,10 +17,10 @@ class HomeSlide{
  final VoidCallback open;
 }
 class HomeCarousel extends StatefulWidget{
- const HomeCarousel({super.key,required this.locale,required this.slides,required this.heading,this.alert=false});
+ const HomeCarousel({super.key,required this.locale,required this.slides,required this.heading,this.alert=false,this.edgeToEdge=false});
  final String locale,heading;
  final List<HomeSlide> slides;
- final bool alert;
+ final bool alert,edgeToEdge;
  @override
  State<HomeCarousel> createState()=>_HomeCarouselState();
 }
@@ -57,7 +57,7 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  }
  void _go(int i){
    if(!_controller.hasClients||widget.slides.isEmpty){return;}
-   final next=i%widget.slides.length;
+   final next=(i%widget.slides.length+widget.slides.length)%widget.slides.length;
    if(_reduce){_controller.jumpToPage(next);}
    else{_controller.animateToPage(next,duration:const Duration(milliseconds:350),curve:Curves.easeInOut);}
  }
@@ -65,10 +65,16 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  Widget build(BuildContext context){
    if(widget.slides.isEmpty){return const SizedBox.shrink();}
    final scale=MediaQuery.textScalerOf(context).scale(1);
+   final width=MediaQuery.sizeOf(context).width;
+   final height=widget.alert?190.0:widget.edgeToEdge?(width*8.7/16).clamp(245.0,365.0).toDouble():285.0;
+   final rtl=Directionality.of(context)==TextDirection.rtl;
    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-     Text(widget.heading,style:Theme.of(context).textTheme.titleLarge),
-     const SizedBox(height:8),
-     SizedBox(height:(widget.alert?210:285)*scale.clamp(1,2).toDouble(),child:Listener(
+     if(!widget.edgeToEdge)...[
+       Text(widget.heading,style:Theme.of(context).textTheme.titleLarge),
+       const SizedBox(height:8),
+     ],
+     SizedBox(key:ValueKey(widget.edgeToEdge?'editorial-banner':'updates-carousel'),
+       height:height*scale.clamp(1,2).toDouble(),child:Listener(
        onPointerDown:(_){_touch=true;_schedule();},
        onPointerUp:(_){_touch=false;_schedule();},
        onPointerCancel:(_){_touch=false;_schedule();},
@@ -76,27 +82,43 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
          onPageChanged:(i){setState(()=>_index=i);_schedule();},
          itemBuilder:(context,i){
            final slide=widget.slides[i],photo=slide.photo;
-           return Card(clipBehavior:Clip.antiAlias,color:widget.alert?const Color(0xff9c202b):AtlasDesign.ink,
-             child:Stack(fit:StackFit.expand,children:[
+           return Card(
+             margin:widget.edgeToEdge?EdgeInsets.zero:const EdgeInsets.all(2),
+             elevation:0,clipBehavior:Clip.antiAlias,
+             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(widget.edgeToEdge?0:AtlasDesign.radius)),
+             color:widget.alert?const Color(0xff9c202b):AtlasDesign.ink,
+             child:InkWell(onTap:slide.open,child:Stack(fit:StackFit.expand,children:[
                if(photo!=null) Image.network('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1000',
                  fit:BoxFit.cover,cacheWidth:800,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>const SizedBox.shrink()),
-               const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x50000000),Color(0xe6000000)]))),
+               if(!widget.alert) const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
+                 begin:Alignment.topCenter,end:Alignment.bottomCenter,stops:[0,.52,1],
+                 colors:[Color(0x260b2440),Color(0x9c0c244c),Color(0xea07192e)]))),
                Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                 Expanded(child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                   Text(slide.title,style:TextStyle(color:Colors.white,fontSize:widget.alert?19:22,fontWeight:FontWeight.w700)),
+                 Expanded(child:SingleChildScrollView(reverse:widget.edgeToEdge,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                   Text(widget.alert?'● ${widget.heading}':widget.heading,style:const TextStyle(color:Colors.white70,fontSize:12,fontWeight:FontWeight.w600)),
+                   const SizedBox(height:6),
+                   Text(slide.title,style:TextStyle(color:Colors.white,fontSize:widget.alert?19:23,fontWeight:FontWeight.w800,height:1.25)),
                    if(slide.meta.isNotEmpty) Padding(padding:const EdgeInsets.only(top:8),child:Text(slide.meta,style:const TextStyle(color:Colors.white70))),
                  ]))),
-                 TextButton(style:TextButton.styleFrom(foregroundColor:Colors.white),onPressed:slide.open,child:Text(slide.cta)),
+                 TextButton(style:TextButton.styleFrom(foregroundColor:Colors.white),onPressed:slide.open,child:Text('${slide.cta} ↗')),
                ])),
-             ]));
+             ])));
          })),
      ),
-     if(widget.slides.length>1) Row(mainAxisAlignment:MainAxisAlignment.center,children:[
-       IconButton(tooltip:w[7],onPressed:()=>_go(_index-1),icon:const Icon(Icons.chevron_left)),
-       Text('${_index+1} / ${widget.slides.length}'),
-       IconButton(tooltip:w[8],onPressed:()=>_go(_index+1),icon:const Icon(Icons.chevron_right)),
-       IconButton(tooltip:w[_paused?10:9],onPressed:_reduce?null:(){setState(()=>_paused=!_paused);_schedule();},icon:Icon(_paused?Icons.play_arrow:Icons.pause)),
-     ]),
+     if(widget.slides.length>1) Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Column(children:[
+       Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+         IconButton(tooltip:w[7],onPressed:()=>_go(_index-1),icon:Icon(rtl?Icons.chevron_right:Icons.chevron_left)),
+         Flexible(child:SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(mainAxisSize:MainAxisSize.min,children:[
+           for(var i=0;i<widget.slides.length;i++) Semantics(button:true,selected:i==_index,label:'${i+1} / ${widget.slides.length}',
+             child:InkWell(onTap:()=>_go(i),child:Padding(padding:const EdgeInsets.symmetric(horizontal:3,vertical:18),
+               child:AnimatedContainer(duration:_reduce?Duration.zero:const Duration(milliseconds:200),height:7,width:i==_index?14:7,
+                 decoration:BoxDecoration(color:i==_index?AtlasDesign.blue:AtlasDesign.outline,borderRadius:BorderRadius.circular(8)))))),
+         ]))),
+         IconButton(tooltip:w[8],onPressed:()=>_go(_index+1),icon:Icon(rtl?Icons.chevron_left:Icons.chevron_right)),
+         IconButton(tooltip:w[_paused?10:9],onPressed:_reduce?null:(){setState(()=>_paused=!_paused);_schedule();},icon:Icon(_paused?Icons.play_arrow:Icons.pause)),
+       ]),
+       Text('${_index+1} / ${widget.slides.length}',style:Theme.of(context).textTheme.bodySmall),
+     ])),
    ]);
  }
 }
@@ -167,7 +189,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
        HomeSlide(w[12],w[11],()=>widget.openRoute('metro'),photo:30765105),
        HomeSlide(w[13],w[11],()=>widget.openRoute('forms'),photo:27505120),
      ]);}
-     return Column(children:[HomeCarousel(locale:locale,heading:facts?w[0]:w[11],slides:deck),if(_loading||_failed) _status(w[15])]);
+     return Column(children:[HomeCarousel(locale:locale,heading:facts?w[0]:'UniAtlas · Istanbul',slides:deck,edgeToEdge:true),if(_loading||_failed) _status(w[15])]);
    }
    if(kind=='notices'){
      final notices=feed==null?<DiscoveryItem>[]:currentNotices(feed,const NoticePreferences(),now);

@@ -6,6 +6,9 @@ class HomeLayout {
   const HomeLayout._(this.sections, this.guideLimit);
   final List<String> sections;
   final int guideLimit;
+  // Web editorial rail is pinned before the personalized dashboard. Preserve
+  // the configured relative order of the remaining modules.
+  List<String> get editorialBody=>sections.where((id)=>!const ['hero','notices','opportunities'].contains(id)).toList();
   static const supported = ['hero','explore','notices','opportunities','universities','guides'];
   static const requiredSections = ['hero','explore','guides'];
   static const fallback = HomeLayout._(supported,5);
