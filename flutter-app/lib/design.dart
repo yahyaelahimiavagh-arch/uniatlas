@@ -25,15 +25,48 @@ abstract final class AtlasDesign {
       secondaryContainer: SharedDesignTokens.lightSelection,
       onSecondaryContainer: ink,
     );
-    return ThemeData(
-      colorScheme: scheme,
+    // CSS uses the system UI stack. Retain platform fonts and script fallback
+    // instead of imposing a Latin-only font on Persian/Arabic/Russian text.
+    final base = ThemeData(colorScheme:scheme,useMaterial3:true);
+    const border = BorderSide(color:outline);
+    final field = OutlineInputBorder(borderRadius:BorderRadius.circular(13),borderSide:border);
+    final text=base.textTheme.apply(bodyColor:ink,displayColor:ink);
+    return base.copyWith(
       scaffoldBackgroundColor: canvas,
-      appBarTheme: const AppBarTheme(backgroundColor: canvas, foregroundColor: ink),
+      textTheme:text.copyWith(
+        headlineLarge:const TextStyle(fontSize:30,fontWeight:FontWeight.w700,height:1.25),
+        headlineMedium:const TextStyle(fontSize:25,fontWeight:FontWeight.w700,height:1.25),
+        headlineSmall:const TextStyle(fontSize:22,fontWeight:FontWeight.w700,height:1.3),
+        titleLarge:const TextStyle(fontSize:17,fontWeight:FontWeight.w700,height:1.35),
+        titleMedium:const TextStyle(fontSize:15,fontWeight:FontWeight.w600,height:1.4),
+        titleSmall:const TextStyle(fontSize:13,fontWeight:FontWeight.w600,height:1.4),
+        bodyLarge:const TextStyle(fontSize:15,height:1.5),
+        bodyMedium:const TextStyle(fontSize:14,height:1.5),
+        bodySmall:const TextStyle(fontSize:12,height:1.5,color:muted),
+        labelLarge:const TextStyle(fontSize:13,fontWeight:FontWeight.w600,height:1.35),
+      ).apply(bodyColor:ink,displayColor:ink),
+      appBarTheme:const AppBarTheme(backgroundColor:canvas,foregroundColor:ink,
+        elevation:0,scrolledUnderElevation:0,surfaceTintColor:Colors.transparent,
+        titleTextStyle:TextStyle(color:ink,fontSize:25,fontWeight:FontWeight.w700,height:1.25),
+        centerTitle:false),
+      cardTheme:CardThemeData(color:surface,surfaceTintColor:Colors.transparent,elevation:0,
+        margin:const EdgeInsets.symmetric(vertical:4),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14),side:border)),
+      inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:surface,
+        contentPadding:const EdgeInsets.symmetric(horizontal:13,vertical:12),
+        border:field,enabledBorder:field,focusedBorder:field.copyWith(borderSide:const BorderSide(color:blue,width:2)),
+        hintStyle:const TextStyle(color:muted,fontSize:14)),
+      dividerTheme:const DividerThemeData(color:outline,thickness:1),
+      filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
+        backgroundColor:blue,foregroundColor:Colors.white,minimumSize:const Size(0,44),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12)))),
+      outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
+        foregroundColor:blue,backgroundColor:surface,minimumSize:const Size(0,44),side:border,
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12)))),
       pageTransitionsTheme:PageTransitionsTheme(builders:{
         ...const PageTransitionsTheme().builders,
         TargetPlatform.android:const AtlasPageTransition(),
       }),
-      useMaterial3: true,
     );
   }
 }
