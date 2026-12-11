@@ -122,7 +122,14 @@ void main() {
     await tester.ensureVisible(line);
     await tester.tap(line);
     await tester.pumpAndSettle();
+    final station=find.text('Yenikapı');
+    await tester.scrollUntilVisible(station,160,scrollable:find.byType(Scrollable).first);
+    expect(station,findsWidgets);
+    await tester.tap(station.first);
+    await tester.pumpAndSettle();
     expect(find.text('Yenikapı'),findsWidgets);
+    await tester.scrollUntilVisible(find.text('Add to favorites'),160,scrollable:find.byType(Scrollable).first);
+    expect(find.text('Add to favorites'),findsOneWidget);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
