@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'content_cache.dart';
 import 'package:http/http.dart' as http;
 
 const locales = ['tr', 'en', 'fa', 'ar', 'ru'];
@@ -11,7 +13,7 @@ class Source {
 }
 
 class Guide {
-  Guide.fromJson(Map<String, dynamic> json)
+  Guide.fromJson(Map<String, dynamic> json,{this.cachedAt})
       : slug = json['slug'] as String,
         category = json['category_id'] as String,
         title = json['title'] as String,
@@ -32,6 +34,7 @@ class Guide {
   }
   final String slug, category, title, summary;
   final String? body, reviewed;
+  final DateTime? cachedAt;
   final List<Source> sources;
 }
 
@@ -42,78 +45,157 @@ class Category {
   final String id, title;
 }
 
+class PublicContent<T>{
+  const PublicContent(this.value,this.cachedAt);
+  final T value;
+  final DateTime? cachedAt;
+}
+class _TransientFailure extends StateError{
+  _TransientFailure():super('Public content temporarily unavailable');
+}
+
 class AtlasApi {
-  AtlasApi(this.client, {this.host = 'uniatlas.elahimiavagh.com'});
+  AtlasApi(this.client,{this.host='uniatlas.elahimiavagh.com',PublicContentCache? cache})
+    :cache=cache??PublicContentCache();
   final http.Client client;
   final String host;
+  final PublicContentCache cache;
 
-  Future<Map<String, dynamic>> _get(
-      String endpoint, String locale, Map<String, String> args, String audience) async {
-    if (!locales.contains(locale)) throw ArgumentError.value(locale);
-    if (!audiences.contains(audience)) throw ArgumentError.value(audience);
-    final uri = Uri.https(host, '/api/v1/$endpoint.php', {
-      'lang': locale,
-      'audience': audience,
-      ...args,
-    });
-    final response = await client.get(uri, headers: {
-      'Accept': 'application/json',
-    }).timeout(const Duration(seconds: 15));
-    if (response.statusCode != 200) {
-      throw StateError('HTTP ${response.statusCode}');
-    }
-    final data = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    if (data['version'] != '1' || data['language'] != locale || data['items'] is! List) {
+  void _validateScope(String locale,String audience){
+    if(!locales.contains(locale)){throw ArgumentError.value(locale);}
+    if(!audiences.contains(audience)){throw ArgumentError.value(audience);}
+  }
+
+  Future<Map<String,dynamic>> _get(String endpoint,String locale,Map<String,String> args,String audience) async{
+    _validateScope(locale,audience);
+    final uri=Uri.https(host,'/api/v1/$endpoint.php',{'lang':locale,'audience':audience,...args});
+    final http.Response response;
+    try{
+      response=await client.get(uri,headers:{'Accept':'application/json'}).timeout(const Duration(seconds:15));
+    }on TimeoutException{throw _TransientFailure();}
+     on http.ClientException{throw _TransientFailure();}
+    if(response.statusCode>=500&&response.statusCode<=599){throw _TransientFailure();}
+    if(response.statusCode!=200){throw StateError('HTTP ${response.statusCode}');}
+    if(response.bodyBytes.length>1048576){throw const FormatException('Public response too large');}
+    final data=jsonDecode(utf8.decode(response.bodyBytes)) as Map<String,dynamic>;
+    if(data['version']!='1'||data['language']!=locale||data['items'] is! List||
+       (data.containsKey('audience')&&data['audience']!=audience)){
       throw const FormatException('Incompatible API response');
     }
     return data;
   }
-
-  Future<List<Category>> categories(String locale, {String audience = 'all'}) async {
-    final data = await _get('catalog', locale, {}, audience);
-    return (data['items'] as List)
-        .map((x) => Category.fromJson(x as Map<String, dynamic>)).toList();
+  bool _permitted(Map<String,dynamic> raw,String audience)=>raw['offline_copy']==1&&raw['audience']==audience;
+  // Never extend a review deadline. Date-only values use conservative
+  // Istanbul midnight; SQL datetime values are UTC per public API query.
+  bool _withinGuideValidity(Map<String,dynamic> row){
+    for(final field in ['review_due_at','expires_at']){
+      if(!row.containsKey(field)){return false;}
+      final value=row[field];
+      if(value==null){continue;}
+      if(value is! String){return false;}
+      final dateOnly=RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value);
+      final sql=RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$').hasMatch(value);
+      final iso=RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$').hasMatch(value);
+      if(!dateOnly&&!sql&&!iso){return false;}
+      final normalized=dateOnly?'${value}T00:00:00+03:00':sql?'${value.replaceAll(' ','T')}Z':value;
+      final until=DateTime.tryParse(normalized);
+      if(until==null||!until.isAfter(cache.now)){return false;}
+    }
+    return true;
   }
 
-  Future<List<Guide>> guides(String locale, {String audience = 'all'}) async {
-    final guides = <String, Guide>{};
-    for (var page = 1; page <= 20; page++) {
-      final data = await _get('articles', locale, {'page': '$page'}, audience);
-      for (final x in data['items'] as List) {
-        final guide = Guide.fromJson(x as Map<String, dynamic>);
-        guides[guide.slug] = guide;
+  Future<PublicContent<T>> _cached<T>(String kind,String locale,String audience,
+      Future<Map<String,dynamic>> Function() fetch,T Function(Map<String,dynamic>,DateTime?) parse) async{
+    _validateScope(locale,audience);
+    final key=jsonEncode([host,locale,audience,kind]);
+    final generation=cache.generation;
+    try{
+      final raw=await fetch();
+      final result=parse(raw,null);
+      if(_permitted(raw,audience)){
+        await cache.write(key,raw,generation);
+      }else{
+        await cache.invalidate(key,generation);
       }
-      if (data['has_more'] == false) return guides.values.toList();
-      if (data['has_more'] != true) throw const FormatException('Invalid pagination');
+      return PublicContent(result,null);
+    }on _TransientFailure{
+      final entry=await cache.read(key,generation);
+      if(entry!=null){
+        try{
+          final raw=entry.data;
+          if(raw['version']!='1'||raw['language']!=locale||!_permitted(raw,audience)){
+            throw const FormatException('Invalid offline scope');
+          }
+          return PublicContent(parse(raw,entry.at),entry.at);
+        }catch(_){await cache.invalidate(key,generation);}
+      }
+      rethrow;
+    }catch(_){
+      // 404/revocation, protocol errors and other explicit failures never
+      // resurrect an older public copy.
+      await cache.invalidate(key,generation);
+      rethrow;
     }
-    throw StateError('Article page limit exceeded');
+  }
+  Future<PublicContent<List<Category>>> categoriesContent(String locale,{String audience='all'})=>
+    _cached('catalog',locale,audience,()=>_get('catalog',locale,{},audience),
+      (data,at)=>(data['items'] as List).map((x)=>Category.fromJson(x as Map<String,dynamic>)).toList());
+  Future<List<Category>> categories(String locale,{String audience='all'}) async=>
+    (await categoriesContent(locale,audience:audience)).value;
+
+  Future<PublicContent<List<Guide>>> guidesContent(String locale,{String audience='all'})=>
+    _cached('guides',locale,audience,() async{
+      final rows=<String,Map<String,dynamic>>{};
+      var permitted=true;
+      for(var page=1;page<=20;page++){
+        final data=await _get('articles',locale,{'page':'$page'},audience);
+        permitted=permitted&&_permitted(data,audience);
+        for(final x in data['items'] as List){
+          final row=Map<String,dynamic>.from(x as Map);
+          final guide=Guide.fromJson(row);
+          rows[guide.slug]=row;
+        }
+        if(data['has_more']==false){
+          return {'version':'1','language':locale,'audience':audience,'offline_copy':permitted?1:0,'items':rows.values.toList()};
+        }
+        if(data['has_more']!=true){throw const FormatException('Invalid pagination');}
+      }
+      throw StateError('Article page limit exceeded');
+    },(data,at){
+      final rows=(data['items'] as List).cast<Map<String,dynamic>>();
+      return rows.where((row)=>at==null||_withinGuideValidity(row))
+        .map((row)=>Guide.fromJson(row,cachedAt:at)).toList();
+    });
+  Future<List<Guide>> guides(String locale,{String audience='all'}) async=>
+    (await guidesContent(locale,audience:audience)).value;
+
+  Future<DiscoveryFeed> discovery(String kind,String locale,{String audience='all'}) async{
+    if(!['universities','notices','opportunities'].contains(kind)){throw ArgumentError.value(kind);}
+    Future<Map<String,dynamic>> fetch()=>_get('discovery',locale,{'kind':kind},audience);
+    DiscoveryFeed parse(Map<String,dynamic> data,DateTime? at){
+      if(data['kind']!=kind||data['audience']!=audience){throw const FormatException('Incompatible discovery feed');}
+      return DiscoveryFeed.fromJson(data,cachedAt:at);
+    }
+    if(kind!='universities'){return parse(await fetch(),null);}
+    return (await _cached('universities',locale,audience,fetch,parse)).value;
   }
 
-  Future<DiscoveryFeed> discovery(String kind, String locale, {String audience = 'all'}) async {
-    if (!['universities', 'notices', 'opportunities'].contains(kind)) {
-      throw ArgumentError.value(kind);
-    }
-    final data = await _get('discovery', locale, {'kind': kind}, audience);
-    if (data['kind'] != kind || data['audience'] != audience) {
-      throw const FormatException('Incompatible discovery feed');
-    }
-    return DiscoveryFeed.fromJson(data);
-  }
-
-  Future<Guide> detail(String locale, String slug, {String audience = 'all'}) async {
-    final data = await _get('articles', locale, {'slug': slug}, audience);
-    final items = data['items'] as List;
-    final matches = items.map((x) => Guide.fromJson(x as Map<String, dynamic>))
-        .where((g) => g.slug == slug).toList();
-    if (matches.length != 1 || matches.single.body == null) {
-      throw const FormatException('Invalid article detail');
-    }
-    return matches.single;
+  Future<Guide> detail(String locale,String slug,{String audience='all'}) async{
+    if(!RegExp(r'^[a-z0-9-]{1,100}$').hasMatch(slug)){throw ArgumentError.value(slug);}
+    final result=await _cached('article/$slug',locale,audience,
+      ()=>_get('articles',locale,{'slug':slug},audience),(data,at){
+        final items=(data['items'] as List).cast<Map<String,dynamic>>();
+        final matches=items.where((row)=>row['slug']==slug&&(at==null||_withinGuideValidity(row)))
+          .map((row)=>Guide.fromJson(row,cachedAt:at)).toList();
+        if(matches.length!=1||matches.single.body==null){throw const FormatException('Invalid article detail');}
+        return matches.single;
+      });
+    return result.value;
   }
 }
 
 class DiscoveryFeed {
-  DiscoveryFeed.fromJson(Map<String, dynamic> data)
+  DiscoveryFeed.fromJson(Map<String, dynamic> data,{this.cachedAt})
       : kind = data['kind'] as String,
         stale = data['stale'] == true,
         coverage = data['coverage'] as String?,
@@ -125,6 +207,7 @@ class DiscoveryFeed {
     }
   }
   final String kind;
+  final DateTime? cachedAt;
   final bool stale;
   final String? coverage, checked;
   final List<DiscoveryItem> items;

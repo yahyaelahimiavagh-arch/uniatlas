@@ -13,6 +13,7 @@ import 'account_page.dart';
 import 'toolkit_page.dart';
 import 'toolkit.dart';
 import 'my_uniatlas_panel.dart';
+import 'offline_notice.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -124,15 +125,18 @@ class _AtlasShellState extends State<AtlasShell> {
   int _tab = 0;
   String _category = '', _query = '';
   late final TextEditingController _search = TextEditingController();
-  late Future<({List<Category> categories, List<Guide> guides})> _data = _load();
+  late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data = _load();
   late Future<HomeLayout> _layout = HomeLayout.fetch(widget.api.client,widget.api.host);
 
-  Future<({List<Category> categories, List<Guide> guides})> _load() async {
-    final values = await Future.wait<Object>([
-      widget.api.categories(widget.prefs.locale, audience: widget.prefs.audience),
-      widget.api.guides(widget.prefs.locale, audience: widget.prefs.audience),
+  Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _load() async {
+    final values=await Future.wait<Object>([
+      widget.api.categoriesContent(widget.prefs.locale,audience:widget.prefs.audience),
+      widget.api.guidesContent(widget.prefs.locale,audience:widget.prefs.audience),
     ]);
-    return (categories: values[0] as List<Category>, guides: values[1] as List<Guide>);
+    final categories=values[0] as PublicContent<List<Category>>;
+    final guides=values[1] as PublicContent<List<Guide>>;
+    final dates=[categories.cachedAt,guides.cachedAt].whereType<DateTime>().toList()..sort();
+    return (categories:categories.value,guides:guides.value,cachedAt:dates.isEmpty?null:dates.first);
   }
 
   Future<void> _refresh() async {
@@ -159,9 +163,9 @@ class _AtlasShellState extends State<AtlasShell> {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder:(_)=>AccountPage(locale:widget.prefs.locale)));
   }
-  Future<void> _openUniversity(DiscoveryItem item) async {
+  Future<void> _openUniversity(DiscoveryItem item,DateTime? cachedAt) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities')));
+      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:cachedAt)));
   }
   Future<void> _openSaved(String path) async {
     if(!ToolkitSnapshot.validPath(path)){return;}
@@ -176,7 +180,7 @@ class _AtlasShellState extends State<AtlasShell> {
       final item=feed.items.where((row)=>row.id==id).single;
       if(!mounted){return;}
       await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities')));
+        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:feed.cachedAt)));
     }catch(_){
       if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.prefs.locale,'error'))));}
     }
@@ -250,6 +254,24 @@ class _AtlasShellState extends State<AtlasShell> {
     ],
   ];
 
+  Future<void> _clearOffline(String locale) async{
+    final w=offlineWords[locale]??offlineWords['en']!;
+    final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+      title:Text(w[3]),content:Text(w[4]),actions:[
+        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[5])),
+        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[6])),
+      ],
+    ));
+    if(yes!=true||!mounted){return;}
+    var success=false;
+    try{await widget.api.cache.clear();success=true;}catch(_){/* Localized failure. */}
+    if(mounted){
+      // Discard any in-memory result without repopulating the cleared cache.
+      setState(()=>_data=Future.error(StateError('Public content refresh required')));
+      _data.ignore();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[success?7:8])));
+    }
+  }
   Widget _settings(String locale) => ListView(padding: const EdgeInsets.all(20), children: [
     Text(t(locale,'settings'), style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 20),
@@ -267,6 +289,7 @@ class _AtlasShellState extends State<AtlasShell> {
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
+    ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
     Text(t(locale,'independent')),
   ]);
 
@@ -320,7 +343,9 @@ class _AtlasShellState extends State<AtlasShell> {
             key: ValueKey(_tab),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
-            children: _tab == 0 ? _homeChildren(locale,data.guides,layout) : [
+            children: [
+              if(data.cachedAt!=null) OfflineNotice(locale:locale,at:data.cachedAt!),
+              ...(_tab == 0 ? _homeChildren(locale,data.guides,layout) : [
               Text(t(locale,'topics'), style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 12),
               TextField(controller: _search,
@@ -340,6 +365,7 @@ class _AtlasShellState extends State<AtlasShell> {
               Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
               if (shown.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(t(locale,'empty'))),
               for (final guide in shown) _guideTile(guide),
+            ]),
             ],
               ));
             },
@@ -405,6 +431,7 @@ class _GuidePageState extends State<GuidePage> {
             }
             final guide = snapshot.data!;
             return ListView(padding: const EdgeInsets.all(20), children: [
+              if(guide.cachedAt!=null) OfflineNotice(locale:locale,at:guide.cachedAt!),
               Text(guide.title, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 12),
               if (guide.reviewed != null) Text('${t(locale, 'review')}: ${guide.reviewed}'),

@@ -7,13 +7,14 @@ import 'my_uniatlas_words.dart';
 import 'strings.dart';
 import 'toolkit.dart';
 import 'toolkit_words.dart';
+import 'offline_notice.dart';
 
 class MyUniAtlasPanel extends StatefulWidget{
   const MyUniAtlasPanel({super.key,required this.api,required this.locale,required this.audience,
     required this.openUniversity,required this.openToolkit,required this.openAccount});
   final AtlasApi api;
   final String locale,audience;
-  final Future<void> Function(DiscoveryItem) openUniversity;
+  final Future<void> Function(DiscoveryItem,DateTime?) openUniversity;
   final Future<void> Function(int) openToolkit;
   final Future<void> Function() openAccount;
   @override
@@ -23,6 +24,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
   final _store=MyUniversityStore();
   String? _id;
   List<DiscoveryItem>? _records;
+  DateTime? _cachedAt;
   ToolkitSnapshot? _toolkit;
   bool _busy=false,_directoryFailed=false,_storageFailed=false,_toolkitFailed=false;
   List<String> get w=>myWords[widget.locale]??myWords['en']!;
@@ -44,13 +46,13 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
       final data=await ToolkitStore().read();
       if(mounted){setState(()=>_toolkit=data);}
     }catch(_){if(mounted){setState((){_toolkit=null;_toolkitFailed=true;});}}
-    if(_records==null||refreshDirectory){
+    if(_records==null||refreshDirectory||_cachedAt!=null){
       try{
         final feed=await widget.api.discovery('universities',widget.locale,audience:widget.audience);
         final ids=<String>{};
         final records=feed.items.where((row)=>MyUniversityStore.validId(row.id)&&ids.add(row.id)).toList()
           ..sort((a,b)=>a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-        if(mounted){setState((){_records=records;_directoryFailed=false;});}
+        if(mounted){setState((){_records=records;_cachedAt=feed.cachedAt;_directoryFailed=false;});}
       }catch(_){if(mounted){setState((){_records=null;_directoryFailed=true;});}}
     }
     if(mounted){setState(()=>_busy=false);}
@@ -104,6 +106,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
           Text(t(widget.locale,'discoveryUnavailable')),
           OutlinedButton(onPressed:_busy?null:()=>_load(refreshDirectory:true),child:Text(t(widget.locale,'retry'))),
         ],
+        if(_cachedAt!=null) OfflineNotice(locale:widget.locale,at:_cachedAt!),
         if(records!=null) ...[
           Align(alignment:AlignmentDirectional.centerStart,child:Text(w[selected==null?4:5])),
           DropdownButton<String>(isExpanded:true,value:selected?.id??'',
@@ -122,7 +125,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
             title:Text(selected.title),subtitle:Text(w[3])),
           Wrap(spacing:8,children:[
             OutlinedButton(onPressed:_busy?null:() async{
-              await widget.openUniversity(selected);if(mounted){await _load();}
+              await widget.openUniversity(selected,_cachedAt);if(mounted){await _load();}
             },child:Text(w[7])),
             TextButton(onPressed:_busy?null:()=>_select(null),child:Text(w[6])),
           ]),

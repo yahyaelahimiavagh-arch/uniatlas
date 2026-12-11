@@ -31,6 +31,7 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
     $result=['version'=>'1','language'=>$locale,'audience'=>$audience,'kind'=>$kind,'items'=>[]];
     if($kind==='universities'){
         $bundle=uaDiscoveryBundle($js,'UA_UNIVERSITIES');
+        $result['offline_copy']=1;
         $result['coverage']='partial_directory';
         $result['research_date']=$bundle['research_date']??null;
         foreach($bundle['records']??[] as $row){

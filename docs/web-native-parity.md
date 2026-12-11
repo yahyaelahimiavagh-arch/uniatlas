@@ -37,3 +37,6 @@ Native account toolkit read/upload/download/clear reuse web revisions and payloa
 
 ## 10C My UniAtlas candidate 0.10.2+23
 Web source UA_MY_WORDS/COMPACT, myUniversityLinks, myNextDate and renderMyUniAtlas. Native collapsible home dashboard, device-local university selection, five service slots and source review, account entry, toolkit metrics/deep links and Istanbul deadline. Metrics available without university selection (deliberate usability adaptation); no invented service URLs. University logos/type styling, persisted collapsed state across restarts, offline directory/content, CI and physical/visual acceptance remain open. No account data auto-transfer.
+
+## 10D public offline candidate 0.10.3+24
+Native network-first public snapshot cache with explicit server opt-in, host/locale/audience isolation, 14-day cap, source expiry gates and retrieval banner. Catalog/article lists and visited guide bodies, university directory; no account data or notices/opportunities. Clear cache control, bounded storage. New API permission additive; old deployment has no offline permission, so not live yet. Full offline downloads, prefetch, cache size/performance and physical verification remain open. No deployment.

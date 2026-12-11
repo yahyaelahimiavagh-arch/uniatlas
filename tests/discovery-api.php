@@ -10,10 +10,12 @@ $day=$notice['checked'];
 foreach(['tr','en','fa','ar','ru'] as $locale){
     $u=uaDiscoveryProject($js,'universities',$locale,'all',$day);
     checkDiscovery($u['coverage']==='partial_directory'&&array_column($u['items'],'id')===array_column($universities['records'],'id'),'directory parity '.$locale);
+    checkDiscovery($u['offline_copy']===1,'directory offline permission');
     $n=uaDiscoveryProject($js,'notices',$locale,'all',$day);
     checkDiscovery($n['stale']===false&&count($n['items'])<=8,'notice freshness '.$locale);
     foreach($n['items'] as $x)checkDiscovery(uaDiscoveryOfficial($x['url'])&&$x['until']>=$day,'notice gates');
     $o=uaDiscoveryProject($js,'opportunities',$locale,'all',$day);
+    checkDiscovery(!isset($n['offline_copy'])&&!isset($o['offline_copy']),'no offline permission for time-sensitive feeds');
     checkDiscovery(count($o['items'])>0,'real opportunities '.$locale);
     foreach($o['items'] as $x)checkDiscovery($x['until']>=$day&&uaDiscoveryHttps($x['url']),'opportunity gates');
 }

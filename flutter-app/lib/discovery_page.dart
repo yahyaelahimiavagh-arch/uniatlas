@@ -5,6 +5,7 @@ import 'design.dart';
 import 'strings.dart';
 import 'toolkit_page.dart';
 import 'my_uniatlas_panel.dart';
+import 'offline_notice.dart';
 
 class DiscoveryPage extends StatefulWidget {
   const DiscoveryPage({super.key, required this.api, required this.locale,
@@ -58,6 +59,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             itemBuilder: (context,index) {
               if (index == 0) {
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if(feed.cachedAt!=null) OfflineNotice(locale:locale,at:feed.cachedAt!),
                 if (university) ...[
                   Text(t(locale,'partialDirectory')),
                   const SizedBox(height: 12),
@@ -84,7 +86,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 ].join('\n')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind))),
+                  builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt))),
               ));
             },
           ));
@@ -100,7 +102,8 @@ String _label(String locale, String key) {
 }
 
 class DiscoveryDetail extends StatelessWidget {
-  const DiscoveryDetail({super.key, required this.item, required this.locale, required this.kind});
+  const DiscoveryDetail({super.key, required this.item, required this.locale, required this.kind,this.cachedAt});
+  final DateTime? cachedAt;
   final DiscoveryItem item;
   final String locale, kind;
 
@@ -121,6 +124,7 @@ class DiscoveryDetail extends StatelessWidget {
     final source = Uri.tryParse(item.source);
     return Scaffold(appBar: AppBar(title: Text(t(locale,kind))),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+        if(cachedAt!=null) OfflineNotice(locale:locale,at:cachedAt!),
         Text(item.title,style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
         if (university) MyUniversityChoice(item:item,locale:locale),
