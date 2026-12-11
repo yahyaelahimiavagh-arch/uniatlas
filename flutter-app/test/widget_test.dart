@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -90,26 +91,36 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  Future<Map<String,dynamic>> fixtureResource(String name) async=>
+    jsonDecode(File('assets/$name.json').readAsStringSync()) as Map<String,dynamic>;
+
   testWidgets('forms use colored category grid and keep search and count', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home:ResourcesPage(locale:'en',transit:false)));
+    await tester.pumpWidget(MaterialApp(home:ResourcesPage(locale:'en',transit:false,resourceLoader:fixtureResource)));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('form-count')),findsOneWidget);
+    final count=find.byKey(const ValueKey('form-count'));
+    expect(count,findsOneWidget);
+    expect(tester.widget<Text>(count).data,'22 / 22');
     await tester.enterText(find.byType(TextField),'kira sozlesmesi');
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('form-count')),findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('form-count'))).textDirection,TextDirection.ltr);
+    expect(count,findsOneWidget);
+    expect(tester.widget<Text>(count).data,isNot('22 / 22'));
+    expect(tester.widget<Text>(count).textDirection,TextDirection.ltr);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('metro line grid shows endpoints and permits station search', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home:ResourcesPage(locale:'en',transit:true)));
+    await tester.pumpWidget(MaterialApp(home:ResourcesPage(locale:'en',transit:true,resourceLoader:fixtureResource)));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField),'M1A');
     await tester.pumpAndSettle();
-    expect(find.text('M1A'),findsOneWidget);
+    final line=find.byWidgetPredicate((widget)=>widget is Text&&widget.data=='M1A');
+    expect(line,findsOneWidget);
     expect(find.textContaining('Yenikapı —'),findsWidgets);
-    await tester.tap(find.text('M1A'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(line);
+    await tester.tap(line);
     await tester.pumpAndSettle();
     expect(find.text('Yenikapı'),findsWidgets);
     expect(tester.takeException(),isNull);
