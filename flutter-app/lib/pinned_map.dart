@@ -10,6 +10,27 @@ class MapPoint {
 }
 
 class PinnedMap {
+  static String? _sessionDigest;
+  static Uint8List? _sessionBytes;
+  static Future<Uint8List>? _pending;
+  static String? _pendingDigest;
+
+  // Only one verified reference in memory. Respect server no-store on disk.
+  Future<Uint8List> sessionImage(http.Client client,{bool refresh=false}) async {
+    if(!refresh&&_sessionDigest==digest&&_sessionBytes!=null){return _sessionBytes!;}
+    if(_pendingDigest==digest&&_pending!=null){return _pending!;}
+    if(refresh&&_sessionDigest==digest){_sessionDigest=null;_sessionBytes=null;}
+    final next=fetch(client);
+    _pendingDigest=digest;_pending=next;
+    try{
+      final bytes=await next;
+      if(identical(_pending,next)){_sessionDigest=digest;_sessionBytes=bytes;}
+      return bytes;
+    }finally{
+      if(identical(_pending,next)){_pending=null;_pendingDigest=null;}
+    }
+  }
+
   PinnedMap.fromJson(Map<String,dynamic> raw,Map<String,dynamic> transit)
       : digest=raw['sha256'] as String,
         width=raw['width'] as int,

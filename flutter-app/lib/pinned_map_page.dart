@@ -38,9 +38,9 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
   late Future<({PinnedMap map,Uint8List bytes})> _image=_load();
   List<String> get w=>_words[widget.locale]!;
 
-  Future<({PinnedMap map,Uint8List bytes})> _load() async {
+  Future<({PinnedMap map,Uint8List bytes})> _load({bool refresh=false}) async {
     final map=PinnedMap.fromJson(await loadResource('map-hotspots'),widget.transit);
-    final bytes=await map.fetch(_client);
+    final bytes=await map.sessionImage(_client,refresh:refresh);
     // Inspect the encoded image dimensions without decoding a second 71 MB
     // full-resolution raster. Image.memory performs the display decode once.
     final buffer=await ui.ImmutableBuffer.fromUint8List(bytes);
@@ -154,7 +154,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
           if(snapshot.hasError||!snapshot.hasData){
             return Column(mainAxisAlignment:MainAxisAlignment.center,children:[
               Text(w[2],textAlign:TextAlign.center),
-              TextButton(onPressed:()=>setState((){_image=_load();}),child:Text(t(widget.locale,'retry'))),
+              TextButton(onPressed:()=>setState((){_image=_load(refresh:true);}),child:Text(t(widget.locale,'retry'))),
               TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['officialMap'] as String)),child:Text(t(widget.locale,'sourceLink'))),
             ]);
           }
@@ -184,7 +184,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
               child:Image.network(safeResourceUrl(widget.transit['officialMap'] as String).toString(),
                 fit:BoxFit.contain,errorBuilder:(context,error,stack)=>Text(t(widget.locale,'error')))))),
             TextButton(onPressed:() {
-              final next=_load();
+              final next=_load(refresh:true);
               setState(() { _image=next; });
             },child:Text(t(widget.locale,'retry'))),
             TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['officialMap'] as String)),

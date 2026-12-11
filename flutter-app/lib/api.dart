@@ -84,6 +84,7 @@ class AtlasApi {
   final http.Client client;
   final String host;
   final PublicContentCache cache;
+  final _universityInFlight=<String,Future<PublicContent<DiscoveryFeed>>>{};
 
   void _validateScope(String locale,String audience){
     if(!locales.contains(locale)){throw ArgumentError.value(locale);}
@@ -204,7 +205,10 @@ class AtlasApi {
       return DiscoveryFeed.fromJson(data,cachedAt:at);
     }
     if(kind!='universities'){return parse(await fetch(),null);}
-    return (await _cached('universities',locale,audience,fetch,parse)).value;
+    final key=jsonEncode([host,locale,audience,cache.generation]);
+    final pending=_universityInFlight.putIfAbsent(key,()=>_cached('universities',locale,audience,fetch,parse));
+    try{return (await pending).value;}
+    finally{if(identical(_universityInFlight[key],pending)){_universityInFlight.remove(key);}}
   }
 
   Future<Guide> detail(String locale,String slug,{String audience='all'}) async{
