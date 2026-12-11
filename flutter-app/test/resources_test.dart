@@ -22,6 +22,9 @@ void main() {
     expect(html,contains('Türkçe &amp; örnek'));
     expect(html,isNot(contains('<script>')));
     expect(html,contains('Content-Security-Policy'));
+    expect(html,contains('&nbsp;<br>&nbsp;'));
+    expect(html,contains('@media print{body{padding:0}}'));
+    expect(formHtml(forms.first,{0:'   '}),contains('<td>&nbsp;<br>&nbsp;</td>'));
     expect(html,contains('Resmî form değildir'));
     for(final form in forms) {
       final draft=formDraft(form,{0:'Türkçe örnek <&>'});
