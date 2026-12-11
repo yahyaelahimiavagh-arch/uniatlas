@@ -55,12 +55,11 @@ List<SearchHit> resourceSearchHits(String locale,Map<String,dynamic> data){
    hits.add(SearchHit(SearchKind.form,SearchGroup.forms,id,localized(form['title'],locale),
      '${(form['title'] as Map).values.join(' ')} ${form['subject']??''}',value:(form:form,copy:copy)));
  }
- final initial=featuredServices(locale).map((s)=>s.url.toString()).toSet();
+ final initial=featuredServices(locale).map((s)=>canonicalServiceUrl(s.url)).toSet();
  for(final s in officialServices(locale,data)){
-   if(initial.contains(s.url.toString())){continue;}
-   final matching=(data['official'] as List).whereType<Map>().where((row)=>row['url']==s.url.toString()&&row['title'] is Map);
-   final terms=matching.map((row)=>(row['title'] as Map).values.join(' ')).join(' ');
-   hits.add(SearchHit(SearchKind.service,SearchGroup.services,s.url.toString(),s.title,terms,value:s));
+   final isFeatured=initial.contains(canonicalServiceUrl(s.url));
+   if(isFeatured&&s.searchTerms.trim().isEmpty){continue;}
+   hits.add(SearchHit(SearchKind.service,SearchGroup.services,s.url.toString(),s.title,s.searchTerms,value:s));
  }
  return hits;
 }
