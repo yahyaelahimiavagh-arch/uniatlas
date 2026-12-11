@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'local_reminders.dart';
 import 'toolkit.dart';
+import 'account_toolkit_store.dart';
 
 const _words=<String,List<String>>{
  'tr':['Hatırlatmalar','Kişisel tarihler','İstanbul saati 09.00, yaklaşık teslim. Bildirimler yalnızca bu cihazda planlanır.','Bir gün önce','Aynı gün','Hatırlatmayı kaldır','Tüm hatırlatmaları kaldır','İzin veya planlama başarısız. Bildirim ayarlarını ve tarihi kontrol edin.','Kişisel tarih yok.','Yenile','Kişisel tarihlerinizi kontrol edin.','Planlandı','Zaman geçti'],
@@ -12,7 +13,8 @@ const _words=<String,List<String>>{
 };
 String reminderTitle(String locale)=>(_words[locale]??_words['en']!)[0];
 class ReminderPage extends StatefulWidget{
- const ReminderPage({super.key,required this.locale});
+ const ReminderPage({super.key,required this.locale,this.accountStore});
+ final AccountToolkitStore? accountStore;
  final String locale;
  @override
  State<ReminderPage> createState()=>_ReminderPageState();
@@ -21,6 +23,8 @@ class _ReminderPageState extends State<ReminderPage>{
  List<Map<String,String>> _dates=[];
  List<PendingNotificationRequest> _pending=[];
  bool _busy=true,_failed=false;
+ String get scope=>widget.accountStore?.scope??'guest';
+ ToolkitStore get store=>widget.accountStore??ToolkitStore();
  List<String> get w=>_words[widget.locale]??_words['en']!;
  @override
  void initState(){super.initState();_refresh();}
@@ -28,10 +32,10 @@ class _ReminderPageState extends State<ReminderPage>{
    setState((){_busy=true;_failed=false;});
    try{
      if(action!=null){await action();}
-     final data=await ToolkitStore().read();
+     final data=await store.read();
      final pending=await LocalReminders.instance.pending();
      if(mounted){setState((){_dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));_pending=pending;});}
-   }catch(_){if(mounted){setState(()=>_failed=true);}}
+   }catch(_){if(mounted){setState((){_failed=true;_dates=[];_pending=[];});}}
    finally{if(mounted){setState(()=>_busy=false);}}
  }
  @override
@@ -40,7 +44,7 @@ class _ReminderPageState extends State<ReminderPage>{
    body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
      Text(w[2]),
      OutlinedButton(onPressed:_busy?null:()=>_refresh(),child:Text(w[9])),
-     OutlinedButton(onPressed:_busy?null:()=>_refresh(LocalReminders.instance.cancelAll),child:Text(w[6])),
+     OutlinedButton(onPressed:_busy?null:()=>_refresh(()=>_authorized(()=>LocalReminders.instance.cancelAll(scope:scope))),child:Text(w[6])),
      if(_busy) const LinearProgressIndicator(),
      if(_failed) Text(w[7]),
      if(_dates.isEmpty&&!_busy&&!_failed) Text(w[8]),
@@ -53,9 +57,18 @@ class _ReminderPageState extends State<ReminderPage>{
      ))),
    ])),
  ));
+ Future<void> _authorized(Future<void> Function() action) async{
+   final account=widget.accountStore;
+   if(account==null){await action();}else{await account.withSnapshot((_)=>action());}
+ }
+ Future<void> _schedule(Map<String,String> row,int offset) async{
+   final account=widget.accountStore;
+   if(account==null){await LocalReminders.instance.schedule(row,offset,w[10]);}
+   else{await account.withSnapshot((snapshot)=>LocalReminders.instance.scheduleVerified(row,offset,w[10],current:snapshot,scope:scope));}
+ }
  Widget _option(Map<String,String> row,int offset){
-   final key=row['id']!,id=ReminderPlan.id(key,offset);
-   final scheduled=_pending.any((item)=>item.id==id&&item.payload==ReminderPlan.payload(key,offset));
+   final key=row['id']!,id=ReminderPlan.id(key,offset,scope:scope);
+   final scheduled=_pending.any((item)=>item.id==id&&item.payload==ReminderPlan.payload(key,offset,scope:scope));
    final future=ReminderPlan.time(row['date']!,offset).isAfter(DateTime.now().toUtc());
    return ListTile(contentPadding:EdgeInsets.zero,title:Text(w[offset==1?3:4]),
      subtitle:Text(scheduled?w[11]:future?'09:00 · Istanbul':w[12]),
@@ -63,6 +76,6 @@ class _ReminderPageState extends State<ReminderPage>{
        tooltip:scheduled?w[5]:w[offset==1?3:4],
        icon:Icon(scheduled?Icons.notifications_off_outlined:Icons.add_alert_outlined),
        onPressed:_busy||(!scheduled&&!future)?null:()=>_refresh(()=>scheduled?
-         LocalReminders.instance.cancelOne(key,offset):LocalReminders.instance.schedule(row,offset,w[10]))));
+         _authorized(()=>LocalReminders.instance.cancelOne(key,offset,scope:scope)):_schedule(row,offset))));
  }
 }

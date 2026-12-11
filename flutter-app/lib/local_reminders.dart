@@ -10,14 +10,21 @@ class ReminderPlan {
  static const offsets=[1,0];
  static const base=0x41000000;
  static bool owns(int id)=>id>=base&&id<base+0x10000000;
- static int id(String key,int offset){
-   if(!RegExp(r'^[a-z0-9-]{1,80}$').hasMatch(key)||!offsets.contains(offset)){
+ static String accountScope(String accountId){
+   if(!RegExp(r'^[a-f0-9]{32}$').hasMatch(accountId)){throw const FormatException('Invalid account');}
+   return 'account-'+sha256.convert(utf8.encode('ua-reminder-v1:$accountId')).toString();
+ }
+ static bool validScope(String scope)=>scope=='guest'||RegExp(r'^account-[a-f0-9]{64}$').hasMatch(scope);
+ static int id(String key,int offset,{String scope='guest'}){
+   if(!RegExp(r'^[a-z0-9-]{1,80}$').hasMatch(key)||!offsets.contains(offset)||!validScope(scope)){
      throw const FormatException('Invalid reminder key');
    }
-   final digest=sha256.convert(utf8.encode('guest:$key:$offset')).toString();
+   final digest=sha256.convert(utf8.encode('$scope:$key:$offset')).toString();
    return base+int.parse(digest.substring(0,7),radix:16);
  }
- static String payload(String key,int offset)=>'ua-guest-reminder-v1:$key:$offset';
+ static String payload(String key,int offset,{String scope='guest'})=>scope=='guest'?'ua-guest-reminder-v1:$key:$offset':'ua-account-reminder-v1:$scope:$key:$offset';
+ static bool belongs(String? payload,String scope)=>payload?.startsWith(scope=='guest'?'ua-guest-reminder-v1:':'ua-account-reminder-v1:$scope:')==true;
+ static List<String> changedDates(ToolkitSnapshot before,ToolkitSnapshot after)=>before.dates.where((old)=>!after.dates.any((row)=>row['id']==old['id']&&row['date']==old['date'])).map((row)=>row['id']!).toList();
  static DateTime time(String date,int offset){
    if(!ToolkitSnapshot.validDate(date)||!offsets.contains(offset)){
      throw const FormatException('Invalid reminder date');
@@ -55,18 +62,22 @@ class LocalReminders {
    if(ios!=null){return await ios.requestPermissions(alert:true,sound:true,badge:false)??false;}
    return false;
  }
- Future<void> schedule(Map<String,String> row,int offset,String body) =>_run(() async{
+ Future<void> schedule(Map<String,String> row,int offset,String body) async{
+   final current=await ToolkitStore().read();
+   await scheduleVerified(row,offset,body,current:current,scope:'guest',recheck:ToolkitStore().read);
+ }
+ Future<void> scheduleVerified(Map<String,String> row,int offset,String body,{required ToolkitSnapshot current,required String scope,Future<ToolkitSnapshot> Function()? recheck})=>_run(() async{
    final key=row['id']!,date=row['date']!;
    final when=ReminderPlan.time(date,offset);
    if(!when.isAfter(DateTime.now().toUtc())){throw StateError('Reminder time passed');}
-   final id=ReminderPlan.id(key,offset),payload=ReminderPlan.payload(key,offset);
+   final id=ReminderPlan.id(key,offset,scope:scope),payload=ReminderPlan.payload(key,offset,scope:scope);
    final pending=await plugin.pendingNotificationRequests();
    if(pending.any((item)=>item.id==id&&item.payload!=payload)){throw StateError('Reminder ID collision');}
    if(!pending.any((item)=>item.id==id)&&pending.length>=ReminderPlan.maxPending){throw StateError('Reminder capacity reached');}
    if(!await _permission()){throw StateError('Notification permission denied');}
    // Confirm the same date is still present after the permission dialog.
-   final current=await ToolkitStore().read();
-   if(!current.dates.any((entry)=>entry['id']==key&&entry['date']==date)||!when.isAfter(DateTime.now().toUtc())){
+   final latest=recheck==null?current:await recheck();
+   if(!latest.dates.any((entry)=>entry['id']==key&&entry['date']==date)||!when.isAfter(DateTime.now().toUtc())){
      throw StateError('Deadline changed');
    }
    await plugin.zonedSchedule(id:id,title:'UniAtlas',body:body,
@@ -79,24 +90,26 @@ class LocalReminders {
      throw StateError('Reminder scheduling not confirmed');
    }
  });
- Future<void> cancelDate(String key)=>_run(() async{
+ Future<void> cancelDate(String key,{String scope='guest'})=>_run(() async{
    final pending=await plugin.pendingNotificationRequests();
    for(final offset in ReminderPlan.offsets){
-     final id=ReminderPlan.id(key,offset);
-     if(pending.any((item)=>item.id==id&&item.payload==ReminderPlan.payload(key,offset))){
+     final id=ReminderPlan.id(key,offset,scope:scope);
+     if(pending.any((item)=>item.id==id&&item.payload==ReminderPlan.payload(key,offset,scope:scope))){
        await plugin.cancel(id:id);
      }
    }
  });
- Future<void> cancelOne(String key,int offset)=>_run(() async{
-   final id=ReminderPlan.id(key,offset);
-   if((await plugin.pendingNotificationRequests()).any((item)=>item.id==id&&item.payload==ReminderPlan.payload(key,offset))){
+ Future<void> cancelOne(String key,int offset,{String scope='guest'})=>_run(() async{
+   final id=ReminderPlan.id(key,offset,scope:scope);
+   if((await plugin.pendingNotificationRequests()).any((item)=>item.id==id&&item.payload==ReminderPlan.payload(key,offset,scope:scope))){
      await plugin.cancel(id:id);
    }
  });
- Future<void> cancelAll()=>_run(() async{
+ Future<void> cancelAll({String scope='guest'})=>_cancelMatching((payload)=>ReminderPlan.belongs(payload,scope));
+ Future<void> cancelAccounts()=>_cancelMatching((payload)=>payload?.startsWith('ua-account-reminder-v1:')==true);
+ Future<void> _cancelMatching(bool Function(String?) matches)=>_run(() async{
    for(final item in await plugin.pendingNotificationRequests()){
-     if(ReminderPlan.owns(item.id)&&item.payload?.startsWith('ua-guest-reminder-v1:')==true){await plugin.cancel(id:item.id);}
+     if(ReminderPlan.owns(item.id)&&matches(item.payload)){await plugin.cancel(id:item.id);}
    }
  });
 }

@@ -2,6 +2,7 @@ import 'native_auth.dart';
 import 'native_session.dart';
 import 'toolkit.dart';
 import 'account_toolkit_store.dart';
+import 'local_reminders.dart';
 import 'google_native_provider.dart';
 
 final _provider=GoogleNativeProvider(
@@ -31,13 +32,14 @@ final _productionGate=AccountOperationGate();
 class AccountLifecycle {
   AccountLifecycle(this.api,this.store,{
     required this.configured,required this.requestCode,required this.signOutProvider,
-    AccountOperationGate? gate,
+    AccountOperationGate? gate,this.cancelAccountReminders,this.cancelDateReminder,
   }):_gate=gate??AccountOperationGate();
   factory AccountLifecycle.production(NativeSessionApi api)=>AccountLifecycle(
     api,NativeSessionStore(),
     configured:GoogleNativeProvider.validClientId(_provider.serverClientId),
     requestCode:_provider.requestServerCode,signOutProvider:_provider.signOut,
-    gate:_productionGate,
+    gate:_productionGate,cancelAccountReminders:LocalReminders.instance.cancelAccounts,
+    cancelDateReminder:(account,key)=>LocalReminders.instance.cancelDate(key,scope:ReminderPlan.accountScope(account)),
   );
   final NativeSessionApi api;
   final NativeSessionStore store;
@@ -45,6 +47,12 @@ class AccountLifecycle {
   final Future<String> Function() requestCode;
   final Future<void> Function() signOutProvider;
   final AccountOperationGate _gate;
+  final Future<void> Function()? cancelAccountReminders;
+  final Future<void> Function(String,String)? cancelDateReminder;
+  Future<void> _clearInvalid() async{
+    // Clear the invalid credential even if OS notification cleanup fails.
+    try{await cancelAccountReminders?.call();}finally{await store.clear();}
+  }
 
   Future<bool> loginEnabled() async=>configured&&await api.loginEnabled();
 
@@ -52,12 +60,13 @@ class AccountLifecycle {
   Future<NativeAccount?> _restore() async {
     final bearer=await store.read();
     if(bearer==null) {
+      await cancelAccountReminders?.call();
       return null;
     }
     try {
       return await api.status(bearer);
     } on NativeSessionInvalid {
-      await store.clear();
+      await _clearInvalid();
       return null;
     }
   }
@@ -69,6 +78,7 @@ class AccountLifecycle {
     }
     // Start from a signed-out provider state. If the SDK cannot clear its
     // previous account, do not silently proceed with that account.
+    await cancelAccountReminders?.call();
     await signOutProvider();
     String? bearer;
     try {
@@ -94,6 +104,7 @@ class AccountLifecycle {
 
   Future<void> signOut()=>_gate.run(_signOut);
   Future<void> _signOut() async {
+    await cancelAccountReminders?.call();
     final bearer=await store.read();
     if(bearer!=null) {
       try {
@@ -121,7 +132,7 @@ class AccountLifecycle {
       final current=await api.status(bearer);
       if(current.id!=expectedId) { throw StateError('Account changed'); }
       return await action(bearer);
-    } on NativeSessionInvalid { await store.clear(); rethrow; }
+    } on NativeSessionInvalid { await _clearInvalid(); rethrow; }
   });
   Future<NativeAccount> updateName(String expectedId,String name)=>
     _profileOperation(expectedId,(bearer)=>api.updateName(bearer,name));
@@ -134,7 +145,8 @@ class AccountLifecycle {
     _profileOperation(expectedId,(bearer)=>api.avatar(bearer,remove:remove));
 
   AccountToolkitStore privateToolkit(String expectedId)=>AccountToolkitStore(
-    accountId:expectedId,authorize:(action)=>_profileOperation(expectedId,(_)=>action()));
+    accountId:expectedId,authorize:(action)=>_profileOperation(expectedId,(_)=>action()),
+    cancelChanged:(key) async{await cancelDateReminder?.call(expectedId,key);});
   Future<NativeToolkitCopy> toolkit(String expectedId)=>
     _profileOperation(expectedId,(bearer)=>api.toolkit(bearer));
   Future<NativeToolkitCopy> saveToolkit(String expectedId,String? revision,ToolkitSnapshot? snapshot)=>
@@ -143,14 +155,15 @@ class AccountLifecycle {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }
     try { return await api.sessions(bearer); }
-    on NativeSessionInvalid { await store.clear(); rethrow; }
+    on NativeSessionInvalid { await _clearInvalid(); rethrow; }
   });
 
   Future<void> revokeSessions({required bool all})=>_gate.run(() async {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }
+    if(all){await cancelAccountReminders?.call();}
     try { await api.revokeSessions(bearer,all:all); }
-    on NativeSessionInvalid { await store.clear(); rethrow; }
+    on NativeSessionInvalid { await _clearInvalid(); rethrow; }
     if(all) {
       await store.clear();
       if(await store.read()!=null) { throw StateError('Session storage cleanup failed'); }
