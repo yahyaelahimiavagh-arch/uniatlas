@@ -20,6 +20,10 @@ ns_assert(!ua_student_native_account_allowed(['email'=>'other@gmail.com'],$pilot
 ns_assert(!ua_student_native_account_allowed(['email'=>'pilot@gmail.com'],array_replace($pilot,['emails'=>['other@gmail.com']])),'removed pilot account denied');
 ns_assert(!ua_student_native_account_allowed(null,$pilot),'missing account denied');
 ns_assert(!ua_student_native_account_allowed(['email'=>'PILOT@gmail.com'],$pilot),'noncanonical email denied');
+foreach(['sessions_list','sessions_revoke_others','sessions_revoke_all'] as $action){
+    ns_assert(ua_student_native_request(json_encode(['action'=>$action]))===['action'=>$action],'session management action');
+    ns_assert(ua_student_native_request(json_encode(['action'=>$action,'account_id'=>'other']))===null,'no caller-selected account');
+}
 $server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
 ns_assert(ua_student_native_transport($server,[]),'native transport');
 foreach(['HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'HTTP_COOKIE'=>'x=y','HTTPS'=>'off','HTTP_HOST'=>'evil.example','REQUEST_METHOD'=>'GET','CONTENT_TYPE'=>'text/plain'] as $k=>$v){

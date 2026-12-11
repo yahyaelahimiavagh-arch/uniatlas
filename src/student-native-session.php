@@ -65,6 +65,42 @@ function ua_student_native_admit(PDO $db,array $identity,callable $recheck):?arr
         if($held){$q=$db->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);$q->closeCursor();}
     }
 }
+// Native credential domain; group revocation also includes web sessions.
+function ua_student_native_sessions_list(PDO $db,string $token,array $pilot):?array{
+    $digest=ua_student_native_digest($token);
+    if($digest===null)return null;
+    $q=$db->prepare("SELECT a.email,s.created_at,s.expires_at,(s.digest=c.digest) AS is_current FROM ua_student_sessions c JOIN ua_student_accounts a ON a.id=c.account_id JOIN ua_student_sessions s ON s.account_id=a.id WHERE c.digest=? AND c.expires_at>UTC_TIMESTAMP() AND s.expires_at>UTC_TIMESTAMP() AND a.status='active' AND a.email_verified_at IS NOT NULL ORDER BY is_current DESC,s.created_at DESC,s.digest LIMIT 101");
+    $q->execute([$digest]);$rows=$q->fetchAll(PDO::FETCH_ASSOC);$q->closeCursor();
+    if(!$rows||!ua_student_native_account_allowed(['email'=>$rows[0]['email']],$pilot))return null;
+    $items=[];
+    foreach(array_slice($rows,0,100) as $row){
+        $items[]=['created_at'=>str_replace(' ','T',$row['created_at']).'Z','expires_at'=>str_replace(' ','T',$row['expires_at']).'Z','current'=>(bool)$row['is_current']];
+    }
+    return ['sessions'=>$items,'truncated'=>count($rows)>100];
+}
+function ua_student_native_revoke_group(PDO $db,string $token,array $pilot,bool $includeCurrent,callable $recheck):bool{
+    $digest=ua_student_native_digest($token);
+    if($digest===null||$db->inTransaction()||!$recheck())return false;
+    $account=ua_student_native_session_account($db,$token);
+    if(!ua_student_native_account_allowed($account,$pilot))return false;
+    $id=hex2bin($account['id']);
+    $db->beginTransaction();
+    try{
+        $q=$db->prepare("SELECT email FROM ua_student_accounts WHERE id=? AND status='active' AND email_verified_at IS NOT NULL FOR UPDATE");
+        $q->execute([$id]);$email=$q->fetchColumn();$q->closeCursor();
+        if(!ua_student_native_account_allowed(['email'=>$email],$pilot)||!$recheck()){$db->rollBack();return false;}
+        $q=$db->prepare("SELECT digest FROM ua_student_sessions WHERE digest=? AND account_id=? AND expires_at>UTC_TIMESTAMP() FOR UPDATE");
+        $q->execute([$digest,$id]);$present=$q->fetchColumn();$q->closeCursor();
+        if($present===false){$db->rollBack();return false;}
+        $q=$db->prepare($includeCurrent?'DELETE FROM ua_student_sessions WHERE account_id=?':'DELETE FROM ua_student_sessions WHERE account_id=? AND digest<>?');
+        $q->execute($includeCurrent?[$id]:[$id,$digest]);
+        if(!$recheck()){$db->rollBack();return false;}
+        $db->commit();return true;
+    }catch(Throwable $e){
+        if($db->inTransaction())$db->rollBack();
+        return false;
+    }
+}
 function ua_student_native_transport(array $server,array $cookies):bool{
     return ua_student_pilot_transport($server)&&($server['REQUEST_METHOD']??null)==='POST'
         &&!isset($server['HTTP_ORIGIN'])&&!isset($server['HTTP_COOKIE'])&&$cookies===[]
@@ -75,7 +111,7 @@ function ua_student_native_request(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;$keys=array_keys($p);sort($keys);
-    if(in_array($action,['capabilities','status','logout'],true)&&$keys===['action'])return $p;
+    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all'],true)&&$keys===['action'])return $p;
     if($action==='challenge'&&$keys===['action','proof']&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
     if($action==='exchange'&&$keys===['action','code','handle','verifier']
         &&is_string($p['code'])&&ua_student_native_code_valid($p['code'])
@@ -115,7 +151,18 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
         if($native===null)return [503,['error'=>'unavailable']];
         $account=ua_student_native_session_account($db,$token);
         if(!ua_student_native_account_allowed($account,$pilot))return [401,['error'=>'invalid_session']];
-        if(ua_student_pilot_load($root)!==$pilot||ua_student_native_load($root)!==$native)return [503,['error'=>'unavailable']];
+        $recheck=static fn()=>ua_student_pilot_load($root)===$pilot&&ua_student_native_load($root)===$native;
+        if(!$recheck())return [503,['error'=>'unavailable']];
+        if($p['action']==='sessions_list'){
+            $list=ua_student_native_sessions_list($db,$token,$pilot);
+            if($list===null)return [401,['error'=>'invalid_session']];
+            return $recheck()?[200,$list]:[503,['error'=>'unavailable']];
+        }
+        if(in_array($p['action'],['sessions_revoke_others','sessions_revoke_all'],true)){
+            $all=$p['action']==='sessions_revoke_all';
+            return ua_student_native_revoke_group($db,$token,$pilot,$all,$recheck)
+                ?[200,['revoked'=>true,'signed_out'=>$all]]:[403,['error'=>'request_denied']];
+        }
         return [200,['account'=>$account]];
     }catch(Throwable $e){return [503,['error'=>'unavailable']];}
 }

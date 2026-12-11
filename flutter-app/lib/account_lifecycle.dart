@@ -110,6 +110,27 @@ class AccountLifecycle {
     }
   }
 
+  Future<NativeSessionList> sessions()=>_gate.run(() async {
+    final bearer=await store.read();
+    if(bearer==null) { throw const NativeSessionInvalid(); }
+    try { return await api.sessions(bearer); }
+    on NativeSessionInvalid { await store.clear(); rethrow; }
+  });
+
+  Future<void> revokeSessions({required bool all})=>_gate.run(() async {
+    final bearer=await store.read();
+    if(bearer==null) { throw const NativeSessionInvalid(); }
+    try { await api.revokeSessions(bearer,all:all); }
+    on NativeSessionInvalid { await store.clear(); rethrow; }
+    if(all) {
+      await store.clear();
+      if(await store.read()!=null) { throw StateError('Session storage cleanup failed'); }
+      if(configured) {
+        try { await signOutProvider(); } catch (_) { /* Server confirmed. */ }
+      }
+    }
+  });
+
   // Switch only after confirmed server revocation; if the new sign-in is
   // cancelled, the user remains a guest. Never keep two local account tokens.
   Future<NativeAccount> switchAccount()=>_gate.run(() async {

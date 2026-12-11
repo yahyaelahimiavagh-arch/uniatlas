@@ -31,4 +31,23 @@ void main() {
     await expectLater(expired.status(bearer),throwsA(isA<NativeSessionInvalid>()));
     await expectLater(expired.status('browser-cookie'),throwsFormatException);
   });
+  test('session management requires bearer and confirmed group revocation',() async {
+    final calls=<String>[];
+    final api=NativeSessionApi(MockClient((request) async {
+      expect(request.headers['Authorization'],'Bearer $bearer');
+      final action=(jsonDecode(request.body) as Map)['action'] as String;
+      calls.add(action);
+      return http.Response(jsonEncode(action=='sessions_list'?{
+        'sessions':[{'created_at':'2026-12-01T12:00:00Z','expires_at':'2026-12-08T12:00:00Z','current':true}],
+        'truncated':false,
+      }:{'revoked':true,'signed_out':action=='sessions_revoke_all'}),200);
+    }));
+    expect((await api.sessions(bearer)).entries.single.current,true);
+    await api.revokeSessions(bearer,all:false);
+    await api.revokeSessions(bearer,all:true);
+    expect(calls,['sessions_list','sessions_revoke_others','sessions_revoke_all']);
+    final invalid=NativeSessionApi(MockClient((_) async=>http.Response('{"revoked":true,"signed_out":false}',200)));
+    await expectLater(invalid.revokeSessions(bearer,all:true),throwsFormatException);
+  });
+
 }

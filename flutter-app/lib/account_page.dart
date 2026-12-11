@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'native_auth.dart';
 import 'native_session.dart';
 import 'account_lifecycle.dart';
+import 'account_sessions_page.dart';
 
 const _words=<String,List<String>>{
   'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı.","Hesap değiştir","Mevcut oturum kapatılacak. Başka bir hesapla giriş yapmak istiyor musunuz?","İptal"],
@@ -111,6 +112,15 @@ class _AccountPageState extends State<AccountPage> {
         ] else if(account!=null) ...[
           Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
           Text(account.email),Text(w[9]),
+          OutlinedButton.icon(
+            icon:const Icon(Icons.devices),
+            label:Text(sessionPageTitle(widget.locale)),
+            onPressed:() async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                builder:(_)=>AccountSessionsPage(locale:widget.locale,lifecycle:_life)));
+              if(mounted) { await _run('restore'); }
+            },
+          ),
           if(_enabled) OutlinedButton(onPressed:_switch,child:Text(w[10])),
           FilledButton(onPressed:()=>_run('logout'),child:Text(w[5])),
         ] else ...[

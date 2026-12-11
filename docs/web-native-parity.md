@@ -16,3 +16,6 @@ Owner decision 2026-12-11. Initial audit against branch snapshot e3eff3b42718563
 | Offline and notifications | web behavior and reviewed source validity rules; inspect exact contracts | explicit freshness/expiry, local reminders and OS permission handling; no new paid dependency assumed |
 
 Acceptance per feature: record exact web entry point, baseline commit, native route/contract, normal and edge cases, all locales, data freshness and privacy rules, visual screenshot comparison, automated fixture, physical Android and iOS result, remaining discrepancy and owner approval for any exception. Re-audit changes to the reviewed web baseline before release. Do not treat web-only SEO as missing mobile UI; preserve the user-facing discovery/share behavior and source metadata. No claim that the current list is exhaustive; complete route and state inventory is mandatory. Keep all development on PR #169 and release gate closed until security, parity and device acceptance are proven.
+
+## Account parity progress (0.9.7+18)
+Native candidate session list and revoke-others/all implement web session management actions in five languages, with confirmation and domain isolation. CI and device acceptance pending. Profile editing, academic data, avatar consent, sync, export/delete and registration/step-up remain open.

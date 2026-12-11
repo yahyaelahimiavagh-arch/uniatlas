@@ -31,6 +31,31 @@ class NativeSessionStore {
   Future<void> clear()=>_storage.delete(key:key);
 }
 
+class NativeSessionEntry {
+  NativeSessionEntry.fromJson(Map<String,dynamic> raw)
+    :createdAt=DateTime.parse(raw['created_at'] as String),
+     expiresAt=DateTime.parse(raw['expires_at'] as String),
+     current=raw['current'] as bool;
+  final DateTime createdAt,expiresAt;
+  final bool current;
+}
+class NativeSessionList {
+  NativeSessionList.fromJson(Map<String,dynamic> raw)
+    : entries=_entries(raw['sessions']),truncated=raw['truncated'] as bool;
+  final List<NativeSessionEntry> entries;
+  final bool truncated;
+  static List<NativeSessionEntry> _entries(Object? value) {
+    if(value is! List||value.isEmpty||value.length>100) {
+      throw const FormatException('Invalid session list');
+    }
+    final entries=value.map((entry)=>NativeSessionEntry.fromJson(
+      entry as Map<String,dynamic>)).toList(growable:false);
+    if(entries.where((entry)=>entry.current).length!=1) {
+      throw const FormatException('Invalid current session');
+    }
+    return List.unmodifiable(entries);
+  }
+}
 class NativeSessionInvalid implements Exception {
   const NativeSessionInvalid();
 }
@@ -120,6 +145,15 @@ class NativeSessionApi {
   Future<NativeAccount> status(String bearer) async {
     final data=await _post('status',bearer:bearer);
     return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
+  }
+  Future<NativeSessionList> sessions(String bearer) async =>
+    NativeSessionList.fromJson(await _post('sessions_list',bearer:bearer));
+
+  Future<void> revokeSessions(String bearer,{required bool all}) async {
+    final data=await _post(all?'sessions_revoke_all':'sessions_revoke_others',bearer:bearer);
+    if(data['revoked']!=true||data['signed_out']!=all) {
+      throw const FormatException('Session revocation not confirmed');
+    }
   }
   Future<void> logout(String bearer) async {
     final data=await _post('logout',bearer:bearer);

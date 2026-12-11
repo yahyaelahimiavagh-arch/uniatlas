@@ -18,6 +18,8 @@ foreach(['aud'=>$app,'azp'=>$web,'iss'=>'bad','email_verified'=>false,'exp'=>$no
     $bad=$claims;$bad[$key]=$value;
     na_assert(ua_student_native_verified_claims($bad,$web,$native,$now)===null,'reject '.$key);
 }
+na_assert(ua_student_native_verified_claims($claims,$web,['enabled'=>true,'authorized_clients'=>[$app,$web]],$now)===null,'web ID not native presenter');
+na_assert(ua_student_native_verified_claims($claims,$web,$native,$claims['exp'])===null,'expiry at verification');
 $noAzp=$claims;unset($noAzp['azp']);
 na_assert(ua_student_native_verified_claims($noAzp,$web,$native,$now)===null,'azp required');
 $verifier=str_repeat('a',43);

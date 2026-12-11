@@ -24,7 +24,7 @@ function ua_student_native_load(string $root):?array{
 // followed by cryptographic verification with the existing Google library.
 function ua_student_native_verified_claims(array $claims,string $webClient,array $native,int $now):?array{
     $policy=ua_student_native_policy($native);
-    if($policy===null||($claims['aud']??null)!==$webClient)return null;
+    if($policy===null||in_array($webClient,$policy['authorized_clients'],true)||($claims['aud']??null)!==$webClient)return null;
     $azp=$claims['azp']??null;
     if(!is_string($azp)||!in_array($azp,$policy['authorized_clients'],true))return null;
     // Use shared identity validation; only the native one-time-code flow
@@ -73,13 +73,15 @@ function ua_student_native_token_reply(int $status,string $raw):?string{
     // Do not return or persist provider access/refresh tokens.
     return $token;
 }
-function ua_student_native_exchange(string $root,string $code,int $now):?array{
+function ua_student_native_exchange(string $root,string $code,int $now,?array $expectedNative=null,?array $expectedOauth=null):?array{
     try{
         $root=realpath($root);
         if($root===false||basename($root)!=='uniatlas_private'||str_contains($root,'/public_html/'))return null;
         $native=ua_student_native_load($root);
         if($native===null||!function_exists('curl_init'))return null;
         $raw=ua_student_private_json($root.'/google-oauth.json');
+        $oauth=ua_student_oauth_settings($raw);
+        if(($expectedNative!==null&&$native!==$expectedNative)||($expectedOauth!==null&&$oauth!==$expectedOauth)||in_array($oauth['client_id'],$native['authorized_clients'],true))return null;
         $form=ua_student_native_token_form($raw,$code);
         if($form===null)return null;
         $autoload=$root.'/google-auth/vendor/autoload.php';
@@ -108,7 +110,8 @@ function ua_student_native_exchange(string $root,string $code,int $now):?array{
         $client->setHttpClient(new \GuzzleHttp\Client(['timeout'=>10,'connect_timeout'=>5,
             'verify'=>true,'allow_redirects'=>false]));
         $claims=$client->verifyIdToken($token);
-        if(!is_array($claims)||ua_student_native_load($root)!==$native)return null;
-        return ua_student_native_verified_claims($claims,$form['client_id'],$native,$now);
+        $verifiedAt=time();
+        if(!is_array($claims)||$verifiedAt<$now||$verifiedAt>$now+60||ua_student_native_load($root)!==$native||ua_student_oauth_settings(ua_student_private_json($root.'/google-oauth.json'))!==$oauth)return null;
+        return ua_student_native_verified_claims($claims,$form['client_id'],$native,$verifiedAt);
     }catch(Throwable $e){return null;}
 }

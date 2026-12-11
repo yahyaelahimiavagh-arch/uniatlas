@@ -76,7 +76,7 @@ function ua_native_login_http(string $root,array $server,array $p):array{
                     return $issued+300;
                 }),
             'peer'=>static fn(int $now)=>ua_student_smart_peer_attempt($root,$server,$key,$now),
-            'verify'=>static fn(string $code,int $now)=>ua_student_native_exchange($root,$code,$now),
+            'verify'=>static fn(string $code,int $now)=>ua_student_native_exchange($root,$code,$now,$context['native'],$context['oauth']),
             'context'=>static fn()=>ua_native_login_context($root),
             'admit'=>static function(array $identity,array $expected,int $deadline)use($root,$key){
                 $recheck=static fn()=>UA_NATIVE_HANDOFF_READY&&time()<=$deadline&&ua_native_login_context($root)===$expected;
