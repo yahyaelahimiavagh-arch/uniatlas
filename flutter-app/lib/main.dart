@@ -306,25 +306,27 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>Scaffold(appBar:AppBar(title:Text(serviceWords[locale]![4])),body:SafeArea(child:OfficialServicesPanel(locale:locale)))));
         }else if(hit.id=='topics'){
           Navigator.of(context).pop();
-          setState(()=>_tab=1);
+          _selectTab(1);
         }
     }
   }
   void _globalSearch()=>Navigator.of(context).push(MaterialPageRoute<void>(
     builder:(_)=>GlobalSearchPage(api:widget.api,locale:widget.prefs.locale,open:_searchHit)));
 
-  void _openResource(bool transit)=>Navigator.of(context).push(MaterialPageRoute<void>(
-    builder:(_)=>ResourcesPage(locale:widget.prefs.locale,transit:transit)));
-  void _dock(int index){
-    if(index==0||index==1){_openResource(index==0);return;}
-    setState(()=>_tab=index==2?0:index==3?1:3);
+  final _visited=<int>{0};
+  void _selectTab(int tab){
+    if(_tab==tab){return;}
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(()=>_tab=tab);
   }
+  void _openResource(bool transit)=>_selectTab(transit?4:5);
+  void _dock(int index)=>_selectTab(const [4,5,0,1,3][index]);
   Widget _quickAccess(String locale){
     final w=serviceWords[locale]!;
     final entries=[(w[0],Icons.train_outlined,()=>_openResource(true)),
       (w[1],Icons.description_outlined,()=>_openResource(false)),
-      (w[3],Icons.grid_view_outlined,()=>setState(()=>_tab=1)),
-      (w[4],Icons.account_balance_outlined,()=>setState(()=>_tab=3))];
+      (w[3],Icons.grid_view_outlined,()=>_selectTab(1)),
+      (w[4],Icons.account_balance_outlined,()=>_selectTab(3))];
     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(w[5],style:Theme.of(context).textTheme.titleLarge),
       const SizedBox(height:8),
@@ -352,7 +354,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
         label:Text((gpa?gpaWords:gradeWords)[locale]![1]),
         onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:gpa)))),
 
-      OfficialServicesPanel(locale:locale,home:true,openAll:()=>setState(()=>_tab=3)),
+      OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3)),
     ]);
   }
 
@@ -382,7 +384,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   Widget _homeModule(String kind,String locale,List<Guide> guides)=>HomeModules(
     key:ValueKey('$kind:$locale:${widget.prefs.audience}:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
     kind:kind,guides:guides,openGuide:_open,openRoute:(route){
-      if(route=='topics'){setState(()=>_tab=1);}else{_openResource(route=='metro');}
+      if(route=='topics'){_selectTab(1);}else{_openResource(route=='metro');}
     });
   List<Widget> _homeChildren(String locale,List<Category> categories,List<Guide> guides,HomeLayout layout) => [
     _homeModule('facts',locale,guides),
@@ -405,7 +407,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
                 leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
                 title: Text(t(locale,'explore')),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => setState(() => _tab = 1),
+                onTap: () => _selectTab(1),
               )),
         ],
         'universities' => <Widget>[HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>_openDirectory(widget.prefs.audience))],
@@ -417,7 +419,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
               if (guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
               for (final guide in guides.take(layout.guideLimit)) _guideTile(guide),
-              TextButton(onPressed: () => setState(() => _tab = 1), child: Text(t(locale,'viewAll'))),
+              TextButton(onPressed: () => _selectTab(1), child: Text(t(locale,'viewAll'))),
         ],
         _ => <Widget>[],
       },
@@ -457,7 +459,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     if(route==null||!mounted){return;}
     try{
       if(['home','topics','settings','services'].contains(route)){
-        setState(()=>_tab=['home','topics','settings','services'].indexOf(route));return;
+        _selectTab(['home','topics','settings','services'].indexOf(route));return;
       }
       if(route=='universities'){await _openDirectory(widget.prefs.audience);return;}
       if(route=='metro'||route=='forms'){_openResource(route=='metro');return;}
@@ -511,18 +513,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       onAbout:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale))),onToolkit:_openToolkit),
   ]);
 
-  @override
-  Widget build(BuildContext context) {
-    final locale = widget.prefs.locale;
-    return Scaffold(
-      appBar:AppBar(
-        automaticallyImplyLeading:false,titleSpacing:12,toolbarHeight:76,
-        title:AtlasHeader(locale:locale,accountLabel:accountTitle(locale),settingsSelected:_tab==2,
-          onHome:()=>setState(()=>_tab=0),onSearch:_globalSearch,onAccount:_openAccount,
-          onSettings:()=>setState(()=>_tab=2))),
-      bottomNavigationBar:AtlasDock(locale:locale,
-        selectedIndex:_tab==1?3:_tab==3?4:_tab==0?2:-1,onSelected:_dock),
-      body: SafeArea(child:AtlasEntrance(key:ValueKey('tab:$_tab'),child: _tab == 2 ? _settings(locale) : _tab==3?OfficialServicesPanel(locale:locale):FutureBuilder(
+  Widget _publicTab(String locale,int tab)=>FutureBuilder(
         future: _data,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -541,17 +532,17 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             builder: (context, layoutSnapshot) {
               // Do not mount or fetch optional modules using a provisional
               // fallback while a bounded server-layout request is in flight.
-              if(_tab==0&&layoutSnapshot.connectionState!=ConnectionState.done){
+              if(tab==0&&layoutSnapshot.connectionState!=ConnectionState.done){
                 return const Center(child:CircularProgressIndicator());
               }
               final layout=layoutSnapshot.data??HomeLayout.fallback;
-              return RefreshIndicator(onRefresh: _refresh, child: ListView(
-            key: ValueKey(_tab),
+              return RefreshIndicator(onRefresh: _refresh, child: SingleChildScrollView(
+            key: ValueKey(tab),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: _tab==0?const EdgeInsets.only(bottom:16):const EdgeInsets.all(16),
-            children: [
-              if(data.cachedAt!=null) Padding(padding:_tab==0?const EdgeInsets.symmetric(horizontal:16):EdgeInsets.zero,child:OfflineNotice(locale:locale,at:data.cachedAt!)),
-              ...(_tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
+            padding: tab==0?const EdgeInsets.only(bottom:16):const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment:CrossAxisAlignment.stretch,children: [
+              if(data.cachedAt!=null) Padding(padding:tab==0?const EdgeInsets.symmetric(horizontal:16):EdgeInsets.zero,child:OfflineNotice(locale:locale,at:data.cachedAt!)),
+              ...(tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
               Row(children:[
                 Expanded(child:Text(t(locale,'topics'),style:Theme.of(context).textTheme.headlineSmall)),
                 Chip(label:Text('${topics.length} / ${data.categories.length}')),
@@ -576,12 +567,37 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
               Text(t(locale,'independent')),
             ]),
             ],
-              ));
+              )));
             },
           );
         },
-      ))),
-    );
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = widget.prefs.locale;
+    _visited.add(_tab);
+    return PopScope(canPop:_tab==0,onPopInvokedWithResult:(didPop,result){
+      if(!didPop&&_tab!=0){_selectTab(0);}
+    },child:Scaffold(
+      appBar:AppBar(
+        automaticallyImplyLeading:false,titleSpacing:12,toolbarHeight:76,
+        title:AtlasHeader(locale:locale,accountLabel:accountTitle(locale),settingsSelected:_tab==2,
+          onHome:()=>_selectTab(0),onSearch:_globalSearch,onAccount:_openAccount,
+          onSettings:()=>_selectTab(2))),
+      bottomNavigationBar:AtlasDock(locale:locale,
+        selectedIndex:const [2,3,-1,4,0,1][_tab],onSelected:_dock),
+      body:SafeArea(child:IndexedStack(index:_tab,children:[
+        for(var i=0;i<6;i++) TickerMode(enabled:i==_tab,child:
+          !_visited.contains(i)?const SizedBox.shrink():switch(i){
+            0||1=>_publicTab(locale,i),
+            2=>_settings(locale),
+            3=>OfficialServicesPanel(locale:locale),
+            4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true),
+            _=>const SizedBox.shrink(),
+          }),
+      ])),
+    ));
   }
 }
 
