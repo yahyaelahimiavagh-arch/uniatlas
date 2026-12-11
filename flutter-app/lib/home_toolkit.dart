@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'design.dart';
 import 'toolkit.dart';
 import 'toolkit_words.dart';
 import 'calculator_words.dart';

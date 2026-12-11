@@ -24,6 +24,28 @@ String? parsePublicLink(String input){
    return fragment.isEmpty?'home':validPublicRoute(fragment)??(fragment.startsWith('tgWebAppStartParam=')?start(fragment.substring('tgWebAppStartParam='.length)):null);
  }catch(_){return null;}
 }
+typedef IncomingPublicLink=({String route,bool cold});
+// OS links are restricted to a dedicated path, not the account or API URLs.
+// Manual root URL entry remains available separately.
+String? parseIncomingPublicLink(String input){
+ if(input.length>2048){return null;}
+ final uri=Uri.tryParse(input);
+ if(uri==null||uri.scheme!='https'||uri.host!=publicAtlasHost||uri.hasPort||uri.userInfo.isNotEmpty||uri.path!='/open/'||uri.hasFragment){return null;}
+ try{
+   final query=uri.queryParametersAll;
+   if(query.keys.any((k)=>!['ua_route','lang'].contains(k))||query.values.any((v)=>v.length!=1)){return null;}
+   final language=query['lang']?.single;
+   if(language!=null&&!['tr','en','fa','ar','ru'].contains(language)){return null;}
+   final raw=query['ua_route']?.single;
+   final route=raw==null?null:validPublicRoute(raw);
+   if(route==null||route=='settings'||route.startsWith('toolkit/')){return null;}
+   return route;
+ }catch(_){return null;}
+}
+Uri? incomingPublicUri(String route,String locale){
+ final uri=Uri.https(publicAtlasHost,'/open/',{'ua_route':route,'lang':locale});
+ return parseIncomingPublicLink(uri.toString())==null?null:uri;
+}
 const publicRouteWords=<String,List<String>>{
  'tr':['UniAtlas bağlantısı aç','UniAtlas web bağlantısını yapıştırın. Mevcut dil ve öğrenci türü korunur.','Geçersiz bağlantı','İptal','Aç'],
  'en':['Open a UniAtlas link','Paste a UniAtlas web link. Your current language and student type are preserved.','Invalid or unsupported link','Cancel','Open'],

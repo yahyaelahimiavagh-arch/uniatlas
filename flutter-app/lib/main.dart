@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:app_links/app_links.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
@@ -44,7 +46,8 @@ import 'public_routes.dart';
 void main() => runApp(const UniAtlasApp());
 
 class UniAtlasApp extends StatefulWidget {
-  const UniAtlasApp({super.key, this.api});
+  const UniAtlasApp({super.key, this.api,this.incomingLinks});
+  final Stream<Uri>? incomingLinks;
   final AtlasApi? api;
   @override
   State<UniAtlasApp> createState() => _UniAtlasAppState();
@@ -54,12 +57,26 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
   late final http.Client? _ownedClient = widget.api == null ? http.Client() : null;
   late final AtlasApi _api = widget.api ?? AtlasApi(_ownedClient!);
   AtlasPreferences? _prefs;
+  final _incoming=ValueNotifier<IncomingPublicLink?>(null);
+  StreamSubscription<Uri>? _linkSubscription;
+  String? _lastLink;
+  DateTime? _lastLinkAt;
+  void _receiveLink(Uri uri){
+    final route=parseIncomingPublicLink(uri.toString());
+    if(!mounted||route==null){return;}
+    final now=DateTime.now();
+    if(_lastLink==route&&_lastLinkAt!=null&&now.difference(_lastLinkAt!).abs()<const Duration(seconds:3)){return;}
+    _lastLink=route;_lastLinkAt=now;
+    _incoming.value=(route:route,cold:!_loaded||_prefs==null);
+  }
   String _language = 'tr';
   bool _loaded = false, _saving = false, _languageChosen = false, _saveError = false;
 
   @override
   void initState() {
     super.initState();
+    final stream=widget.incomingLinks??(widget.api==null?AppLinks().uriLinkStream:null);
+    _linkSubscription=stream?.listen(_receiveLink,onError:(Object error){/* No link or token logging. */});
     _restore();
   }
 
@@ -90,6 +107,8 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
 
   @override
   void dispose() {
+    _linkSubscription?.cancel();
+    _incoming.dispose();
     _ownedClient?.close();
     super.dispose();
   }
@@ -131,7 +150,7 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
         : AtlasShell(
             key: ValueKey('${_prefs!.locale}:${_prefs!.audience}'),
             api: _api, prefs: _prefs!, saving: _saving, saveError: _saveError,
-            onPreferences: _save,
+            onPreferences: _save,incoming:_incoming,
           ),
   );
 }
@@ -139,7 +158,8 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
 class AtlasShell extends StatefulWidget {
   const AtlasShell({super.key, required this.api, required this.prefs,
     required this.saving, required this.saveError, required this.onPreferences,
-    this.resourceLoader=loadResource,this.inlineMapBuilder});
+    this.resourceLoader=loadResource,this.inlineMapBuilder,this.incoming});
+  final ValueNotifier<IncomingPublicLink?>? incoming;
   final Future<Map<String,dynamic>> Function(String) resourceLoader;
   final Widget Function(Map<String,dynamic>,String,String)? inlineMapBuilder;
   final AtlasApi api;
@@ -152,6 +172,25 @@ class AtlasShell extends StatefulWidget {
 
 class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   int _tab = 0;
+  bool _openingLink=false;
+  Future<void> _consumeLink() async{
+    final pending=widget.incoming?.value;
+    if(pending==null||_openingLink||!mounted||ModalRoute.of(context)?.isCurrent!=true){return;}
+    widget.incoming!.value=null;
+    setState(()=>_openingLink=true);
+    try{await _navigatePublicRoute(pending.route);}
+    finally{if(mounted){setState(()=>_openingLink=false);}}
+  }
+  Widget _incomingBanner()=>widget.incoming==null?const SizedBox.shrink():ValueListenableBuilder<IncomingPublicLink?>(
+    valueListenable:widget.incoming!,builder:(context,pending,child){
+      if(pending==null){return const SizedBox.shrink();}
+      final w=publicRouteWords[widget.prefs.locale]!;
+      return Material(color:const Color(0xffe5eeff),child:ListTile(
+        leading:const Icon(Icons.link,color:AtlasDesign.blue),title:Text(w[0]),
+        subtitle:Text(pending.route,textDirection:TextDirection.ltr,maxLines:2,overflow:TextOverflow.ellipsis),
+        trailing:Wrap(children:[TextButton(onPressed:_openingLink?null:_consumeLink,child:Text(w[4])),
+          IconButton(tooltip:w[3],onPressed:()=>widget.incoming!.value=null,icon:const Icon(Icons.close))])));
+    });
   int _homeEpoch=0,_workspaceEpoch=0;
   late final _life=AccountLifecycle.production(NativeSessionApi(widget.api.client));
   Future<ToolkitStore> _workspace() async {
@@ -163,7 +202,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   void initState(){super.initState();WidgetsBinding.instance.addObserver(this);
     // Start bounded layout request concurrently with the public data request.
     _layout=HomeLayout.fetch(widget.api.client,widget.api.host);
-    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmTopicPhotos(context);}});
+    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmTopicPhotos(context);if(widget.incoming?.value?.cold==true){_consumeLink();}}});
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state){
@@ -476,6 +515,11 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     final locale=widget.prefs.locale;
     final route=await askPublicRoute(context,locale);
     if(route==null||!mounted){return;}
+    await _navigatePublicRoute(route);
+  }
+  Future<void> _navigatePublicRoute(String route) async{
+    final locale=widget.prefs.locale;
+    if(!mounted||validPublicRoute(route)!=route){return;}
     try{
       if(['home','topics','settings','services'].contains(route)){
         _selectTab(['home','topics','settings','services'].indexOf(route));return;
@@ -606,7 +650,9 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           onSettings:()=>_selectTab(2))),
       bottomNavigationBar:AtlasDock(locale:locale,
         selectedIndex:const [2,3,-1,4,0,1][_tab],onSelected:_dock),
-      body:SafeArea(child:IndexedStack(index:_tab,children:[
+      body:SafeArea(child:Column(children:[
+        _incomingBanner(),
+        Expanded(child:IndexedStack(index:_tab,children:[
         for(var i=0;i<6;i++) TickerMode(enabled:i==_tab,child:
           !_visited.contains(i)?const SizedBox.shrink():switch(i){
             0||1=>_publicTab(locale,i),
@@ -615,6 +661,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true,resourceLoader:widget.resourceLoader,inlineMapBuilder:widget.inlineMapBuilder),
             _=>const SizedBox.shrink(),
           }),
+      ])),
       ])),
     ));
   }

@@ -46,8 +46,25 @@ if "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" not i
             </intent-filter>
         </receiver>
     </application>''',1)
-ET.fromstring(s)
-p.write_text(s)
+root = ET.fromstring(s)
+android = "http://schemas.android.com/apk/res/android"
+ET.register_namespace("android", android)
+attr = lambda name: "{"+android+"}"+name
+activity = next((a for a in root.findall("application/activity") if a.get(attr("name")) == ".MainActivity"), None)
+if activity is None:
+    raise ValueError("MainActivity missing")
+meta = next((m for m in activity.findall("meta-data") if m.get(attr("name")) == "flutter_deeplinking_enabled"), None)
+if meta is None:
+    meta = ET.SubElement(activity, "meta-data", {attr("name"):"flutter_deeplinking_enabled"})
+meta.set(attr("value"), "false")
+# Scope exclusively to the public opt-in path; do not intercept account pages.
+if not any(d.get(attr("host")) == "uniatlas.elahimiavagh.com" and d.get(attr("path")) == "/open/" for d in activity.findall("intent-filter/data")):
+    filt = ET.SubElement(activity, "intent-filter", {attr("autoVerify"):"true"})
+    ET.SubElement(filt, "action", {attr("name"):"android.intent.action.VIEW"})
+    for category in ("DEFAULT","BROWSABLE"):
+        ET.SubElement(filt, "category", {attr("name"):"android.intent.category."+category})
+    ET.SubElement(filt, "data", {attr("scheme"):"https",attr("host"):"uniatlas.elahimiavagh.com",attr("path"):"/open/"})
+p.write_text(ET.tostring(root, encoding="unicode"))
 g=Path("android/app/build.gradle.kts")
 gradle=g.read_text()
 if "isCoreLibraryDesugaringEnabled" not in gradle:
@@ -62,6 +79,7 @@ icon.write_text('<vector xmlns:android="http://schemas.android.com/apk/res/andro
 p = Path("ios/Runner/Info.plist")
 data = plistlib.loads(p.read_bytes())
 data["CFBundleDisplayName"] = "UniAtlas"
+data["FlutterDeepLinkingEnabled"] = False
 data["NSLocationWhenInUseUsageDescription"] = "Find nearby transit stations when you request it. Your location is processed only on your device."
 p.write_bytes(plistlib.dumps(data, sort_keys=False))
 PY
