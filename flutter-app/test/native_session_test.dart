@@ -59,7 +59,7 @@ void main() {
         expect(body['display_name'],'Test');
         return http.Response(jsonEncode({'account':{'id':'0123456789abcdef0123456789abcdef','email':'test@gmail.com','display_name':'Test'}}),200);
       }
-      return http.Response(jsonEncode({'profile':{'university_id':'itu','program_name':null,'degree_level':'bachelor','preferred_locale':'tr'},'universities':[{'id':'itu','name':'İstanbul Teknik Üniversitesi'}],'degrees':['bachelor'],'locales':['tr']}),200);
+      return http.Response(jsonEncode({'profile':{'university_id':'itu','program_name':null,'degree_level':'bachelor','preferred_locale':'tr'},'universities':[{'id':'itu','name':'İstanbul Teknik Üniversitesi'}],'degrees':['bachelor'],'locales':['tr']}),200,headers:{'content-type':'application/json; charset=utf-8'});
     }));
     expect((await api.updateName(bearer,'Test')).displayName,'Test');
     final data=await api.academic(bearer);
