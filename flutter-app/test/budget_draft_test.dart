@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uniatlas/toolkit.dart';
@@ -14,6 +15,44 @@ class MemoryBudgetStore extends ToolkitStore{
  }
 }
 void main(){
+ testWidgets('deadline removal locks controls until guest reminder cancellation completes',(tester)async{
+   await tester.binding.setSurfaceSize(const Size(800,1200));
+   addTearDown(()=>tester.binding.setSurfaceSize(null));
+   final store=MemoryBudgetStore();
+   store.value=store.value.addDate('Deadline A','2027-01-01').addDate('Deadline B','2027-01-02');
+   final pending=Completer<void>();
+   final cancelled=<String>[];
+   await tester.pumpWidget(MaterialApp(home:ToolkitPage(locale:'en',audience:'all',store:store,initialSection:2,
+     openSaved:(_)async{},cancelGuestDate:(id){cancelled.add(id);return pending.future;})));
+   await tester.pumpAndSettle();
+   final remove=find.byTooltip('Remove');
+   expect(remove,findsNWidgets(2));
+   await tester.tap(remove.first);
+   await tester.pump();
+   expect(tester.widget<IconButton>(remove.last).onPressed,isNull);
+   expect(store.writes,0);
+   expect(cancelled,[store.value.dates.first['id']]);
+   pending.complete();
+   await tester.pumpAndSettle();
+   expect(store.writes,1);
+   expect(store.value.dates.single['title'],'Deadline B');
+   expect(tester.takeException(),isNull);
+ });
+ testWidgets('deadline cancellation failure preserves the record',(tester)async{
+   await tester.binding.setSurfaceSize(const Size(800,1200));
+   addTearDown(()=>tester.binding.setSurfaceSize(null));
+   final store=MemoryBudgetStore();
+   store.value=store.value.addDate('Deadline A','2027-01-01');
+   await tester.pumpWidget(MaterialApp(home:ToolkitPage(locale:'en',audience:'all',store:store,initialSection:2,
+     openSaved:(_)async{},cancelGuestDate:(_)async{throw StateError('Cancellation failed');})));
+   await tester.pumpAndSettle();
+   await tester.tap(find.byTooltip('Remove'));
+   await tester.pumpAndSettle();
+   expect(store.writes,0);
+   expect(store.value.dates.single['title'],'Deadline A');
+   expect(find.text('Change could not be saved.'),findsOneWidget);
+ });
+
  testWidgets('budget totals update on input, invalid draft cannot save and clearing persists zero explicitly',(tester)async{
    await tester.binding.setSurfaceSize(const Size(800,1200));
    addTearDown(()=>tester.binding.setSurfaceSize(null));
