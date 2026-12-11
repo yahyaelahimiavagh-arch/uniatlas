@@ -6,8 +6,11 @@ import 'package:pdf/widgets.dart' as pw;
 
 /// Break only at a boundary between laid-out lines, never in mid-glyph.
 List<double> pageCuts(List<double> lineTops,double height,double capacity) {
-  if(capacity<=0 || height<=0 || !height.isFinite) {
+  if(capacity<=0 || !capacity.isFinite || height<=0 || !height.isFinite) {
     throw ArgumentError('Invalid page geometry');
+  }
+  if(lineTops.any((v)=>!v.isFinite)) {
+    throw const FormatException('Invalid line boundary');
   }
   final boundaries=<double>[0,...lineTops.where((v)=>v>0 && v<height),height];
   final cuts=<double>[0];
@@ -27,6 +30,10 @@ List<double> pageCuts(List<double> lineTops,double height,double capacity) {
   cuts.add(height);
   return cuts;
 }
+
+/// Use a public template ID, never the student's entered values, in filenames.
+String formPdfFilename(String id) => RegExp(r'^[a-z-]{1,40}$').hasMatch(id)
+  ? 'UniAtlas-$id.pdf' : 'UniAtlas-form.pdf';
 
 /// Render using Flutter's local text shaping/font fallback. No font or content
 /// download, server submission, or temporary file is needed for PDF generation.
