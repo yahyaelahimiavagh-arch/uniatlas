@@ -11,6 +11,13 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
     $u=uaDiscoveryProject($js,'universities',$locale,'all',$day);
     checkDiscovery($u['coverage']==='partial_directory'&&array_column($u['items'],'id')===array_column($universities['records'],'id'),'directory parity '.$locale);
     checkDiscovery($u['offline_copy']===1,'directory offline permission');
+    foreach($u['items'] as $i=>$item){
+        $original=$universities['records'][$i];
+        checkDiscovery($item['aliases']===$original['aliases'],'alias parity');
+        checkDiscovery(count($item['campuses'])===count($original['campuses']),'campus parity');
+        if(($original['logo']['display_review']??null)==='hold')checkDiscovery($item['logo']===null,'held logo withheld');
+        if($item['logo']!==null)checkDiscovery(str_starts_with($item['logo']['path'],'assets/university-logos/'),'hosted logo only');
+    }
     $n=uaDiscoveryProject($js,'notices',$locale,'all',$day);
     checkDiscovery($n['stale']===false&&count($n['items'])<=8,'notice freshness '.$locale);
     foreach($n['items'] as $x)checkDiscovery(uaDiscoveryOfficial($x['url'])&&$x['until']>=$day,'notice gates');

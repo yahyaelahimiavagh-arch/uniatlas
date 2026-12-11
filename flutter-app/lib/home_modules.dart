@@ -72,7 +72,7 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
        onPointerDown:(_){_touch=true;_schedule();},
        onPointerUp:(_){_touch=false;_schedule();},
        onPointerCancel:(_){_touch=false;_schedule();},
-       child:PageView(controller:_controller,itemCount:widget.slides.length,
+       child:PageView.builder(controller:_controller,itemCount:widget.slides.length,
          onPageChanged:(i){setState(()=>_index=i);_schedule();},
          itemBuilder:(context,i){
            final slide=widget.slides[i],photo=slide.photo;

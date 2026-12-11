@@ -233,6 +233,13 @@ class DiscoveryItem {
         reviewUntil = row['review_until'] as String?,
         calendarKind = row['calendar_kind'] as String?,
         category = row['category_id'] as String?,
+        institutionType = row['type'] as String?,
+        aliases = ((row['aliases'] as List?)??[]).whereType<String>().toList(),
+        campuses = ((row['campuses'] as List?)??[]).whereType<Map<String,dynamic>>().map(UniversityCampus.fromJson).toList(),
+        logo = UniversityMedia.parse(row['logo'],hosted:true),
+        photo = UniversityMedia.parse(row['photo']),
+        city = row['city'] as String?,scopeNote = row['scope_note'] as String?,
+        scopeSource = directoryUri(row['scope_source']),brandSource = directoryUri(row['brand_source']),gallery = directoryUri(row['gallery']),
         links = ((row['links'] as List?) ?? []).map((x) =>
           DiscoveryLink.fromJson(x as Map<String, dynamic>)).toList() {
     if (id.isEmpty || title.isEmpty ||
@@ -244,6 +251,11 @@ class DiscoveryItem {
   final Uri? url;
   final String? status, date, until,published,start,reviewUntil,calendarKind,category;
   final List<DiscoveryLink> links;
+  final String? institutionType,city,scopeNote;
+  final List<String> aliases;
+  final List<UniversityCampus> campuses;
+  final UniversityMedia? logo,photo;
+  final Uri? scopeSource,brandSource,gallery;
 }
 
 class DiscoveryLink {
@@ -262,4 +274,37 @@ class DiscoveryLink {
   final String kind;
   final Uri url, source;
   final String? status, date;
+}
+
+Uri? directoryUri(Object? value){
+ if(value is! String){return null;}
+ final url=Uri.tryParse(value);
+ return url!=null&&url.scheme=='https'&&url.host.isNotEmpty&&url.userInfo.isEmpty&&!url.hasPort?url:null;
+}
+class UniversityMedia{
+ const UniversityMedia(this.kind,this.author,this.license,this.caption,this.source,this.licenseUrl,{this.path,this.full});
+ final String kind,author,license,caption;
+ final Uri source,licenseUrl;
+ final String? path;
+ final Uri? full;
+ static UniversityMedia? parse(Object? value,{bool hosted=false}){
+   if(value is! Map||value['display_review']=='hold'){return null;}
+   final source=directoryUri(value['source']),licenseUrl=directoryUri(value['license_url']);
+   if(source==null||licenseUrl==null||['kind','author','license','caption'].any((k)=>value[k] is! String)){return null;}
+   final path=value['path'],full=directoryUri(value['full']);
+   if(hosted){
+     if(path is! String||!RegExp(r'^assets/university-logos/[a-z0-9-]+-[a-f0-9]{12}\.png$').hasMatch(path)){return null;}
+   }else if(value['kind']!='photo'||full==null||full.host!='commons.wikimedia.org'||!full.path.startsWith('/wiki/Special:FilePath/')){return null;}
+   return UniversityMedia(value['kind'] as String,value['author'] as String,value['license'] as String,value['caption'] as String,source,licenseUrl,
+     path:hosted?path as String:null,full:hosted?null:full);
+ }
+}
+class UniversityCampus{
+ UniversityCampus.fromJson(Map<String,dynamic> row):name=row['name'] as String,district=row['district'] as String? ?? '',
+   address=row['address'] as String? ?? '',source=directoryUri(row['source']),gallery=directoryUri(row['gallery']),
+   reviewed=row['research_date'] as String?,photo=UniversityMedia.parse(row['photo']);
+ final String name,district,address;
+ final String? reviewed;
+ final Uri? source,gallery;
+ final UniversityMedia? photo;
 }

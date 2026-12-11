@@ -26,6 +26,23 @@ function uaDiscoveryAudience(array $row,string $locale,string $audience): bool {
         &&is_string($row['source']??null)&&trim($row['source'])!==''
         &&is_string($row['id']??null)&&preg_match('/^[a-z0-9-]{1,100}$/D',$row['id'])===1;
 }
+// Copy only explicit reviewed metadata, not arbitrary asset URLs or HTML.
+function uaDirectoryMedia(mixed $m,bool $logo=false): ?array {
+    if(!is_array($m)||($m['display_review']??null)==='hold')return null;
+    foreach(['author','license','caption'] as $key)if(!is_string($m[$key]??null)||trim($m[$key])==='')return null;
+    foreach(['source','license_url'] as $key)if(!uaDiscoveryHttps($m[$key]??null))return null;
+    $out=array_intersect_key($m,array_flip(['kind','author','license','caption','source','license_url','research_date']));
+    if($logo){
+        $path=$m['host']['path']??null;
+        if(!is_string($path)||!preg_match('~^assets/university-logos/[a-z0-9-]+-[a-f0-9]{12}\.png$~D',$path))return null;
+        $out['path']=$path;
+    }else{
+        if(($m['kind']??null)!=='photo'||!uaDiscoveryHttps($m['full']??null)||parse_url($m['full'],PHP_URL_HOST)!=='commons.wikimedia.org'||
+            !str_starts_with(parse_url($m['full'],PHP_URL_PATH),'/wiki/Special:FilePath/'))return null;
+        $out['full']=$m['full'];
+    }
+    return $out;
+}
 function uaDiscoveryProject(string $js,string $kind,string $locale,string $audience,string $day): array {
     if(!in_array($kind,['universities','notices','opportunities','facts','calendar'],true)||!in_array($locale,['tr','en','fa','ar','ru'],true)||!in_array($audience,['all','local','international'],true)||!uaDiscoveryDate($day))throw new InvalidArgumentException('invalid_filter');
     $result=['version'=>'1','language'=>$locale,'audience'=>$audience,'kind'=>$kind,'items'=>[]];
@@ -34,6 +51,8 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
         $result['offline_copy']=1;
         $result['coverage']='partial_directory';
         $result['research_date']=$bundle['research_date']??null;
+        $result['program_atlas']=uaDiscoveryHttps($bundle['program_atlas']??null)?$bundle['program_atlas']:null;
+        $result['official_directory']=uaDiscoveryHttps($bundle['official_directory']??null)?$bundle['official_directory']:null;
         foreach($bundle['records']??[] as $row){
             if(!is_array($row)||!is_string($row['id']??null)||!preg_match('/^[a-z0-9-]{1,60}$/D',$row['id'])||!is_string($row['name']??null)||!uaDiscoveryHttps($row['source']??null))continue;
             $links=[];
@@ -41,7 +60,22 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
                 if(!is_array($link)||!uaDiscoveryHttps($link['url']??null)||!uaDiscoveryHttps($link['source']??null)||!is_string($link['kind']??null))continue;
                 $links[]=['kind'=>$link['kind'],'url'=>$link['url'],'source'=>$link['source'],'status'=>$link['status']??'unknown','research_date'=>$link['research_date']??null];
             }
-            $result['items'][]=['id'=>$row['id'],'name'=>$row['name'],'type'=>$row['type']??'unknown','status'=>$row['status']??'unknown','source'=>$row['source'],'research_date'=>$row['research_date']??null,'links'=>$links];
+            $aliases=array_values(array_filter($row['aliases']??[],static fn($v)=>is_string($v)&&trim($v)!==''));
+            $campuses=[];
+            foreach($row['campuses']??[] as $c){
+                if(!is_array($c)||!is_string($c['name']??null)||!uaDiscoveryHttps($c['source']??null))continue;
+                $campuses[]=['name'=>$c['name'],'district'=>is_string($c['district']??null)?$c['district']:'',
+                    'address'=>is_string($c['address']??null)?$c['address']:'','source'=>$c['source'],
+                    'research_date'=>$c['research_date']??null,'gallery'=>uaDiscoveryHttps($c['gallery']??null)?$c['gallery']:null,
+                    'photo'=>uaDirectoryMedia($c['photo']??null)];
+            }
+            $result['items'][]=['id'=>$row['id'],'name'=>$row['name'],'type'=>$row['type']??'unknown','status'=>$row['status']??'unknown','source'=>$row['source'],'research_date'=>$row['research_date']??null,'links'=>$links,
+                'aliases'=>$aliases,'campuses'=>$campuses,'city'=>$row['city']??null,
+                'scope_note'=>$row['scope_note'][$locale]??$row['scope_note']['en']??null,
+                'scope_source'=>uaDiscoveryHttps($row['scope_source']??null)?$row['scope_source']:null,
+                'logo'=>uaDirectoryMedia($row['logo']??null,true),'photo'=>uaDirectoryMedia($row['photo']??null),
+                'brand_source'=>uaDiscoveryHttps($row['brand_source']['source']??null)?$row['brand_source']['source']:null,
+                'gallery'=>uaDiscoveryHttps($row['gallery']??null)?$row['gallery']:null];
         }
         return $result;
     }
