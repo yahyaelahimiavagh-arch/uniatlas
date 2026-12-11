@@ -47,8 +47,10 @@ class _ResourcesPageState extends State<ResourcesPage> {
   late final Future<Map<String,dynamic>> _data=widget.resourceLoader(widget.transit?'metro-data':'forms');
   String _query='',_filter='',_line='';
   final _searchController=TextEditingController();
+  final _transitScroll=ScrollController();
+  bool _removingFavorite=false;
   @override
-  void dispose(){_searchController.dispose();super.dispose();}
+  void dispose(){_searchController.dispose();_transitScroll.dispose();super.dispose();}
   late String _selected=widget.selectedForm;
   final _mapKey=GlobalKey();
   StationRef? _focusStation;
@@ -61,7 +63,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
       _favorites=TransitFavorites.read(data);
       if(focus!=null){_focusStation=focus;_focusEpoch++;_line=focus.line;_query='';_searchController.clear();_filter=transitLines(data).firstWhere((l)=>l['id']==focus.line)['type'] as String;}
     });
-    if(focus!=null){WidgetsBinding.instance.addPostFrameCallback((_){final target=_mapKey.currentContext;if(target!=null){Scrollable.ensureVisible(target,duration:const Duration(milliseconds:250));}});}
+    if(focus!=null){WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&_transitScroll.hasClients){_transitScroll.jumpTo(0);}});}
   }
   Widget _favoritePanel(Map<String,dynamic> data){
     final words=stationToolWords[widget.locale]!,index=stationIndex(data);
@@ -72,8 +74,11 @@ class _ResourcesPageState extends State<ResourcesPage> {
         final items=snapshot.data??[];
         if(snapshot.connectionState!=ConnectionState.done){return const LinearProgressIndicator();}
         if(items.isEmpty){return Padding(padding:const EdgeInsets.all(10),child:Text(words[1]));}
-        return Column(children:[for(final id in items) if(index.containsKey(id)) ListTile(title:Text(index[id]!.station),subtitle:Text(index[id]!.line),onTap:()=>_openStation(data,index[id]!),trailing:IconButton(tooltip:words[3],icon:const Icon(Icons.close),onPressed:() async{
-          try{await TransitFavorites.toggle(data,id);if(mounted){setState(()=>_favorites=TransitFavorites.read(data));}}catch(_){if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.locale,'error'))));}}
+        return Column(children:[for(final id in items) if(index.containsKey(id)) ListTile(title:Text(index[id]!.station),subtitle:Text(index[id]!.line),onTap:()=>_openStation(data,index[id]!),trailing:IconButton(tooltip:words[3],icon:const Icon(Icons.close),onPressed:_removingFavorite?null:() async{
+          if(_removingFavorite){return;}
+          setState(()=>_removingFavorite=true);
+          try{await TransitFavorites.remove(data,id);if(mounted){setState(()=>_favorites=TransitFavorites.read(data));}}catch(_){if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.locale,'error'))));}}
+          finally{if(mounted){setState(()=>_removingFavorite=false);}}
         }))]);
       }),
     ]));
@@ -246,7 +251,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
     final matches=shown.where((l)=>l['id']==_line);
     final selected=matches.isEmpty?null:matches.first;
     final query=normalizeFormQuery(_query);
-    return ListView(padding:const EdgeInsets.all(12),children:[
+    return ListView(controller:_transitScroll,padding:const EdgeInsets.all(12),children:[
       if(widget.embedded) Padding(padding:const EdgeInsets.only(bottom:10),child:Text(resourceTitle(locale,true),style:Theme.of(context).textTheme.headlineSmall)),
       if(widget.embedded) ...[
         widget.inlineMapBuilder?.call(data,_filter,_line)??PinnedMapPage(key:_mapKey,locale:locale,transit:data,initialType:_filter,selectedLine:_line,embedded:true,focusStation:_focusStation,focusEpoch:_focusEpoch,onStation: (station)=>_openStation(data,station)),
@@ -259,7 +264,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
           Text('${t(locale,'review')}: ${data['checked']}',style:const TextStyle(fontSize:12,color:AtlasDesign.muted)),
           const SizedBox(height:8),
           FilledButton.icon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-            builder:(_)=>PinnedMapPage(locale:locale,transit:data,initialType:_filter))),
+            builder:(_)=>PinnedMapPage(locale:locale,transit:data,initialType:_filter,selectedLine:_line))).then((_) {if(mounted){setState(()=>_favorites=TransitFavorites.read(data));}}),
             icon:const Icon(Icons.map_outlined),label:Text(w[7])),
         ]))),
       const SizedBox(height:12),

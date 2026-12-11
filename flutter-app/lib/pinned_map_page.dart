@@ -66,6 +66,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
       _type=widget.initialType;
       _line=widget.selectedLine;
       _controller.value=Matrix4.identity();
+      _highlight=null;
     }
   }
 
@@ -88,6 +89,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
   }
 
   StationRef? _pendingFocus;
+  StationRef? _highlight;
   int _appliedFocus=0;
   Future<void> _station(String line,String station) async{
     if(widget.onStation!=null){await widget.onStation!((line:line,station:station));return;}
@@ -98,6 +100,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
     final focus=_pendingFocus??(widget.focusEpoch!=_appliedFocus?widget.focusStation:null);
     if(focus==null){return;}
     _pendingFocus=null;_appliedFocus=widget.focusEpoch;
+    _highlight=focus;
     final points=map.points.where((p)=>p.line==focus.line&&p.station==focus.station);
     WidgetsBinding.instance.addPostFrameCallback((_){
       if(!mounted){return;}
@@ -156,7 +159,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
                       _choose(map.filtered(ids).where((p)=>(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)<=radius*radius).toList());
                     },child:Stack(fit:StackFit.expand,children:[
                       Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0],filterQuality:FilterQuality.medium),
-                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids))),
+                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids,_highlight))),
                     ])),
                   ),
                 )))),
@@ -270,7 +273,8 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
 }
 
 class _Markers extends CustomPainter {
-  const _Markers(this.map,this.lines);
+  const _Markers(this.map,this.lines,this.highlight);
+  final StationRef? highlight;
   final PinnedMap map;
   final Set<String> lines;
   @override
@@ -278,10 +282,14 @@ class _Markers extends CustomPainter {
     final paint=Paint()..color=const Color(0xFF2462AD)..style=PaintingStyle.stroke..strokeWidth=0.6;
     for(final p in map.points) {
       if(lines.contains(p.line)) {
-        canvas.drawCircle(Offset(p.x/map.width*size.width,p.y/map.height*size.height),1.8,paint);
+        final center=Offset(p.x/map.width*size.width,p.y/map.height*size.height);
+        canvas.drawCircle(center,1.8,paint);
+        if(highlight?.line==p.line&&highlight?.station==p.station){
+          canvas.drawCircle(center,3.5,Paint()..color=const Color(0xfff59e0b)..style=PaintingStyle.stroke..strokeWidth=1.1);
+        }
       }
     }
   }
   @override
-  bool shouldRepaint(covariant _Markers oldDelegate)=>oldDelegate.lines!=lines||oldDelegate.map!=map;
+  bool shouldRepaint(covariant _Markers oldDelegate)=>oldDelegate.lines!=lines||oldDelegate.map!=map||oldDelegate.highlight!=highlight;
 }

@@ -25,11 +25,13 @@ class TransitFavorites{
    final prefs=await SharedPreferences.getInstance();
    return validFavorites(data,prefs.getStringList(key)??[]);
  }
- static Future<List<String>> toggle(Map<String,dynamic> data,String id) async{
+ static Future<List<String>> remove(Map<String,dynamic> data,String id)=>_change(data,id,removeOnly:true);
+ static Future<List<String>> toggle(Map<String,dynamic> data,String id)=>_change(data,id);
+ static Future<List<String>> _change(Map<String,dynamic> data,String id,{bool removeOnly=false}) async{
    if(!stationIndex(data).containsKey(id)){throw ArgumentError.value(id);}
    final prefs=await SharedPreferences.getInstance();
    final current=validFavorites(data,prefs.getStringList(key)??[]);
-   if(current.contains(id)){current.remove(id);}
+   if(removeOnly||current.contains(id)){current.remove(id);}
    else{if(current.length>=100){throw StateError('Favorite limit');}current.add(id);}
    if(!await prefs.setStringList(key,current)){throw StateError('Favorite save failed');}
    return current;
