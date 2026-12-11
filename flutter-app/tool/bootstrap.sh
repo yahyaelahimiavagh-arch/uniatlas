@@ -11,6 +11,7 @@ flutter create --platforms=android,ios --org com.elahimiavagh --project-name uni
 for platform in android ios; do
   if [ ! -d "$platform" ]; then cp -R "$tmp/uniatlas/$platform" "$platform"; fi
 done
+python3 tool/launcher_icons.py
 python3 - <<'PY'
 from pathlib import Path
 import xml.etree.ElementTree as ET
