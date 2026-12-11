@@ -83,7 +83,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
           ChoiceChip(label:Text(localized(entry.value,locale)),selected:_filter==entry.key,
             onSelected:(_)=>setState(() { _filter=entry.key; _selected=''; })),
       ]),
-      Text('${shown.length} / ${records.length}',key:const ValueKey('form-count')),
+      Text('${shown.length} / ${records.length}',key:const ValueKey('form-count'),textDirection:TextDirection.ltr,textAlign:TextAlign.end),
       if(shown.isEmpty) Text(c('empty')),
       for(final entry in categories.entries)
         if(shown.any((row)=>row['cat']==entry.key)) ...[
@@ -125,14 +125,15 @@ class _ResourcesPageState extends State<ResourcesPage> {
           ChoiceChip(label:Text(w[11+i]),selected:_filter==types[i],
             onSelected:(_)=>setState(() { _filter=types[i]; })),
       ]),
-      Text('${shown.length} / ${lines.length}'),
+      Text('${shown.length} / ${lines.length}',textDirection:TextDirection.ltr,textAlign:TextAlign.end),
       if(shown.isEmpty) Text(t(locale,'discoveryEmpty')),
       for(final line in shown)
         Card(child:ExpansionTile(
           key:ValueKey(line['id']),
           leading:CircleAvatar(backgroundColor:Color(int.parse('ff${(line['color'] as String).substring(1)}',radix:16)),
             child:Text(line['id'] as String,style:const TextStyle(color:Colors.white,fontSize:10))),
-          title:Text("${line['id']} ${line['name']??''}".trim()),
+          title:Text("${line['id']} ${line['name']??''}".trim(),textDirection:TextDirection.ltr,textAlign:TextAlign.start),
+          subtitle:Text("${(line['stations'] as List).first} — ${line['loop']==true?(line['stations'] as List).first:(line['stations'] as List).last}",textDirection:TextDirection.ltr,textAlign:TextAlign.start),
           children:[
             for(final station in lineStations(line))
               ListTile(title:Text(station),
