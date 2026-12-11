@@ -101,6 +101,57 @@ function ua_student_native_revoke_group(PDO $db,string $token,array $pilot,bool 
         return false;
     }
 }
+// Account and session locks are shared with revocation. No caller-selected ID.
+function ua_student_native_profile(PDO $db,string $token,array $pilot,array $request,callable $recheck):?array{
+    $digest=ua_student_native_digest($token);
+    $action=$request['action']??null;
+    if($digest===null||$db->inTransaction()||!$recheck()||!in_array($action,['profile_name','academic_get','academic_save'],true))return null;
+    $name=null;$profile=null;
+    if($action==='profile_name'){
+        if(!is_string($request['display_name']??null))return null;
+        $name=ua_student_display_name($request['display_name']);
+        if($name===null)return null;
+    }
+    if($action==='academic_save'){
+        if(!is_array($request['profile']??null))return null;
+        $profile=ua_student_academic_normalize($request['profile']);
+        if($profile===null)return null;
+    }
+    $account=ua_student_native_session_account($db,$token);
+    if(!ua_student_native_account_allowed($account,$pilot))return null;
+    $id=hex2bin($account['id']);
+    $db->beginTransaction();
+    try{
+        $q=$db->prepare("SELECT email,display_name FROM ua_student_accounts WHERE id=? AND status='active' AND email_verified_at IS NOT NULL FOR UPDATE");
+        $q->execute([$id]);$row=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
+        if(!$row||!ua_student_native_account_allowed($row,$pilot)||!$recheck()){$db->rollBack();return null;}
+        $q=$db->prepare("SELECT digest FROM ua_student_sessions WHERE digest=? AND account_id=? AND expires_at>UTC_TIMESTAMP() FOR UPDATE");
+        $q->execute([$digest,$id]);$present=$q->fetchColumn();$q->closeCursor();
+        if($present===false){$db->rollBack();return null;}
+        if($action==='profile_name'){
+            $q=$db->prepare('UPDATE ua_student_accounts SET display_name=? WHERE id=?');
+            $q->execute([$name,$id]);
+            $result=['account'=>['id'=>bin2hex($id),'email'=>$row['email'],'display_name'=>$name]];
+        }else{
+            if($action==='academic_save'){
+                $values=array_map(fn($k)=>$profile[$k],UA_ACADEMIC_FIELDS);
+                if(count(array_filter($values,fn($v)=>$v!==null))===0){
+                    $q=$db->prepare('DELETE FROM ua_student_academic_profiles WHERE account_id=?');$q->execute([$id]);
+                }else{
+                    $q=$db->prepare('INSERT INTO ua_student_academic_profiles(account_id,university_id,program_name,degree_level,preferred_locale) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE university_id=?,program_name=?,degree_level=?,preferred_locale=?');
+                    $q->execute([$id,...$values,...$values]);
+                }
+            }
+            $q=$db->prepare('SELECT university_id,program_name,degree_level,preferred_locale FROM ua_student_academic_profiles WHERE account_id=?');
+            $q->execute([$id]);$stored=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
+            $normalized=ua_student_academic_normalize($stored===false?array_fill_keys(UA_ACADEMIC_FIELDS,null):$stored);
+            if($normalized===null){$db->rollBack();return null;}
+            $result=['profile'=>$normalized,'universities'=>ua_student_academic_directory(),'degrees'=>UA_ACADEMIC_DEGREES,'locales'=>UA_ACADEMIC_LOCALES];
+        }
+        if(!$recheck()){$db->rollBack();return null;}
+        $db->commit();return $result;
+    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();return null;}
+}
 function ua_student_native_transport(array $server,array $cookies):bool{
     return ua_student_pilot_transport($server)&&($server['REQUEST_METHOD']??null)==='POST'
         &&!isset($server['HTTP_ORIGIN'])&&!isset($server['HTTP_COOKIE'])&&$cookies===[]
@@ -111,7 +162,9 @@ function ua_student_native_request(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;$keys=array_keys($p);sort($keys);
-    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all'],true)&&$keys===['action'])return $p;
+    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get'],true)&&$keys===['action'])return $p;
+    if($action==='profile_name'&&$keys===['action','display_name']&&is_string($p['display_name'])&&ua_student_display_name($p['display_name'])!==null)return $p;
+    if($action==='academic_save'&&$keys===['action','profile']&&is_array($p['profile'])&&ua_student_academic_normalize($p['profile'])!==null)return $p;
     if($action==='challenge'&&$keys===['action','proof']&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
     if($action==='exchange'&&$keys===['action','code','handle','verifier']
         &&is_string($p['code'])&&ua_student_native_code_valid($p['code'])
@@ -153,6 +206,10 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
         if(!ua_student_native_account_allowed($account,$pilot))return [401,['error'=>'invalid_session']];
         $recheck=static fn()=>ua_student_pilot_load($root)===$pilot&&ua_student_native_load($root)===$native;
         if(!$recheck())return [503,['error'=>'unavailable']];
+        if(in_array($p['action'],['profile_name','academic_get','academic_save'],true)){
+            $result=ua_student_native_profile($db,$token,$pilot,$p,$recheck);
+            return $result===null?[403,['error'=>'request_denied']]:[200,$result];
+        }
         if($p['action']==='sessions_list'){
             $list=ua_student_native_sessions_list($db,$token,$pilot);
             if($list===null)return [401,['error'=>'invalid_session']];

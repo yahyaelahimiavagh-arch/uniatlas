@@ -19,3 +19,6 @@ Acceptance per feature: record exact web entry point, baseline commit, native ro
 
 ## Account parity progress (0.9.7+18)
 Native candidate session list and revoke-others/all implement web session management actions in five languages, with confirmation and domain isolation. CI and device acceptance pending. Profile editing, academic data, avatar consent, sync, export/delete and registration/step-up remain open.
+
+## 0.9.8+19 profile progress
+Display name and academic fields (university, program, degree, preferred locale) candidate implemented against existing web schema and directory. Shared web/native persistence tests added. Device, visual and CI acceptance pending. Avatar, export, deletion, sync, signup/step-up remain open.

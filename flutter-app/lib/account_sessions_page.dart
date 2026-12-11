@@ -54,7 +54,7 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
  String _date(BuildContext context,DateTime date){
    final local=date.toLocal();
    final material=MaterialLocalizations.of(context);
-   return material.formatMediumDate(local)+' '+material.formatTimeOfDay(TimeOfDay.fromDateTime(local));
+   return '${material.formatMediumDate(local)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
  }
  @override
  Widget build(BuildContext context){
@@ -70,7 +70,7 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
            ListTile(
              leading:Icon(entry.current?Icons.smartphone:Icons.devices),
              title:Text(w[entry.current?1:2]),
-             subtitle:Text(w[3]+': '+_date(context,entry.createdAt)+'\n'+w[4]+': '+_date(context,entry.expiresAt)),
+             subtitle:Text('${w[3]}: ${_date(context,entry.createdAt)}\n${w[4]}: ${_date(context,entry.expiresAt)}'),
            ),
          if(data.truncated) Text(w[12]),
          const SizedBox(height:16),

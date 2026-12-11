@@ -56,6 +56,19 @@ class NativeSessionList {
     return List.unmodifiable(entries);
   }
 }
+class NativeAcademicProfile {
+  NativeAcademicProfile.fromJson(Map<String,dynamic> raw)
+    :profile=Map<String,String?>.from(raw['profile'] as Map),
+     universities=Map.unmodifiable({
+       for(final item in raw['universities'] as List)
+         (item as Map)['id'] as String:item['name'] as String,
+     }),
+     degrees=List<String>.unmodifiable(raw['degrees'] as List),
+     locales=List<String>.unmodifiable(raw['locales'] as List);
+  final Map<String,String?> profile;
+  final Map<String,String> universities;
+  final List<String> degrees,locales;
+}
 class NativeSessionInvalid implements Exception {
   const NativeSessionInvalid();
 }
@@ -66,7 +79,7 @@ class NativeSessionApi {
   const NativeSessionApi(this.client);
   final http.Client client;
 
-  Future<Map<String,dynamic>> _post(String action,{String? bearer,Map<String,String> fields=const {}}) async {
+  Future<Map<String,dynamic>> _post(String action,{String? bearer,Map<String,Object?> fields=const {}}) async {
     if(bearer!=null&&!validNativeBearer(bearer)) {
       throw const FormatException('Invalid native session');
     }
@@ -146,6 +159,13 @@ class NativeSessionApi {
     final data=await _post('status',bearer:bearer);
     return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
   }
+  Future<NativeAccount> updateName(String bearer,String name) async {
+    final data=await _post('profile_name',bearer:bearer,fields:{'display_name':name});
+    return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
+  }
+  Future<NativeAcademicProfile> academic(String bearer,{Map<String,String?>? profile}) async =>
+    NativeAcademicProfile.fromJson(await _post(profile==null?'academic_get':'academic_save',
+      bearer:bearer,fields:profile==null?const {}:{'profile':profile}));
   Future<NativeSessionList> sessions(String bearer) async =>
     NativeSessionList.fromJson(await _post('sessions_list',bearer:bearer));
 

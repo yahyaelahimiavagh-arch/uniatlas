@@ -110,6 +110,22 @@ class AccountLifecycle {
     }
   }
 
+  // Bind a profile editor to the account that opened it; no account ID sent
+  // as an authority to the server. Gate prevents in-app account switching mid-write.
+  Future<T> _profileOperation<T>(String expectedId,Future<T> Function(String) action)=>_gate.run(() async {
+    final bearer=await store.read();
+    if(bearer==null) { throw const NativeSessionInvalid(); }
+    try {
+      final current=await api.status(bearer);
+      if(current.id!=expectedId) { throw StateError('Account changed'); }
+      return await action(bearer);
+    } on NativeSessionInvalid { await store.clear(); rethrow; }
+  });
+  Future<NativeAccount> updateName(String expectedId,String name)=>
+    _profileOperation(expectedId,(bearer)=>api.updateName(bearer,name));
+  Future<NativeAcademicProfile> academic(String expectedId,{Map<String,String?>? profile})=>
+    _profileOperation(expectedId,(bearer)=>api.academic(bearer,profile:profile));
+
   Future<NativeSessionList> sessions()=>_gate.run(() async {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }

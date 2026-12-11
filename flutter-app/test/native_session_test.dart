@@ -50,4 +50,21 @@ void main() {
     await expectLater(invalid.revokeSessions(bearer,all:true),throwsFormatException);
   });
 
+  test('profile API uses shared fields and no client account id',() async {
+    final api=NativeSessionApi(MockClient((request) async {
+      expect(request.headers['Authorization'],'Bearer $bearer');
+      final body=jsonDecode(request.body) as Map;
+      expect(body.containsKey('account_id'),false);
+      if(body['action']=='profile_name'){
+        expect(body['display_name'],'Test');
+        return http.Response(jsonEncode({'account':{'id':'0123456789abcdef0123456789abcdef','email':'test@gmail.com','display_name':'Test'}}),200);
+      }
+      return http.Response(jsonEncode({'profile':{'university_id':'itu','program_name':null,'degree_level':'bachelor','preferred_locale':'tr'},'universities':[{'id':'itu','name':'İstanbul Teknik Üniversitesi'}],'degrees':['bachelor'],'locales':['tr']}),200);
+    }));
+    expect((await api.updateName(bearer,'Test')).displayName,'Test');
+    final data=await api.academic(bearer);
+    expect(data.universities['itu'],'İstanbul Teknik Üniversitesi');
+    expect((await api.academic(bearer,profile:data.profile)).profile['degree_level'],'bachelor');
+  });
+
 }
