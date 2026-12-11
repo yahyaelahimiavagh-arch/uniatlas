@@ -62,11 +62,12 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
   @override
   void didUpdateWidget(covariant PinnedMapPage old){
     super.didUpdateWidget(old);
-    if(widget.embedded&&(old.initialType!=widget.initialType||old.selectedLine!=widget.selectedLine)){
+    if(widget.embedded&&(old.initialType!=widget.initialType||old.selectedLine!=widget.selectedLine||old.focusEpoch!=widget.focusEpoch)){
       _type=widget.initialType;
       _line=widget.selectedLine;
       _controller.value=Matrix4.identity();
       _highlight=null;
+      _pendingFocus=null;
     }
   }
 
@@ -101,9 +102,10 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
     if(focus==null){return;}
     _pendingFocus=null;_appliedFocus=widget.focusEpoch;
     _highlight=focus;
+    final epoch=widget.focusEpoch;
     final points=map.points.where((p)=>p.line==focus.line&&p.station==focus.station);
     WidgetsBinding.instance.addPostFrameCallback((_){
-      if(!mounted){return;}
+      if(!mounted||widget.focusEpoch!=epoch||_highlight!=focus){return;}
       if(points.isEmpty){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(stationToolWords[widget.locale]![5])));return;}
       final point=points.first,scale=5.0;
       final x=(viewport.width-image.width)/2+point.x/map.width*image.width;

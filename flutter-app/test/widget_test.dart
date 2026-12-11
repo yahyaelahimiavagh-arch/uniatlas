@@ -12,6 +12,7 @@ import 'package:uniatlas/strings.dart';
 import 'package:uniatlas/content_cache.dart';
 import 'package:uniatlas/home_modules.dart';
 import 'package:uniatlas/resource_pages.dart';
+import 'package:uniatlas/public_routes.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 http.Response homeFixture(Uri uri){
@@ -94,6 +95,54 @@ void main() {
   Future<Map<String,dynamic>> fixtureResource(String name) async=>
     jsonDecode(File('assets/$name.json').readAsStringSync()) as Map<String,dynamic>;
 
+  testWidgets('resource loader failure can retry without leaving page', (tester) async {
+    var calls=0;
+    await tester.pumpWidget(MaterialApp(home:ResourcesPage(locale:'en',transit:false,
+      resourceLoader:(name)async{
+        calls++;
+        if(calls==1){throw StateError('fixture unavailable');}
+        return fixtureResource(name);
+      })));
+    await tester.pumpAndSettle();
+    expect(find.text(t('en','error')),findsOneWidget);
+    await tester.tap(find.text(t('en','retry')));
+    await tester.pumpAndSettle();
+    expect(calls,2);
+    expect(find.byKey(const ValueKey('form-count')),findsOneWidget);
+  });
+
+  testWidgets('explicit public article link ignores audience filter but preserves preferences', (tester) async {
+    final incoming=ValueNotifier<IncomingPublicLink?>((route:'article/public-fixture',cold:true));
+    addTearDown(incoming.dispose);
+    final detailScopes=<String?>[];
+    var saves=0;
+    final api=AtlasApi(MockClient((request)async{
+      final q=request.url.queryParameters;
+      if(q['slug']=='public-fixture'){
+        detailScopes.add(q['audience']);
+        return http.Response.bytes(utf8.encode(jsonEncode({
+          'version':'1','language':'en','audience':q['audience'],'items':[{
+            'slug':'public-fixture','category_id':'transport','title':'Public linked guide',
+            'summary':'Fixture summary','body':'Fixture body','audience':'local',
+            'sources':[{'name':'Official','url':'https://example.gov.tr/'}],
+          }],
+        })),200,headers:{'content-type':'application/json; charset=utf-8'});
+      }
+      return homeFixture(request.url);
+    }),cache:PublicContentCache.testing());
+    await tester.pumpWidget(MaterialApp(home:AtlasShell(api:api,prefs:AtlasPreferences('en','international'),
+      saving:false,saveError:false,incoming:incoming,onPreferences:(_,_)async{saves++;})));
+    for(var i=0;i<40&&find.text('Public linked guide').evaluate().isEmpty;i++){
+      await tester.pump(const Duration(milliseconds:100));
+    }
+    expect(find.text('Public linked guide'),findsOneWidget);
+    expect(detailScopes,['all']);
+    expect(saves,0);
+    expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   testWidgets('forms use colored category grid and keep search and count', (tester) async {
     await tester.pumpWidget(MaterialApp(home:ResourcesPage(locale:'en',transit:false,resourceLoader:fixtureResource)));
     await tester.pumpAndSettle();
@@ -126,6 +175,7 @@ void main() {
     expect(line.hitTestable(),findsOneWidget);
     await tester.tap(line.hitTestable());
     await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,isEmpty);
     final station=find.text('Yenikapı');
     for(var attempt=0;attempt<12&&station.hitTestable().evaluate().isEmpty;attempt++){
       await tester.drag(find.byType(ListView).first,const Offset(0,-180));
