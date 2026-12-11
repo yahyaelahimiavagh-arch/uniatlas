@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
 import 'transit_favorites.dart';
+import 'nearby_campuses.dart';
 import 'strings.dart';
 
 const transitWords=<String,List<String>>{
@@ -82,6 +83,7 @@ class _TransitStationPageState extends State<TransitStationPage>{
        Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
          for(final dorm in [false,true]) TextButton.icon(onPressed:()=>openTransitLink(context,nearbyStationUri(_ref,dorm:dorm),widget.locale),icon:Icon(dorm?Icons.bed_outlined:Icons.school_outlined),label:Text(tools[dorm?7:6])),
        ]))),
+       NearbyCampusesPanel(key:ValueKey(stationKey(_ref)),locale:widget.locale,data:widget.data,station:_ref),
        TextButton(onPressed:()=>openTransitLink(context,Uri.parse(l['source'] as String),widget.locale),child:Text(t(widget.locale,'sourceLink'))),
        if(additional is String) TextButton(onPressed:()=>openTransitLink(context,Uri.parse(additional),widget.locale),child:Text(w[18])),
      ],
