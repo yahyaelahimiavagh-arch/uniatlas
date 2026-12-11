@@ -7,7 +7,7 @@ const topicPhotoIds=<String,int>{'residence':33497885,'transport':30765105,'heal
 ImageProvider<Object> topicPhoto(int photo)=>editorialPhoto(photo,width:480);
 
 // Use identical cache keys for warm-up and actual cards. At most four
-// concurrent decodes; no repeat requests on tab changes and no disk writes.
+// concurrent local decodes; no network requests or additional disk writes.
 Future<void> warmTopicPhotos(BuildContext context) async{
  final photos=topicPhotoIds.values.toSet().toList();
  for(var i=0;i<photos.length;i+=4){

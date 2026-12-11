@@ -543,11 +543,11 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
                 return const Center(child:CircularProgressIndicator());
               }
               final layout=layoutSnapshot.data??HomeLayout.fallback;
-              return RefreshIndicator(onRefresh: _refresh, child: SingleChildScrollView(
+              return RefreshIndicator(onRefresh: _refresh, child: ListView(
             key: ValueKey(tab),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: tab==0?const EdgeInsets.only(bottom:16):const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment:CrossAxisAlignment.stretch,children: [
+            children: [
               if(data.cachedAt!=null) Padding(padding:tab==0?const EdgeInsets.symmetric(horizontal:16):EdgeInsets.zero,child:OfflineNotice(locale:locale,at:data.cachedAt!)),
               ...(tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
               Row(children:[
@@ -574,7 +574,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
               Text(t(locale,'independent')),
             ]),
             ],
-              )));
+              ));
             },
           );
         },

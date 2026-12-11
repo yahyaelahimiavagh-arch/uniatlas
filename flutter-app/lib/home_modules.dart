@@ -34,7 +34,7 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  @override
  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
  @override
- void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_visible=TickerMode.of(context);_schedule();_warmAdjacent();}
+ void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_visible=TickerMode.valuesOf(context).enabled;_schedule();_warmAdjacent();}
  @override
  void didUpdateWidget(covariant HomeCarousel old){
    super.didUpdateWidget(old);
@@ -146,7 +146,9 @@ class HomeModules extends StatefulWidget{
  @override
  State<HomeModules> createState()=>_HomeModulesState();
 }
-class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
+class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, AutomaticKeepAliveClientMixin<HomeModules>{
+ @override
+ bool get wantKeepAlive=>true;
  DiscoveryFeed? _feed;
  bool _loading=true,_failed=false,_missingEndpoint=false;
  int _epoch=0;
@@ -155,7 +157,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
  @override
  void initState(){
    super.initState();WidgetsBinding.instance.addObserver(this);_load();
-   _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted&&TickerMode.of(context)){setState((){});}});
+   _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted&&TickerMode.valuesOf(context).enabled){setState((){});}});
  }
  @override
  void dispose(){_epoch++;_clock?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
@@ -211,6 +213,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
  ]);
  @override
  Widget build(BuildContext context){
+   super.build(context);
    final now=DateTime.now(),locale=widget.locale,kind=widget.kind,feed=_feed;
    final valid=currentHomeGuides(widget.guides,widget.audience,now);
    final rows=validHomeRows(feed,kind,now);
