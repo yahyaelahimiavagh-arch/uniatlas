@@ -111,7 +111,11 @@ $beforeNativeCount=(int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->
 $nativeChecks=0;
 ss_assert(ua_student_native_public_candidate($db,$nativeNew,$nativePublic,static function()use(&$nativeChecks){return ++$nativeChecks<4;})===null,'native enrollment policy change rolls back');
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===$beforeNativeCount,'failed enrollment no account');
-$createdNative=ua_student_native_public_candidate($db,$nativeNew,$nativePublic,static fn()=>true);
+$nativePilotContext=['pilot'=>['emails'=>[$publicFixture['email']],'public'=>$nativePublic]];
+$nativeApprovedContext=ua_native_public_context($nativePilotContext,['enabled'=>true]);
+ss_assert(is_array($nativeApprovedContext),'valid native rollout context');
+ss_assert(ua_native_context_admit($db,$nativeNew,$nativePilotContext,static fn()=>true)===null,'web public alone cannot admit native');
+$createdNative=ua_native_context_admit($db,$nativeNew,$nativeApprovedContext,static fn()=>true);
 ss_assert(is_array($createdNative),'native public enrollment candidate');
 $createdAccount=ua_student_native_session_account($db,$createdNative['token']);
 ss_assert($createdAccount!==null&&$createdAccount['email']===$nativeNew['email'],'native new account lookup');
@@ -121,6 +125,23 @@ ss_assert(is_array($returningNative)&&ua_student_native_session_account($db,$ret
 $createdWeb=ua_student_auth_admit($db,$nativeNew,$unlimitedClosed,'');
 ss_assert(is_array($createdWeb)&&ua_student_session_account($db,$createdWeb['token'])===$createdAccount,'native-first enrollment shares stable web identity');
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()===$beforeNativeCount+1,'exactly one new account');
+
+$approvedScope=ua_native_session_scope($db,$createdNative['token'],$nativeApprovedContext);
+ss_assert($approvedScope===['account'=>$createdAccount,'scope'=>['emails'=>[$nativeNew['email']]]],'native public resolves exact own scope');
+ss_assert(ua_native_session_scope($db,$createdNative['token'],$nativePilotContext)===null,'public session denied when rollout absent');
+ss_assert(ua_native_session_scope($db,$createdWeb['token'],$nativeApprovedContext)===null,'web token cannot resolve native scope');
+$closedNativeContext=$nativePilotContext;$closedNativeContext['pilot']['public']=$nativeClosed;
+$closedNativeContext=ua_native_public_context($closedNativeContext,['enabled'=>true]);
+ss_assert(ua_native_session_scope($db,$createdNative['token'],$closedNativeContext)===$approvedScope,'closed enrollment retains existing scope');
+$ownScope=$approvedScope['scope'];
+ss_assert(ua_student_native_profile($db,$createdNative['token'],$ownScope,['action'=>'profile_name','display_name'=>'Native Student'],static fn()=>true)['account']['display_name']==='Native Student','native public profile edit');
+ss_assert(ua_student_session_account($db,$createdWeb['token'])['display_name']==='Native Student','web sees native public profile');
+ss_assert(ua_student_native_profile($db,$nativeToken,$ownScope,['action'=>'profile_name','display_name'=>'Wrong Account'],static fn()=>true)===null,'scoped profile rejects another native token');
+ss_assert(ua_student_native_sessions_list($db,$nativeToken,$ownScope)===null,'scoped list rejects another native token');
+ss_assert(count(ua_student_native_sessions_list($db,$createdNative['token'],$ownScope)['sessions'])===3,'native public lists only own sessions');
+ss_assert(ua_student_native_revoke_group($db,$createdNative['token'],$ownScope,false,static fn()=>true),'native public revokes own other sessions');
+ss_assert(ua_student_session_account($db,$createdWeb['token'])===null&&ua_student_native_session_account($db,$nativeToken)!==null,'public revocation isolated across accounts');
+
 $db->prepare('DELETE FROM ua_student_accounts WHERE email=?')->execute([$nativeNew['email']]);
 ss_assert(ua_student_native_session_account($db,$createdNative['token'])===null&&ua_student_session_account($db,$createdWeb['token'])===null,'native-first fixture cleaned across domains');
 
