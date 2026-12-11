@@ -141,7 +141,7 @@ class HomeModules extends StatefulWidget{
 }
 class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
  DiscoveryFeed? _feed;
- bool _loading=true,_failed=false;
+ bool _loading=true,_failed=false,_missingEndpoint=false;
  int _epoch=0;
  Timer? _clock;
  List<String> get w=>discoveryWords[widget.locale]!;
@@ -156,11 +156,11 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
  void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed&&mounted){_load();}}
  Future<void> _load() async{
    final epoch=++_epoch;
-   setState((){_loading=true;_failed=false;_feed=null;});
+   setState((){_loading=true;_failed=false;_missingEndpoint=false;_feed=null;});
    try{
      final result=await widget.api.discovery(widget.kind,widget.locale,audience:widget.audience);
      if(mounted&&epoch==_epoch){setState(()=>_feed=result);}
-   }catch(_){if(mounted&&epoch==_epoch){setState(()=>_failed=true);}}
+   }catch(error){if(mounted&&epoch==_epoch){setState((){_failed=true;_missingEndpoint=error is DiscoveryEndpointUnavailable;});}}
    finally{if(mounted&&epoch==_epoch){setState(()=>_loading=false);}}
  }
  void _source(DiscoveryItem item){
@@ -183,9 +183,23 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12),side:const BorderSide(color:Color(0xffbbd9ca))),
    child:ListTile(leading:const Icon(Icons.auto_awesome,color:Color(0xff14543e)),title:Text(title,style:const TextStyle(color:Color(0xff14543e),fontSize:14,fontWeight:FontWeight.w700)),
      subtitle:Text(subtitle,style:const TextStyle(color:Color(0xff14543e),fontSize:12)),trailing:Icon(trailing,color:const Color(0xff14543e)),onTap:open));
- Widget _status(String empty)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+ String get _errorMessage=>_missingEndpoint?const {
+   'tr':'Bu içerik servisi sunucuda henüz kullanılamıyor.',
+   'en':'This content service is not available on the server yet.',
+   'fa':'این سرویس محتوا هنوز در سرور در دسترس نیست.',
+   'ar':'خدمة المحتوى هذه غير متاحة على الخادم بعد.',
+   'ru':'Этот сервис контента пока недоступен на сервере.',
+ }[widget.locale]!:w[15];
+ String get _partialMessage=>const {
+   'tr':'Doğrulanmış rehberler gösteriliyor; ek kaynak akışı alınamadı.',
+   'en':'Showing reviewed guides; the additional source feed is unavailable.',
+   'fa':'راهنماهای بررسی‌شده نمایش داده می‌شوند؛ دریافت منابع تکمیلی ممکن نیست.',
+   'ar':'تُعرض الأدلة المراجعة؛ تعذر جلب المصادر الإضافية.',
+   'ru':'Показаны проверенные руководства; дополнительная лента недоступна.',
+ }[widget.locale]!;
+ Widget _status(String empty,{bool partial=false})=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    if(_loading) const LinearProgressIndicator()
-   else if(_failed) ...[Text(w[15]),TextButton(onPressed:_load,child:Text(t(widget.locale,'retry')))]
+   else if(_failed) ...[Text(partial?_partialMessage:_errorMessage),TextButton(onPressed:_load,child:Text(t(widget.locale,'retry')))]
    else Text(empty),
  ]);
  @override
@@ -204,7 +218,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
        HomeSlide(w[12],w[11],()=>widget.openRoute('metro'),photo:30765105),
        HomeSlide(w[13],w[11],()=>widget.openRoute('forms'),photo:27505120),
      ]);}
-     return Column(children:[HomeCarousel(locale:locale,heading:facts?w[0]:'UniAtlas · Istanbul',slides:deck,edgeToEdge:true),if(_loading||_failed) _status(w[15])]);
+     return Column(children:[HomeCarousel(locale:locale,heading:facts?w[0]:'UniAtlas · Istanbul',slides:deck,edgeToEdge:true),if(_loading||_failed) _status(w[15],partial:_failed&&facts)]);
    }
    if(kind=='notices'){
      final notices=feed==null?<DiscoveryItem>[]:currentNotices(feed,const NoticePreferences(),now);
@@ -212,7 +226,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
        Text('● ${w[1]}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w700)),
        const SizedBox(height:5),
        if(_loading) const LinearProgressIndicator(color:Colors.white)
-       else Text(_failed?w[15]:feed?.stale==true?t(locale,'staleNotices'):w[19],style:const TextStyle(color:Colors.white,fontSize:12,height:1.5)),
+       else Text(_failed?_errorMessage:feed?.stale==true?t(locale,'staleNotices'):w[19],style:const TextStyle(color:Colors.white,fontSize:12,height:1.5)),
        if(_failed) TextButton(style:TextButton.styleFrom(foregroundColor:Colors.white),onPressed:_load,child:Text(t(locale,'retry'))),
        if(feed?.checked!=null) Text('${w[18]}: ${feed!.checked}',style:const TextStyle(color:Colors.white70,fontSize:11)),
      ]));}
@@ -228,7 +242,10 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
        Text(w[2],style:Theme.of(context).textTheme.titleLarge),
        if(selected!=null) _opportunityTile(title:selected.source,
          subtitle:'${t(locale,selected.status??'general_resource')}\n${selected.title}\n${w[3]}: ${selected.date}',trailing:Icons.open_in_new,open:()=>_source(selected))
-       else if(offer!=null&&!_loading&&!_failed) _opportunityTile(title:offer.title,subtitle:'${shortHomeText(offer.summary,185)}\n${offer.sources.first.name} · ${w[3]}: ${offer.reviewed}',trailing:Icons.chevron_right,open:()=>_guide(offer))
+       else if(offer!=null&&!_loading) ...[
+         _opportunityTile(title:offer.title,subtitle:'${shortHomeText(offer.summary,185)}\n${offer.sources.first.name} · ${w[3]}: ${offer.reviewed}',trailing:Icons.chevron_right,open:()=>_guide(offer)),
+         if(_failed) _status(w[6],partial:true),
+       ]
        else _status(w[6]),
      ]);
    }
