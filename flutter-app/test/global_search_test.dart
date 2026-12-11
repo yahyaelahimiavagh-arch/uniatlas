@@ -23,6 +23,16 @@ void main(){
    expect(hit.id,'rent');
    expect((hit.value as SearchForm).form['id'],'rent');
  });
+ test('official document aliases survive featured URL deduplication',(){
+   final entries=[...staticSearchHits('en'),...resourceSearchHits('en',{
+     'copy':<String,dynamic>{},'templates':[],
+     'official':[{'url':'https://e-ikamet.goc.gov.tr','title':{'en':'Applications and documents','fa':'مدارک اقامت'}}],
+   })];
+   final hits=groupedSearch(entries,'مدارک اقامت')[SearchGroup.services]!;
+   expect(hits.length,1);
+   expect(hits.single.id,'https://e-ikamet.goc.gov.tr/');
+   expect(groupedSearch(entries,'ikamet')[SearchGroup.services]!.where((h)=>h.id==hits.single.id).length,1);
+ });
  test('bounded groups preserve offline timestamps and deduplicate results',(){
    final at=DateTime.utc(2026,12,11);
    final c=Category.fromJson({'id':'career','title':'Career','sources':[{'name':'Official jobs'}]});
