@@ -22,7 +22,11 @@ List<OfficialService> featuredServices(String locale){
  return [for(var i=0;i<officialServiceUrls.length;i++)
    OfficialService(w[i+7],safeResourceUrl(officialServiceUrls[i]))];
 }
-String canonicalServiceUrl(Uri url)=>url.toString().replaceFirst(RegExp(r'/
+String canonicalServiceUrl(Uri url){
+ final value=url.toString();
+ return value.endsWith('/')?value.substring(0,value.length-1):value;
+}
+List<OfficialService> officialServices(String locale,Map<String,dynamic> forms){
  final result=featuredServices(locale);
  final indices=<String,int>{for(var i=0;i<result.length;i++) canonicalServiceUrl(result[i].url):i};
  for(final item in forms['official'] as List){
@@ -48,31 +52,5 @@ String normalizeServiceQuery(String raw)=>raw.toLowerCase().replaceAll('ı','i')
  .replaceAll('ç','c').replaceAll('ğ','g').replaceAll('ö','o').replaceAll('ş','s').replaceAll('ü','u');
 bool serviceMatches(OfficialService item,String query){
  final text=normalizeServiceQuery('${item.title} ${item.url} ${item.searchTerms}');
- return normalizeServiceQuery(query).trim().split(RegExp(r'\s+')).every(text.contains);
-}
-),'');
-List<OfficialService> officialServices(String locale,Map<String,dynamic> forms){
- final result=featuredServices(locale);
- String canonical(Uri url)=>url.toString().replaceFirst(RegExp(r'/$'),'');
- final seen=result.map((r)=>canonical(r.url)).toSet();
- for(final item in forms['official'] as List){
-   if(item is! Map||item['url'] is! String){continue;}
-   try{
-     final url=safeResourceUrl(item['url'] as String);
-     final title=localized(item['title'],locale);
-     if(title.trim().isNotEmpty&&seen.add(canonical(url))){result.add(OfficialService(title,url));}
-   }catch(_){/* Invalid public record is omitted. */}
- }
- return result;
-}
-List<OfficialService> usefulDocuments(List<OfficialService> services)=>[
- for(final id in usefulDocumentIds)
-   ...services.where((s)=>s.url.host=='www.turkiye.gov.tr'&&s.url.path.endsWith('/$id')).take(1),
-];
-String normalizeServiceQuery(String raw)=>raw.toLowerCase().replaceAll('ı','i').replaceAll('İ','i')
- .replaceAll('\u0307','').replaceAll('ي','ی').replaceAll('ك','ک')
- .replaceAll('ç','c').replaceAll('ğ','g').replaceAll('ö','o').replaceAll('ş','s').replaceAll('ü','u');
-bool serviceMatches(OfficialService item,String query){
- final text=normalizeServiceQuery('${item.title} ${item.url}');
  return normalizeServiceQuery(query).trim().split(RegExp(r'\s+')).every(text.contains);
 }
