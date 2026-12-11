@@ -873,3 +873,5 @@ Alpha.73.12 metadata cleanup: full-crawl run 48483691380 green, 896/896 reachabl
 13C.1 / 0.11.36+67: source parity re-audit, six home toolkit tiles and compact latest guides; baseline 0.11.35+66 both CI passed. Remaining gaps listed in docs/web-native-parity.md. Continue feature-first with fail-closed auth, then physical performance, security, device and release acceptance. No merge/deployment or native login activation.
 
 13C.2 / 0.11.37+68: dedicated public app-link intake, exact Android path and staging-only domain-association generator. Previous 0.11.36+67 lint failure fixed. No live association, share-link change, auth activation or deployment. Require approved signed fingerprint and verified OS/browser tests before publishing links; iOS entitlement and team identity remain pending.
+
+13C.3 / 0.11.38+69: add student accommodation/dormitory candidates from OSM within 1.5km of selected station, fixed-width Wikimedia campus previews with retained attribution, regression tests. Correct prior link-test lint. No production deploy, merge or auth changes; live/device acceptance and current CI pending.

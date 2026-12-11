@@ -19,7 +19,7 @@ void main(){
      '${host}open/?ua_route=toolkit%2Fsaved','${host}open/?ua_route=settings',
      '${host}open/?ua_route=home&token=secret','${host}open/?ua_route=home&ua_route=metro',
      '${host}open/?ua_route=home#account','${host}open/?ua_route=home&lang=xx',
-     '${host}student-account.html?ua_route=home','${host}?ua_route=home',
+     '${host}student-account.html?ua_route=home','$host?ua_route=home',
      'https://example.org/open/?ua_route=home',
    ]){expect(parseIncomingPublicLink(link),isNull,reason:link);}
  });
