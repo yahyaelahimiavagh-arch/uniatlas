@@ -70,3 +70,6 @@ Draft native API capabilities/status/logout and secure-store adapter. Existing d
 ## Android OAuth test identity (9A)
 
 See [Android OAuth test identity](../docs/android-oauth-test-identity.md). The read-only identity tool reports the actual APK application ID, certificate fingerprints and file hash after signature verification. CI debug signers are disposable; use a separate owner-controlled test key for Google OAuth. No key, credential or production configuration in CI. Version remains 0.9.5+16; actual stable signer and Google Cloud registration pending.
+
+## Branded launcher icons (0.11.25+56)
+Install the build-time open-source rasterizer before bootstrap: Ubuntu `sudo apt-get install librsvg2-bin`, macOS `brew install librsvg`. Bootstrap regenerates Android legacy and adaptive launcher images and iOS AppIcon PNG slots using the original `public/assets/uniatlas-brand-mark.svg` on white. The adaptive foreground is inset for system masks. No new runtime package, artwork, application identifier or signing change. Android/iOS actual launcher appearance must be checked on devices; iOS build remains unverified.
