@@ -39,6 +39,15 @@ function ua_native_context_account_allowed(?array $account,array $context):bool{
     if(array_key_exists('native_public',$context))return ua_native_context_public_policy($context)!==null;
     return is_array($context['pilot']['emails']??null)&&in_array($email,$context['pilot']['emails'],true);
 }
+// Called after provider/risk verification; the context is server-derived.
+function ua_native_context_admit(PDO $db,array $identity,array $context,callable $recheck):?array{
+    if(!ua_student_public_identity($identity)||!ua_native_context_account_allowed($identity,$context)||!$recheck())return null;
+    if(array_key_exists('native_public',$context)){
+        $public=ua_native_context_public_policy($context);
+        return $public===null?null:ua_student_native_public_candidate($db,$identity,$public,$recheck);
+    }
+    return ua_student_native_admit($db,$identity,$recheck);
+}
 function ua_native_login_fingerprint(array $context):string{
     // Only the digest is written to the private handoff file.
     return hash('sha256',json_encode($context,JSON_THROW_ON_ERROR));
@@ -105,9 +114,8 @@ function ua_native_login_http(string $root,array $server,array $p):array{
                 $recheck=static fn()=>UA_NATIVE_HANDOFF_READY&&time()<=$deadline&&ua_native_login_context($root)===$expected;
                 if(!$recheck())return null;
                 $db=ua_student_db($root);
-                // Reuse the existing serialized admission and stable provider
-                // subject. Enrollment is false for this native pilot.
-                $session=ua_student_native_admit($db,$identity,$recheck);
+                // The HTTP context loader still returns pilot-only context.
+                $session=ua_native_context_admit($db,$identity,$expected,$recheck);
                 if($session===null)return null;
                 try{
                     $bearer=ua_student_native_bearer($session['token'],$key);
