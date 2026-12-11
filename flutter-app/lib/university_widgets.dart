@@ -7,6 +7,28 @@ import 'strings.dart';
 import 'university_directory.dart';
 import 'university_words.dart';
 
+String? universityLogoPath(DiscoveryItem item){
+  final candidate=item.logo?.path;
+  return candidate!=null&&RegExp(r'^assets/university-logos/[a-z0-9-]+-[a-f0-9]{12}\.png$').hasMatch(candidate)?candidate:null;
+}
+ImageProvider<Object>? universityLogoProvider(DiscoveryItem item,String host){
+  final path=universityLogoPath(item);
+  return path==null?null:ResizeImage.resizeIfNeeded(240,null,NetworkImage(Uri.https(host,'/$path').toString()));
+}
+Future<void> warmUniversityLogos(BuildContext context,List<DiscoveryItem> rows,String host) async{
+  final providers=<ImageProvider<Object>>{};
+  for(final row in rows.take(12)){
+    final provider=universityLogoProvider(row,host);
+    if(provider!=null){providers.add(provider);}
+  }
+  final list=providers.toList();
+  for(var i=0;i<list.length;i+=3){
+    if(!context.mounted){return;}
+    await Future.wait([for(final provider in list.skip(i).take(3))
+      precacheImage(provider,context,onError:(error,stack){})]);
+  }
+}
+
 class UniversityMark extends StatelessWidget{
  const UniversityMark({super.key,required this.item,required this.host,this.size=64});
  final DiscoveryItem item;
@@ -15,12 +37,11 @@ class UniversityMark extends StatelessWidget{
  @override
  Widget build(BuildContext context){
    final fallback=Center(child:Text(universityMonogram(item),style:const TextStyle(color:AtlasDesign.blue,fontWeight:FontWeight.bold)));
-   final candidate=item.logo?.path;
-   final path=candidate!=null&&RegExp(r'^assets/university-logos/[a-z0-9-]+-[a-f0-9]{12}\.png$').hasMatch(candidate)?candidate:null;
+   final provider=universityLogoProvider(item,host);
    return Container(width:size,height:size,padding:const EdgeInsets.all(6),
      decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(12),border:Border.all(color:AtlasDesign.outline)),
-     child:path==null?fallback:Image.network(Uri.https(host,'/$path').toString(),
-       fit:BoxFit.contain,cacheWidth:240,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>fallback));
+     child:provider==null?fallback:Image(image:provider,
+       fit:BoxFit.contain,gaplessPlayback:true,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>fallback));
  }
 }
 Future<void> openUniversityLink(BuildContext context,Uri url,String locale) async{
@@ -143,11 +164,19 @@ class HomeUniversityGrid extends StatefulWidget{
  @override
  State<HomeUniversityGrid> createState()=>_HomeUniversityGridState();
 }
-class _HomeUniversityGridState extends State<HomeUniversityGrid>{
- late Future<DiscoveryFeed> _feed=_load();
- Future<DiscoveryFeed> _load()=>widget.api.discovery('universities',widget.locale,audience:widget.audience);
+class _HomeUniversityGridState extends State<HomeUniversityGrid> with AutomaticKeepAliveClientMixin<HomeUniversityGrid>{
  @override
- Widget build(BuildContext context)=>FutureBuilder<DiscoveryFeed>(future:_feed,builder:(context,snapshot){
+ bool get wantKeepAlive=>true;
+ late Future<DiscoveryFeed> _feed=_load();
+ Future<DiscoveryFeed> _load() async{
+   final feed=await widget.api.discovery('universities',widget.locale,audience:widget.audience);
+   if(mounted){WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmUniversityLogos(context,featuredUniversities(feed.items),widget.api.host);}});}
+   return feed;
+ }
+ @override
+ Widget build(BuildContext context){
+   super.build(context);
+   return FutureBuilder<DiscoveryFeed>(future:_feed,builder:(context,snapshot){
    final w=universityWords[widget.locale]!,feed=snapshot.data;
    final rows=featuredUniversities(feed?.items??[]);
    final stamp=feed?.cachedAt;
@@ -168,4 +197,5 @@ class _HomeUniversityGridState extends State<HomeUniversityGrid>{
      }),
    ]);
  });
+ }
 }

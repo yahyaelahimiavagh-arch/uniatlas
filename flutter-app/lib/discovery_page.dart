@@ -32,8 +32,11 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   void dispose(){_search.dispose();super.dispose();}
   Widget _filter(String label,String value,Map<String,String> options,ValueChanged<String?> change)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label),DropdownButton<String>(isExpanded:true,value:value,items:[for(final option in options.entries) DropdownMenuItem(value:option.key,child:Text(option.value,overflow:TextOverflow.ellipsis))],onChanged:change)]);
 
-  Future<DiscoveryFeed> _load() => widget.api.discovery(
-    widget.kind, widget.locale, audience: widget.audience);
+  Future<DiscoveryFeed> _load() async {
+    final feed=await widget.api.discovery(widget.kind,widget.locale,audience:widget.audience);
+    if(widget.kind=='universities'&&mounted){WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmUniversityLogos(context,feed.items,widget.api.host);}});}
+    return feed;
+  }
 
   Future<void> _refresh() async {
     final next = _load();
@@ -49,7 +52,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
       body: SafeArea(child: FutureBuilder<DiscoveryFeed>(
         future: _feed,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done&&(widget.kind!='universities'||!snapshot.hasData)) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError || !snapshot.hasData) {
