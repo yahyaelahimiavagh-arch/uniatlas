@@ -31,8 +31,10 @@ Future<void> _open(BuildContext context,String raw,String locale) async {
 }
 
 class ResourcesPage extends StatefulWidget {
-  const ResourcesPage({super.key,required this.locale,required this.transit,this.selectedForm='',this.resourceLoader=loadResource});
+  const ResourcesPage({super.key,required this.locale,required this.transit,this.selectedForm='',this.resourceLoader=loadResource,this.embedded=false,this.inlineMapBuilder});
   final Future<Map<String,dynamic>> Function(String) resourceLoader;
+  final bool embedded;
+  final Widget Function(Map<String,dynamic>,String,String)? inlineMapBuilder;
   final String selectedForm;
   final String locale;
   final bool transit;
@@ -48,9 +50,8 @@ class _ResourcesPageState extends State<ResourcesPage> {
   void dispose(){_searchController.dispose();super.dispose();}
   late String _selected=widget.selectedForm;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar:AppBar(title:Text(resourceTitle(widget.locale,widget.transit))),
-    body:SafeArea(child:FutureBuilder<Map<String,dynamic>>(
+  Widget build(BuildContext context) {
+    final content=FutureBuilder<Map<String,dynamic>>(
       future:_data,builder:(context,snapshot) {
         if(snapshot.connectionState!=ConnectionState.done) {
           return const Center(child:CircularProgressIndicator());
@@ -61,8 +62,9 @@ class _ResourcesPageState extends State<ResourcesPage> {
         final data=snapshot.data!;
         return widget.transit?_transit(data):_forms(data);
       },
-    )),
-  );
+    );
+    return widget.embedded?content:Scaffold(appBar:AppBar(title:Text(resourceTitle(widget.locale,widget.transit))),body:SafeArea(child:content));
+  }
 
   static const _formColors=<String,(Color,Color,IconData)>{
     'housing':(Color(0xff2366af),Color(0xffe5efff),Icons.home_outlined),
@@ -122,6 +124,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
     final records=formRecords(data);
     final shown=filterForms(data,query:_query,category:_filter,selected:_selected);
     return ListView(padding:const EdgeInsets.all(12),children:[
+      if(widget.embedded) Padding(padding:const EdgeInsets.only(bottom:10),child:Text(resourceTitle(locale,false),style:Theme.of(context).textTheme.headlineSmall)),
       if(_selected.isNotEmpty) TextButton(onPressed:()=>setState(()=>_selected=''),child:Text(c('all'))),
       _search(c('search')),
       const SizedBox(height:8),
@@ -215,6 +218,11 @@ class _ResourcesPageState extends State<ResourcesPage> {
     final selected=matches.isEmpty?null:matches.first;
     final query=normalizeFormQuery(_query);
     return ListView(padding:const EdgeInsets.all(12),children:[
+      if(widget.embedded) Padding(padding:const EdgeInsets.only(bottom:10),child:Text(resourceTitle(locale,true),style:Theme.of(context).textTheme.headlineSmall)),
+      if(widget.embedded) ...[
+        widget.inlineMapBuilder?.call(data,_filter,_line)??PinnedMapPage(locale:locale,transit:data,initialType:_filter,selectedLine:_line,embedded:true),
+        const SizedBox(height:10),
+      ],
       Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:const BorderSide(color:AtlasDesign.outline)),
         child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Text(w[6],style:const TextStyle(fontSize:12,color:AtlasDesign.muted)),
