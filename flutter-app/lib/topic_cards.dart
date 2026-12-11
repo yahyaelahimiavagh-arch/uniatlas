@@ -3,6 +3,22 @@ import 'api.dart';
 import 'resources.dart';
 
 const topicPhotoIds=<String,int>{'residence':33497885,'transport':30765105,'health':5407238,'benefits':34804003,'museums':13098032,'courses':8197511,'events':13137880,'universities':13167195,'career':5439152,'rights':5668882,'community':6340691,'living':27505120,'scholarships':27638188};
+ImageProvider<Object> topicPhoto(int photo)=>ResizeImage.resizeIfNeeded(480,null,
+  NetworkImage('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=480'));
+
+// Use identical cache keys for warm-up and actual cards. At most four
+// concurrent decodes; no repeat requests on tab changes and no disk writes.
+Future<void> warmTopicPhotos(BuildContext context) async{
+ final photos=topicPhotoIds.values.toSet().toList();
+ for(var i=0;i<photos.length;i+=4){
+   if(!context.mounted){return;}
+   await Future.wait([
+     for(final photo in photos.skip(i).take(4))
+       precacheImage(topicPhoto(photo),context,onError:(error,stack){/* Card retains its gradient fallback. */}),
+   ]);
+ }
+}
+
 const _icons=<String,IconData>{
  'residence':Icons.badge_outlined,'transport':Icons.train_outlined,
  'health':Icons.medical_services_outlined,'benefits':Icons.discount_outlined,
@@ -28,8 +44,8 @@ class TopicCard extends StatelessWidget{
    return Semantics(button:onTap!=null,label:category.title,child:Material(
      color:const Color(0xff21374f),borderRadius:BorderRadius.circular(15),clipBehavior:Clip.antiAlias,
      child:InkWell(onTap:onTap,child:Stack(fit:StackFit.expand,children:[
-       if(photo!=null) Image.network('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=480',
-         fit:BoxFit.cover,cacheWidth:480,excludeFromSemantics:true,
+       if(photo!=null) Image(image:topicPhoto(photo),
+         fit:BoxFit.cover,excludeFromSemantics:true,gaplessPlayback:true,
          errorBuilder:(context,error,stack)=>const SizedBox.shrink()),
        const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
          begin:Alignment.topCenter,end:Alignment.bottomCenter,
