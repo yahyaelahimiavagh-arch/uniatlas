@@ -10,6 +10,9 @@ import 'home_layout.dart';
 import 'calculator_page.dart';
 import 'calculator_words.dart';
 import 'account_page.dart';
+import 'account_lifecycle.dart';
+import 'native_session.dart';
+import 'account_toolkit_store.dart';
 import 'toolkit_page.dart';
 import 'toolkit.dart';
 import 'my_uniatlas_panel.dart';
@@ -135,9 +138,21 @@ class AtlasShell extends StatefulWidget {
   State<AtlasShell> createState() => _AtlasShellState();
 }
 
-class _AtlasShellState extends State<AtlasShell> {
+class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   int _tab = 0;
-  int _homeEpoch=0;
+  int _homeEpoch=0,_workspaceEpoch=0;
+  late final _life=AccountLifecycle.production(NativeSessionApi(widget.api.client));
+  Future<ToolkitStore> _workspace() async {
+    try{return await _life.activeToolkit();}
+    catch(_){return UnavailableToolkitStore();}
+  }
+  void _invalidateWorkspace(){if(mounted){setState(()=>_workspaceEpoch++);}}
+  @override
+  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state!=AppLifecycleState.resumed){_invalidateWorkspace();}
+  }
   String _category = '', _query = '';
   late final TextEditingController _search = TextEditingController();
   late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data = _load();
@@ -162,29 +177,59 @@ class _AtlasShellState extends State<AtlasShell> {
   }
 
   @override
-  void dispose() { _search.dispose(); super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _search.dispose(); super.dispose(); }
 
-  void _open(Guide guide) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => GuidePage(api: widget.api, locale: widget.prefs.locale,
-      slug: guide.slug, audience: widget.prefs.audience),
-  ));
+  Future<void> _open(Guide guide) async {
+    final store=await _workspace();
+    if(!mounted){return;}
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => GuidePage(api: widget.api, locale: widget.prefs.locale,
+        slug: guide.slug, audience: widget.prefs.audience,toolkitStore:store),
+    ));
+    _invalidateWorkspace();
+  }
 
   Future<void> _openToolkit([int section=0]) async {
+    final store=await _workspace();
+    if(!mounted){return;}
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder:(_)=>ToolkitPage(locale:widget.prefs.locale,audience:widget.prefs.audience,
-        openSaved:_openSaved,initialSection:section)));
+        store:store,privateWorkspace:store is! UnavailableToolkitStore&&store is AccountToolkitStore,
+        openSaved:(path)=>_openSaved(path,store:store),initialSection:section)));
+    _invalidateWorkspace();
+  }
+  Future<void> _openReminders() async {
+    final store=await _workspace();
+    if(!mounted){return;}
+    if(store is UnavailableToolkitStore){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.prefs.locale,'error'))));return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(
+      locale:widget.prefs.locale,accountStore:store is AccountToolkitStore?store:null)));
+    _invalidateWorkspace();
   }
   Future<void> _openAccount() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder:(_)=>AccountPage(locale:widget.prefs.locale,audience:widget.prefs.audience,openSaved:_openAccountSaved)));
+      builder:(_)=>AccountPage(locale:widget.prefs.locale,audience:widget.prefs.audience,lifecycle:_life,openSaved:_openAccountSaved)));
+    _invalidateWorkspace();
   }
   Future<void> _openUniversity(DiscoveryItem item,DateTime? cachedAt) async {
+    final store=await _workspace();
+    if(!mounted){return;}
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:cachedAt,host:widget.api.host)));
+      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:cachedAt,host:widget.api.host,toolkitStore:store)));
+    _invalidateWorkspace();
+  }
+  Future<void> _openDirectory(String audience) async{
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DiscoveryPage(
+      api:widget.api,locale:widget.prefs.locale,audience:audience,kind:'universities',resolveToolkit:_workspace)));
+    _invalidateWorkspace();
   }
   Future<void> _openAccountSaved(String path,ToolkitStore store)=>_openSaved(path,store:store);
   Future<void> _openSaved(String path,{ToolkitStore? store}) async {
     if(!ToolkitSnapshot.validPath(path)){return;}
+    store??=await _workspace();
+    if(!mounted){return;}
     final id=path.split('/').last;
     if(path.startsWith('article/')){
       await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -196,15 +241,18 @@ class _AtlasShellState extends State<AtlasShell> {
       final item=feed.items.where((row)=>row.id==id).single;
       if(!mounted){return;}
       await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:feed.cachedAt,toolkitStore:store)));
+        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:feed.cachedAt,toolkitStore:store,host:widget.api.host)));
     }catch(_){
       if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.prefs.locale,'error'))));}
     }
   }
 
   Future<void> _searchGuide(Guide guide) async{
+    final store=await _workspace();
+    if(!mounted){return;}
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GuidePage(
-      api:widget.api,locale:widget.prefs.locale,slug:guide.slug,audience:'all')));
+      api:widget.api,locale:widget.prefs.locale,slug:guide.slug,audience:'all',toolkitStore:store)));
+    _invalidateWorkspace();
   }
   Future<void> _searchHit(SearchHit hit) async{
     final locale=widget.prefs.locale;
@@ -219,7 +267,7 @@ class _AtlasShellState extends State<AtlasShell> {
         await _searchGuide(hit.value as Guide);
       case SearchKind.category:
         if(hit.id=='universities'){
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DiscoveryPage(api:widget.api,locale:locale,audience:'all',kind:'universities')));
+          await _openDirectory('all');
         }else{
           await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SearchTopicPage(
             api:widget.api,locale:locale,category:hit.value as Category,openGuide:_searchGuide)));
@@ -270,7 +318,7 @@ class _AtlasShellState extends State<AtlasShell> {
       leading: Icon(icon,color: AtlasDesign.blue),
       title: Text(t(widget.prefs.locale,kind)),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+      onTap: kind=='universities'?()=>_openDirectory(widget.prefs.audience):() => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => DiscoveryPage(api:widget.api,locale:widget.prefs.locale,
           audience:widget.prefs.audience,kind:kind))),
     ),
@@ -295,8 +343,8 @@ class _AtlasShellState extends State<AtlasShell> {
     });
   List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
     Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
-    MyUniAtlasPanel(api:widget.api,locale:locale,audience:widget.prefs.audience,
-      openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
+    MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
+      resolveToolkit:_workspace,openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
     for (final section in layout.sections) ...[
       ...switch (section) {
         'hero' => <Widget>[
@@ -329,7 +377,7 @@ class _AtlasShellState extends State<AtlasShell> {
         ],
         'notices' => <Widget>[_homeModule('notices',locale,guides),_discoveryTile('notices',Icons.campaign_outlined)],
         'opportunities' => <Widget>[_homeModule('opportunities',locale,guides),_discoveryTile('opportunities',Icons.auto_awesome)],
-        'universities' => <Widget>[HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DiscoveryPage(api:widget.api,locale:locale,audience:widget.prefs.audience,kind:'universities'))))],
+        'universities' => <Widget>[HomeUniversityGrid(key:ValueKey('uni:$locale:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,open:_openUniversity,openAll:()=>_openDirectory(widget.prefs.audience))],
         'guides' => <Widget>[
           if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
             Text(latestWords[locale]!,style:Theme.of(context).textTheme.titleLarge),
@@ -382,7 +430,7 @@ class _AtlasShellState extends State<AtlasShell> {
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
     ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(noticeCenterTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
-    ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:locale)))),
+    ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:_openReminders),
     ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
     ListTile(leading:const Icon(Icons.info_outline),title:Text(aboutTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale)))),
     CommunityPanel(locale:locale),
@@ -401,8 +449,7 @@ class _AtlasShellState extends State<AtlasShell> {
         IconButton(tooltip:noticeCenterTitle(locale),icon:const Icon(Icons.notifications_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
         IconButton(tooltip: toolkitTitle(locale),icon:const Icon(Icons.checklist),onPressed:_openToolkit),
         IconButton(tooltip: accountTitle(locale),icon: const Icon(Icons.account_circle_outlined),
-          onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-            builder:(_)=>AccountPage(locale:locale,audience:widget.prefs.audience,openSaved:_openAccountSaved)))),
+          onPressed:_openAccount),
         IconButton(tooltip: t(locale,'settings'), icon: const Icon(Icons.settings_outlined),
           onPressed: () => setState(() => _tab = 2)),
       ]),

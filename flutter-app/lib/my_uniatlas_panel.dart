@@ -11,7 +11,8 @@ import 'offline_notice.dart';
 
 class MyUniAtlasPanel extends StatefulWidget{
   const MyUniAtlasPanel({super.key,required this.api,required this.locale,required this.audience,
-    required this.openUniversity,required this.openToolkit,required this.openAccount});
+    required this.openUniversity,required this.openToolkit,required this.openAccount,this.resolveToolkit});
+  final Future<ToolkitStore> Function()? resolveToolkit;
   final AtlasApi api;
   final String locale,audience;
   final Future<void> Function(DiscoveryItem,DateTime?) openUniversity;
@@ -43,7 +44,8 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
     setState((){_busy=true;_storageFailed=false;_toolkitFailed=false;});
     await _readSelection();
     try{
-      final data=await ToolkitStore().read();
+      final store=await widget.resolveToolkit?.call()??ToolkitStore();
+      final data=await store.read();
       if(mounted){setState(()=>_toolkit=data);}
     }catch(_){if(mounted){setState((){_toolkit=null;_toolkitFailed=true;});}}
     if(_records==null||refreshDirectory||_cachedAt!=null){

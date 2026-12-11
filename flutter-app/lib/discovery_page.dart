@@ -13,7 +13,8 @@ import 'university_widgets.dart';
 
 class DiscoveryPage extends StatefulWidget {
   const DiscoveryPage({super.key, required this.api, required this.locale,
-    required this.audience, required this.kind});
+    required this.audience, required this.kind,this.resolveToolkit});
+  final Future<ToolkitStore> Function()? resolveToolkit;
   final AtlasApi api;
   final String locale, audience, kind;
   @override
@@ -98,8 +99,12 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   if (item.until != null) '${t(locale,'validUntil')}: ${item.until}',
                 ].join('\n')),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt,host:widget.api.host))),
+                onTap: () async {
+                  final store=university?await widget.resolveToolkit?.call():null;
+                  if(!context.mounted){return;}
+                  await Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt,host:widget.api.host,toolkitStore:store)));
+                },
               ));
             },
           ));

@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:uniatlas/account_lifecycle.dart';
 import 'package:uniatlas/native_session.dart';
+import 'package:uniatlas/toolkit.dart';
+import 'package:uniatlas/account_toolkit_store.dart';
 
 class MemoryStore extends NativeSessionStore {
   String? value;
@@ -62,6 +64,31 @@ void main() {
     status=401;
     expect(await life.restore(),isNull);
     expect(store.value,isNull);
+  });
+  test('active workspace chooses guest only without a stored session',() async{
+    final store=MemoryStore();
+    var status=200,calls=0;
+    final life=AccountLifecycle(NativeSessionApi(MockClient((_) async{
+      calls++;
+      return http.Response(jsonEncode({'account':account}),status);
+    })),store,configured:false,requestCode:() async=>throw StateError('unused'),signOutProvider:() async{});
+    expect(await life.activeToolkit(),isNot(isA<AccountToolkitStore>()));
+    expect(calls,0);
+    store.value=bearer;
+    expect(await life.activeToolkit(),isA<AccountToolkitStore>());
+    status=503;
+    await expectLater(life.activeToolkit(),throwsStateError);
+    expect(store.value,bearer);
+    status=401;
+    await expectLater(life.activeToolkit(),throwsA(isA<NativeSessionInvalid>()));
+    expect(store.value,isNull);
+  });
+  test('unavailable workspace never calls mutation callback',() async{
+    final unavailable=UnavailableToolkitStore();
+    var called=false;
+    await expectLater(unavailable.read(),throwsStateError);
+    await expectLater(unavailable.change((s){called=true;return s;}),throwsStateError);
+    expect(called,isFalse);
   });
   test('disabled capability prevents Google gesture',() async {
     var calls=0;

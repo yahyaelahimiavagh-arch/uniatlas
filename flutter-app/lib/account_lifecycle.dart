@@ -144,6 +144,20 @@ class AccountLifecycle {
   Future<String?> avatar(String expectedId,{bool remove=false})=>
     _profileOperation(expectedId,(bearer)=>api.avatar(bearer,remove:remove));
 
+  // No network call for a confirmed guest. A failed/expired account check is
+  // not permission to silently use the guest workspace for the current action.
+  Future<ToolkitStore> activeToolkit()=>_gate.run(() async{
+    final bearer=await store.read();
+    if(bearer==null){return ToolkitStore();}
+    try{
+      final account=await api.status(bearer);
+      return privateToolkit(account.id);
+    } on NativeSessionInvalid {
+      await _clearInvalid();
+      rethrow;
+    }
+  });
+
   AccountToolkitStore privateToolkit(String expectedId)=>AccountToolkitStore(
     accountId:expectedId,authorize:(action)=>_profileOperation(expectedId,(_)=>action()),
     cancelChanged:(key) async{await cancelDateReminder?.call(expectedId,key);});

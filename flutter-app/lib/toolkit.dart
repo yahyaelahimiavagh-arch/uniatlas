@@ -116,3 +116,12 @@ class ToolkitStore {
     }finally{_writing=false;}
   }
 }
+
+// Public content stays readable while workspace authorization is unavailable.
+// Never read or mutate the guest copy as an error fallback.
+class UnavailableToolkitStore extends ToolkitStore {
+  @override
+  Future<ToolkitSnapshot> read() async=>throw StateError('Workspace unavailable');
+  @override
+  Future<ToolkitSnapshot> change(ToolkitSnapshot Function(ToolkitSnapshot) update) async=>throw StateError('Workspace unavailable');
+}
