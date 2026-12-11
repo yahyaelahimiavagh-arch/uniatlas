@@ -18,11 +18,20 @@ const offlineTransitWords=<String,List<String>>{
 };
 String _escape(Object? value)=>const HtmlEscape(HtmlEscapeMode.element).convert(value?.toString()??'');
 
+// Match the server's approved raster types. No SVG or untrusted MIME input.
+String? offlineMapMime(Uint8List bytes){
+ bool prefix(List<int> magic,[int offset=0])=>bytes.length>=offset+magic.length&&
+   List.generate(magic.length,(i)=>bytes[offset+i]==magic[i]).every((match)=>match);
+ if(prefix([255,216,255])){return 'image/jpeg';}
+ if(prefix([137,80,78,71,13,10,26,10])){return 'image/png';}
+ if(prefix([82,73,70,70])&&prefix([87,69,66,80],8)){return 'image/webp';}
+ return null;
+}
+
 // Explicit user-owned snapshot, not a persistent HTTP cache.
 String offlineTransitHtml(Map<String,dynamic> data,PinnedMap map,Uint8List bytes,String locale){
- final words=offlineTransitWords[locale];
- if(words==null||bytes.length<3||bytes.length>15*1024*1024||
-    bytes[0]!=255||bytes[1]!=216||bytes[2]!=255||!map.matches(bytes)){
+ final words=offlineTransitWords[locale],mime=offlineMapMime(bytes);
+ if(words==null||mime==null||bytes.length>15*1024*1024||!map.matches(bytes)){
    throw const FormatException('Unverified offline map');
  }
  final payload=jsonEncode({
@@ -44,7 +53,7 @@ String offlineTransitHtml(Map<String,dynamic> data,PinnedMap map,Uint8List bytes
    '#search{max-width:90%}h3{margin:14px 0 4px}</style></head><body><main>'
    '<h1>UniAtlas · ${_escape(words[0])}</h1><p>${_escape(words[2])}</p>'
    '<button id="minus">−</button><button id="plus">+</button><button id="fit">${_escape(words[3])}</button>'
-   '<div id="view"><div id="stage"><img id="map" alt="Istanbul official rail map" src="data:image/jpeg;base64,${base64Encode(bytes)}"><span id="dot" hidden></span></div></div>'
+   '<div id="view"><div id="stage"><img id="map" alt="Istanbul official rail map" src="data:$mime;base64,${base64Encode(bytes)}"><span id="dot" hidden></span></div></div>'
    '<p id="status" role="status"></p><input type="search" id="search" aria-label="${_escape(words[4])}" placeholder="${_escape(words[4])}"><div id="list"></div>'
    '<p>© Metro İstanbul · ${_escape(data['officialMap'])}</p><p>${_escape(data['checked'])} · SHA-256: ${map.digest}</p>'
    '</main><script>const d=$payload;</script><script>$_offlineScript</script></body></html>';

@@ -26,6 +26,21 @@ void main(){
      expect(html,contains('textContent'));
    }
  });
+ test('offline export supports all three server-approved raster formats',(){
+   final fixtures=<String,List<int>>{
+     'image/jpeg':[255,216,255],
+     'image/png':[137,80,78,71,13,10,26,10],
+     'image/webp':[82,73,70,70,4,0,0,0,87,69,66,80],
+   };
+   for(final entry in fixtures.entries){
+     final image=Uint8List.fromList(entry.value);
+     final pinned=PinnedMap.fromJson({...raw,'sha256':sha256.convert(image).toString()},data);
+     expect(offlineTransitHtml(data,pinned,image,'en'),contains('data:${entry.key};base64,'));
+   }
+   final unsupported=Uint8List.fromList(utf8.encode('<svg/>'));
+   final pinned=PinnedMap.fromJson({...raw,'sha256':sha256.convert(unsupported).toString()},data);
+   expect(()=>offlineTransitHtml(data,pinned,unsupported,'en'),throwsFormatException);
+ });
  test('rejects mismatched image or unsupported locale',(){
    expect(()=>offlineTransitHtml(data,map,Uint8List.fromList([255,216,255]),'en'),throwsFormatException);
    expect(()=>offlineTransitHtml(data,map,bytes,'xx'),throwsFormatException);
