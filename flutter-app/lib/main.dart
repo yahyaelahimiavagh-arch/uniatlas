@@ -9,12 +9,13 @@ import 'preferences.dart';
 import 'discovery_page.dart';
 import 'home_layout.dart';
 import 'calculator_page.dart';
-import 'calculator_words.dart';
 import 'account_page.dart';
 import 'account_lifecycle.dart';
 import 'native_session.dart';
 import 'account_toolkit_store.dart';
 import 'toolkit_page.dart';
+import 'home_toolkit.dart';
+import 'balanced_grid.dart';
 import 'toolkit.dart';
 import 'my_uniatlas_panel.dart';
 import 'offline_notice.dart';
@@ -363,12 +364,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
         ]);
       }),
       const SizedBox(height:8),
-      for(final gpa in [true,false]) OutlinedButton.icon(
-        icon:Icon(gpa?Icons.school_outlined:Icons.calculate_outlined),
-        label:Text((gpa?gpaWords:gradeWords)[locale]![1]),
-        onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:gpa)))),
-
-      OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3)),
+       OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3)),
     ]);
   }
 
@@ -410,7 +406,9 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     if(layout.sections.contains('opportunities')) _homeModule('opportunities',locale,guides),
     _homeModule('calendar',locale,guides),
     const SizedBox(height:12),
-    Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
+    HomeToolkit(key:ValueKey('home-tools:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
+      audience:widget.prefs.audience,resolve:_workspace,openToolkit:_openToolkit,
+      openCalculator:(gpa)=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:gpa)))),
     MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
       resolveToolkit:_workspace,profileUniversity:(id) async=>(await _life.academic(id)).profile['university_id'],openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
     for (final section in layout.editorialBody) ...[
@@ -428,7 +426,14 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
         'guides' => <Widget>[
           if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
             Text(latestWords[locale]!,style:Theme.of(context).textTheme.titleLarge),
-            for(final g in currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).take(4)) Card(child:ListTile(title:Text(g.title),subtitle:Text(g.reviewed??''),onTap:()=>_open(g))),
+            BalancedGrid(gap:8,children:[
+              for(final g in currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).take(4))
+                Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12),side:const BorderSide(color:AtlasDesign.outline)),
+                  clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>_open(g),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                    Text(g.title,style:const TextStyle(fontSize:13,fontWeight:FontWeight.w700,height:1.4)),
+                    const SizedBox(height:6),Text(g.reviewed??'',textDirection:TextDirection.ltr,style:const TextStyle(fontSize:11,color:AtlasDesign.muted)),
+                  ])))),
+            ]),
           ],
           Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
               if (guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
