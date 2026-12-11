@@ -88,3 +88,44 @@ function ua_native_risk_decision(?array $identity,array $pilot,?array $risk,?int
     if(($risk['require_stepup']??null)!==false||$peerCount>=10||$trialStep)return 'step_up_required';
     return 'eligible';
 }
+
+// Staged browser CAPTCHA approval. This is not an identity credential.
+// The receipt is bound to one native handoff, its full policy fingerprint,
+// and its original deadline. The native exchange must still consume S256
+// proof and verify the Google code. No HTTP endpoint or UI is enabled here.
+function ua_native_stepup_deadline(array $state,string $handle,string $policy,int $now):?int{
+    if(!preg_match('/^[a-f0-9]{64}$/D',$handle)||!preg_match('/^[a-f0-9]{64}$/D',$policy))return null;
+    $live=ua_native_handoff_state($state,$now);
+    $entry=$live[hash('sha256',$handle)]??null;
+    if(!is_array($entry)||!hash_equals($entry['policy'],$policy))return null;
+    return $entry['issued_at']+300;
+}
+function ua_native_stepup_mac(string $handle,string $policy,int $deadline,int $approved,string $key):?string{
+    if(!preg_match('/^[a-f0-9]{64}$/D',$handle)||!preg_match('/^[a-f0-9]{64}$/D',$policy)
+        ||!preg_match('/^[a-f0-9]{64}$/D',$key)||$deadline<300||$approved<$deadline-300||$approved>$deadline)return null;
+    return hash_hmac('sha256',json_encode(['ua-native-checkbox-v1',$handle,$policy,$deadline,$approved],JSON_THROW_ON_ERROR),hex2bin($key));
+}
+// Isolated server ports. The browser adapter must bind canonical origin/CSRF,
+// charge the existing provider budget, and use the real checkbox verifier.
+// Never construct these ports from request data. Provider work occurs outside
+// the handoff file lock; recheck live policy and handoff after verification.
+function ua_native_stepup_issue(string $handle,string $policy,string $captcha,string $key,array $ports):?string{
+    if(strlen($captcha)<1||strlen($captcha)>16384||preg_match('/[\x00-\x20\x7f]/',$captcha))return null;
+    $now=$ports['now']();
+    if(!$ports['guard']($now))return null;
+    $deadline=$ports['deadline']($handle,$policy,$now);
+    if(!is_int($deadline)||$deadline<$now||$deadline>$now+300)return null;
+    if(!$ports['budget']($now)||!$ports['verify']($captcha))return null;
+    $approved=$ports['now']();
+    if($approved<$now||$approved>$deadline||!$ports['policy']($policy)
+        ||$ports['deadline']($handle,$policy,$approved)!==$deadline)return null;
+    $mac=ua_native_stepup_mac($handle,$policy,$deadline,$approved,$key);
+    return $mac===null?null:'s1.'.$approved.'.'.$mac;
+}
+function ua_native_stepup_valid(string $receipt,string $handle,string $policy,int $deadline,int $now,string $key):bool{
+    if(!preg_match('/^s1\.([1-9][0-9]{0,10})\.([a-f0-9]{64})$/D',$receipt,$m))return false;
+    $approved=(int)$m[1];
+    if($approved>$now||$now>$deadline||$now-$approved>120)return false;
+    $mac=ua_native_stepup_mac($handle,$policy,$deadline,$approved,$key);
+    return $mac!==null&&hash_equals($mac,$m[2]);
+}
