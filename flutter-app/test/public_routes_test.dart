@@ -1,7 +1,33 @@
+import 'dart:io';
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniatlas/public_routes.dart';
+import 'package:uniatlas/resources.dart';
 void main(){
  const host='https://uniatlas.elahimiavagh.com/';
+ test('native route allowlist agrees with current web regex and all bundled form IDs',(){
+   final source=File('../public/assets/app.js').readAsStringSync();
+   final line=source.split('\n').singleWhere((s)=>s.startsWith('function validAppRoute('));
+   final start=line.indexOf('return /^')+'return /'.length;
+   final end=line.indexOf('/.test(raw)',start);
+   expect(start,greaterThan(0));
+   expect(end,greaterThan(start));
+   final web=RegExp(line.substring(start,end));
+   String? expected(String raw)=>raw=='topic/universities'?'universities':web.hasMatch(raw)?raw:null;
+   final bundle=jsonDecode(File('assets/forms.json').readAsStringSync()) as Map<String,dynamic>;
+   final cases=<String>{
+     'home','topics','metro','forms','settings','services','universities',
+     'topic/universities','toolkit/check','toolkit/budget','toolkit/dates','toolkit/saved',
+     for(final id in publicFormIds) 'forms/$id',
+     for(final type in ['article','university','topic']) ...[
+       '$type/a','$type/abc-123','$type/','$type/UPPER','$type/../x',
+       for(final n in [40,41,60,61,100,101]) type+'/'+List.filled(n,'a').join(),
+     ],
+     'forms/no-such-form','toolkit/delete','account','account/delete','https://example.com','',
+   };
+   expect(formRecords(bundle).map((row)=>row['id']).toSet(),publicFormIds.toSet());
+   for(final raw in cases){expect(validPublicRoute(raw),expected(raw),reason:raw);}
+ });
  test('public web routes',(){
    for(final id in publicFormIds){expect(parsePublicLink('$host#forms/$id'),'forms/$id');}
    expect(parsePublicLink('$host?ua_route=article%2Ffixture&lang=tr'),'article/fixture');

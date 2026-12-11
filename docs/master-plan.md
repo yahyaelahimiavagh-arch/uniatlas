@@ -920,3 +920,5 @@ Alpha.73.12 metadata cleanup: full-crawl run 48483691380 green, 896/896 reachabl
 
 
 v2.9 planning checkpoint: authoritative F0–F5 roadmap promoted to document top; preserve v2.8 scope, public web enrollment and history, stop unrelated feature growth. F0 is active; prior source checkpoint a696e3d, Release success, Flutter analysis success and tests pending. Runtime unchanged; no merge, deployment or native gate activation.
+
+F0.3 / 0.11.43+74: first current source route/action matrix and cross-web route/form regression; fix toolkit deadline/saved ordering and RTL progress. Prior runtime and probe CI green. Remaining F0.2 live contract, action/state gap verification and candidate CI; no merge or deployment.

@@ -11,7 +11,7 @@ A gate can be active while individual rows have verified evidence.
 |---|---|---|---|
 | F0.1 | Verify PR/head/version and CI | VERIFIED | PR #169 unmerged; Release 48812727494 success, Flutter 48812727476 completed success including analysis, Flutter tests, Android debug and OAuth pilot CI artifacts. Runtime 0.11.42+73 source a696e3d; later tooling/docs CI pending. |
 | F0.2 | Pin main/deploy/live contract | ACTIVE | Three Git trees compared; exact endpoint gaps in deployment-baseline.md. Public web retrieval unavailable. Read-only bounded public smoke checker added; actual host result pending. |
-| F0.3 | Inventory every web/native route/action/state | OPEN | Prior partial parity audits exist; need current source-based action matrix, exact gaps and fixtures. |
+| F0.3 | Inventory every web/native route/action/state | ACTIVE | Initial current-source action matrix in f0-route-action-matrix.md; route regex and form ID regression added, toolkit ordering fixed. More control/state and live acceptance required. |
 | F1.1 | Home, discovery, notices, opportunities, calendar | IMPLEMENTED | Check current API contract, freshness/error states and actual visuals. |
 | F1.2 | Search, topics, articles, AI Connect, community/settings | IMPLEMENTED | All controls, source links, route behavior and five locale parity. |
 | F1.3 | University directory, logos/media, My UniAtlas | IMPLEMENTED | Verify data/credits/filters, actual campus thumbnails and selected university behavior. |
@@ -43,3 +43,5 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - F0.2 source comparison: main/deploy/PR trees complete (1157/1155/1319 entries); discovery absent in deploy, native home and native auth endpoints PR-only; catalog/articles differ from main. Public smoke tool added, CI tests pending; no live deployment or policy change.
 
 - Runtime a696e3d both Release 48812727494 and Flutter 48812727476 completed success. Android debug/OAuth pilot builds are CI-signed, not final release. New probe/tooling CI pending; runtime unchanged.
+
+- F0.3 baseline 321705c: both workflows success (48814515634/48814515471), smoke checker CI e121426 also green (48814423705/48814423681). 0.11.43+74 fixes date and bookmark order, RTL progress; adds source-linked route regression. Candidate CI pending. Direct live GET via web retrieval still inaccessible; not an HTTP result. F0.2 remains active.

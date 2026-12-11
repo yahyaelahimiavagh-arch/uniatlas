@@ -116,7 +116,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
         return [
           Text(w[12]),const SizedBox(height:12),
           LinearProgressIndicator(value:data.completed(widget.audience)/count),
-          Text('${w[11]}: ${data.completed(widget.audience)} / $count'),
+          Row(children:[Flexible(child:Text(w[11])),const SizedBox(width:6),Text('${data.completed(widget.audience)} / $count',textDirection:TextDirection.ltr)]),
           for(var i=0;i<count;i++) CheckboxListTile(
             title:Text(labels[i]),value:data.check.contains(i),
             onChanged:_busy?null:(value)=>_change((s)=>s.withCheck(i,value==true))),
@@ -137,7 +137,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
           FilledButton(onPressed:_busy?null:(){final values=_budget.map((c)=>c.text).toList();_change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(values.map(ToolkitSnapshot.cents).toList());});},child:Text(w[27])),
         ];
       case 2:
-        final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));
+        final dates=data.orderedDates(DateTime.now());
         return [
           Text(w[24]),
           CalendarExportButton(locale:widget.locale,store:_store,enabled:!_busy&&data.dates.isNotEmpty),

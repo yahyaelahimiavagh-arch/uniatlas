@@ -34,6 +34,18 @@ class ToolkitSnapshot {
     'saved':saved.map((row)=>{'path':row['path'],'title':row['title']}).toList(),
     'dates':dates.map((row)=>{'id':row['id'],'title':row['title'],'date':row['date']}).toList(),
   });
+  // Match web tkPage: upcoming/today before past, then ascending date.
+  List<Map<String,String>> orderedDates(DateTime now){
+    final today=istanbulToday(now);
+    final rows=dates.asMap().entries.toList()..sort((a,b){
+      final ad=a.value['date']!,bd=b.value['date']!;
+      final ap=ad.compareTo(today)<0,bp=bd.compareTo(today)<0;
+      if(ap!=bp){return ap?1:-1;}
+      final order=ad.compareTo(bd);
+      return order!=0?order:a.key.compareTo(b.key);
+    });
+    return rows.map((row)=>row.value).toList(growable:false);
+  }
   int get monthly=>budget.fold(0,(a,b)=>a+b);
   int get annual=>monthly*12;
   int visibleCount(String audience)=>audience=='local'?6:9;
@@ -75,8 +87,8 @@ class ToolkitSnapshot {
   ]});
   ToolkitSnapshot withBudget(List<int> values)=>ToolkitSnapshot.parse({...toJson(),'budget':values});
   ToolkitSnapshot toggleSaved(String path,String title)=>ToolkitSnapshot.parse({...toJson(),'saved':[
-    ...saved.where((row)=>row['path']!=path),
     if(!saved.any((row)=>row['path']==path)) {'path':path,'title':title},
+    ...saved.where((row)=>row['path']!=path),
   ]});
   ToolkitSnapshot removeSaved(String path)=>ToolkitSnapshot.parse({...toJson(),'saved':saved.where((row)=>row['path']!=path).toList()});
   ToolkitSnapshot addDate(String title,String date){

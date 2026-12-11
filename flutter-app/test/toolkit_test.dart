@@ -31,6 +31,18 @@ void main(){
     expect(ToolkitSnapshot.daysLeft('2026-12-13',now),1);
     expect(()=>ToolkitSnapshot.parse({...snapshot.toJson(),'check':[0,0]}),throwsFormatException);
   });
+  test('web order: upcoming deadlines first, saved newest first, stable ties',(){
+    final data=ToolkitSnapshot.empty().addDate('Past','2026-12-11')
+      .addDate('Later','2026-12-14').addDate('Today A','2026-12-12')
+      .addDate('Today B','2026-12-12').toggleSaved('article/first','First')
+      .toggleSaved('university/second','Second');
+    final before=data.fingerprint;
+    expect(data.orderedDates(DateTime.utc(2026,12,11,22)).map((r)=>r['title']),
+      ['Today A','Today B','Later','Past']);
+    expect(data.saved.map((r)=>r['path']),['university/second','article/first']);
+    expect(data.fingerprint,before);
+    expect(data.toggleSaved('university/second','Second').saved.single['path'],'article/first');
+  });
   test('guest changes persist without overwriting other fields',() async {
     SharedPreferences.setMockInitialValues({});
     await ToolkitStore().change((s)=>s.withCheck(1,true));
