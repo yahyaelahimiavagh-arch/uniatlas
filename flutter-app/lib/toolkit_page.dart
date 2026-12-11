@@ -3,6 +3,7 @@ import 'toolkit.dart';
 import 'toolkit_words.dart';
 import 'reminder_page.dart';
 import 'local_reminders.dart';
+import 'calendar_export_button.dart';
 
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
@@ -101,6 +102,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
         final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));
         return [
           Text(w[24]),
+          CalendarExportButton(locale:widget.locale,store:_store,enabled:!_busy&&data.dates.isNotEmpty),
           if(!widget.privateWorkspace) OutlinedButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(reminderTitle(widget.locale)),onPressed:_busy?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:widget.locale)))),
           TextField(controller:_title,enabled:!_busy,maxLength:100,decoration:InputDecoration(labelText:w[16])),
           OutlinedButton(onPressed:_busy?null:_chooseDay,child:Text(_day??w[17])),

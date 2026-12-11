@@ -49,3 +49,5 @@ Guest personal dates opt-in same-day or previous-day local notifications at appr
 
 ## 11B notice center candidate 0.10.6+27
 Online reviewed notices, local priority filters and current selected university official-domain filter. No push service or complete university coverage. Source and expiry controls retained. Five languages. Fix timezone solver conflict. New tests and physical acceptance pending; calendar export and private account reminders remain open.
+
+11B follow-up: personal-date ICS export candidate from guest and verified private workspace, confirmation before OS share, no direct calendar access or automatic upload. Import and share-cache cleanup/device acceptance pending. Account reminders and remote push remain open.
