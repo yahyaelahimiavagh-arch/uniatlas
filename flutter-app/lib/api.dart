@@ -70,6 +70,10 @@ class PublicContent<T>{
   final T value;
   final DateTime? cachedAt;
 }
+class DiscoveryEndpointUnavailable extends StateError{
+  DiscoveryEndpointUnavailable(this.statusCode):super('Discovery endpoint unavailable');
+  final int statusCode;
+}
 class _TransientFailure extends StateError{
   _TransientFailure():super('Public content temporarily unavailable');
 }
@@ -94,6 +98,9 @@ class AtlasApi {
       response=await client.get(uri,headers:{'Accept':'application/json'}).timeout(const Duration(seconds:15));
     }on TimeoutException{throw _TransientFailure();}
      on http.ClientException{throw _TransientFailure();}
+    if(endpoint=='discovery'&&[404,410,501].contains(response.statusCode)){
+      throw DiscoveryEndpointUnavailable(response.statusCode);
+    }
     if(response.statusCode>=500&&response.statusCode<=599){throw _TransientFailure();}
     if(response.statusCode!=200){throw StateError('HTTP ${response.statusCode}');}
     if(response.bodyBytes.length>1048576){throw const FormatException('Public response too large');}
