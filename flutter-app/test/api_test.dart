@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:async';
+import 'package:uniatlas/content_cache.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -57,6 +60,27 @@ void main() {
     await expectLater(api.discovery('notices','fa'),throwsA(allOf(isA<StateError>(),isNot(isA<DiscoveryEndpointUnavailable>()))));
   });
 
+  test('simultaneous university feeds share request only within exact scope',() async{
+    SharedPreferences.setMockInitialValues({});
+    final gate=Completer<void>();
+    var calls=0;
+    final api=AtlasApi(MockClient((request) async{
+      calls++;
+      await gate.future;
+      return response({'version':'1','kind':'universities',
+        'language':request.url.queryParameters['lang'],'audience':request.url.queryParameters['audience'],
+        'offline_copy':1,'items':[]});
+    }),cache:PublicContentCache.testing());
+    final a=api.discovery('universities','fa');
+    final b=api.discovery('universities','fa');
+    final other=api.discovery('universities','tr');
+    gate.complete();
+    final rows=await Future.wait([a,b,other]);
+    expect(calls,2);
+    expect(identical(rows[0],rows[1]),isTrue);
+    await api.discovery('universities','fa');
+    expect(calls,3);
+  });
   test('does not accept unsafe source links', () {
     final bad = item('bad');
     bad['sources'] = [{'name':'Unsafe','url':'http://example.org'}];

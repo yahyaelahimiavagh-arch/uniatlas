@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -29,6 +30,23 @@ void main() {
       });
       await expectLater(map.fetch(client),throwsA(anything));
     }
+  });
+  test('verified map session reuses bytes, coalesces fetches, and explicit rejection clears cache',() async{
+    final bytes=utf8.encode('fixture only');
+    final map=PinnedMap.fromJson({...raw,'sha256':sha256.convert(bytes).toString()},transit);
+    var calls=0;
+    final client=MockClient((request) async{
+      calls++;
+      return calls==1?http.Response.bytes(bytes,200):http.Response('rejected',409);
+    });
+    final results=await Future.wait([map.sessionImage(client),map.sessionImage(client)]);
+    expect(results.first,bytes);
+    expect(identical(results.first,results.last),isTrue);
+    expect(await map.sessionImage(client),bytes);
+    expect(calls,1);
+    await expectLater(map.sessionImage(client,refresh:true),throwsStateError);
+    await expectLater(map.sessionImage(client),throwsStateError);
+    expect(calls,3);
   });
   test('line filtering, branch neighbors and coverage are source-bound',(){
     final map=PinnedMap.fromJson(raw,transit);

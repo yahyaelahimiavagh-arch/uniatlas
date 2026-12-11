@@ -40,7 +40,7 @@ class UniversityMark extends StatelessWidget{
    final provider=universityLogoProvider(item,host);
    return Container(width:size,height:size,padding:const EdgeInsets.all(6),
      decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(12),border:Border.all(color:AtlasDesign.outline)),
-     child:provider==null?fallback:Image(image:provider,
+     child:provider==null?fallback:Image(key:ValueKey(provider),image:provider,
        fit:BoxFit.contain,gaplessPlayback:true,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>fallback));
  }
 }
