@@ -10,6 +10,7 @@ import 'package:uniatlas/preferences.dart';
 import 'package:uniatlas/strings.dart';
 import 'package:uniatlas/content_cache.dart';
 import 'package:uniatlas/home_modules.dart';
+import 'package:uniatlas/resource_pages.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 http.Response homeFixture(Uri uri){
@@ -86,6 +87,32 @@ void main() {
     expect(panel,findsOneWidget);
     expect((tester.widget<Container>(panel).decoration as BoxDecoration).color,const Color(0xffad2335));
     expect(find.descendant(of:panel,matching:find.text(t('en','retry'))),findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('forms use colored category grid and keep search and count', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home:ResourcesPage(locale:'en',transit:false)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('form-count')),findsOneWidget);
+    await tester.enterText(find.byType(TextField),'kira sozlesmesi');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('form-count')),findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('form-count'))).textDirection,TextDirection.ltr);
+    expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('metro line grid shows endpoints and permits station search', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home:ResourcesPage(locale:'en',transit:true)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField),'M1A');
+    await tester.pumpAndSettle();
+    expect(find.text('M1A'),findsOneWidget);
+    expect(find.textContaining('Yenikapı —'),findsWidgets);
+    await tester.tap(find.text('M1A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yenikapı'),findsWidgets);
+    expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
