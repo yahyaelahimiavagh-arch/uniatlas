@@ -7,6 +7,7 @@ import 'resources.dart';
 import 'form_pdf_actions.dart';
 import 'pinned_map_page.dart';
 import 'transit_station_page.dart';
+import 'transit_favorites.dart';
 import 'strings.dart';
 import 'design.dart';
 
@@ -49,6 +50,34 @@ class _ResourcesPageState extends State<ResourcesPage> {
   @override
   void dispose(){_searchController.dispose();super.dispose();}
   late String _selected=widget.selectedForm;
+  final _mapKey=GlobalKey();
+  StationRef? _focusStation;
+  int _focusEpoch=0;
+  Future<List<String>>? _favorites;
+  Future<void> _openStation(Map<String,dynamic> data,StationRef station) async{
+    final focus=await Navigator.of(context).push<StationRef>(MaterialPageRoute(builder:(_)=>TransitStationPage(locale:widget.locale,data:data,lineId:station.line,station:station.station,showOnMap:widget.embedded)));
+    if(!mounted){return;}
+    setState((){
+      _favorites=TransitFavorites.read(data);
+      if(focus!=null){_focusStation=focus;_focusEpoch++;_line=focus.line;_query='';_searchController.clear();_filter=transitLines(data).firstWhere((l)=>l['id']==focus.line)['type'] as String;}
+    });
+    if(focus!=null){WidgetsBinding.instance.addPostFrameCallback((_){final target=_mapKey.currentContext;if(target!=null){Scrollable.ensureVisible(target,duration:const Duration(milliseconds:250));}});}
+  }
+  Widget _favoritePanel(Map<String,dynamic> data){
+    final words=stationToolWords[widget.locale]!,index=stationIndex(data);
+    return Card(child:ExpansionTile(leading:const Icon(Icons.star_border,color:Color(0xff92700c)),title:Text(words[0]),children:[
+      Text(words[8]),
+      FutureBuilder<List<String>>(future:_favorites,builder:(context,snapshot){
+        if(snapshot.hasError){return TextButton(onPressed:()=>setState(()=>_favorites=TransitFavorites.read(data)),child:Text(t(widget.locale,'retry')));}
+        final items=snapshot.data??[];
+        if(snapshot.connectionState!=ConnectionState.done){return const LinearProgressIndicator();}
+        if(items.isEmpty){return Padding(padding:const EdgeInsets.all(10),child:Text(words[1]));}
+        return Column(children:[for(final id in items) if(index.containsKey(id)) ListTile(title:Text(index[id]!.station),subtitle:Text(index[id]!.line),onTap:()=>_openStation(data,index[id]!),trailing:IconButton(tooltip:words[3],icon:const Icon(Icons.close),onPressed:() async{
+          try{await TransitFavorites.toggle(data,id);if(mounted){setState(()=>_favorites=TransitFavorites.read(data));}}catch(_){if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.locale,'error'))));}}
+        }))]);
+      }),
+    ]));
+  }
   @override
   Widget build(BuildContext context) {
     final content=FutureBuilder<Map<String,dynamic>>(
@@ -203,10 +232,10 @@ class _ResourcesPageState extends State<ResourcesPage> {
     subtitle:connections(data,line['id'] as String,station).isEmpty?null:
       Text('${w[8]}: ${connections(data,line['id'] as String,station).join(' · ')}'),
     trailing:const Icon(Icons.location_on_outlined),
-    onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>TransitStationPage(
-      locale:locale,data:data,lineId:line['id'] as String,station:station))));
+    onTap:()=>_openStation(data,(line:line['id'] as String,station:station)));
   Widget _transit(Map<String,dynamic> data) {
     final locale=widget.locale,w=_labels[locale]!;
+    _favorites??=TransitFavorites.read(data);
     const types=['','metro','tram','funicular','cable','rail','brt'];
     const stationLabels={'tr':'İstasyon','en':'Stations','fa':'ایستگاه','ar':'محطة','ru':'Станции'};
     const lineLabels={'tr':'Hatlar','en':'Lines','fa':'خط','ar':'خطوط','ru':'Линии'};
@@ -220,9 +249,10 @@ class _ResourcesPageState extends State<ResourcesPage> {
     return ListView(padding:const EdgeInsets.all(12),children:[
       if(widget.embedded) Padding(padding:const EdgeInsets.only(bottom:10),child:Text(resourceTitle(locale,true),style:Theme.of(context).textTheme.headlineSmall)),
       if(widget.embedded) ...[
-        widget.inlineMapBuilder?.call(data,_filter,_line)??PinnedMapPage(locale:locale,transit:data,initialType:_filter,selectedLine:_line,embedded:true),
+        widget.inlineMapBuilder?.call(data,_filter,_line)??PinnedMapPage(key:_mapKey,locale:locale,transit:data,initialType:_filter,selectedLine:_line,embedded:true,focusStation:_focusStation,focusEpoch:_focusEpoch,onStation: (station)=>_openStation(data,station)),
         const SizedBox(height:10),
       ],
+      _favoritePanel(data),
       Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:const BorderSide(color:AtlasDesign.outline)),
         child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Text(w[6],style:const TextStyle(fontSize:12,color:AtlasDesign.muted)),

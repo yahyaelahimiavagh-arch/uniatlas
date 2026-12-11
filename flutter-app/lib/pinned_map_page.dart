@@ -7,6 +7,7 @@ import 'pinned_map.dart';
 import 'resources.dart';
 import 'strings.dart';
 import 'transit_station_page.dart';
+import 'transit_favorites.dart';
 
 const _words=<String,List<String>>{
   'tr':['İstanbul ulaşım haritası','Yakınlaştırıp istasyon noktasına dokunun. Noktalar görselden elle aktarıldı; bağımsız kontrol bekliyor.','Eşleşen görsel alınamadı; noktalar kapalı.','Tüm hatlar','İstasyon seçin','Google Haritalar’da ara'],
@@ -17,7 +18,10 @@ const _words=<String,List<String>>{
 };
 
 class PinnedMapPage extends StatefulWidget {
-  const PinnedMapPage({super.key,required this.locale,required this.transit,this.initialType='',this.selectedLine='',this.embedded=false});
+  const PinnedMapPage({super.key,required this.locale,required this.transit,this.initialType='',this.selectedLine='',this.embedded=false,this.focusStation,this.focusEpoch=0,this.onStation});
+  final StationRef? focusStation;
+  final int focusEpoch;
+  final Future<void> Function(StationRef)? onStation;
   final String initialType,selectedLine;
   final bool embedded;
   final String locale;
@@ -83,8 +87,30 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
     }
   }
 
-  Future<void> _station(String line,String station)=>Navigator.of(context).push(MaterialPageRoute<void>(
-    builder:(_)=>TransitStationPage(locale:widget.locale,data:widget.transit,lineId:line,station:station)));
+  StationRef? _pendingFocus;
+  int _appliedFocus=0;
+  Future<void> _station(String line,String station) async{
+    if(widget.onStation!=null){await widget.onStation!((line:line,station:station));return;}
+    final focus=await Navigator.of(context).push<StationRef>(MaterialPageRoute(builder:(_)=>TransitStationPage(locale:widget.locale,data:widget.transit,lineId:line,station:station,showOnMap:true)));
+    if(focus!=null&&mounted){setState((){_pendingFocus=focus;_line=focus.line;_type=transitLines(widget.transit).firstWhere((l)=>l['id']==focus.line)['type'] as String;});}
+  }
+  void _focus(PinnedMap map,Size viewport,Size image){
+    final focus=_pendingFocus??(widget.focusEpoch!=_appliedFocus?widget.focusStation:null);
+    if(focus==null){return;}
+    _pendingFocus=null;_appliedFocus=widget.focusEpoch;
+    final points=map.points.where((p)=>p.line==focus.line&&p.station==focus.station);
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      if(!mounted){return;}
+      if(points.isEmpty){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(stationToolWords[widget.locale]![5])));return;}
+      final point=points.first,scale=5.0;
+      final x=(viewport.width-image.width)/2+point.x/map.width*image.width;
+      final y=(viewport.height-image.height)/2+point.y/map.height*image.height;
+      final matrix=Matrix4.identity();
+      matrix.setEntry(0,0,scale);matrix.setEntry(1,1,scale);matrix.setEntry(2,2,scale);
+      matrix.setEntry(0,3,viewport.width/2-x*scale);matrix.setEntry(1,3,viewport.height/2-y*scale);
+      _controller.value=matrix;
+    });
+  }
 
   void _zoom(Size viewport,double factor){
     final old=_controller.value.getMaxScaleOnAxis();
@@ -117,6 +143,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
             final width=box.maxWidth<box.maxHeight*map.width/map.height?box.maxWidth:box.maxHeight*map.width/map.height;
             final size=Size(width,width*map.height/map.width);
             final viewport=Size(box.maxWidth,box.maxHeight);
+            _focus(map,viewport,size);
             return Stack(children:[
               Positioned.fill(child:InteractiveViewer(transformationController:_controller,minScale:1,maxScale:16,
                 child:SizedBox(width:viewport.width,height:viewport.height,child:Center(

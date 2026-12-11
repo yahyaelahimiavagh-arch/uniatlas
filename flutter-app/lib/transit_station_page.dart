@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
+import 'transit_favorites.dart';
 import 'strings.dart';
 
 const transitWords=<String,List<String>>{
@@ -19,7 +20,8 @@ Future<void> openTransitLink(BuildContext context,Uri uri,String locale) async{
 }
 
 class TransitStationPage extends StatefulWidget{
- const TransitStationPage({super.key,required this.locale,required this.data,required this.lineId,required this.station});
+ const TransitStationPage({super.key,required this.locale,required this.data,required this.lineId,required this.station,this.showOnMap=false});
+ final bool showOnMap;
  final String locale,lineId,station;
  final Map<String,dynamic> data;
  @override
@@ -28,6 +30,23 @@ class TransitStationPage extends StatefulWidget{
 class _TransitStationPageState extends State<TransitStationPage>{
  late String _line=widget.lineId,_station=widget.station;
  late bool _branch=_initialBranch();
+ List<String> _favorites=[];
+ bool _busy=true;
+ StationRef get _ref=>(line:_line,station:_station);
+ @override
+ void initState(){super.initState();_loadFavorites();}
+ Future<void> _loadFavorites() async{
+   try{final rows=await TransitFavorites.read(widget.data);if(mounted){setState(()=>_favorites=rows);}}
+   catch(_){/* No fabricated saved state. */}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
+ Future<void> _toggle() async{
+   if(_busy){return;}
+   setState(()=>_busy=true);
+   try{final rows=await TransitFavorites.toggle(widget.data,stationKey(_ref));if(mounted){setState(()=>_favorites=rows);}}
+   catch(_){if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.locale,'error'))));}}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
  List<String> get w=>transitWords[widget.locale]??transitWords['en']!;
  Map<String,dynamic> get line=>transitLines(widget.data).firstWhere((l)=>l['id']==_line);
  bool _initialBranch()=>!(line['stations'] as List).contains(_station)&&(line['branch'] as List).contains(_station);
@@ -37,6 +56,7 @@ class _TransitStationPageState extends State<TransitStationPage>{
  @override
  Widget build(BuildContext context){
    final l=line,links=connections(widget.data,_line,_station);
+   final tools=stationToolWords[widget.locale]!,saved=_favorites.contains(stationKey(_ref));
    final additional=l['additionalSource']??(_line=='M11'?widget.data['m11Additional']:null);
    final branches=(l['branch'] as List).cast<String>();
    return Scaffold(appBar:AppBar(title:Text(_line)),body:SafeArea(child:ListView(
@@ -57,6 +77,11 @@ class _TransitStationPageState extends State<TransitStationPage>{
            onTap:()=>_select(link.split(':').first,link.substring(link.indexOf(':')+1))),
        FilledButton.icon(onPressed:()=>openTransitLink(context,stationMapsUri(_line,_station),widget.locale),
          icon:const Icon(Icons.location_on_outlined),label:Text(w[17])),
+       OutlinedButton.icon(onPressed:_busy?null:_toggle,icon:Icon(saved?Icons.star:Icons.star_border),label:Text(tools[saved?3:2])),
+       if(widget.showOnMap) OutlinedButton.icon(onPressed:()=>Navigator.of(context).pop(_ref),icon:const Icon(Icons.map_outlined),label:Text(tools[4])),
+       Card(child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+         for(final dorm in [false,true]) TextButton.icon(onPressed:()=>openTransitLink(context,nearbyStationUri(_ref,dorm:dorm),widget.locale),icon:Icon(dorm?Icons.bed_outlined:Icons.school_outlined),label:Text(tools[dorm?7:6])),
+       ]))),
        TextButton(onPressed:()=>openTransitLink(context,Uri.parse(l['source'] as String),widget.locale),child:Text(t(widget.locale,'sourceLink'))),
        if(additional is String) TextButton(onPressed:()=>openTransitLink(context,Uri.parse(additional),widget.locale),child:Text(w[18])),
      ],
