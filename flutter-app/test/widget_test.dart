@@ -127,6 +127,46 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('dock keeps resource pages and home mounted without refetching', (tester) async {
+    final calls=<String,int>{};
+    final resources=<String,int>{};
+    final api=AtlasApi(MockClient((request) async{
+      final key=request.url.queryParameters['kind']??request.url.path;
+      calls[key]=(calls[key]??0)+1;
+      return homeFixture(request.url);
+    }),cache:PublicContentCache.testing());
+    await tester.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(
+      data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:AtlasShell(api:api,prefs:AtlasPreferences('en','all'),saving:false,saveError:false,
+        onPreferences:(locale,audience)async{},
+        resourceLoader:(name){resources[name]=(resources[name]??0)+1;return fixtureResource(name);},
+        inlineMapBuilder:(data,type,line)=>const SizedBox(key:ValueKey('map-fixture'),height:100))));
+    await tester.pumpAndSettle();
+    expect(welcomeBanner('en'),findsOneWidget);
+    final homeState=tester.state(find.byWidgetPredicate((w)=>w is HomeModules&&w.kind=='facts'));
+    final factsRequests=calls['facts'];
+    await tester.tap(find.byKey(const ValueKey('dock-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('form-count')),findsOneWidget);
+    expect(find.byKey(const ValueKey('dock-2')),findsOneWidget);
+    await tester.enterText(find.byType(TextField),'kira');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('dock-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('map-fixture')),findsOneWidget);
+    expect(find.byKey(const ValueKey('dock-1')),findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dock-2')));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byWidgetPredicate((w)=>w is HomeModules&&w.kind=='facts')),same(homeState));
+    expect(calls['facts'],factsRequests);
+    await tester.tap(find.byKey(const ValueKey('dock-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('kira'),findsOneWidget);
+    expect(resources,{'forms':1,'metro-data':1});
+    expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('home retry after network failure rebuilds with fresh data', (tester) async {
     SharedPreferences.setMockInitialValues({
       AtlasPreferences.key: jsonEncode({'locale':'en','audience':'all'}),
