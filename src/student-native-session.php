@@ -220,6 +220,13 @@ function ua_student_native_account_allowed(?array $account,array $pilot):bool{
     return is_string($email)&&ua_student_email($email)===$email
         &&is_array($pilot['emails']??null)&&in_array($email,$pilot['emails'],true);
 }
+// Project only the authenticated account's canonical email to existing
+// action helpers. No wildcard, supplied account ID, or caller-supplied email.
+function ua_native_session_scope(PDO $db,string $token,array $context):?array{
+    $account=ua_student_native_session_account($db,$token);
+    if(!ua_native_context_account_allowed($account,$context))return null;
+    return ['account'=>$account,'scope'=>['emails'=>[$account['email']]]];
+}
 function ua_student_native_session_dispatch(string $root,array $server,array $cookies,string $raw):array{
     if(!ua_student_native_transport($server,$cookies))return [403,['error'=>'request_denied']];
     $p=ua_student_native_request($raw);
@@ -243,38 +250,40 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
         }
         $native=ua_student_native_load($root);
         if($native===null)return [503,['error'=>'unavailable']];
-        $account=ua_student_native_session_account($db,$token);
-        if(!ua_student_native_account_allowed($account,$pilot))return [401,['error'=>'invalid_session']];
+        // Production remains pilot-only. Public staging does not change this loader.
+        $resolved=ua_native_session_scope($db,$token,['pilot'=>$pilot]);
+        if($resolved===null)return [401,['error'=>'invalid_session']];
+        $account=$resolved['account'];$scope=$resolved['scope'];
         $recheck=static fn()=>ua_student_pilot_load($root)===$pilot&&ua_student_native_load($root)===$native;
         if(!$recheck())return [503,['error'=>'unavailable']];
         if(in_array($p['action'],['profile_name','academic_get','academic_save'],true)){
-            $result=ua_student_native_profile($db,$token,$pilot,$p,$recheck);
+            $result=ua_student_native_profile($db,$token,$scope,$p,$recheck);
             return $result===null?[403,['error'=>'request_denied']]:[200,$result];
         }
         if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true))
             return ua_native_sensitive_http($root,$server,$p,$db,$token,$account,$pilot);
         if(in_array($p['action'],['toolkit_get','toolkit_save'],true)){
-            $result=ua_student_native_toolkit($db,$token,$pilot,$p,$recheck);
+            $result=ua_student_native_toolkit($db,$token,$scope,$p,$recheck);
             if($result===null)return [403,['error'=>'request_denied']];
             if(($result['conflict']??false)===true)return [409,['error'=>'revision_conflict']];
             return [200,$result];
         }
         if($p['action']==='account_export'){
-            $export=ua_student_native_export($db,$token,$pilot,$recheck);
+            $export=ua_student_native_export($db,$token,$scope,$recheck);
             return $export===null?[403,['error'=>'request_denied']]:[200,['export'=>$export]];
         }
         if(in_array($p['action'],['avatar_get','avatar_remove'],true)){
-            $avatar=ua_student_native_avatar($db,$token,$pilot,$p['action']==='avatar_remove',$recheck);
+            $avatar=ua_student_native_avatar($db,$token,$scope,$p['action']==='avatar_remove',$recheck);
             return $avatar===null?[403,['error'=>'request_denied']]:[200,$avatar];
         }
         if($p['action']==='sessions_list'){
-            $list=ua_student_native_sessions_list($db,$token,$pilot);
+            $list=ua_student_native_sessions_list($db,$token,$scope);
             if($list===null)return [401,['error'=>'invalid_session']];
             return $recheck()?[200,$list]:[503,['error'=>'unavailable']];
         }
         if(in_array($p['action'],['sessions_revoke_others','sessions_revoke_all'],true)){
             $all=$p['action']==='sessions_revoke_all';
-            return ua_student_native_revoke_group($db,$token,$pilot,$all,$recheck)
+            return ua_student_native_revoke_group($db,$token,$scope,$all,$recheck)
                 ?[200,['revoked'=>true,'signed_out'=>$all]]:[403,['error'=>'request_denied']];
         }
         return [200,['account'=>$account]];
