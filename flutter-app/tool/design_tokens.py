@@ -56,12 +56,21 @@ def generate(css, svg):
     return "\n".join(out)
 
 
+def build_version(pubspec):
+    match = re.search(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+\+[0-9]+)\s*$", pubspec, re.MULTILINE)
+    if match is None:
+        raise ValueError("Missing valid native build version")
+    return "// GENERATED from pubspec.yaml by tool/design_tokens.py.\nconst atlasBuildVersion = '" + match.group(1) + "';\n"
+
+
 def main():
     css = (ROOT / "public/assets/pages.css").read_text(encoding="utf-8")
     svg = (ROOT / "public/assets/uniatlas-brand-mark.svg").read_text(encoding="utf-8")
     destination = ROOT / "flutter-app/lib/generated/design_tokens.dart"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(generate(css, svg), encoding="utf-8")
+    (destination.parent / "build_version.dart").write_text(
+        build_version((ROOT / "flutter-app/pubspec.yaml").read_text(encoding="utf-8")), encoding="utf-8")
 
 
 if __name__ == "__main__":

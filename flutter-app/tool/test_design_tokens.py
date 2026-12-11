@@ -1,5 +1,5 @@
 import unittest
-from design_tokens import ROOT, color, generate, palette
+from design_tokens import ROOT, color, generate, palette, build_version
 
 class DesignTokenTests(unittest.TestCase):
     def setUp(self):
@@ -18,6 +18,11 @@ class DesignTokenTests(unittest.TestCase):
         changed = self.css.replace("--accent:#2462ad", "--accent:#123456", 1)
         self.assertNotEqual(self.css, changed)
         self.assertIn("lightAccent = Color(0xff123456)", generate(changed, self.svg))
+
+    def test_build_version_from_pubspec(self):
+        self.assertIn("'0.11.16+47'", build_version("name: uniatlas\nversion: 0.11.16+47\n"))
+        with self.assertRaises(ValueError):
+            build_version("version: invalid")
 
     def test_invalid_and_missing_token_fail(self):
         with self.assertRaises(ValueError):

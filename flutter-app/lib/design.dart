@@ -29,6 +29,10 @@ abstract final class AtlasDesign {
       colorScheme: scheme,
       scaffoldBackgroundColor: canvas,
       appBarTheme: const AppBarTheme(backgroundColor: canvas, foregroundColor: ink),
+      pageTransitionsTheme:const PageTransitionsTheme(builders:{
+        TargetPlatform.android:AtlasPageTransition(),
+        TargetPlatform.iOS:CupertinoPageTransitionsBuilder(),
+      }),
       useMaterial3: true,
     );
   }
@@ -42,4 +46,30 @@ class BrandMark extends StatelessWidget {
     'assets/uniatlas-brand-mark.svg',
     width: size, height: size, semanticsLabel: 'UniAtlas',
   );
+}
+
+bool atlasReduceMotion(BuildContext context)=>MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);
+
+// Keep the iOS interactive back gesture native; Android uses a restrained
+// fade/translation and never keeps a second private page in a custom tab stack.
+class AtlasPageTransition extends PageTransitionsBuilder{
+ const AtlasPageTransition();
+ @override
+ Widget buildTransitions<T>(PageRoute<T> route,BuildContext context,Animation<double> animation,
+   Animation<double> secondaryAnimation,Widget child){
+   if(atlasReduceMotion(context)){return child;}
+   final eased=animation.drive(CurveTween(curve:Curves.easeOutCubic));
+   return FadeTransition(opacity:eased,child:SlideTransition(
+     position:eased.drive(Tween<Offset>(begin:const Offset(0,.025),end:Offset.zero)),child:child));
+ }
+}
+class AtlasEntrance extends StatelessWidget{
+ const AtlasEntrance({super.key,required this.child});
+ final Widget child;
+ @override
+ Widget build(BuildContext context){
+   if(atlasReduceMotion(context)){return child;}
+   return TweenAnimationBuilder<double>(tween:Tween(begin:.86,end:1),duration:const Duration(milliseconds:220),
+     curve:Curves.easeOutCubic,builder:(context,value,child)=>Opacity(opacity:value,child:child),child:child);
+ }
 }

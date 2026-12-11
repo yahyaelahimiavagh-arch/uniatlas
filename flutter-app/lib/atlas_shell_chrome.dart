@@ -4,11 +4,34 @@ import 'design.dart';
 import 'strings.dart';
 import 'services_words.dart';
 
-class AtlasHeader extends StatelessWidget{
+class AtlasHeader extends StatefulWidget{
  const AtlasHeader({super.key,required this.locale,required this.onHome,required this.onSearch,required this.onAccount,required this.onSettings,required this.accountLabel,required this.settingsSelected});
  final String locale,accountLabel;
  final VoidCallback onHome,onSearch,onAccount,onSettings;
  final bool settingsSelected;
+ @override
+ State<AtlasHeader> createState()=>_AtlasHeaderState();
+}
+class _AtlasHeaderState extends State<AtlasHeader> with SingleTickerProviderStateMixin{
+ static bool _played=false;
+ late final AnimationController _intro=AnimationController(vsync:this,duration:const Duration(milliseconds:1455));
+ bool _started=false;
+ @override
+ void didChangeDependencies(){
+   super.didChangeDependencies();
+   if(atlasReduceMotion(context)){_intro.value=1;_played=true;_started=true;return;}
+   if(!_started){_started=true;if(_played){_intro.value=1;}else{_played=true;_intro.forward();}}
+ }
+ @override
+ void dispose(){_intro.dispose();super.dispose();}
+ Widget _symbol(Widget child)=>AnimatedBuilder(animation:_intro,child:child,builder:(context,child){
+   final v=const Interval(0,.605,curve:Curves.easeOutCubic).transform(_intro.value);
+   return Opacity(opacity:v,child:Transform.translate(offset:Offset(0,-12*(1-v)),child:Transform.scale(scale:.82+.18*v,child:child)));
+ });
+ Widget _word(Widget child)=>AnimatedBuilder(animation:_intro,child:child,builder:(context,child){
+   final v=const Interval(.22,1,curve:Curves.easeOutCubic).transform(_intro.value);
+   return Opacity(opacity:v,child:Transform.translate(offset:Offset(0,8*(1-v)),child:child));
+ });
  Widget _action(String label,IconData icon,VoidCallback onTap,{bool selected=false})=>Tooltip(
    message:label,child:Semantics(button:true,selected:selected,child:Material(
      color:selected?const Color(0xffdbe8ff):AtlasDesign.surface,
@@ -22,26 +45,26 @@ class AtlasHeader extends StatelessWidget{
    final compact=box.maxWidth<350;
    return Row(children:[
      Expanded(child:Semantics(button:true,label:'UniAtlas',child:InkWell(
-       borderRadius:BorderRadius.circular(12),onTap:onHome,child:Row(children:[
-         BrandMark(size:compact?34:44),
+       borderRadius:BorderRadius.circular(12),onTap:widget.onHome,child:Row(children:[
+         _symbol(BrandMark(size:compact?34:44)),
          const SizedBox(width:8),
          Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
            Align(alignment:AlignmentDirectional.centerStart,child:SizedBox(
-             height:22,child:SvgPicture.asset('assets/uniatlas-wordmark.svg',fit:BoxFit.contain,
-               alignment:AlignmentDirectional.centerStart,excludeFromSemantics:true))),
+             height:22,child:_word(SvgPicture.asset('assets/uniatlas-wordmark.svg',fit:BoxFit.contain,
+               alignment:AlignmentDirectional.centerStart,excludeFromSemantics:true)))),
            Text('by ElahiMiavagh',maxLines:1,overflow:TextOverflow.ellipsis,
              style:const TextStyle(fontSize:10,color:AtlasDesign.muted)),
            if(!compact&&MediaQuery.textScalerOf(context).scale(1)<1.4)
-             Text(t(locale,'welcome'),maxLines:1,overflow:TextOverflow.ellipsis,
+             Text(t(widget.locale,'welcome'),maxLines:1,overflow:TextOverflow.ellipsis,
                style:const TextStyle(fontSize:10,color:AtlasDesign.muted)),
          ])),
        ])))),
      const SizedBox(width:4),
-     _action(serviceWords[locale]![16],Icons.search,onSearch),
+     _action(serviceWords[widget.locale]![16],Icons.search,widget.onSearch),
      const SizedBox(width:4),
-     _action(accountLabel,Icons.account_circle_outlined,onAccount),
+     _action(widget.accountLabel,Icons.account_circle_outlined,widget.onAccount),
      const SizedBox(width:4),
-     _action(t(locale,'settings'),Icons.settings_outlined,onSettings,selected:settingsSelected),
+     _action(t(widget.locale,'settings'),Icons.settings_outlined,widget.onSettings,selected:widget.settingsSelected),
    ]);
  });
 }

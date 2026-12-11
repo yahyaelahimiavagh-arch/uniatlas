@@ -36,6 +36,7 @@ import 'recent_panel.dart';
 import 'atlas_shell_chrome.dart';
 import 'topic_cards.dart';
 import 'resources.dart';
+import 'atlas_footer.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -382,7 +383,6 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       ...switch (section) {
         'explore' => <Widget>[
           _quickAccess(locale),
-          CommunityPanel(locale:locale),
           Card(elevation: 0, child: ListTile(
                 leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
                 title: Text(t(locale,'explore')),
@@ -409,6 +409,9 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     if(layout.sections.contains('opportunities')) _discoveryTile('opportunities',Icons.auto_awesome),
     RecentPanel(key:ValueKey('recent:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
       categories:categories,guides:guides,resolve:_workspace,openTopic:_openTopic,openGuide:_open),
+    CommunityPanel(locale:locale),
+    AtlasFooter(locale:locale,saving:widget.saving,onLanguage:(code)=>widget.onPreferences(code,widget.prefs.audience),
+      onAbout:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale))),onToolkit:_openToolkit),
     ].map((child)=>Padding(padding:const EdgeInsets.fromLTRB(16,0,16,10),child:child)),
   ];
 
@@ -453,7 +456,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
     ListTile(leading:const Icon(Icons.info_outline),title:Text(aboutTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale)))),
     CommunityPanel(locale:locale),
-    Text(t(locale,'independent')),
+    AtlasFooter(locale:locale,saving:widget.saving,onLanguage:(code)=>widget.onPreferences(code,widget.prefs.audience),
+      onAbout:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale))),onToolkit:_openToolkit),
   ]);
 
   @override
@@ -467,7 +471,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           onSettings:()=>setState(()=>_tab=2))),
       bottomNavigationBar:AtlasDock(locale:locale,
         selectedIndex:_tab==1?3:_tab==3?4:_tab==0?2:-1,onSelected:_dock),
-      body: SafeArea(child: _tab == 2 ? _settings(locale) : _tab==3?OfficialServicesPanel(locale:locale):FutureBuilder(
+      body: SafeArea(child:AtlasEntrance(key:ValueKey('tab:$_tab'),child: _tab == 2 ? _settings(locale) : _tab==3?OfficialServicesPanel(locale:locale):FutureBuilder(
         future: _data,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
@@ -526,7 +530,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             },
           );
         },
-      )),
+      ))),
     );
   }
 }

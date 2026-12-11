@@ -5,6 +5,7 @@ import 'ai_connect.dart';
 import 'community_words.dart';
 import 'design.dart';
 import 'strings.dart';
+import 'generated/build_version.dart';
 
 Future<void> openCommunityLink(BuildContext context,Uri uri,String locale) async{
  try{if(directoryUri(uri.toString())!=null&&await launchUrl(uri,mode:LaunchMode.externalApplication)){return;}}
@@ -50,7 +51,7 @@ class AboutPage extends StatelessWidget{
          onTap:()=>openCommunityLink(context,Uri.https('www.pexels.com','/photo/${entry.key}/'),locale)),
        TextButton(onPressed:()=>openCommunityLink(context,Uri.https('www.pexels.com','/license/'),locale),child:const Text('Pexels · License')),
      ]),
-     Text('© 2026 UniAtlas · ${w[15]} 0.11.3+34'),
+     Text('© 2026 UniAtlas · ${w[15]} $atlasBuildVersion'),
    ])));
  }
 }
