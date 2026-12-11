@@ -25,7 +25,7 @@ void main(){
    await tester.pumpWidget(MaterialApp(home:ToolkitPage(locale:'en',audience:'all',store:store,initialSection:2,
      openSaved:(_)async{},cancelGuestDate:(id){cancelled.add(id);return pending.future;})));
    await tester.pumpAndSettle();
-   final remove=find.byTooltip('Remove');
+   final remove=find.byWidgetPredicate((widget)=>widget is IconButton&&widget.tooltip=='Remove');
    expect(remove,findsNWidgets(2));
    await tester.tap(remove.first);
    await tester.pump();
