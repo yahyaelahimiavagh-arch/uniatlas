@@ -105,7 +105,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
   );
 
   String? _error(Object? value,int max,{bool positive=false,bool optional=false,bool grade=false}){
-    if(optional&&(value==null||value.toString().trim().isEmpty)){return null;}
+    if(optional&&(value==null||(grade?value=='':value.toString().trim().isEmpty))){return null;}
     final n=decimal(value,max,grade:grade);
     return n==null||(positive&&n==0)?w[widget.isGpa?21:17]:null;
   }
@@ -129,7 +129,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
         ] else ...[
           Text(w[result['meets']==true ? 13 : result['meets']==false ? 14 : result['possible']==true ? 15 : 16]),
           const SizedBox(height:8),
-          Text('${w[10]}: ${_format(result['required'])}',style:Theme.of(context).textTheme.titleLarge),
+          Text('${w[10]}: ${_format(result['required'],trim:true)}',style:Theme.of(context).textTheme.titleLarge),
           Text('${w[11]}: ${_format(result['maximum'],digits:4,trim:true)}'),
           Text('${w[12]}: ${_format(result['weighted'],digits:4,trim:true)}'),
         ],
