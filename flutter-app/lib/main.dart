@@ -33,6 +33,7 @@ import 'article_actions.dart';
 import 'community_page.dart';
 import 'recent_history.dart';
 import 'recent_panel.dart';
+import 'atlas_shell_chrome.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -366,7 +367,10 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   List<Widget> _homeChildren(String locale,List<Category> categories,List<Guide> guides,HomeLayout layout) => [
     _homeModule('facts',locale,guides),
     ...[
-    if(layout.sections.contains('notices')) _homeModule('notices',locale,guides),
+    if(layout.sections.contains('notices')) ...[
+      _homeModule('notices',locale,guides),
+      TextButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(noticeCenterTitle(locale)),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
+    ],
     if(layout.sections.contains('opportunities')) _homeModule('opportunities',locale,guides),
     _homeModule('calendar',locale,guides),
     const SizedBox(height:12),
@@ -442,6 +446,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
+    ListTile(leading:const Icon(Icons.checklist),title:Text(toolkitTitle(locale)),onTap:_openToolkit),
     ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(noticeCenterTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
     ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:_openReminders),
     ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
@@ -454,29 +459,13 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final locale = widget.prefs.locale;
     return Scaffold(
-      appBar: AppBar(title: const Row(children: [
-        BrandMark(), SizedBox(width: 8),
-        Text('UniAtlas', style: TextStyle(fontWeight: FontWeight.w800, color: AtlasDesign.ink)),
-      ]), actions: [
-        IconButton(tooltip:serviceWords[locale]![16],icon:const Icon(Icons.search),onPressed:_globalSearch),
-        IconButton(tooltip:noticeCenterTitle(locale),icon:const Icon(Icons.notifications_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
-        IconButton(tooltip: toolkitTitle(locale),icon:const Icon(Icons.checklist),onPressed:_openToolkit),
-        IconButton(tooltip: accountTitle(locale),icon: const Icon(Icons.account_circle_outlined),
-          onPressed:_openAccount),
-        IconButton(tooltip: t(locale,'settings'), icon: const Icon(Icons.settings_outlined),
-          onPressed: () => setState(() => _tab = 2)),
-      ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab==1?3:_tab==3?4:2,
-        onDestinationSelected: _dock,
-        destinations: [
-          NavigationDestination(icon:const Icon(Icons.train_outlined),label:serviceWords[locale]![0]),
-          NavigationDestination(icon:const Icon(Icons.description_outlined),label:serviceWords[locale]![1]),
-          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: t(locale,'home')),
-          NavigationDestination(icon: const Icon(Icons.grid_view_outlined), selectedIcon: const Icon(Icons.grid_view), label: t(locale,'topics')),
-          NavigationDestination(icon:const Icon(Icons.account_balance_outlined),label:serviceWords[locale]![4]),
-        ],
-      ),
+      appBar:AppBar(
+        automaticallyImplyLeading:false,titleSpacing:12,toolbarHeight:76,
+        title:AtlasHeader(locale:locale,accountLabel:accountTitle(locale),settingsSelected:_tab==2,
+          onHome:()=>setState(()=>_tab=0),onSearch:_globalSearch,onAccount:_openAccount,
+          onSettings:()=>setState(()=>_tab=2))),
+      bottomNavigationBar:AtlasDock(locale:locale,
+        selectedIndex:_tab==1?3:_tab==3?4:_tab==0?2:-1,onSelected:_dock),
       body: SafeArea(child: _tab == 2 ? _settings(locale) : _tab==3?OfficialServicesPanel(locale:locale):FutureBuilder(
         future: _data,
         builder: (context, snapshot) {
