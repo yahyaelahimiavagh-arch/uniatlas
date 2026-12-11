@@ -30,6 +30,10 @@ class AccountOperationGate {
 }
 final _productionGate=AccountOperationGate();
 
+// Server deletion succeeded; local cleanup requires attention, not a retry of deletion.
+class AccountDeletedCleanupFailed implements Exception{
+ const AccountDeletedCleanupFailed();
+}
 class AccountLifecycle {
   AccountLifecycle(this.api,this.store,{
     required this.configured,required this.requestCode,required this.signOutProvider,
@@ -151,11 +155,15 @@ class AccountLifecycle {
       final code=await requestSensitiveCode!(purpose);
       final result=await api.sensitiveConfirm(bearer,purpose,handle,proof,code);
       if(purpose==NativeSensitivePurpose.delete){
-        try{await cancelAccountReminders?.call();await RecentStore.purgeDeletedAccount(expectedId);}
-        finally{
-          try{await store.clear();}
-          finally{try{await signOutProvider();}catch(_){/* Server deletion confirmed. */}}
-        }
+        var failed=false;
+        for(final cleanup in <Future<void> Function()>[
+          () async{await cancelAccountReminders?.call();},
+          ()=>RecentStore.purgeDeletedAccount(expectedId),
+          ()=>AccountToolkitStore.purgeDeletedAccount(expectedId),
+          () async{await store.clear();if(await store.read()!=null){throw StateError('Session cleanup failed');}},
+          signOutProvider,
+        ]){try{await cleanup();}catch(_){failed=true;}}
+        if(failed){throw const AccountDeletedCleanupFailed();}
       }
       return result;
     });

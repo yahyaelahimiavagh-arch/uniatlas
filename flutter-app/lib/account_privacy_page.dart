@@ -23,6 +23,13 @@ const _localData=<String,List<String>>{
  'ar':['مشاركة ملف JSON للحساب','بيانات الأدوات الخاصة على الجهاز','مشاركة ملف JSON المحلي','حذف النسخة المحلية الخاصة','تُحذف فقط قائمة المهام والميزانية والتواريخ والمحفوظات والتذكيرات المرتبطة لهذا الحساب على هذا الجهاز. لا تتغير بيانات السحابة والضيف.','حُذفت النسخة المحلية.','يحتوي الملف على بيانات شخصية؛ اختر التطبيق المستلم بعناية. قد تنشئ المشاركة ملفاً مؤقتاً.'],
  'ru':['Поделиться JSON аккаунта','Личные инструменты на устройстве','Поделиться локальным JSON','Удалить личную локальную копию','Удалятся только список, бюджет, даты, сохранённые записи и связанные напоминания этого аккаунта на устройстве. Облако и данные гостя не изменятся.','Локальная копия удалена.','Файл содержит личные данные; внимательно выберите приложение. При отправке может создаваться временный файл.'],
 };
+const _cleanupFailed=<String,String>{
+ 'tr':'Sunucudaki hesap silindi. Cihazdaki bazı veriler veya oturum temizlenemedi. Uygulama verilerini temizlemeden önce diğer yerel verilerinizi koruyun.',
+ 'en':'The server account was deleted, but some device data or session cleanup failed. Preserve any other local data before clearing app data.',
+ 'fa':'حساب از سرور حذف شد، اما پاک‌سازی بخشی از داده‌ها یا نشست دستگاه ناموفق بود. پیش از پاک کردن داده‌های برنامه، سایر اطلاعات محلی خود را حفظ کنید.',
+ 'ar':'حُذف الحساب من الخادم، لكن تعذر تنظيف بعض بيانات الجهاز أو الجلسة. احفظ بياناتك المحلية الأخرى قبل مسح بيانات التطبيق.',
+ 'ru':'Аккаунт на сервере удалён, но часть локальных данных или сессия не очищены. Сохраните другие локальные данные перед очисткой данных приложения.',
+};
 const _sensitive=<String,List<String>>{
  'tr':['Google fotoğrafını ekle','Fotoğraf web ve uygulama için saklanır. Yeniden kimlik doğrulaması gerekir.','Hesabı kalıcı olarak sil','Sunucudaki hesap, profil, araç verileri ve tüm oturumlar kalıcı olarak silinir. Yerel kopyayı önce ayrı olarak silebilirsiniz. Bu işlem geri alınamaz.','Hesap silindi.','Hassas işlemler henüz etkin değil.'],
  'en':['Add Google photo','Your photo will be stored for web and app. Fresh authentication is required.','Permanently delete account','Server account, profile, toolkit data and all sessions will be permanently deleted. You can clear the local copy separately first. This cannot be undone.','Account deleted.','Sensitive actions are not enabled yet.'],
@@ -123,7 +130,7 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
  Future<void> _sensitiveAction(NativeSensitivePurpose purpose) async{
    if(_busy||!_sensitiveEnabled){return;}
    final deleting=purpose==NativeSensitivePurpose.delete;
-   if(!await _confirm(sw[deleting?2:0],sw[deleting?3:1])||!mounted||_busy){return;}
+   if(!await _confirm(sw[deleting?2:0],deleting?'${sw[3]}\n\n${l[4]}':sw[1])||!mounted||_busy){return;}
    setState((){_busy=true;_failed=false;_export=null;_clearPreview();});
    try{
      final avatar=await widget.lifecycle.sensitive(widget.account.id,purpose);
@@ -134,6 +141,12 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
        // Allow the PopScope to rebuild before returning to the account screen.
        WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){Navigator.of(context).pop();}});
      }else{setState((){_avatar=avatar;_loaded=true;});}
+   }on AccountDeletedCleanupFailed{
+     if(mounted){
+       setState((){_busy=false;_loaded=false;_avatar=null;_sensitiveEnabled=false;});
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(_cleanupFailed[widget.locale]!)));
+       WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){Navigator.of(context).pop();}});
+     }
    }catch(_){
      if(mounted){setState((){_failed=true;_loaded=false;_avatar=null;_sensitiveEnabled=false;});}
    }finally{if(mounted){setState(()=>_busy=false);}}

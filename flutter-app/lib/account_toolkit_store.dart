@@ -21,6 +21,12 @@ class AccountToolkitStore extends ToolkitStore{
    if(!RegExp(r'^[a-f0-9]{32}$').hasMatch(id)){throw const FormatException('Invalid account ID');}
    return 'uniatlas.toolkit.account.v1.$id';
  }
+ // Called only after confirmed deletion by the serialized account lifecycle.
+ static Future<void> purgeDeletedAccount(String id,{FlutterSecureStorage? storage}) async{
+   final secure=storage??const FlutterSecureStorage(),key=_accountKey(id);
+   await secure.delete(key:key);
+   if(await secure.read(key:key)!=null){throw StateError('Private toolkit deletion failed');}
+ }
  Future<ToolkitSnapshot> _read() async{
    final raw=await _storage.read(key:_key);
    return raw==null?ToolkitSnapshot.empty():ToolkitSnapshot.parse(jsonDecode(raw));

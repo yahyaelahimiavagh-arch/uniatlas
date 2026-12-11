@@ -48,6 +48,22 @@ void main(){
    expect(cancelled,[prior.dates.single['id']]);
    expect((await ToolkitStore().read()).check,[1]);
  });
+ test('confirmed deletion purges only the specified private toolkit',() async{
+   FlutterSecureStorage.setMockInitialValues({});
+   SharedPreferences.setMockInitialValues({});
+   final a=List.filled(32,'a').join(),b=List.filled(32,'b').join();
+   final first=AccountToolkitStore(accountId:a,authorize:(action)=>action());
+   final second=AccountToolkitStore(accountId:b,authorize:(action)=>action());
+   await ToolkitStore().change((s)=>s.withCheck(0,true));
+   await first.change((s)=>s.withCheck(1,true));
+   await second.change((s)=>s.withCheck(2,true));
+   await AccountToolkitStore.purgeDeletedAccount(a);
+   expect((await first.read()).check,isEmpty);
+   expect((await second.read()).check,[2]);
+   expect((await ToolkitStore().read()).check,[0]);
+   await AccountToolkitStore.purgeDeletedAccount(a);
+   await expectLater(AccountToolkitStore.purgeDeletedAccount('bad'),throwsFormatException);
+ });
  test('private date cancellation precedes persistence and failure preserves data',() async{
    FlutterSecureStorage.setMockInitialValues({});
    final cancelled=<String>[];
