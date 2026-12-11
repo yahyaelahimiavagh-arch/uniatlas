@@ -33,3 +33,7 @@ Each acceptance row needs commit + CI or actual read-only server/device evidence
 Do not treat mocked tests, a generated file, a green release workflow, or
 a branch name as production acceptance. No completed comprehensive automated
 security scan at this milestone. No production changes in this PR.
+
+
+## v2.9 roadmap precedence
+See [master-plan.md](master-plan.md#authoritative-execution-roadmap--v29-resume-here) and [completion-tracker.md](completion-tracker.md). The current live policy remains owner-confirmed for public web Google; no independent live private configuration evidence. F0 baseline evidence is in progress, not an exhaustive audit. Do not use obsolete historical status as the next execution order.
