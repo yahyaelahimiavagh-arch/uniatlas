@@ -42,7 +42,7 @@ class _AtlasHeaderState extends State<AtlasHeader> with SingleTickerProviderStat
    )));
  @override
  Widget build(BuildContext context)=>LayoutBuilder(builder:(context,box){
-   final viewport=MediaQuery.sizeOf(context).width;
+   final viewport=box.maxWidth+24;
    final tiny=viewport<=310,compact=viewport<=390,wide=viewport>=850;
    final actionWidth=tiny?34.0:compact?38.0:wide?46.0:42.0;
    final actionHeight=tiny?36.0:compact?40.0:actionWidth;
