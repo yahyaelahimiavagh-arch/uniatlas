@@ -155,7 +155,9 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   }
   void _invalidateWorkspace(){if(mounted){setState(()=>_workspaceEpoch++);}}
   @override
-  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmTopicPhotos(context);}});
+  }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state){
     if(state!=AppLifecycleState.resumed){_invalidateWorkspace();}
@@ -516,14 +518,14 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   Widget _publicTab(String locale,int tab)=>FutureBuilder(
         future: _data,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done&&!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError || !snapshot.hasData) {
             return FailureView(locale: locale, onRetry: _refresh);
           }
           final data = snapshot.data!;
-          final query=normalizeFormQuery(_query.trim());
+          final query=tab==0?'':normalizeFormQuery(_query.trim());
           final topics=matchingTopics(data.categories,_query);
           final shown=query.isEmpty?<Guide>[]:data.guides.where((guide)=>
             normalizeFormQuery('${guide.title} ${guide.summary}').contains(query)).toList();
@@ -532,7 +534,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             builder: (context, layoutSnapshot) {
               // Do not mount or fetch optional modules using a provisional
               // fallback while a bounded server-layout request is in flight.
-              if(tab==0&&layoutSnapshot.connectionState!=ConnectionState.done){
+              if(tab==0&&layoutSnapshot.connectionState!=ConnectionState.done&&!layoutSnapshot.hasData){
                 return const Center(child:CircularProgressIndicator());
               }
               final layout=layoutSnapshot.data??HomeLayout.fallback;
@@ -545,7 +547,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
               ...(tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
               Row(children:[
                 Expanded(child:Text(t(locale,'topics'),style:Theme.of(context).textTheme.headlineSmall)),
-                Chip(label:Text('${topics.length} / ${data.categories.length}')),
+                Chip(label:Text('${topics.length} / ${data.categories.length}',textDirection:TextDirection.ltr)),
               ]),
               const SizedBox(height:12),
               TextField(controller:_search,maxLength:160,
