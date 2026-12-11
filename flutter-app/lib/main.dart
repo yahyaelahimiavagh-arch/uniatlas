@@ -136,7 +136,10 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
 
 class AtlasShell extends StatefulWidget {
   const AtlasShell({super.key, required this.api, required this.prefs,
-    required this.saving, required this.saveError, required this.onPreferences});
+    required this.saving, required this.saveError, required this.onPreferences,
+    this.resourceLoader=loadResource,this.inlineMapBuilder});
+  final Future<Map<String,dynamic>> Function(String) resourceLoader;
+  final Widget Function(Map<String,dynamic>,String,String)? inlineMapBuilder;
   final AtlasApi api;
   final AtlasPreferences prefs;
   final bool saving, saveError;
@@ -303,9 +306,11 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
         await openOfficialService(context,hit.value as OfficialService,locale);
       case SearchKind.route:
         if(hit.id=='metro'||hit.id=='forms'){
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ResourcesPage(locale:locale,transit:hit.id=='metro')));
+          Navigator.of(context).pop();
+          _openResource(hit.id=='metro');
         }else if(hit.id=='services'){
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>Scaffold(appBar:AppBar(title:Text(serviceWords[locale]![4])),body:SafeArea(child:OfficialServicesPanel(locale:locale)))));
+          Navigator.of(context).pop();
+          _selectTab(3);
         }else if(hit.id=='topics'){
           Navigator.of(context).pop();
           _selectTab(1);
@@ -595,7 +600,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             0||1=>_publicTab(locale,i),
             2=>_settings(locale),
             3=>OfficialServicesPanel(locale:locale),
-            4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true),
+            4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true,resourceLoader:widget.resourceLoader,inlineMapBuilder:widget.inlineMapBuilder),
             _=>const SizedBox.shrink(),
           }),
       ])),
