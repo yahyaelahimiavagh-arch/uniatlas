@@ -26,7 +26,9 @@ class PinnedMapPage extends StatefulWidget {
   State<PinnedMapPage> createState()=>_PinnedMapPageState();
 }
 
-class _PinnedMapPageState extends State<PinnedMapPage> {
+class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveClientMixin<PinnedMapPage> {
+  @override
+  bool get wantKeepAlive=>widget.embedded;
   final _controller=TransformationController();
   final _client=http.Client();
   late String _line=widget.selectedLine;
@@ -168,7 +170,9 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
     ])));
 
   @override
-  Widget build(BuildContext context)=>widget.embedded?_inline():Scaffold(
+  Widget build(BuildContext context){
+    super.build(context);
+    return widget.embedded?_inline():Scaffold(
     appBar:AppBar(title:Text(w[0])),
     body:SafeArea(child:FutureBuilder<({PinnedMap map,Uint8List bytes})>(
       future:_image,builder:(context,snapshot) {
@@ -236,7 +240,8 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
         ]);
       },
     )),
-  );
+    );
+  }
 }
 
 class _Markers extends CustomPainter {
