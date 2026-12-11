@@ -243,12 +243,12 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     try{await RecentStore(await _workspace()).topic(id);}catch(_){/* Public navigation does not depend on local history. */}
     _invalidateWorkspace();
   }
-  Future<void> _openTopic(Category category) async{
+  Future<void> _openTopic(Category category,{bool allScope=false}) async{
     await _rememberTopic(category.id);
     if(!mounted){return;}
-    if(category.id=='universities'){await _openDirectory(widget.prefs.audience);return;}
+    if(category.id=='universities'){await _openDirectory(allScope?'all':widget.prefs.audience);return;}
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SearchTopicPage(
-      api:widget.api,locale:widget.prefs.locale,category:category,audience:widget.prefs.audience,openGuide:_open)));
+      api:widget.api,locale:widget.prefs.locale,category:category,audience:allScope?'all':widget.prefs.audience,openGuide:allScope?_searchGuide:_open)));
     _invalidateWorkspace();
   }
   Future<void> _open(Guide guide) async {
@@ -305,11 +305,11 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     final id=path.split('/').last;
     if(path.startsWith('article/')){
       await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>GuidePage(api:widget.api,locale:widget.prefs.locale,slug:id,audience:widget.prefs.audience,toolkitStore:store)));
+        builder:(_)=>GuidePage(api:widget.api,locale:widget.prefs.locale,slug:id,audience:'all',toolkitStore:store)));
       return;
     }
     try{
-      final feed=await widget.api.discovery('universities',widget.prefs.locale,audience:widget.prefs.audience);
+      final feed=await widget.api.discovery('universities',widget.prefs.locale,audience:'all');
       final item=feed.items.where((row)=>row.id==id).single;
       if(!mounted){return;}
       await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -338,14 +338,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       case SearchKind.guide:
         await _searchGuide(hit.value as Guide);
       case SearchKind.category:
-        await _rememberTopic(hit.id);
-        if(!mounted){return;}
-        if(hit.id=='universities'){
-          await _openDirectory('all');
-        }else{
-          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SearchTopicPage(
-            api:widget.api,locale:locale,category:hit.value as Category,openGuide:_searchGuide)));
-        }
+        await _openTopic(hit.value as Category,allScope:true);
       case SearchKind.form:
         final form=hit.value as SearchForm;
         await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>FormEditor(locale:locale,form:form.form,copy:form.copy)));
@@ -504,7 +497,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       if(['home','topics','settings','services'].contains(route)){
         _selectTab(['home','topics','settings','services'].indexOf(route));return;
       }
-      if(route=='universities'){await _openDirectory(widget.prefs.audience);return;}
+      if(route=='universities'){await _openDirectory('all');return;}
       if(route=='metro'||route=='forms'){_openResource(route=='metro');return;}
       final parts=route.split('/'),id=parts.last;
       if(parts.first=='forms'){
@@ -518,10 +511,10 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       }else if(parts.first=='article'||parts.first=='university'){
         await _openSaved(route);
       }else if(parts.first=='topic'){
-        final catalog=await widget.api.categoriesContent(locale,audience:widget.prefs.audience);
+        final catalog=await widget.api.categoriesContent(locale,audience:'all');
         final topic=catalog.value.singleWhere((c)=>c.id==id);
         if(!mounted){return;}
-        await _openTopic(topic);
+        await _openTopic(topic,allScope:true);
       }
       _invalidateWorkspace();
     }catch(_){

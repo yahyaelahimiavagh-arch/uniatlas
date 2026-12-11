@@ -924,3 +924,5 @@ v2.9 planning checkpoint: authoritative F0–F5 roadmap promoted to document top
 F0.3 / 0.11.43+74: first current source route/action matrix and cross-web route/form regression; fix toolkit deadline/saved ordering and RTL progress. Prior runtime and probe CI green. Remaining F0.2 live contract, action/state gap verification and candidate CI; no merge or deployment.
 
 F0.3 / 0.11.44+75: targeted F1.1/F1.5 gap fixes during baseline audit. Match home order, retain all destinations, eliminate duplicate generic rows, live validated budget totals and empty-field zero with explicit save/CAS. Correct previous native CI fixture scope and lint (Release green, Flutter failed). Current CI and live baseline pending; no gate closed or deployment.
+
+F0.3 / 0.11.45+76: fix explicit public route audience mismatch and transit choose/reset semantics, add resource retry and search keyboard dismissal. 0.11.44 CI verified green; candidate CI pending. F0.2 live check and remaining source/device action verification still open.

@@ -48,7 +48,7 @@ class ResourcesPage extends StatefulWidget {
 }
 
 class _ResourcesPageState extends State<ResourcesPage> {
-  late final Future<Map<String,dynamic>> _data=widget.resourceLoader(widget.transit?'metro-data':'forms');
+  late Future<Map<String,dynamic>> _data=widget.resourceLoader(widget.transit?'metro-data':'forms');
   String _query='',_filter='',_line='';
   final _searchController=TextEditingController();
   final _transitScroll=ScrollController();
@@ -95,7 +95,8 @@ class _ResourcesPageState extends State<ResourcesPage> {
           return const Center(child:CircularProgressIndicator());
         }
         if(snapshot.hasError||!snapshot.hasData) {
-          return Center(child:Text(t(widget.locale,'error')));
+          return Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(t(widget.locale,'error')),
+            OutlinedButton(onPressed:()=>setState(()=>_data=widget.resourceLoader(widget.transit?'metro-data':'forms')),child:Text(t(widget.locale,'retry')))]));
         }
         final data=snapshot.data!;
         return widget.transit?_transit(data):_forms(data);
@@ -198,7 +199,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
     return Semantics(button:true,selected:selected,child:Material(color:selected?tone:AtlasDesign.surface,
       shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:BorderSide(color:selected?tone:AtlasDesign.outline)),
       child:InkWell(borderRadius:BorderRadius.circular(13),onTap:()=>setState((){
-        _filter=type;_line='';_query='';_searchController.clear();
+        _filter=type;_line='';_query='';_searchController.clear();_focusStation=null;_focusEpoch++;
       }),child:Padding(padding:const EdgeInsets.all(5),child:Column(children:[
         Container(height:30,constraints:const BoxConstraints(minWidth:33),padding:const EdgeInsets.symmetric(horizontal:4),
           decoration:BoxDecoration(color:selected?Colors.white:tone,borderRadius:BorderRadius.circular(9)),
@@ -208,11 +209,14 @@ class _ResourcesPageState extends State<ResourcesPage> {
         Text('$count',style:TextStyle(fontSize:11,color:selected?Colors.white:AtlasDesign.muted)),
       ])))));
   }
+  void _resetTransit(){
+    setState((){_line='';_filter='';_query='';_searchController.clear();_focusStation=null;_focusEpoch++;});
+  }
   Widget _lineCard(Map<String,dynamic> line,String stationLabel){
     final tone=_lineColor(line),count=lineStations(line).length;
     return Material(color:Color.alphaBlend(tone.withAlpha(23),AtlasDesign.surface),
       shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15),side:const BorderSide(color:AtlasDesign.outline)),
-      clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>setState(()=>_line=line['id'] as String),
+      clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>setState((){_line=line['id'] as String;_filter=line['type'] as String;_query='';_searchController.clear();_focusStation=null;_focusEpoch++;}),
         child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Container(height:5,color:tone),
           Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -283,7 +287,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
         lines.where((l)=>types[i].isEmpty||l['type']==types[i]).length)],narrow:4,wide:7,tiny:3,gap:6),
       const SizedBox(height:10),
       if(selected!=null) ...[
-        Align(alignment:AlignmentDirectional.centerStart,child:TextButton.icon(onPressed:()=>setState(()=>_line=''),
+        Align(alignment:AlignmentDirectional.centerStart,child:TextButton.icon(onPressed:_resetTransit,
           icon:const Icon(Icons.arrow_back),label:Text(t(locale,'all')))),
         _lineCard(selected,stationLabel),
         for(final station in (selected['stations'] as List).cast<String>()) _stationRow(data,selected,station,locale,w),

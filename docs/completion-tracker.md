@@ -1,6 +1,6 @@
 # UniAtlas v2.9 — Completion tracker
-Updated 2026-12-11. Runtime candidate 0.11.44+75 (new CI pending).
-Last fully verified runtime source checkpoint a696e3d89051b2dc0765cf270b2772e3b7b6d2b9.
+Updated 2026-12-11. Runtime candidate 0.11.45+76 (new CI pending).
+Last fully verified runtime source checkpoint b926325e4ed194914500b47776f93bac307e5a7c (0.11.44+75).
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
 
 Status vocabulary: OPEN, ACTIVE, IMPLEMENTED (code only), VERIFIED (specific
@@ -49,3 +49,5 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - F0.3/F1 targeted gap repair: 0.11.43 Release 48821528285 green; Flutter 48821528359 failed one interpolation lint and route fixture including 9 external document records. Scope template assertion to non-URL editable forms (retain links). 0.11.44+75 aligns home module order with index.html, removes duplicate generic explore/guide rows, preserves opportunity list and notice center; fixed order over legacy config ordering, optional sections retained. Budget draft live totals, empty=0, validation and explicit conflict-checked Save retained for guest/private. New CI pending; F0.2 live evidence and F0.3 inventory not closed.
 
 - Follow-up: update existing home widget fixture to assert the surviving quick-access navigation instead of removed duplicate explore card; add budget widget regression for live totals, invalid field, zero clearing and explicit persistence. CI pending.
+
+- F0.3/F1.2/F1.4 candidate 0.11.45+76: 0.11.44 both Release 48834545728 and Flutter 48834545687 completed success. Source review of web searchServices/topicPage/articlePage/formsPage and metro choose/reset; native explicit saved/manual public routes now use all public audiences without altering preferences or private workspace; search category uses same route logic, unfocus keyboard on navigation. Native transit choose/reset clears stale query/filter/focus consistently with web; resource load failure gains retry. Article source/AI/share/report and form Turkish preview/PDF/HTML/copy already present; exact all-control and physical verification still pending. New regression fixtures and CI pending; F0.2 live evidence remains missing.

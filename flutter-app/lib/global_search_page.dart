@@ -56,6 +56,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage>{
  }
  Future<void> _open(SearchHit hit) async{
    if(_opening){return;}
+   FocusManager.instance.primaryFocus?.unfocus();
    setState(()=>_opening=true);
    try{await widget.open(hit);}
    catch(_){if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.locale,'error'))));}}
