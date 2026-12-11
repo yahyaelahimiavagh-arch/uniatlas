@@ -37,3 +37,21 @@ class PublicSmokeTest(unittest.TestCase):
         paths=[row[1] for row in probe.checks(True)]
         self.assertEqual(len(paths),18)
         self.assertTrue(all(p.startswith("/") and "student-native" not in p and "student-auth" not in p and "token" not in p for p in paths))
+
+    def test_native_envelope_size_and_utf8(self):
+        data={"version":"1","language":"fa","audience":"all","items":[],"offline_copy":1}
+        kw={"lang":"fa","audience":"all"}
+        self.assertEqual(probe.MAX_JSON,1048576)
+        body=json.dumps(data).encode("utf-8")
+        bounded=body+b" "*(probe.MAX_JSON-len(body))
+        self.assertEqual(probe.classify("catalog:fa",200,bounded,"application/json",**kw)["state"],"compatible")
+        self.assertEqual(probe.classify("catalog:fa",200,bounded+b" ","application/json",**kw)["reason"],"response_too_large")
+        self.assertEqual(probe.classify("catalog:fa",200,b"","response_too_large",**kw)["state"],"incompatible")
+        self.assertEqual(probe.classify("catalog:fa",200,json.dumps(data).encode("utf-16"),"application/json",**kw)["state"],"incompatible")
+
+    def test_boolean_is_not_native_offline_permission(self):
+        data={"version":"1","language":"fa","audience":"all","items":[]}
+        kw={"lang":"fa","audience":"all"}
+        self.assertEqual(self.classify("catalog:fa",{**data,"offline_copy":True},**kw),"legacy_online_only")
+        self.assertEqual(self.classify("catalog:fa",{**data,"offline_copy":1.0},**kw),"compatible")
+        self.assertEqual(self.classify("catalog:fa",{**data,"offline_copy":"1"},**kw),"legacy_online_only")
