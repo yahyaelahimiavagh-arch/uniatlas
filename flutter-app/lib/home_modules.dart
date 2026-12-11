@@ -63,19 +63,19 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  }
  Widget _control(String label,IconData icon,VoidCallback? action)=>IconButton(
    tooltip:label,onPressed:action,icon:Icon(icon,size:20),
-   style:IconButton.styleFrom(backgroundColor:AtlasDesign.surface,foregroundColor:AtlasDesign.ink,
+   style:IconButton.styleFrom(backgroundColor:widget.alert?const Color(0x1affffff):AtlasDesign.surface,foregroundColor:widget.alert?Colors.white:AtlasDesign.ink,
      minimumSize:const Size(40,36),padding:EdgeInsets.zero,
-     shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10),side:const BorderSide(color:AtlasDesign.outline))),
+     shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10),side:BorderSide(color:widget.alert?const Color(0x6affffff):AtlasDesign.outline))),
  );
  @override
  Widget build(BuildContext context){
    if(widget.slides.isEmpty){return const SizedBox.shrink();}
    final scale=MediaQuery.textScalerOf(context).scale(1);
    final width=MediaQuery.sizeOf(context).width;
-   final height=widget.alert?190.0:widget.edgeToEdge?(width*8.7/16).clamp(218.0,365.0).toDouble():285.0;
+   final height=widget.alert?136.0:widget.edgeToEdge?(width*(width<=390?10/16:8.7/16)).clamp(width<=390?240.0:width>=700?290.0:245.0,365.0).toDouble():285.0;
    final rtl=Directionality.of(context)==TextDirection.rtl;
    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-     if(!widget.edgeToEdge)...[
+     if(!widget.edgeToEdge&&!widget.alert)...[
        Text(widget.heading,style:Theme.of(context).textTheme.titleLarge),
        const SizedBox(height:8),
      ],
@@ -92,14 +92,14 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
              margin:widget.edgeToEdge?EdgeInsets.zero:const EdgeInsets.all(2),
              elevation:0,clipBehavior:Clip.antiAlias,
              shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(widget.edgeToEdge?0:AtlasDesign.radius)),
-             color:widget.alert?const Color(0xff9c202b):AtlasDesign.ink,
+             color:widget.alert?const Color(0xffad2335):AtlasDesign.ink,
              child:InkWell(onTap:slide.open,child:Stack(fit:StackFit.expand,children:[
                if(photo!=null) Image.network('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1000',
                  fit:BoxFit.cover,cacheWidth:800,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>const SizedBox.shrink()),
                if(!widget.alert) const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
                  begin:Alignment.topCenter,end:Alignment.bottomCenter,stops:[0,.52,1],
                  colors:[Color(0x260b2440),Color(0x9c0c244c),Color(0xea07192e)]))),
-               Padding(padding:EdgeInsets.all((width*.05).clamp(16.0,32.0).toDouble()),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+               Padding(padding:EdgeInsets.all(widget.alert?10:(width*.05).clamp(16.0,32.0).toDouble()),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                  Expanded(child:SingleChildScrollView(reverse:widget.edgeToEdge,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                    Text(widget.alert?'● ${widget.heading}':widget.heading,style:const TextStyle(color:Colors.white70,fontSize:12,fontWeight:FontWeight.w600)),
                    const SizedBox(height:6),
@@ -119,7 +119,7 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
            for(var i=0;i<widget.slides.length;i++) Semantics(button:true,selected:i==_index,label:'${i+1} / ${widget.slides.length}',
              child:InkWell(onTap:()=>_go(i),child:SizedBox(width:18,height:40,child:Center(
                child:AnimatedContainer(duration:_reduce?Duration.zero:const Duration(milliseconds:200),height:7,width:i==_index?13:7,
-                 decoration:BoxDecoration(color:i==_index?AtlasDesign.blue:const Color(0xffa7b8ca),borderRadius:BorderRadius.circular(8))))))),
+                 decoration:BoxDecoration(color:widget.alert?(i==_index?Colors.white:const Color(0x70ffffff)):(i==_index?AtlasDesign.blue:const Color(0xffa7b8ca)),borderRadius:BorderRadius.circular(8))))))),
          ]))),
          const SizedBox(width:3),
          _control(w[8],rtl?Icons.chevron_left:Icons.chevron_right,()=>_go(_index+1)),
@@ -175,6 +175,14 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
    if(currentHomeGuides([guide],widget.audience,DateTime.now()).isNotEmpty){widget.openGuide(guide);}
    else{ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[15])));}
  }
+ Widget _noticePanel(Widget child,{EdgeInsets padding=const EdgeInsets.all(10)})=>Container(
+   key:const ValueKey('home-notice-panel'),width:double.infinity,padding:padding,
+   decoration:BoxDecoration(color:const Color(0xffad2335),borderRadius:BorderRadius.circular(12)),child:child);
+ Widget _opportunityTile({required String title,required String subtitle,required VoidCallback open,required IconData trailing})=>Card(
+   elevation:0,margin:EdgeInsets.zero,color:const Color(0xffe5f3e8),
+   shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12),side:const BorderSide(color:Color(0xffbbd9ca))),
+   child:ListTile(leading:const Icon(Icons.auto_awesome,color:Color(0xff14543e)),title:Text(title,style:const TextStyle(color:Color(0xff14543e),fontSize:14,fontWeight:FontWeight.w700)),
+     subtitle:Text(subtitle,style:const TextStyle(color:Color(0xff14543e),fontSize:12)),trailing:Icon(trailing,color:const Color(0xff14543e)),onTap:open));
  Widget _status(String empty)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    if(_loading) const LinearProgressIndicator()
    else if(_failed) ...[Text(w[15]),TextButton(onPressed:_load,child:Text(t(widget.locale,'retry')))]
@@ -200,20 +208,27 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
    }
    if(kind=='notices'){
      final notices=feed==null?<DiscoveryItem>[]:currentNotices(feed,const NoticePreferences(),now);
-     if(notices.isEmpty){return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(w[1],style:Theme.of(context).textTheme.titleLarge),_status(feed?.stale==true?t(locale,'staleNotices'):w[19]),if(feed?.checked!=null) Text('${w[18]}: ${feed!.checked}')]);}
-     return HomeCarousel(locale:locale,heading:w[1],alert:true,slides:[
+     if(notices.isEmpty){return _noticePanel(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       Text('● ${w[1]}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w700)),
+       const SizedBox(height:5),
+       if(_loading) const LinearProgressIndicator(color:Colors.white)
+       else Text(_failed?w[15]:feed?.stale==true?t(locale,'staleNotices'):w[19],style:const TextStyle(color:Colors.white,fontSize:12,height:1.5)),
+       if(_failed) TextButton(style:TextButton.styleFrom(foregroundColor:Colors.white),onPressed:_load,child:Text(t(locale,'retry'))),
+       if(feed?.checked!=null) Text('${w[18]}: ${feed!.checked}',style:const TextStyle(color:Colors.white70,fontSize:11)),
+     ]));}
+     return _noticePanel(HomeCarousel(locale:locale,heading:w[1],alert:true,slides:[
        for(final row in notices) HomeSlide('${t(locale,row.status??'normal')} · ${row.title}',w[16],()=>_source(row),
          meta:'${w[17]}: ${row.published??''} · ${row.source} · ${w[18]}: ${feed!.checked}'),
-     ]);
+     ]),padding:EdgeInsets.zero);
    }
    if(kind=='opportunities'){
      final selected=rows.isEmpty?null:dailyRotation(rows,now).first;
      final offer=dailyGuideOffer(valid,now);
      return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
        Text(w[2],style:Theme.of(context).textTheme.titleLarge),
-       if(selected!=null) Card(child:ListTile(leading:const Icon(Icons.auto_awesome),title:Text(selected.source),
-         subtitle:Text('${t(locale,selected.status??'general_resource')}\n${selected.title}\n${w[3]}: ${selected.date}'),trailing:const Icon(Icons.open_in_new),onTap:()=>_source(selected)))
-       else if(offer!=null&&!_loading&&!_failed) Card(child:ListTile(title:Text(offer.title),subtitle:Text('${shortHomeText(offer.summary,185)}\n${offer.sources.first.name} · ${w[3]}: ${offer.reviewed}'),trailing:const Icon(Icons.chevron_right),onTap:()=>_guide(offer)))
+       if(selected!=null) _opportunityTile(title:selected.source,
+         subtitle:'${t(locale,selected.status??'general_resource')}\n${selected.title}\n${w[3]}: ${selected.date}',trailing:Icons.open_in_new,open:()=>_source(selected))
+       else if(offer!=null&&!_loading&&!_failed) _opportunityTile(title:offer.title,subtitle:'${shortHomeText(offer.summary,185)}\n${offer.sources.first.name} · ${w[3]}: ${offer.reviewed}',trailing:Icons.chevron_right,open:()=>_guide(offer))
        else _status(w[6]),
      ]);
    }
