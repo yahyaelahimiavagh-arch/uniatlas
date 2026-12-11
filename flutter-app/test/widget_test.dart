@@ -12,6 +12,7 @@ import 'package:uniatlas/strings.dart';
 import 'package:uniatlas/content_cache.dart';
 import 'package:uniatlas/home_modules.dart';
 import 'package:uniatlas/resource_pages.dart';
+import 'package:uniatlas/global_search_page.dart';
 import 'package:uniatlas/public_routes.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -29,6 +30,37 @@ Finder welcomeBanner(String locale)=>find.descendant(of:find.byKey(const ValueKe
   matching:find.text(t(locale,'welcome')));
 
 void main() {
+  testWidgets('global search retries only failed feeds and retains working sources', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800,1200));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    var catalogCalls=0,articleCalls=0,universityCalls=0;
+    final api=AtlasApi(MockClient((request) async {
+      final path=request.url.path;
+      if(path.endsWith('/catalog.php')){catalogCalls++;}
+      if(path.endsWith('/articles.php')){articleCalls++;}
+      if(request.url.queryParameters['kind']=='universities'){
+        universityCalls++;
+        if(universityCalls==1){return http.Response('Unavailable',503);}
+      }
+      return homeFixture(request.url);
+    }),cache:PublicContentCache.testing());
+    await tester.pumpWidget(MaterialApp(home:GlobalSearchPage(api:api,locale:'en',open:(_)async{})));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField),'ects');
+    await tester.pumpAndSettle();
+    expect(find.text('GPA & ECTS calculator'),findsOneWidget);
+    expect(find.text(t('en','retry')),findsOneWidget);
+    await tester.tap(find.text(t('en','retry')));
+    await tester.pumpAndSettle();
+    expect(universityCalls,2);
+    expect(catalogCalls,1);
+    expect(articleCalls,1);
+    expect(find.text('GPA & ECTS calculator'),findsOneWidget);
+    expect(find.text(t('en','retry')),findsNothing);
+    expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   setUp((){SharedPreferences.setMockInitialValues({});FlutterSecureStorage.setMockInitialValues({});});
   testWidgets('onboarding persists locale and audience, home uses RTL, topics separate', (tester) async {
     SharedPreferences.setMockInitialValues({});
