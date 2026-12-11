@@ -75,13 +75,24 @@ function ua_native_login_flow(array $p,array $context,array $ports):array{
     if(!is_int($deadline)||$deadline<$now)return [403,['error'=>'login_denied']];
     $peer=$ports['peer']($now);
     if(!is_int($peer)||$peer<1||$peer>=15)return [429,['error'=>'try_later']];
-    // Native CAPTCHA is not implemented. Never bypass required step-up.
-    if(($context['risk']['require_stepup']??null)!==false||$peer>=10)
+    // Staged approval validator is supplied only by trusted server wiring.
+    // Current HTTP parser and ports do not accept step-up receipts.
+    $receipt=$p['stepup_receipt']??null;
+    $approved=static fn(int $at):bool=>is_string($receipt)&&isset($ports['stepup'])
+        &&$ports['stepup']($receipt,$p['handle'],$fingerprint,$deadline,$at)===true;
+    if(array_key_exists('stepup_receipt',$p)&&!$approved($now))
+        return [403,['error'=>'step_up_required']];
+    if((($context['risk']['require_stepup']??null)!==false||$peer>=10)&&!$approved($now))
         return [403,['error'=>'step_up_required']];
     $identity=$ports['verify']($p['code'],$now);
     $current=$ports['context']();
-    $decision=ua_native_login_final_decision($identity,$context,$current,$peer,$deadline,$ports['now']());
-    if($decision!=='eligible')return [403,['error'=>$decision==='step_up_required'?'step_up_required':'login_denied']];
+    $verifiedAt=$ports['now']();
+    $decision=ua_native_login_final_decision($identity,$context,$current,$peer,$deadline,$verifiedAt);
+    if($decision==='denied')return [403,['error'=>'login_denied']];
+    // Revalidate receipt after the provider call, including identity-specific
+    // forced step-up. Approval cannot override a denial or the peer cap.
+    if(($decision==='step_up_required'||array_key_exists('stepup_receipt',$p))&&!$approved($verifiedAt))
+        return [403,['error'=>'step_up_required']];
     $issued=$ports['admit']($identity,$context,$deadline);
     if(!is_array($issued))return [403,['error'=>'login_denied']];
     return [200,$issued];
