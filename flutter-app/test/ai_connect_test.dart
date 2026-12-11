@@ -12,6 +12,7 @@ void main(){
        final text=buildAiQuestion(guide,locale,i);
        expect(text,contains(aiWords[locale]![20+i]));
        expect(text,contains('Last checked: 2026-12-11'));
+       expect(text,contains(publicArticleUrl('fixture',locale).toString()));
        expect(text,isNot(contains('Not included')));
        for(final provider in aiProviders){
          final url=provider.destination(text);

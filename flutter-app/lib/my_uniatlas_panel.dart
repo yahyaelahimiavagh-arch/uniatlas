@@ -4,6 +4,7 @@ import 'api.dart';
 import 'design.dart';
 import 'workspace_cards.dart';
 import 'university_widgets.dart';
+import 'university_directory.dart';
 import 'my_uniatlas.dart';
 import 'my_uniatlas_words.dart';
 import 'strings.dart';
@@ -55,6 +56,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel> with WidgetsBindingOb
     final epoch=generation??++_epoch;
     try{
       final scope=workspace??await widget.resolveToolkit?.call()??ToolkitStore();
+      if(!_current(epoch)){return;}
       final guest=scope is! AccountToolkitStore&&scope is! UnavailableToolkitStore;
       if(scope is UnavailableToolkitStore){throw StateError('Workspace unavailable');}
       final id=scope is AccountToolkitStore
@@ -80,7 +82,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel> with WidgetsBindingOb
         final feed=await widget.api.discovery('universities',widget.locale,audience:'all');
         final ids=<String>{};
         final records=feed.items.where((row)=>MyUniversityStore.validId(row.id)&&ids.add(row.id)).toList()
-          ..sort((a,b)=>a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+          ..sort((a,b)=>universityName(a,widget.locale).toLowerCase().compareTo(universityName(b,widget.locale).toLowerCase()));
         if(_current(epoch)){setState((){_records=records;_cachedAt=feed.cachedAt;_directoryFailed=false;});}
       }catch(_){if(_current(epoch)){setState((){_records=null;_directoryFailed=true;});}}
     }
