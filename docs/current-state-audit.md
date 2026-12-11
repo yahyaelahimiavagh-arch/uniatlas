@@ -37,3 +37,6 @@ security scan at this milestone. No production changes in this PR.
 
 ## v2.9 roadmap precedence
 See [master-plan.md](master-plan.md#authoritative-execution-roadmap--v29-resume-here) and [completion-tracker.md](completion-tracker.md). The current live policy remains owner-confirmed for public web Google; no independent live private configuration evidence. F0 baseline evidence is in progress, not an exhaustive audit. Do not use obsolete historical status as the next execution order.
+
+## F0.2 deployment reconciliation
+See [deployment baseline](deployment-baseline.md) for exact three-tree comparison and bounded public smoke procedure. Public retrieval returned inaccessible for version.json and discovery facts; this is a tool limitation, not an observed server HTTP failure. No private policy inspection or writes.

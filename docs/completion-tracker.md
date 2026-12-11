@@ -9,8 +9,8 @@ A gate can be active while individual rows have verified evidence.
 
 | ID | Gate / task | Status | Evidence / next action |
 |---|---|---|---|
-| F0.1 | Verify PR/head/version and CI | ACTIVE | PR #169 unmerged; Release 48812727494 success, Flutter 48812727476 analysis success, tests running. Recheck final results and fix failures. |
-| F0.2 | Pin main/deploy/live contract | OPEN | Source evidence in current-state-audit.md. Hostinger actual deployment not independently verified; use read-only approved checks, no secret values. |
+| F0.1 | Verify PR/head/version and CI | ACTIVE | PR #169 unmerged; Release 48812727494 success, Flutter 48812727476 analysis and Flutter tests successful; Android APK build running. Recheck final builds and identity. |
+| F0.2 | Pin main/deploy/live contract | ACTIVE | Three Git trees compared; exact endpoint gaps in deployment-baseline.md. Public web retrieval unavailable. Read-only bounded public smoke checker added; actual host result pending. |
 | F0.3 | Inventory every web/native route/action/state | OPEN | Prior partial parity audits exist; need current source-based action matrix, exact gaps and fixtures. |
 | F1.1 | Home, discovery, notices, opportunities, calendar | IMPLEMENTED | Check current API contract, freshness/error states and actual visuals. |
 | F1.2 | Search, topics, articles, AI Connect, community/settings | IMPLEMENTED | All controls, source links, route behavior and five locale parity. |
@@ -42,3 +42,5 @@ ask for another device install during this baseline pass.
   v2.9 roadmap is a docs-only change, not a new binary or accepted release.
 - Web Google public sign-in and Google registration: owner confirmed.
   Email/password registration is not enabled; native remains staged.
+
+- F0.2 source comparison: main/deploy/PR trees complete (1157/1155/1319 entries); discovery absent in deploy, native home and native auth endpoints PR-only; catalog/articles differ from main. Public smoke tool added, CI tests pending; no live deployment or policy change.

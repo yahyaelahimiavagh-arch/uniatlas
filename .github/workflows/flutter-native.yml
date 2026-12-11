@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'flutter-app/**'
+      - 'tools/ua-native-public-smoke.py'
+      - 'tests/test_native_public_smoke.py'
       - 'public/api/v1/**'
       - 'public/guide-feed.php'
       - 'public/assets/pages.css'
@@ -48,6 +50,8 @@ jobs:
       - run: python3 -m unittest discover -s tool -p 'test_design_tokens.py'
       - run: python3 -m unittest discover -s tool -p 'test_android_identity.py'
       - run: python3 -m unittest discover -s tool -p 'test_app_links.py'
+      - name: Public compatibility smoke checker fixtures (offline only)
+        run: python3 -m unittest discover -s ../tests -p 'test_native_public_smoke.py'
       - name: Install SVG launcher rasterizer
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin python3-pil
       - name: Cache bundled editorial photo sources
