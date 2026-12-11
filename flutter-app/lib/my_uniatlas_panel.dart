@@ -25,7 +25,19 @@ class MyUniAtlasPanel extends StatefulWidget{
   @override
   State<MyUniAtlasPanel> createState()=>_MyUniAtlasPanelState();
 }
-class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
+class _MyUniAtlasPanelState extends State<MyUniAtlasPanel> with WidgetsBindingObserver{
+  int _epoch=0;
+  bool _expanded=false;
+  bool get _foreground=>WidgetsBinding.instance.lifecycleState==null||WidgetsBinding.instance.lifecycleState==AppLifecycleState.resumed;
+  bool _current(int epoch)=>mounted&&_foreground&&epoch==_epoch;
+  void _mask(){_id=null;_guestSelection=false;_toolkit=null;_busy=false;_storageFailed=false;_toolkitFailed=false;}
+  @override
+  void dispose(){_epoch++;WidgetsBinding.instance.removeObserver(this);super.dispose();}
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state!=AppLifecycleState.resumed){_epoch++;if(mounted){setState(_mask);}}
+    else if(mounted){if(_expanded){_load();}else{_readSelection();}}
+  }
   final _store=MyUniversityStore();
   String? _id;
   bool _guestSelection=false;
@@ -37,8 +49,10 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
   List<String> get c=>myCompact[widget.locale]??myCompact['en']!;
   List<String> get tk=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override
-  void initState(){super.initState();_readSelection();}
-  Future<void> _readSelection({ToolkitStore? workspace}) async{
+  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);if(_foreground){_readSelection();}}
+  Future<void> _readSelection({ToolkitStore? workspace,int? generation}) async{
+    if(!_foreground){return;}
+    final epoch=generation??++_epoch;
     try{
       final scope=workspace??await widget.resolveToolkit?.call()??ToolkitStore();
       final guest=scope is! AccountToolkitStore&&scope is! UnavailableToolkitStore;
@@ -46,38 +60,45 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
       final id=scope is AccountToolkitStore
         ?await (widget.profileUniversity??(String _) async=>throw StateError('Profile unavailable'))(scope.accountId)
         :await _store.read();
-      if(mounted){setState((){_id=id;_guestSelection=guest;_storageFailed=false;});}
-    }catch(_){if(mounted){setState((){_id=null;_guestSelection=false;_storageFailed=true;});}}
+      if(_current(epoch)){setState((){_id=id;_guestSelection=guest;_storageFailed=false;});}
+    }catch(_){if(_current(epoch)){setState((){_id=null;_guestSelection=false;_storageFailed=true;});}}
   }
   Future<void> _load({bool refreshDirectory=false}) async{
-    if(_busy){return;}
-    setState((){_busy=true;_storageFailed=false;_toolkitFailed=false;});
+    if(_busy||!_foreground){return;}
+    final epoch=++_epoch;
+    setState((){_mask();_busy=true;});
     try{
       final store=await widget.resolveToolkit?.call()??ToolkitStore();
-      await _readSelection(workspace:store);
+      await _readSelection(workspace:store,generation:epoch);
+      if(!_current(epoch)){return;}
       final data=await store.read();
-      if(mounted){setState(()=>_toolkit=data);}
-    }catch(_){if(mounted){setState((){_toolkit=null;_toolkitFailed=true;});}}
+      if(_current(epoch)){setState(()=>_toolkit=data);}
+    }catch(_){if(_current(epoch)){setState((){_toolkit=null;_toolkitFailed=true;});}}
+    if(!_current(epoch)){return;}
     if(_records==null||refreshDirectory||_cachedAt!=null){
       try{
-        final feed=await widget.api.discovery('universities',widget.locale,audience:widget.audience);
+        final feed=await widget.api.discovery('universities',widget.locale,audience:'all');
         final ids=<String>{};
         final records=feed.items.where((row)=>MyUniversityStore.validId(row.id)&&ids.add(row.id)).toList()
           ..sort((a,b)=>a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-        if(mounted){setState((){_records=records;_cachedAt=feed.cachedAt;_directoryFailed=false;});}
-      }catch(_){if(mounted){setState((){_records=null;_directoryFailed=true;});}}
+        if(_current(epoch)){setState((){_records=records;_cachedAt=feed.cachedAt;_directoryFailed=false;});}
+      }catch(_){if(_current(epoch)){setState((){_records=null;_directoryFailed=true;});}}
     }
-    if(mounted){setState(()=>_busy=false);}
+    if(_current(epoch)){setState(()=>_busy=false);}
   }
   Future<void> _select(String? id) async{
-    if(_busy||!_guestSelection){return;}
+    if(_busy||!_guestSelection||!_foreground){return;}
+    final epoch=++_epoch;
     if(id!=null&&mySelectedUniversity(id,_records??[])==null){return;}
     setState((){_busy=true;_storageFailed=false;});
     try{
+      final scope=await widget.resolveToolkit?.call()??ToolkitStore();
+      if(!_current(epoch)){return;}
+      if(scope is AccountToolkitStore||scope is UnavailableToolkitStore){throw StateError('Guest scope changed');}
       await _store.select(id);
-      if(mounted){setState(()=>_id=id);}
-    }catch(_){if(mounted){setState(()=>_storageFailed=true);}}
-    finally{if(mounted){setState(()=>_busy=false);}}
+      if(_current(epoch)){setState(()=>_id=id);}
+    }catch(_){if(_current(epoch)){setState((){_mask();_storageFailed=true;});}}
+    finally{if(_current(epoch)){setState(()=>_busy=false);}}
   }
   Future<void> _external(Uri url) async{
     try{
@@ -101,8 +122,8 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
     return Card(elevation:0,child:ExpansionTile(
       key:const PageStorageKey('my-uniatlas'),
       title:Text(w[0],style:const TextStyle(fontWeight:FontWeight.w700,fontSize:16)),
-      subtitle:Text(selected?.title??w[1]),
-      onExpansionChanged:(open){if(open){_load();}},
+      subtitle:Text(selected==null?w[1]:universityName(selected,widget.locale)),
+      onExpansionChanged:(open){_expanded=open;if(open){_load();}},
       childrenPadding:const EdgeInsets.fromLTRB(12,0,12,12),
       children:[
         ExpansionTile(title:Text(c[0]),children:[
@@ -123,7 +144,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
           DropdownButton<String>(isExpanded:true,value:selected?.id??'',
             items:[
               DropdownMenuItem(value:'',child:Text(w[1])),
-              for(final item in records) DropdownMenuItem(value:item.id,child:Text(item.title,overflow:TextOverflow.ellipsis)),
+              for(final item in records) DropdownMenuItem(value:item.id,child:Text(universityName(item,widget.locale),overflow:TextOverflow.ellipsis)),
             ],
             onChanged:_busy?null:(value)=>_select(value==''?null:value)),
           if(_id!=null&&selected==null) ...[
@@ -137,7 +158,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
         ],
         if(selected!=null) ...[
           ListTile(contentPadding:EdgeInsets.zero,leading:UniversityMark(item:selected,host:widget.api.host,size:44),
-            title:Text(selected.title),subtitle:Text(w[3])),
+            title:Text(universityName(selected,widget.locale)),subtitle:Text(w[3])),
           Wrap(spacing:8,children:[
             OutlinedButton(onPressed:_busy?null:() async{
               await widget.openUniversity(selected,_cachedAt);if(mounted){await _load();}
@@ -147,7 +168,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
           WorkspaceGrid(columns:2,children:[
             for(var i=0;i<myServiceKinds.length;i++) WorkspaceMetric(
               icon:[Icons.badge_outlined,Icons.calendar_month,Icons.support_agent,Icons.language,Icons.public][i],
-              label:c[7+i],value:links[myServiceKinds[i]]?.url.host??w[15],
+              label:c[7+i],value:links[myServiceKinds[i]]?.url.host??w[15],valueDirection:links[myServiceKinds[i]]==null?Directionality.of(context):TextDirection.ltr,
               onTap:links[myServiceKinds[i]]==null||_busy?null:()=>_external(links[myServiceKinds[i]]!.url),
               external:true),
           ]),

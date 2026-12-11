@@ -1,5 +1,5 @@
 # UniAtlas v2.9 — Completion tracker
-Updated 2026-12-11. Runtime candidate 0.11.45+76 (new CI pending).
+Updated 2026-12-11. Runtime candidate 0.11.46+77 (new CI pending).
 Last fully verified runtime source checkpoint b926325e4ed194914500b47776f93bac307e5a7c (0.11.44+75).
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
 
@@ -53,3 +53,5 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - F0.3/F1.2/F1.4 candidate 0.11.45+76: 0.11.44 both Release 48834545728 and Flutter 48834545687 completed success. Source review of web searchServices/topicPage/articlePage/formsPage and metro choose/reset; native explicit saved/manual public routes now use all public audiences without altering preferences or private workspace; search category uses same route logic, unfocus keyboard on navigation. Native transit choose/reset clears stale query/filter/focus consistently with web; resource load failure gains retry. Article source/AI/share/report and form Turkish preview/PDF/HTML/copy already present; exact all-control and physical verification still pending. New regression fixtures and CI pending; F0.2 live evidence remains missing.
 
 - F0.3 follow-up: embedded map resets even on repeated same-filter selection using focus epoch, clears pending focus and rejects stale post-frame focus. Add widget regressions for public explicit article scope with unchanged preferences, resource retry, and line selection clearing query. CI pending.
+
+- 0.11.46+77 F0.3/F1.3: prior Release 48838543620 success, Flutter 48838543796 analysis success but resource retry regression failed (setState returned Future); corrected retry and favorite reload callbacks. My UniAtlas lifecycle epoch masks workspace selection and toolkit, prevents stale background response, revalidates guest scope before selection, all public university lookup, localized university display and RTL missing-link label. Next deadline uses same stable order as toolkit. Directory reset disabled when already default, HTTPS external link rejects explicit port. AI prompt includes canonical language-aware public article link. Settings already has bot language link via CommunityPanel, five locales/audience, toolkit/reminders/cache/about; verified in source, device pending. No production change. Candidate CI pending; F0.2 and full device evidence open.

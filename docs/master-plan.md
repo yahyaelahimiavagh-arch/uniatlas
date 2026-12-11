@@ -926,3 +926,5 @@ F0.3 / 0.11.43+74: first current source route/action matrix and cross-web route/
 F0.3 / 0.11.44+75: targeted F1.1/F1.5 gap fixes during baseline audit. Match home order, retain all destinations, eliminate duplicate generic rows, live validated budget totals and empty-field zero with explicit save/CAS. Correct previous native CI fixture scope and lint (Release green, Flutter failed). Current CI and live baseline pending; no gate closed or deployment.
 
 F0.3 / 0.11.45+76: fix explicit public route audience mismatch and transit choose/reset semantics, add resource retry and search keyboard dismissal. 0.11.44 CI verified green; candidate CI pending. F0.2 live check and remaining source/device action verification still open.
+
+F0.3 / 0.11.46+77: review My UniAtlas/directory/AI Connect/settings; fix private summary lifecycle, guest selection scope, localized university label, consistent next deadline, directory reset/URL validation and language-aware AI link. Correct resource retry crash found by prior CI. No production policy or gate changes; current CI and live/device acceptance pending.

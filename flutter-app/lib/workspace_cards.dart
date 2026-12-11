@@ -19,7 +19,8 @@ class WorkspaceGrid extends StatelessWidget{
  });
 }
 class WorkspaceMetric extends StatelessWidget{
- const WorkspaceMetric({super.key,required this.label,required this.value,required this.icon,this.onTap,this.external=false,this.positive=false});
+ const WorkspaceMetric({super.key,required this.label,required this.value,required this.icon,this.onTap,this.external=false,this.positive=false,this.valueDirection=TextDirection.ltr});
+ final TextDirection valueDirection;
  final String label,value;
  final IconData icon;
  final VoidCallback? onTap;
@@ -35,7 +36,7 @@ class WorkspaceMetric extends StatelessWidget{
          Row(children:[Icon(icon,size:18,color:tone),if(external&&onTap!=null)...[const Spacer(),const Icon(Icons.open_in_new,size:12,color:AtlasDesign.muted)]]),
          const SizedBox(height:3),
          Text(label,style:const TextStyle(fontSize:12,height:1.4)),
-         if(value.isNotEmpty) Text(value,textDirection:TextDirection.ltr,style:TextStyle(fontSize:positive?17:13,fontWeight:FontWeight.w700,color:positive?tone:AtlasDesign.ink,height:1.4)),
+         if(value.isNotEmpty) Text(value,textDirection:valueDirection,style:TextStyle(fontSize:positive?17:13,fontWeight:FontWeight.w700,color:positive?tone:AtlasDesign.ink,height:1.4)),
        ])))));
  }
 }

@@ -94,7 +94,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   }),
                   _filter(d[3],_descending?'desc':'asc',{'asc':d[4],'desc':d[5]},(v)=>setState(()=>_descending=v=='desc')),
                   Row(children:[Text('${shown.length} / ${feed.items.length}',textDirection:TextDirection.ltr),const SizedBox(width:5),Flexible(child:Text(w[6]))]),
-                  TextButton(onPressed:(){_search.clear();setState((){_query='';_type='all';_service='all';_descending=false;});},child:Text(d[6])),
+                  TextButton(onPressed:_query.isEmpty&&_type=='all'&&_service=='all'&&!_descending?null:(){_search.clear();setState((){_query='';_type='all';_service='all';_descending=false;});},child:Text(d[6])),
                   Text(d[8]),
                   ]))),
                 ],
@@ -147,7 +147,7 @@ class DiscoveryDetail extends StatelessWidget {
 
   Future<void> _open(BuildContext context,Uri url) async {
     try {
-      if (url.scheme == 'https' && url.host.isNotEmpty && url.userInfo.isEmpty &&
+      if (url.scheme == 'https' && url.host.isNotEmpty && url.userInfo.isEmpty && !url.hasPort &&
           await launchUrl(url,mode: LaunchMode.externalApplication)) {
         return;
       }

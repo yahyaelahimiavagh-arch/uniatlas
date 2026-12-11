@@ -74,7 +74,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
     return Card(child:ExpansionTile(leading:const Icon(Icons.star_border,color:Color(0xff92700c)),title:Text(words[0]),children:[
       Text(words[8]),
       FutureBuilder<List<String>>(future:_favorites,builder:(context,snapshot){
-        if(snapshot.hasError){return TextButton(onPressed:()=>setState(()=>_favorites=TransitFavorites.read(data)),child:Text(t(widget.locale,'retry')));}
+        if(snapshot.hasError){return TextButton(onPressed:(){final next=TransitFavorites.read(data);setState((){_favorites=next;});},child:Text(t(widget.locale,'retry')));}
         final items=snapshot.data??[];
         if(snapshot.connectionState!=ConnectionState.done){return const LinearProgressIndicator();}
         if(items.isEmpty){return Padding(padding:const EdgeInsets.all(10),child:Text(words[1]));}
@@ -96,7 +96,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
         }
         if(snapshot.hasError||!snapshot.hasData) {
           return Center(child:Column(mainAxisSize:MainAxisSize.min,children:[Text(t(widget.locale,'error')),
-            OutlinedButton(onPressed:()=>setState(()=>_data=widget.resourceLoader(widget.transit?'metro-data':'forms')),child:Text(t(widget.locale,'retry')))]));
+            OutlinedButton(onPressed:(){final next=widget.resourceLoader(widget.transit?'metro-data':'forms');setState((){_data=next;});},child:Text(t(widget.locale,'retry')))]));
         }
         final data=snapshot.data!;
         return widget.transit?_transit(data):_forms(data);

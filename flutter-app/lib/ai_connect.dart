@@ -25,7 +25,7 @@ String buildAiQuestion(Guide guide,String locale,int intent){
  final sourceText=source.toString();
  final checked=_date(guide.reviewed);
  final context=[title,if(directoryUri(sourceText)!=null&&sourceText.length<=500) 'Source: $sourceText',
-   'UniAtlas: https://$publicAtlasHost/#article/${guide.slug}',if(checked.isNotEmpty) 'Last checked: $checked'].join('\n');
+   'UniAtlas: ${publicArticleUrl(guide.slug,locale)}',if(checked.isNotEmpty) 'Last checked: $checked'].join('\n');
  return [w[20+intent],w[28],w[11],context].join('\n\n');
 }
 

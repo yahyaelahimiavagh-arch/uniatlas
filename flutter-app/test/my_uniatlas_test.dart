@@ -40,7 +40,7 @@ void main(){
         {'id':'a','title':'First','date':'2026-12-12'},
       ],
     });
-    expect(myNextDeadline(data,DateTime.utc(2026,12,11,22))?['id'],'a');
+    expect(myNextDeadline(data,DateTime.utc(2026,12,11,22))?['id'],'b');
     expect(myNextDeadline(data,DateTime.utc(2026,12,13)),isNull);
   });
   test('all five locales keep web word positions',(){

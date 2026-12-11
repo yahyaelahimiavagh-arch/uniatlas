@@ -35,11 +35,5 @@ Map<String,DiscoveryLink?> myUniversityLinks(DiscoveryItem item)=>{
 };
 
 Map<String,String>? myNextDeadline(ToolkitSnapshot data,DateTime now){
-  final today=ToolkitSnapshot.istanbulToday(now);
-  final rows=data.dates.where((row)=>row['date']!.compareTo(today)>=0).toList()
-    ..sort((a,b){
-      final date=a['date']!.compareTo(b['date']!);
-      return date!=0?date:a['id']!.compareTo(b['id']!);
-    });
-  return rows.isEmpty?null:rows.first;
+  return data.orderedDates(now).where((row)=>ToolkitSnapshot.daysLeft(row['date']!,now)>=0).firstOrNull;
 }
