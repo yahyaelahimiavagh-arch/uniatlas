@@ -24,6 +24,22 @@ void main() {
     expect(selected,4);
     expect(tester.takeException(),isNull);
   });
+  testWidgets('web header frame fits narrow RTL screens and retains actions',(tester) async{
+    await tester.binding.setSurfaceSize(const Size(320,600));
+    addTearDown(()=>tester.binding.setSurfaceSize(null));
+    var searches=0,accounts=0,settings=0;
+    await tester.pumpWidget(MaterialApp(home:Directionality(textDirection:TextDirection.rtl,
+      child:Scaffold(appBar:AppBar(automaticallyImplyLeading:false,toolbarHeight:76,titleSpacing:12,
+        title:AtlasHeader(locale:'fa',accountLabel:'Account',settingsSelected:false,onHome:(){},
+          onSearch:()=>searches++,onAccount:()=>accounts++,onSettings:()=>settings++))))));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byKey(const ValueKey('atlas-brand-frame'))),const Size(44,48));
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.tap(find.byIcon(Icons.account_circle_outlined));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    expect([searches,accounts,settings],[1,1,1]);
+    expect(tester.takeException(),isNull);
+  });
   test('native theme uses generated website tokens', () {
     final theme = AtlasDesign.theme();
     expect(theme.colorScheme.primary, SharedDesignTokens.lightAccent);
@@ -31,5 +47,9 @@ void main() {
     expect(theme.colorScheme.onSurface, SharedDesignTokens.lightInk);
     expect(theme.scaffoldBackgroundColor, SharedDesignTokens.lightCanvas);
     expect(AtlasDesign.radius, SharedDesignTokens.radius);
+    expect(theme.textTheme.titleLarge?.fontSize,17);
+    expect(theme.cardTheme.elevation,0);
+    expect(theme.cardTheme.color,SharedDesignTokens.lightSurface);
+    expect(theme.inputDecorationTheme.fillColor,SharedDesignTokens.lightSurface);
   });
 }
