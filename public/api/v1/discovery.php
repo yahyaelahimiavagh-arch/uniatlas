@@ -27,7 +27,7 @@ function uaDiscoveryAudience(array $row,string $locale,string $audience): bool {
         &&is_string($row['id']??null)&&preg_match('/^[a-z0-9-]{1,100}$/D',$row['id'])===1;
 }
 function uaDiscoveryProject(string $js,string $kind,string $locale,string $audience,string $day): array {
-    if(!in_array($kind,['universities','notices','opportunities'],true)||!in_array($locale,['tr','en','fa','ar','ru'],true)||!in_array($audience,['all','local','international'],true)||!uaDiscoveryDate($day))throw new InvalidArgumentException('invalid_filter');
+    if(!in_array($kind,['universities','notices','opportunities','facts','calendar'],true)||!in_array($locale,['tr','en','fa','ar','ru'],true)||!in_array($audience,['all','local','international'],true)||!uaDiscoveryDate($day))throw new InvalidArgumentException('invalid_filter');
     $result=['version'=>'1','language'=>$locale,'audience'=>$audience,'kind'=>$kind,'items'=>[]];
     if($kind==='universities'){
         $bundle=uaDiscoveryBundle($js,'UA_UNIVERSITIES');
@@ -42,6 +42,31 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
                 $links[]=['kind'=>$link['kind'],'url'=>$link['url'],'source'=>$link['source'],'status'=>$link['status']??'unknown','research_date'=>$link['research_date']??null];
             }
             $result['items'][]=['id'=>$row['id'],'name'=>$row['name'],'type'=>$row['type']??'unknown','status'=>$row['status']??'unknown','source'=>$row['source'],'research_date'=>$row['research_date']??null,'links'=>$links];
+        }
+        return $result;
+    }
+    if($kind==='facts'||$kind==='calendar'){
+        $rows=uaDiscoveryBundle($js,$kind==='facts'?'UA_SOURCE_FACTS':'UA_STUDENT_CALENDAR');
+        $seen=[];
+        foreach($rows as $row){
+            if(!is_array($row)||!uaDiscoveryAudience($row,$locale,$audience)||isset($seen[$row['id']])||
+                !uaDiscoveryOfficial($row['url']??null)||!uaDiscoveryDate($row['checked']??null)||$row['checked']>$day)continue;
+            if($kind==='facts'){
+                if(!uaDiscoveryDate($row['until']??null)||$row['until']<$day||$row['until']<$row['checked'])continue;
+                $extra=['until'=>$row['until'],'category_id'=>$row['category']??''];
+            }else{
+                if(!in_array($row['kind']??null,['deadline','exam','event'],true)||
+                    !uaDiscoveryDate($row['start']??null)||!uaDiscoveryDate($row['end']??null)||
+                    !uaDiscoveryDate($row['review_until']??null)||$row['start']>$row['end']||
+                    $row['review_until']<$day||$row['end']<$day)continue;
+                $extra=['calendar_kind'=>$row['kind'],'start'=>$row['start'],'until'=>$row['end'],'review_until'=>$row['review_until']];
+            }
+            $seen[$row['id']]=true;
+            $result['items'][]=['id'=>$row['id'],'title'=>$row['translations'][$locale],'source'=>$row['source'],
+                'url'=>$row['url'],'checked'=>$row['checked']]+$extra;
+        }
+        if($kind==='calendar'){
+            usort($result['items'],static fn($a,$b)=>strcmp($a['calendar_kind']==='deadline'?$a['until']:$a['start'],$b['calendar_kind']==='deadline'?$b['until']:$b['start']));
         }
         return $result;
     }

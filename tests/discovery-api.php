@@ -14,6 +14,11 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
     $n=uaDiscoveryProject($js,'notices',$locale,'all',$day);
     checkDiscovery($n['stale']===false&&count($n['items'])<=8,'notice freshness '.$locale);
     foreach($n['items'] as $x)checkDiscovery(uaDiscoveryOfficial($x['url'])&&$x['until']>=$day,'notice gates');
+    $facts=uaDiscoveryProject($js,'facts',$locale,'all',$day);
+    $cal=uaDiscoveryProject($js,'calendar',$locale,'all',$day);
+    checkDiscovery(!isset($facts['offline_copy'])&&!isset($cal['offline_copy']),'dated feeds never cached');
+    foreach($facts['items'] as $x)checkDiscovery($x['checked']<=$day&&$x['until']>=$day&&uaDiscoveryOfficial($x['url']),'fact gates');
+    foreach($cal['items'] as $x)checkDiscovery($x['checked']<=$day&&$x['review_until']>=$day&&$x['until']>=$day&&$x['start']<=$x['until'],'calendar gates');
     $o=uaDiscoveryProject($js,'opportunities',$locale,'all',$day);
     checkDiscovery(!isset($n['offline_copy'])&&!isset($o['offline_copy']),'no offline permission for time-sensitive feeds');
     checkDiscovery(count($o['items'])>0,'real opportunities '.$locale);
@@ -22,6 +27,8 @@ foreach(['tr','en','fa','ar','ru'] as $locale){
 $future=(new DateTimeImmutable($day))->modify('+3 days')->format('Y-m-d');
 $n=uaDiscoveryProject($js,'notices','en','all',$future);
 checkDiscovery($n['stale']===true&&$n['items']===[],'stale feed withheld');
+checkDiscovery(uaDiscoveryProject($js,'calendar','en','all','2100-01-01')['items']===[],'expired calendar withheld');
+checkDiscovery(uaDiscoveryProject($js,'facts','en','all','2100-01-01')['items']===[],'expired facts withheld');
 try{uaDiscoveryProject($js,'wrong','en','all',$day);throw new RuntimeException('invalid filter accepted');}catch(InvalidArgumentException $e){}
 checkDiscovery(!uaDiscoveryOfficial('https://fakegov.tr/a')&&!uaDiscoveryHttps('https://user@example.org'),'URL safety');
 echo "Shared discovery API fixtures passed\n";

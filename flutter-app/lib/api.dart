@@ -7,9 +7,10 @@ const locales = ['tr', 'en', 'fa', 'ar', 'ru'];
 const audiences = ['all', 'local', 'international'];
 
 class Source {
-  const Source(this.name, this.url);
+  const Source(this.name, this.url,{this.reviewed});
   final String name;
   final Uri url;
+  final String? reviewed;
 }
 
 class Guide {
@@ -20,20 +21,23 @@ class Guide {
         summary = json['summary'] as String,
         body = json['body'] as String?,
         reviewed = json['verified_at'] as String?,
+        reviewDue = json['review_due_at'] as String?,
+        expires = json['expires_at'] as String?,
+        audience = json['audience'] as String?,
         sources = (json['sources'] as List).map((value) {
           final row = value as Map<String, dynamic>;
           final uri = Uri.parse(row['url'] as String);
           if (uri.scheme != 'https' || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
             throw const FormatException('Invalid source URL');
           }
-          return Source(row['name'] as String, uri);
+          return Source(row['name'] as String, uri,reviewed:row['verified_at'] as String?);
         }).toList() {
     if (slug.isEmpty || title.isEmpty || sources.isEmpty) {
       throw const FormatException('Incomplete guide');
     }
   }
   final String slug, category, title, summary;
-  final String? body, reviewed;
+  final String? body, reviewed,reviewDue,expires,audience;
   final DateTime? cachedAt;
   final List<Source> sources;
 }
@@ -172,7 +176,7 @@ class AtlasApi {
     (await guidesContent(locale,audience:audience)).value;
 
   Future<DiscoveryFeed> discovery(String kind,String locale,{String audience='all'}) async{
-    if(!['universities','notices','opportunities'].contains(kind)){throw ArgumentError.value(kind);}
+    if(!['universities','notices','opportunities','facts','calendar'].contains(kind)){throw ArgumentError.value(kind);}
     Future<Map<String,dynamic>> fetch()=>_get('discovery',locale,{'kind':kind},audience);
     DiscoveryFeed parse(Map<String,dynamic> data,DateTime? at){
       if(data['kind']!=kind||data['audience']!=audience){throw const FormatException('Incompatible discovery feed');}
@@ -225,6 +229,10 @@ class DiscoveryItem {
         date = (row['checked'] ?? row['research_date']) as String?,
         until = row['until'] as String?,
         published = row['published'] as String?,
+        start = row['start'] as String?,
+        reviewUntil = row['review_until'] as String?,
+        calendarKind = row['calendar_kind'] as String?,
+        category = row['category_id'] as String?,
         links = ((row['links'] as List?) ?? []).map((x) =>
           DiscoveryLink.fromJson(x as Map<String, dynamic>)).toList() {
     if (id.isEmpty || title.isEmpty ||
@@ -234,7 +242,7 @@ class DiscoveryItem {
   }
   final String id, title, source;
   final Uri? url;
-  final String? status, date, until,published;
+  final String? status, date, until,published,start,reviewUntil,calendarKind,category;
   final List<DiscoveryLink> links;
 }
 
