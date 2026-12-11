@@ -44,7 +44,8 @@ void main() {
       }
       return homeFixture(request.url);
     }),cache:PublicContentCache.testing());
-    await tester.pumpWidget(MaterialApp(home:GlobalSearchPage(api:api,locale:'en',open:(_)async{})));
+    await tester.pumpWidget(MaterialApp(home:GlobalSearchPage(api:api,locale:'en',open:(_)async{},
+      resourceLoader:(_)async=>{'copy':<String,dynamic>{},'templates':[],'official':[]})));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField),'ects');
     await tester.pumpAndSettle();
