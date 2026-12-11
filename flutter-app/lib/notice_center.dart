@@ -34,7 +34,7 @@ bool noticeMatchesUniversity(DiscoveryItem item,String? domain){
  final uri=item.url;
  if(domain==null||uri==null||!mySafeLink(uri)){return false;}
  final host=uri.host.toLowerCase();
- return host==domain||host.endsWith('.'+domain);
+ return host==domain||host.endsWith('.$domain');
 }
 List<DiscoveryItem> currentNotices(DiscoveryFeed feed,NoticePreferences prefs,DateTime now,{String? domain}){
  if(feed.kind!='notices'||feed.stale||feed.cachedAt!=null){return [];}

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'api.dart';
+import 'notice_subscriptions.dart';
+import 'notice_subscription_words.dart';
 import 'discovery_page.dart';
 import 'my_uniatlas.dart';
 import 'notice_center.dart';
@@ -23,35 +26,48 @@ class NoticeCenterPage extends StatefulWidget{
 }
 class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBindingObserver{
  NoticePreferences _prefs=const NoticePreferences();
+ NoticeSubscriptions _subscriptions=const NoticeSubscriptions();
+ List<DiscoveryItem> _directory=[];
+ Timer? _refreshTimer;
+ bool _foreground=true;
+ List<String> get s=>noticeSubscriptionWords[widget.locale]??noticeSubscriptionWords['en']!;
  DiscoveryFeed? _feed;
  String? _domain,_university;
  bool _busy=true,_failed=false,_prefFailed=false;
  List<String> get w=>_words[widget.locale]??_words['en']!;
  @override
- void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();}
+ void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();
+   _refreshTimer=Timer.periodic(const Duration(minutes:5),(_){
+     if(mounted&&_foreground&&!_busy&&ModalRoute.of(context)?.isCurrent==true){_load();}
+   });
+ }
  @override
- void dispose(){WidgetsBinding.instance.removeObserver(this);super.dispose();}
+ void dispose(){_refreshTimer?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
  @override
  void didChangeAppLifecycleState(AppLifecycleState state){
-   if(state==AppLifecycleState.resumed&&!_busy){_load();}
+   _foreground=state==AppLifecycleState.resumed;
+   if(_foreground&&!_busy&&ModalRoute.of(context)?.isCurrent==true){_load();}
  }
  Future<void> _load() async{
-   setState((){_busy=true;_failed=false;_prefFailed=false;_feed=null;_domain=null;_university=null;});
+   setState((){_busy=true;_failed=false;_prefFailed=false;_feed=null;_domain=null;_university=null;_directory=[];});
    try{
      final prefs=await NoticePreferences.read();
+     final subscriptions=await NoticeSubscriptions.read();
      final feed=await widget.api.discovery('notices',widget.locale,audience:widget.audience);
      String? domain,name;
+     var records=<DiscoveryItem>[];
      try{
        final selected=await MyUniversityStore().read();
-       if(selected!=null){
-         final directory=await widget.api.discovery('universities',widget.locale,audience:widget.audience);
-         if(directory.cachedAt==null){
-           final university=mySelectedUniversity(selected,directory.items);
-           domain=universityNoticeDomain(university);name=university?.title;
-         }
+       final directory=await widget.api.discovery('universities',widget.locale,audience:widget.audience);
+       if(directory.cachedAt==null){
+         final ids=<String>{};
+         records=directory.items.where((u)=>universityNoticeDomain(u)!=null&&MyUniversityStore.validId(u.id)&&ids.add(u.id)).toList()
+           ..sort((a,b)=>a.title.compareTo(b.title));
+         final university=mySelectedUniversity(selected,records);
+         domain=universityNoticeDomain(university);name=university?.title;
        }
      }catch(_){/* Unknown domain must not broaden filter. */}
-     if(mounted){setState((){_prefs=prefs;_feed=feed;_domain=domain;_university=name;});}
+     if(mounted){setState((){_prefs=prefs;_subscriptions=subscriptions;_directory=records;_feed=feed;_domain=domain;_university=name;});}
    }catch(_){if(mounted){setState(()=>_failed=true);}}
    finally{if(mounted){setState(()=>_busy=false);}}
  }
@@ -62,10 +78,29 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
    catch(_){if(mounted){setState(()=>_prefFailed=true);}}
    finally{if(mounted){setState(()=>_busy=false);}}
  }
+ Future<void> _changeSubscriptions(NoticeSubscriptions next) async{
+   if(_busy){return;}
+   setState((){_busy=true;_prefFailed=false;});
+   try{await next.save();if(mounted){setState(()=>_subscriptions=next);}}
+   catch(_){if(mounted){setState(()=>_prefFailed=true);}}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
+ Future<void> _open(DiscoveryFeed feed,DiscoveryItem item) async{
+   if(_busy){return;}
+   if(!noticeStillCurrent(feed,item,DateTime.now())){
+     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s[9])));return;
+   }
+   await _changeSubscriptions(_subscriptions.markRead(item));
+   if(!mounted){return;}
+   if(!noticeStillCurrent(feed,item,DateTime.now())){return;}
+   await Navigator.of(context).push(MaterialPageRoute<void>(
+     builder:(_)=>DiscoveryDetail(item:item,locale:widget.locale,kind:'notices')));
+   if(mounted&&!_busy){await _load();}
+ }
  @override
  Widget build(BuildContext context){
    final locale=widget.locale,feed=_feed;
-   final shown=feed==null?<DiscoveryItem>[]:currentNotices(feed,_prefs,DateTime.now(),domain:_domain);
+   final shown=feed==null?<DiscoveryItem>[]:_subscriptions.filter(currentNotices(feed,_prefs,DateTime.now(),domain:_domain),_directory);
    return Scaffold(appBar:AppBar(title:Text(w[0])),
      body:SafeArea(child:RefreshIndicator(onRefresh:() async{if(!_busy){await _load();}},
        child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.all(16),children:[
@@ -76,6 +111,24 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
          SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(w[2]),
            subtitle:Text(_university??w[3]),value:_prefs.universityOnly,
            onChanged:_busy?null:(value)=>_change(NoticePreferences(universityOnly:value,priorities:_prefs.priorities))),
+         ExpansionTile(title:Text(s[0]),subtitle:Text(_subscriptions.ids.length.toString()),children:[
+           Text(s[7]),
+           if(_directory.isEmpty) Text(s[8]),
+           if(_subscriptions.ids.isEmpty) Text(s[10]),
+           for(final id in _subscriptions.ids) ListTile(
+             title:Text(mySelectedUniversity(id,_directory)?.title??id),
+             trailing:IconButton(tooltip:s[6],icon:const Icon(Icons.remove_circle_outline),
+               onPressed:_busy?null:()=>_changeSubscriptions(_subscriptions.toggle(id)))),
+           if(_directory.isNotEmpty&&_subscriptions.ids.length<NoticeSubscriptions.maxFollows)
+             DropdownButton<String>(isExpanded:true,hint:Text(s[1]),items:[
+               for(final u in _directory.where((u)=>!_subscriptions.ids.contains(u.id)))
+                 DropdownMenuItem(value:u.id,child:Text(u.title,overflow:TextOverflow.ellipsis)),
+             ],onChanged:_busy?null:(id){if(id!=null){_changeSubscriptions(_subscriptions.toggle(id));}}),
+         ]),
+         SwitchListTile(title:Text(s[2]),value:_subscriptions.followedOnly,
+           onChanged:_busy?null:(v)=>_changeSubscriptions(_subscriptions.options(followed:v))),
+         SwitchListTile(title:Text(s[3]),value:_subscriptions.unreadOnly,
+           onChanged:_busy?null:(v)=>_changeSubscriptions(_subscriptions.options(unread:v))),
          Text(w[5]),
          Wrap(spacing:8,children:[for(final priority in noticePriorities)
            FilterChip(label:Text(strings[locale]?[priority]??priority),
@@ -90,11 +143,10 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
          else if(!_busy&&!_failed&&shown.isEmpty) Text(w[6]),
          if(_prefs.universityOnly&&_domain==null) Text(w[3]),
          for(final item in shown) Card(child:ListTile(
-           leading:const Icon(Icons.campaign_outlined),title:Text(item.title),
-           subtitle:Text([item.source,if(item.until!=null) '${t(locale,'validUntil')}: ${item.until}'].join('\n')),
+           leading:Icon(_subscriptions.isRead(item)?Icons.mark_email_read_outlined:Icons.mark_email_unread_outlined),title:Text(item.title),
+           subtitle:Text([s[_subscriptions.isRead(item)?5:4],item.source,if(item.until!=null) '${t(locale,'validUntil')}: ${item.until}'].join('\n')),
            trailing:const Icon(Icons.chevron_right),
-           onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-             builder:(_)=>DiscoveryDetail(item:item,locale:locale,kind:'notices'))))),
+           onTap:_busy?null:()=>_open(feed!,item))),
          OutlinedButton(onPressed:_busy?null:_load,child:Text(t(locale,'retry'))),
        ]))));
  }

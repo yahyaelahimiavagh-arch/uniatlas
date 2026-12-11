@@ -54,3 +54,6 @@ Online reviewed notices, local priority filters and current selected university 
 
 ## 11C account reminders candidate 0.10.7+28
 Private reminder scheduling uses account-gated local snapshot, hashed account scope and generic notification content. Cancel affected reminders before private date changes (including sync/import) and all account reminders on local session transitions/confirmed invalidation. Guest notifications remain separate. No remote revocation detection while app closed, no automatic scheduling on cloud changes or cross-device sync. Platform/plugin build and physical acceptance pending. Upgrade notifications plugin to resolve prior XML dependency conflict, not yet verified.
+
+## 11D foreground subscription candidate 0.10.8+29
+Follow multiple universities locally; current institutional domain filter, unread/read state, bounded local metadata and visible foreground refresh. No server subscription or remote push, no account identifiers/tokens. Remote provider and privacy/reliability review still open. CI/device acceptance pending. Prior lint fixes included; no deploy/merge.

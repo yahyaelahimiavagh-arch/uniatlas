@@ -222,6 +222,7 @@ class DiscoveryItem {
         status = (row['priority'] ?? row['opportunity_type'] ?? row['status']) as String?,
         date = (row['checked'] ?? row['research_date']) as String?,
         until = row['until'] as String?,
+        published = row['published'] as String?,
         links = ((row['links'] as List?) ?? []).map((x) =>
           DiscoveryLink.fromJson(x as Map<String, dynamic>)).toList() {
     if (id.isEmpty || title.isEmpty ||
@@ -231,7 +232,7 @@ class DiscoveryItem {
   }
   final String id, title, source;
   final Uri? url;
-  final String? status, date, until;
+  final String? status, date, until,published;
   final List<DiscoveryLink> links;
 }
 

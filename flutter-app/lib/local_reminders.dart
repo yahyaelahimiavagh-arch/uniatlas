@@ -12,7 +12,7 @@ class ReminderPlan {
  static bool owns(int id)=>id>=base&&id<base+0x10000000;
  static String accountScope(String accountId){
    if(!RegExp(r'^[a-f0-9]{32}$').hasMatch(accountId)){throw const FormatException('Invalid account');}
-   return 'account-'+sha256.convert(utf8.encode('ua-reminder-v1:$accountId')).toString();
+   return 'account-${sha256.convert(utf8.encode('ua-reminder-v1:$accountId'))}';
  }
  static bool validScope(String scope)=>scope=='guest'||RegExp(r'^account-[a-f0-9]{64}$').hasMatch(scope);
  static int id(String key,int offset,{String scope='guest'}){

@@ -15,7 +15,7 @@ String _fold(String line){
  return out.toString();
 }
 String buildPersonalCalendar(ToolkitSnapshot data,DateTime now){
- final stamp=now.toUtc().toIso8601String().split('.').first.replaceAll('-','').replaceAll(':','')+'Z';
+ final stamp="${now.toUtc().toIso8601String().split('.').first.replaceAll('-','').replaceAll(':','')}Z";
  final lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//UniAtlas//Personal Dates//EN','CALSCALE:GREGORIAN'];
  for(final row in data.dates){
    final date=row['date']!,next=DateTime.parse('${date}T00:00:00Z').add(const Duration(days:1));
