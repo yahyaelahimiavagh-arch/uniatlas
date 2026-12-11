@@ -1,6 +1,6 @@
 # UniAtlas v2.9 — Completion tracker
-Updated 2026-12-11. Runtime candidate 0.11.46+77 (new CI pending).
-Last fully verified runtime source checkpoint b926325e4ed194914500b47776f93bac307e5a7c (0.11.44+75).
+Updated 2026-12-11. Runtime candidate 0.11.46+77 (runtime CI green at fe0744d; subsequent tooling/docs CI pending).
+Last fully verified runtime source checkpoint fe0744de502e9df158f240f412765e9cec20640a (0.11.46+77).
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
 
 Status vocabulary: OPEN, ACTIVE, IMPLEMENTED (code only), VERIFIED (specific
@@ -9,7 +9,7 @@ A gate can be active while individual rows have verified evidence.
 
 | ID | Gate / task | Status | Evidence / next action |
 |---|---|---|---|
-| F0.1 | Verify PR/head/version and CI | VERIFIED | PR #169 unmerged; Release 48812727494 success, Flutter 48812727476 completed success including analysis, Flutter tests, Android debug and OAuth pilot CI artifacts. Runtime 0.11.42+73 source a696e3d; later tooling/docs CI pending. |
+| F0.1 | Verify PR/head/version and CI | VERIFIED | PR #169 unmerged; runtime 0.11.46+77 at fe0744d: Release 48839427983 and Flutter 48839427904 completed success (android-debug job success); subsequent tooling/docs CI pending. |
 | F0.2 | Pin main/deploy/live contract | ACTIVE | Three Git trees compared; exact endpoint gaps in deployment-baseline.md. Public web retrieval unavailable. Read-only bounded public smoke checker added; actual host result pending. |
 | F0.3 | Inventory every web/native route/action/state | ACTIVE | Initial current-source action matrix in f0-route-action-matrix.md; route regex and form ID regression added, toolkit ordering fixed. More control/state and live acceptance required. |
 | F1.1 | Home, discovery, notices, opportunities, calendar | IMPLEMENTED | Check current API contract, freshness/error states and actual visuals. |
@@ -24,14 +24,14 @@ A gate can be active while individual rows have verified evidence.
 | F3.1 | Whole repository security/dependency review | OPEN | Targeted source inspection done, no complete automated scan claimed. |
 | F3.2 | Privacy/store data inventory, rights, disclosures | OPEN | Inspect actual flows; verify terms and store requirements before submission. |
 | F3.3 | Verified Android/iOS app links | IMPLEMENTED | Staging only; approved signed association and real fallback verification pending. |
-| F4.1 | Consolidated Android APK and visual/functional acceptance | OPEN | Latest candidate CI pending; do not reuse stale artifacts as latest. |
+| F4.1 | Consolidated Android APK and visual/functional acceptance | OPEN | Runtime CI green at fe0744d; consolidated physical acceptance pending; do not reuse stale artifacts as latest. |
 | F4.2 | iOS build and device acceptance | OPEN | Actual signing/build/device access required; do not claim Android evidence as iOS acceptance. |
 | F4.3 | Performance/accessibility/regression | OPEN | PERFORMANCE.md targets; no measured results yet. |
 | F5.1 | Signed release, deployment/rollback and explicit approval | OPEN | All gates above; owner approval separately required. |
 | F5.2 | Actual rollout and smoke verification | OPEN | No production merge/deploy/gate activation at this checkpoint. |
 
 ## Next concrete work
-F0.2/F0.3: obtain the public smoke output from an authorized network, then compare exact web/native route and action contracts. Recheck tooling CI at e121426; do not install another APK yet. F0.1 runtime candidate verified, not a signed release.
+F0.2/F0.3: obtain the public smoke output from an authorized network, then compare exact web/native route and action contracts. Recheck new tooling/docs CI; do not install another APK yet. F0.1 runtime candidate verified, not a signed release.
 
 ## Evidence log
 - 2026-12-11: source checkpoint a696e3d; release 48812727494 success;
@@ -57,3 +57,5 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - 0.11.46+77 F0.3/F1.3: prior Release 48838543620 success, Flutter 48838543796 analysis success but resource retry regression failed (setState returned Future); corrected retry and favorite reload callbacks. My UniAtlas lifecycle epoch masks workspace selection and toolkit, prevents stale background response, revalidates guest scope before selection, all public university lookup, localized university display and RTL missing-link label. Next deadline uses same stable order as toolkit. Directory reset disabled when already default, HTTPS external link rejects explicit port. AI prompt includes canonical language-aware public article link. Settings already has bot language link via CommunityPanel, five locales/audience, toolkit/reminders/cache/about; verified in source, device pending. No production change. Candidate CI pending; F0.2 and full device evidence open.
 
 - Follow-up imports localized university name from directory helper, sorts by displayed label, rejects superseded scope before reading profile; AI test verifies canonical URL for every locale and intent. New CI pending.
+
+- F0.1/F0.2 follow-up: runtime 0.11.46+77 checkpoint fe0744d verified Release 48839427983 and Flutter 48839427904 (android-debug job) success. Public smoke probe previously accepted responses up to 4 MiB whereas native API rejects over 1 MiB; now uses 1 MiB and strict UTF-8, distinguishes known oversized HTTP response from transport failure, and does not treat JSON boolean true as Dart numeric cache permission. Boundary fixtures at 02168eb; new CI pending. Calculator page source controls reviewed against public GPA/final-grade HTML; both support five locales, add/remove rows, reset, previous GPA, grade threshold fields and result display. Exact web JS numeric behavior and physical parity not yet verified. Authorized remote computer offline; no origin HTTP result. F0.2 remains active; run read-only smoke from authorized host/network and continue source parity. No runtime version bump, deployment, merge or auth policy changes.
