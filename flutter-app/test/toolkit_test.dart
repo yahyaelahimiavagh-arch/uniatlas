@@ -46,4 +46,17 @@ void main(){
       expect(toolkitCosts[locale]!.length,7);
     }
   });
+  test('cloud download cannot overwrite changed local data',() async {
+    SharedPreferences.setMockInitialValues({});
+    final store=ToolkitStore();
+    final prior=await store.read();
+    final next=prior.withCheck(3,true);
+    await store.change((s)=>s.withCheck(1,true));
+    await expectLater(store.replaceIfUnchanged(prior,next),throwsStateError);
+    expect((await store.read()).check,[1]);
+    final current=await store.read();
+    await store.replaceIfUnchanged(current,next);
+    expect((await store.read()).check,[3]);
+  });
+
 }

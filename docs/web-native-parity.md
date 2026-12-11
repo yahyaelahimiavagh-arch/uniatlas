@@ -31,3 +31,6 @@ Staged native avatar opt-in and account deletion server operations with purpose-
 
 ## Stage 10 local toolkit candidate 0.10.0+21
 Source: public/assets/app.js UA_TK, UA_TK_CHECK, UA_TK_COST, tkCount/tkCents/tkDays and server ua_student_toolkit_normalize. Four native tools share validated web snapshot keys, local guest storage, integer amounts, audience-specific checklist and Istanbul dates. Save from guide/university details; open current content, not offline copy. CI/device acceptance pending. Manual cloud sync, account-specific storage, home dashboard metrics, My UniAtlas university selection, reminders, offline guide cache and visual parity remain open. No automatic transfer.
+
+## 10B manual cloud sync candidate 0.10.1+22
+Native account toolkit read/upload/download/clear reuse web revisions and payload; server returns 409 on stale writes. Explicit confirmed transfer, fresh cloud revision check and local CAS before download, account-bound lifecycle and no auto-upload. Device copy remains shared guest data with explicit warning. Automatic sync and account-private storage remain open, as do visual/CI/physical acceptance. No new schema or dependency.

@@ -34,6 +34,16 @@ foreach(['account_export','avatar_get','avatar_remove'] as $action){
 }
 ns_assert(ua_student_native_request('{"action":"avatar_remove","avatar_url":"https://example.org"}')===null,'no arbitrary avatar');
 ns_assert(ua_student_native_request('{"action":"delete_account"}')===null,'no unverified deletion');
+$tk=['check'=>[0],'budget'=>array_fill(0,7,0),'saved'=>[],'dates'=>[]];
+ns_assert(ua_student_native_request('{"action":"toolkit_get"}')===['action'=>'toolkit_get'],'toolkit read');
+ns_assert(ua_student_native_request(json_encode(['action'=>'toolkit_save','revision'=>null,'snapshot'=>$tk]))!==null,'toolkit first copy');
+ns_assert(ua_student_native_request(json_encode(['action'=>'toolkit_save','revision'=>'bad','snapshot'=>$tk]))===null,'invalid revision');
+ns_assert(ua_student_native_request(json_encode(['action'=>'toolkit_save','revision'=>null,'snapshot'=>$tk,'account_id'=>'other']))===null,'no client account selection');
+$large=$tk;for($i=0;$i<80;$i++)$large['saved'][]=['path'=>'article/fixture-'.$i,'title'=>str_repeat('x',130)];
+$largeRaw=json_encode(['action'=>'toolkit_save','revision'=>null,'snapshot'=>$large]);
+ns_assert(strlen($largeRaw)>8192&&ua_student_native_request($largeRaw)!==null,'valid larger toolkit body');
+ns_assert(ua_student_native_request(str_repeat(' ',9000).'{"action":"status"}')===null,'other actions retain bound');
+ns_assert(ua_student_native_request(str_repeat(' ',32769))===null,'hard request bound');
 $server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
 ns_assert(ua_student_native_transport($server,[]),'native transport');
 foreach(['HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'HTTP_COOKIE'=>'x=y','HTTPS'=>'off','HTTP_HOST'=>'evil.example','REQUEST_METHOD'=>'GET','CONTENT_TYPE'=>'text/plain'] as $k=>$v){

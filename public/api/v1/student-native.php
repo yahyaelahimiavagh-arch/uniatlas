@@ -17,7 +17,7 @@ if($root===false||basename($root)!=='uniatlas_private'||str_contains($root,'/pub
 }
 try{
     require_once $root.'/src/student-native-session.php';
-    $raw=file_get_contents('php://input',false,null,0,8193);
+    $raw=file_get_contents('php://input',false,null,0,32769);
     if(!is_string($raw)){http_response_code(400);echo '{"error":"invalid_request"}';exit;}
     [$status,$body]=ua_student_native_session_dispatch($root,$_SERVER,$_COOKIE,$raw);
     http_response_code($status);echo json_encode($body,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'toolkit.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'native_auth.dart';
@@ -75,6 +76,22 @@ class NativeSessionInvalid implements Exception {
 
 /// Separate HTTPS contract; no browser Origin, cookie or credentials in URL.
 /// The server capability gate is closed until restricted pilot approval.
+class NativeToolkitConflict implements Exception {
+  const NativeToolkitConflict();
+}
+class NativeToolkitCopy {
+  NativeToolkitCopy.fromJson(Map<String,dynamic> raw)
+    :revision=raw['revision'] as String?,
+     snapshot=raw['snapshot']==null?null:ToolkitSnapshot.parse(raw['snapshot']){
+    if(!raw.containsKey('revision')||!raw.containsKey('snapshot')||
+       (revision!=null&&!RegExp(r'^[a-f0-9]{32}$').hasMatch(revision!))||
+       (snapshot!=null&&revision==null)){
+      throw const FormatException('Invalid cloud copy');
+    }
+  }
+  final String? revision;
+  final ToolkitSnapshot? snapshot;
+}
 class NativeSessionApi {
   const NativeSessionApi(this.client);
   final http.Client client;
@@ -98,6 +115,9 @@ class NativeSessionApi {
     try {
       if(response.statusCode==401) {
         throw const NativeSessionInvalid();
+      }
+      if(response.statusCode==409&&action=='toolkit_save') {
+        throw const NativeToolkitConflict();
       }
       if(response.statusCode!=200) {
         throw StateError('Native session unavailable');
@@ -187,6 +207,11 @@ class NativeSessionApi {
     }
     return value;
   }
+  Future<NativeToolkitCopy> toolkit(String bearer) async =>
+    NativeToolkitCopy.fromJson(await _post('toolkit_get',bearer:bearer));
+  Future<NativeToolkitCopy> saveToolkit(String bearer,String? revision,ToolkitSnapshot? snapshot) async =>
+    NativeToolkitCopy.fromJson(await _post('toolkit_save',bearer:bearer,
+      fields:{'revision':revision,'snapshot':snapshot?.toJson()}));
   Future<NativeSessionList> sessions(String bearer) async =>
     NativeSessionList.fromJson(await _post('sessions_list',bearer:bearer));
 

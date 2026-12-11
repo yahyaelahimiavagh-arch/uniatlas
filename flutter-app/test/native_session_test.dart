@@ -88,4 +88,21 @@ void main() {
     await expectLater(invalid.avatar(bearer),throwsFormatException);
   });
 
+  test('cloud revision conflict is distinct and request carries no target account',() async {
+    final revision=List.filled(32,'a').join();
+    final api=NativeSessionApi(MockClient((request) async {
+      final body=jsonDecode(request.body) as Map;
+      expect(body.containsKey('account_id'),false);
+      if(body['action']=='toolkit_get'){
+        return http.Response(jsonEncode({'revision':revision,'snapshot':null}),200);
+      }
+      expect(body['revision'],revision);
+      expect(body.containsKey('snapshot'),true);
+      return http.Response('{"error":"revision_conflict"}',409);
+    }));
+    final copy=await api.toolkit(bearer);
+    expect(copy.revision,revision);
+    await expectLater(api.saveToolkit(bearer,revision,null),throwsA(isA<NativeToolkitConflict>()));
+  });
+
 }

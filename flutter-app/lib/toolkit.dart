@@ -29,6 +29,7 @@ class ToolkitSnapshot {
     return value;
   }
   static String amount(int cents)=>'${cents~/100}.${(cents%100).toString().padLeft(2,'0')}';
+  String get fingerprint=>jsonEncode(toJson());
   int get monthly=>budget.fold(0,(a,b)=>a+b);
   int get annual=>monthly*12;
   int visibleCount(String audience)=>audience=='local'?6:9;
@@ -92,6 +93,11 @@ class ToolkitStore {
     final raw=prefs.getString(key);
     return raw==null?ToolkitSnapshot.empty():ToolkitSnapshot.parse(jsonDecode(raw));
   }
+  Future<ToolkitSnapshot> replaceIfUnchanged(ToolkitSnapshot expected,ToolkitSnapshot next)=>
+    change((current){
+      if(current.fingerprint!=expected.fingerprint){throw StateError('Local toolkit changed');}
+      return next;
+    });
   Future<ToolkitSnapshot> change(ToolkitSnapshot Function(ToolkitSnapshot) update) async {
     if(_writing){throw StateError('Toolkit write already active');}
     _writing=true;

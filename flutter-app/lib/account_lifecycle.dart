@@ -1,5 +1,6 @@
 import 'native_auth.dart';
 import 'native_session.dart';
+import 'toolkit.dart';
 import 'google_native_provider.dart';
 
 final _provider=GoogleNativeProvider(
@@ -131,6 +132,10 @@ class AccountLifecycle {
   Future<String?> avatar(String expectedId,{bool remove=false})=>
     _profileOperation(expectedId,(bearer)=>api.avatar(bearer,remove:remove));
 
+  Future<NativeToolkitCopy> toolkit(String expectedId)=>
+    _profileOperation(expectedId,(bearer)=>api.toolkit(bearer));
+  Future<NativeToolkitCopy> saveToolkit(String expectedId,String? revision,ToolkitSnapshot? snapshot)=>
+    _profileOperation(expectedId,(bearer)=>api.saveToolkit(bearer,revision,snapshot));
   Future<NativeSessionList> sessions()=>_gate.run(() async {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }

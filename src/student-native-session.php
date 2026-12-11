@@ -6,6 +6,7 @@ require_once __DIR__.'/student-native-handoff.php';
 require_once __DIR__.'/student-native-login.php';
 require_once __DIR__.'/student-native-privacy.php';
 require_once __DIR__.'/student-native-sensitive.php';
+require_once __DIR__.'/student-native-toolkit.php';
 
 // Domain-separated mobile bearer envelope. Only issue after a verified native
 // admission and completed risk/step-up. Browser cookies alone cannot authorize it.
@@ -160,11 +161,15 @@ function ua_student_native_transport(array $server,array $cookies):bool{
         &&strtolower(trim(explode(';',(string)($server['CONTENT_TYPE']??''),2)[0]))==='application/json';
 }
 function ua_student_native_request(string $raw):?array{
-    if(strlen($raw)>8192)return null;
+    if(strlen($raw)>32768)return null;
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;$keys=array_keys($p);sort($keys);
-    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get','account_export','avatar_get','avatar_remove'],true)&&$keys===['action'])return $p;
+    if($action!=='toolkit_save'&&strlen($raw)>8192)return null;
+    if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get','account_export','avatar_get','avatar_remove','toolkit_get'],true)&&$keys===['action'])return $p;
+    if($action==='toolkit_save'&&$keys===['action','revision','snapshot']
+        &&($p['revision']===null||(is_string($p['revision'])&&preg_match('/^[a-f0-9]{32}$/D',$p['revision'])))
+        &&($p['snapshot']===null||(is_array($p['snapshot'])&&ua_student_toolkit_normalize($p['snapshot'])!==null)))return $p;
     if($action==='profile_name'&&$keys===['action','display_name']&&is_string($p['display_name'])&&ua_student_display_name($p['display_name'])!==null)return $p;
     if($action==='academic_save'&&$keys===['action','profile']&&is_array($p['profile'])&&ua_student_academic_normalize($p['profile'])!==null)return $p;
     if($action==='sensitive_challenge'&&$keys===['action','proof','purpose']&&in_array($p['purpose'],['avatar','delete'],true)&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
@@ -220,6 +225,12 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
         }
         if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true))
             return ua_native_sensitive_http($root,$server,$p,$db,$token,$account,$pilot);
+        if(in_array($p['action'],['toolkit_get','toolkit_save'],true)){
+            $result=ua_student_native_toolkit($db,$token,$pilot,$p,$recheck);
+            if($result===null)return [403,['error'=>'request_denied']];
+            if(($result['conflict']??false)===true)return [409,['error'=>'revision_conflict']];
+            return [200,$result];
+        }
         if($p['action']==='account_export'){
             $export=ua_student_native_export($db,$token,$pilot,$recheck);
             return $export===null?[403,['error'=>'request_denied']]:[200,['export'=>$export]];
