@@ -21,6 +21,9 @@ import 'services_words.dart';
 import 'services_panel.dart';
 import 'global_search.dart';
 import 'global_search_page.dart';
+import 'home_modules.dart';
+import 'home_discovery.dart';
+import 'home_words.dart';
 import 'official_services.dart';
 
 void main() => runApp(const UniAtlasApp());
@@ -131,6 +134,7 @@ class AtlasShell extends StatefulWidget {
 
 class _AtlasShellState extends State<AtlasShell> {
   int _tab = 0;
+  int _homeEpoch=0;
   String _category = '', _query = '';
   late final TextEditingController _search = TextEditingController();
   late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data = _load();
@@ -150,7 +154,7 @@ class _AtlasShellState extends State<AtlasShell> {
   Future<void> _refresh() async {
     final future = _load();
     final layout = HomeLayout.fetch(widget.api.client,widget.api.host);
-    setState(() { _data = future; _layout = layout; });
+    setState(() { _data = future; _layout = layout; _homeEpoch++; });
     try { await future; } catch (_) { /* FutureBuilder displays failure. */ }
   }
 
@@ -281,6 +285,11 @@ class _AtlasShellState extends State<AtlasShell> {
     ),
   );
 
+  Widget _homeModule(String kind,String locale,List<Guide> guides)=>HomeModules(
+    key:ValueKey('$kind:$locale:${widget.prefs.audience}:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
+    kind:kind,guides:guides,openGuide:_open,openRoute:(route){
+      if(route=='topics'){setState(()=>_tab=1);}else{_openResource(route=='metro');}
+    });
   List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
     Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
     MyUniAtlasPanel(api:widget.api,locale:locale,audience:widget.prefs.audience,
@@ -302,6 +311,8 @@ class _AtlasShellState extends State<AtlasShell> {
                   Text(t(locale,'independent'), style: const TextStyle(color: Colors.white, height: 1.4)),
                 ]),
               ),
+          _homeModule('facts',locale,guides),
+          _homeModule('calendar',locale,guides),
         ],
         'explore' => <Widget>[
           _quickAccess(locale),
@@ -312,10 +323,14 @@ class _AtlasShellState extends State<AtlasShell> {
                 onTap: () => setState(() => _tab = 1),
               )),
         ],
-        'notices' => <Widget>[_discoveryTile('notices',Icons.campaign_outlined)],
-        'opportunities' => <Widget>[_discoveryTile('opportunities',Icons.auto_awesome)],
+        'notices' => <Widget>[_homeModule('notices',locale,guides),_discoveryTile('notices',Icons.campaign_outlined)],
+        'opportunities' => <Widget>[_homeModule('opportunities',locale,guides),_discoveryTile('opportunities',Icons.auto_awesome)],
         'universities' => <Widget>[_discoveryTile('universities',Icons.school_outlined)],
         'guides' => <Widget>[
+          if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
+            Text(latestWords[locale]!,style:Theme.of(context).textTheme.titleLarge),
+            for(final g in currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).take(4)) Card(child:ListTile(title:Text(g.title),subtitle:Text(g.reviewed??''),onTap:()=>_open(g))),
+          ],
           Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
               if (guides.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text(t(locale,'empty'))),
               for (final guide in guides.take(layout.guideLimit)) _guideTile(guide),

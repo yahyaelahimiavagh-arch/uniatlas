@@ -63,3 +63,6 @@ See docs/native-parity-audit-2026-12-11.md for current source-based route and ga
 
 ## 12A2 global search candidate 0.11.0+31
 Grouped native public search across six web groups; all-audience API scope, local query matching, independent partial results, cached-source labeling, typed direct native destinations. Calculator hub remains accessible from home and search. University alias/campus metadata, recent history, exact web header overlay appearance, CI and device acceptance pending. No backend or paid dependency change.
+
+## 12A3 home discovery candidate 0.11.1+32
+Add dated facts/calendar API projection, native carousels, reviewed daily opportunity and official calendar countdown, latest reviewed guides. No cached dated feeds. Existing web image IDs loaded externally; visual/attribution and device review pending. Older deployment lacks facts/calendar; no deployment. Recent topics, university preview and full-screen hero still open.

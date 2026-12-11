@@ -28,3 +28,6 @@ Use source and device evidence, five locales, Android and iOS, guest and permitt
 
 ### 12A2 follow-up
 Global search candidate added, all-audience queries, six groups and direct native destinations. University directory API lacks aliases/campuses and translated name metadata; these must be added/verified in 12A4. Source and cached states remain distinct. Device and visual acceptance pending.
+
+### 12A3 follow-up
+Dated home facts, red notice slider, daily opportunity, calendar/countdown and latest four reviewed guides implemented as candidates. Calendar/facts additive API not deployed. Recent topics, home university cards, full-screen hero and visual/device acceptance pending.

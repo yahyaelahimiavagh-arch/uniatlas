@@ -1,0 +1,207 @@
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
+import 'api.dart';
+import 'design.dart';
+import 'home_discovery.dart';
+import 'home_words.dart';
+import 'notice_center.dart';
+import 'official_services.dart';
+import 'services_panel.dart';
+import 'strings.dart';
+import 'toolkit.dart';
+
+class HomeSlide{
+ const HomeSlide(this.title,this.cta,this.open,{this.meta='',this.photo});
+ final String title,cta,meta;
+ final int? photo;
+ final VoidCallback open;
+}
+class HomeCarousel extends StatefulWidget{
+ const HomeCarousel({super.key,required this.locale,required this.slides,required this.heading,this.alert=false});
+ final String locale,heading;
+ final List<HomeSlide> slides;
+ final bool alert;
+ @override
+ State<HomeCarousel> createState()=>_HomeCarouselState();
+}
+class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver{
+ final _controller=PageController();
+ Timer? _timer;
+ int _index=0;
+ bool _paused=false,_foreground=true,_touch=false,_reduce=false;
+ List<String> get w=>discoveryWords[widget.locale]!;
+ @override
+ void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+ @override
+ void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_schedule();}
+ @override
+ void didUpdateWidget(covariant HomeCarousel old){
+   super.didUpdateWidget(old);
+   if(_index>=widget.slides.length){
+     _index=0;
+     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&_controller.hasClients){_controller.jumpToPage(0);}});
+   }
+   _schedule();
+ }
+ @override
+ void didChangeAppLifecycleState(AppLifecycleState state){_foreground=state==AppLifecycleState.resumed;_schedule();}
+ @override
+ void dispose(){_timer?.cancel();WidgetsBinding.instance.removeObserver(this);_controller.dispose();super.dispose();}
+ void _schedule(){
+   _timer?.cancel();
+   if(_paused||_reduce||!_foreground||_touch||widget.slides.length<2){return;}
+   _timer=Timer(Duration(milliseconds:widget.alert?8000:5500),(){
+     if(!mounted){return;}
+     if(ModalRoute.of(context)?.isCurrent==true&&_controller.hasClients){_go(_index+1);}else{_schedule();}
+   });
+ }
+ void _go(int i){
+   if(!_controller.hasClients||widget.slides.isEmpty){return;}
+   final next=i%widget.slides.length;
+   if(_reduce){_controller.jumpToPage(next);}
+   else{_controller.animateToPage(next,duration:const Duration(milliseconds:350),curve:Curves.easeInOut);}
+ }
+ @override
+ Widget build(BuildContext context){
+   if(widget.slides.isEmpty){return const SizedBox.shrink();}
+   final scale=MediaQuery.textScalerOf(context).scale(1);
+   return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(widget.heading,style:Theme.of(context).textTheme.titleLarge),
+     const SizedBox(height:8),
+     SizedBox(height:(widget.alert?210:285)*scale.clamp(1,2).toDouble(),child:Listener(
+       onPointerDown:(_){_touch=true;_schedule();},
+       onPointerUp:(_){_touch=false;_schedule();},
+       onPointerCancel:(_){_touch=false;_schedule();},
+       child:PageView(controller:_controller,itemCount:widget.slides.length,
+         onPageChanged:(i){setState(()=>_index=i);_schedule();},
+         itemBuilder:(context,i){
+           final slide=widget.slides[i],photo=slide.photo;
+           return Card(clipBehavior:Clip.antiAlias,color:widget.alert?const Color(0xff9c202b):AtlasDesign.ink,
+             child:Stack(fit:StackFit.expand,children:[
+               if(photo!=null) Image.network('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1000',
+                 fit:BoxFit.cover,cacheWidth:800,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>const SizedBox.shrink()),
+               const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0x50000000),Color(0xe6000000)]))),
+               Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                 Expanded(child:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                   Text(slide.title,style:TextStyle(color:Colors.white,fontSize:widget.alert?19:22,fontWeight:FontWeight.w700)),
+                   if(slide.meta.isNotEmpty) Padding(padding:const EdgeInsets.only(top:8),child:Text(slide.meta,style:const TextStyle(color:Colors.white70))),
+                 ]))),
+                 TextButton(style:TextButton.styleFrom(foregroundColor:Colors.white),onPressed:slide.open,child:Text(slide.cta)),
+               ])),
+             ]));
+         })),
+     ),
+     if(widget.slides.length>1) Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+       IconButton(tooltip:w[7],onPressed:()=>_go(_index-1),icon:const Icon(Icons.chevron_left)),
+       Text('${_index+1} / ${widget.slides.length}'),
+       IconButton(tooltip:w[8],onPressed:()=>_go(_index+1),icon:const Icon(Icons.chevron_right)),
+       IconButton(tooltip:w[_paused?10:9],onPressed:_reduce?null:(){setState(()=>_paused=!_paused);_schedule();},icon:Icon(_paused?Icons.play_arrow:Icons.pause)),
+     ]),
+   ]);
+ }
+}
+class HomeModules extends StatefulWidget{
+ const HomeModules({super.key,required this.api,required this.locale,required this.audience,required this.kind,required this.guides,required this.openGuide,required this.openRoute});
+ final AtlasApi api;
+ final String locale,audience,kind;
+ final List<Guide> guides;
+ final void Function(Guide) openGuide;
+ final void Function(String) openRoute;
+ @override
+ State<HomeModules> createState()=>_HomeModulesState();
+}
+class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
+ DiscoveryFeed? _feed;
+ bool _loading=true,_failed=false;
+ int _epoch=0;
+ Timer? _clock;
+ List<String> get w=>discoveryWords[widget.locale]!;
+ @override
+ void initState(){
+   super.initState();WidgetsBinding.instance.addObserver(this);_load();
+   _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted){setState((){});}});
+ }
+ @override
+ void dispose(){_epoch++;_clock?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
+ @override
+ void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed&&mounted){_load();}}
+ Future<void> _load() async{
+   final epoch=++_epoch;
+   setState((){_loading=true;_failed=false;_feed=null;});
+   try{
+     final result=await widget.api.discovery(widget.kind,widget.locale,audience:widget.audience);
+     if(mounted&&epoch==_epoch){setState(()=>_feed=result);}
+   }catch(_){if(mounted&&epoch==_epoch){setState(()=>_failed=true);}}
+   finally{if(mounted&&epoch==_epoch){setState(()=>_loading=false);}}
+ }
+ void _source(DiscoveryItem item){
+   final now=DateTime.now(),feed=_feed;
+   final valid=widget.kind=='notices'&&feed!=null?currentNotices(feed,const NoticePreferences(),now):validHomeRows(feed,widget.kind,now);
+   if(!valid.any((r)=>r.id==item.id&&r.url==item.url)){
+     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[15])));_load();return;
+   }
+   if(item.url!=null){openOfficialService(context,OfficialService(item.title,item.url!),widget.locale);}
+ }
+ void _guide(Guide guide){
+   if(currentHomeGuides([guide],widget.audience,DateTime.now()).isNotEmpty){widget.openGuide(guide);}
+   else{ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[15])));}
+ }
+ Widget _status(String empty)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   if(_loading) const LinearProgressIndicator()
+   else if(_failed) ...[Text(w[15]),TextButton(onPressed:_load,child:Text(t(widget.locale,'retry')))]
+   else Text(empty),
+ ]);
+ @override
+ Widget build(BuildContext context){
+   final now=DateTime.now(),locale=widget.locale,kind=widget.kind,feed=_feed;
+   final valid=currentHomeGuides(widget.guides,widget.audience,now);
+   final rows=validHomeRows(feed,kind,now);
+   if(kind=='facts'){
+     final deck=<HomeSlide>[
+       for(final item in dailyRotation(rows,now)) HomeSlide(item.title,w[16],()=>_source(item),meta:'${w[3]}: ${item.date} · ${item.source}',photo:homePhotoIds[item.category]??13121804),
+       for(final guide in guideFacts(valid,now)) HomeSlide(shortHomeText(guide.summary,210),w[4],()=>_guide(guide),meta:'${w[3]}: ${guide.reviewed} · ${guide.sources.first.name}',photo:homePhotoIds[guide.category]??13121804),
+     ].take(12).toList();
+     final facts=deck.isNotEmpty;
+     if(!facts){deck.addAll([
+       HomeSlide(t(locale,'welcome'),w[11],()=>widget.openRoute('topics'),photo:13121804),
+       HomeSlide(w[12],w[11],()=>widget.openRoute('metro'),photo:30765105),
+       HomeSlide(w[13],w[11],()=>widget.openRoute('forms'),photo:27505120),
+     ]);}
+     return Column(children:[HomeCarousel(locale:locale,heading:facts?w[0]:w[11],slides:deck),if(_loading||_failed) _status(w[15])]);
+   }
+   if(kind=='notices'){
+     final notices=feed==null?<DiscoveryItem>[]:currentNotices(feed,const NoticePreferences(),now);
+     if(notices.isEmpty){return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(w[1],style:Theme.of(context).textTheme.titleLarge),_status(feed?.stale==true?t(locale,'staleNotices'):w[19]),if(feed?.checked!=null) Text('${w[18]}: ${feed!.checked}')]);}
+     return HomeCarousel(locale:locale,heading:w[1],alert:true,slides:[
+       for(final row in notices) HomeSlide('${t(locale,row.status??'normal')} · ${row.title}',w[16],()=>_source(row),
+         meta:'${w[17]}: ${row.published??''} · ${row.source} · ${w[18]}: ${feed!.checked}'),
+     ]);
+   }
+   if(kind=='opportunities'){
+     final selected=rows.isEmpty?null:dailyRotation(rows,now).first;
+     final offer=dailyGuideOffer(valid,now);
+     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       Text(w[2],style:Theme.of(context).textTheme.titleLarge),
+       if(selected!=null) Card(child:ListTile(leading:const Icon(Icons.auto_awesome),title:Text(selected.source),
+         subtitle:Text('${t(locale,selected.status??'general_resource')}\n${selected.title}\n${w[3]}: ${selected.date}'),trailing:const Icon(Icons.open_in_new),onTap:()=>_source(selected)))
+       else if(offer!=null&&!_loading&&!_failed) Card(child:ListTile(title:Text(offer.title),subtitle:Text('${shortHomeText(offer.summary,185)}\n${offer.sources.first.name} · ${w[3]}: ${offer.reviewed}'),trailing:const Icon(Icons.chevron_right),onTap:()=>_guide(offer)))
+       else _status(w[6]),
+     ]);
+   }
+   final c=calendarWords[locale]!;
+   rows.sort((a,b)=>calendarDate(a).compareTo(calendarDate(b)));
+   return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(c[0],style:Theme.of(context).textTheme.titleLarge),
+     if(rows.isEmpty) _status(c[7]),
+     for(final item in rows.take(8)) Card(child:ListTile(
+       leading:const Icon(Icons.calendar_month_outlined),
+       title:Text(item.title),
+       subtitle:Text('${c[['deadline','exam','event'].indexOf(item.calendarKind!)+1]} · ${_count(item,now,c)}\n${calendarDate(item)}${item.calendarKind!='deadline'&&item.start!=item.until?' – ${item.until}':''}\n${item.source} · ${w[3]}: ${item.date}'),
+       trailing:const Icon(Icons.open_in_new),onTap:()=>_source(item))),
+   ]);
+ }
+ String _count(DiscoveryItem item,DateTime now,List<String> c){
+   final n=ToolkitSnapshot.daysLeft(calendarDate(item),now);
+   return n<0?c[6]:n==0?c[4]:'$n ${c[5]}';
+ }
+}
