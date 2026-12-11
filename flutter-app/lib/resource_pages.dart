@@ -31,7 +31,8 @@ Future<void> _open(BuildContext context,String raw,String locale) async {
 }
 
 class ResourcesPage extends StatefulWidget {
-  const ResourcesPage({super.key,required this.locale,required this.transit,this.selectedForm=''});
+  const ResourcesPage({super.key,required this.locale,required this.transit,this.selectedForm='',this.resourceLoader=loadResource});
+  final Future<Map<String,dynamic>> Function(String) resourceLoader;
   final String selectedForm;
   final String locale;
   final bool transit;
@@ -40,7 +41,7 @@ class ResourcesPage extends StatefulWidget {
 }
 
 class _ResourcesPageState extends State<ResourcesPage> {
-  late final Future<Map<String,dynamic>> _data=loadResource(widget.transit?'metro-data':'forms');
+  late final Future<Map<String,dynamic>> _data=widget.resourceLoader(widget.transit?'metro-data':'forms');
   String _query='',_filter='',_line='';
   final _searchController=TextEditingController();
   @override
