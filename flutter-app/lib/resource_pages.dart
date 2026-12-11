@@ -8,6 +8,7 @@ import 'form_pdf_actions.dart';
 import 'pinned_map_page.dart';
 import 'transit_station_page.dart';
 import 'transit_favorites.dart';
+import 'nearby_stations.dart';
 import 'strings.dart';
 import 'design.dart';
 
@@ -258,6 +259,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
         const SizedBox(height:10),
       ],
       _favoritePanel(data),
+      NearbyStationsPanel(locale:locale,data:data,onStation:(station)=>_openStation(data,station)),
       Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:const BorderSide(color:AtlasDesign.outline)),
         child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           Text(w[6],style:const TextStyle(fontSize:12,color:AtlasDesign.muted)),

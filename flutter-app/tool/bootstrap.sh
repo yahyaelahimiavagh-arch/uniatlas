@@ -32,7 +32,7 @@ else:
     import re
     s = re.sub(r'android:allowBackup="[^"]*"', 'android:allowBackup="false"', s, count=1)
 # Scheduled reminders use inexact alarms only, never exact alarm permission.
-for permission in ("POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED"):
+for permission in ("POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"):
     if "android.permission."+permission not in s:
         s=s.replace("<application", '<uses-permission android:name="android.permission.'+permission+'" />\n    <application',1)
 if "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" not in s:
@@ -62,5 +62,6 @@ icon.write_text('<vector xmlns:android="http://schemas.android.com/apk/res/andro
 p = Path("ios/Runner/Info.plist")
 data = plistlib.loads(p.read_bytes())
 data["CFBundleDisplayName"] = "UniAtlas"
+data["NSLocationWhenInUseUsageDescription"] = "Find nearby transit stations when you request it. Your location is processed only on your device."
 p.write_bytes(plistlib.dumps(data, sort_keys=False))
 PY

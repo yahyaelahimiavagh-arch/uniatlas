@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 Future<Map<String,dynamic>> loadResource(String name) async {
-  if (!['forms','metro-data','map-hotspots'].contains(name)) {
+  if (!['forms','metro-data','map-hotspots','station-geo'].contains(name)) {
     throw ArgumentError.value(name);
   }
   return jsonDecode(await rootBundle.loadString('assets/$name.json')) as Map<String,dynamic>;
