@@ -327,9 +327,26 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       (w[4],Icons.account_balance_outlined,()=>setState(()=>_tab=3))];
     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(w[5],style:Theme.of(context).textTheme.titleLarge),
-      Wrap(spacing:8,runSpacing:8,children:[
-        for(final entry in entries) OutlinedButton.icon(onPressed:entry.$3,icon:Icon(entry.$2),label:Text(entry.$1)),
-      ]),
+      const SizedBox(height:8),
+      LayoutBuilder(builder:(context,box){
+        const tones=[Color(0xff23549a),Color(0xff17684d),Color(0xff744ba2),Color(0xff8c5b1f)];
+        const backgrounds=[Color(0xffe3edff),Color(0xffe5f3e8),Color(0xfff0e7fa),Color(0xfffff0d9)];
+        final cols=box.maxWidth<280||MediaQuery.textScalerOf(context).scale(1)>1.4?2:4;
+        final width=(box.maxWidth-6*(cols-1))/cols;
+        return Wrap(spacing:6,runSpacing:6,children:[
+          for(var i=0;i<entries.length;i++) SizedBox(width:width,child:Material(color:backgrounds[i],
+            shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:const BorderSide(color:AtlasDesign.outline)),
+            clipBehavior:Clip.antiAlias,child:InkWell(onTap:entries[i].$3,child:ConstrainedBox(
+              constraints:const BoxConstraints(minHeight:72),child:Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:7),
+                child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+                  Container(width:31,height:31,decoration:BoxDecoration(color:Colors.white70,borderRadius:BorderRadius.circular(9)),
+                    child:Icon(entries[i].$2,color:tones[i],size:20)),
+                  const SizedBox(height:5),
+                  Text(entries[i].$1,textAlign:TextAlign.center,style:TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:tones[i],height:1.35)),
+                ])))))),
+        ]);
+      }),
+      const SizedBox(height:8),
       for(final gpa in [true,false]) OutlinedButton.icon(
         icon:Icon(gpa?Icons.school_outlined:Icons.calculate_outlined),
         label:Text((gpa?gpaWords:gradeWords)[locale]![1]),
