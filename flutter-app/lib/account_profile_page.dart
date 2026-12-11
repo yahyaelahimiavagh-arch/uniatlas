@@ -22,41 +22,53 @@ class AccountProfilePage extends StatefulWidget {
  @override
  State<AccountProfilePage> createState()=>_AccountProfilePageState();
 }
-class _AccountProfilePageState extends State<AccountProfilePage> {
- late final _name=TextEditingController(text:widget.account.displayName??'');
+class _AccountProfilePageState extends State<AccountProfilePage> with WidgetsBindingObserver {
+ int _epoch=0;
+ bool _foreground=true,_reload=false,_verified=false;
+ final _name=TextEditingController();
  final _program=TextEditingController();
  NativeAcademicProfile? _data;
  String? _university,_degree,_locale;
  bool _busy=true,_error=false;
  List<String> get w=>_labels[widget.locale]??_labels['en']!;
  @override
- void initState(){super.initState();_load();}
+ void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();}
  @override
- void dispose(){_name.dispose();_program.dispose();super.dispose();}
+ void dispose(){_epoch++;WidgetsBinding.instance.removeObserver(this);_name.dispose();_program.dispose();super.dispose();}
+ void _mask(){_verified=false;_data=null;_name.clear();_program.clear();_university=null;_degree=null;_locale=null;}
+ @override
+ void didChangeAppLifecycleState(AppLifecycleState state){
+   if(state!=AppLifecycleState.resumed){_foreground=false;_epoch++;_reload=true;if(mounted){setState(_mask);}}
+   else{_foreground=true;if(mounted&&!_busy&&_reload){_load();}}
+ }
  Future<void> _load({String? operation}) async {
+   if(!_foreground){return;}
+   _reload=false;final epoch=++_epoch;
+   final name=_name.text;
+   final profile={'university_id':_university,'program_name':_program.text,'degree_level':_degree,'preferred_locale':_locale};
    setState((){_busy=true;_error=false;});
    try {
      if(operation=='name'){
-       final result=await widget.lifecycle.updateName(widget.account.id,_name.text);
-       if(mounted){_name.text=result.displayName??'';}
+       final result=await widget.lifecycle.updateName(widget.account.id,name);
+       if(mounted&&epoch==_epoch){_name.text=result.displayName??'';}
      }else{
-       final data=await widget.lifecycle.academic(widget.account.id,profile:operation=='academic'?{
-         'university_id':_university,'program_name':_program.text,
-         'degree_level':_degree,'preferred_locale':_locale,
-       }:null);
-       if(mounted){
+       final account=await widget.lifecycle.restore();
+       if(account?.id!=widget.account.id){throw StateError('Account changed');}
+       final data=await widget.lifecycle.academic(widget.account.id,profile:operation=='academic'?profile:null);
+       if(mounted&&epoch==_epoch){
          setState((){
+           _verified=true;_name.text=account!.displayName??'';
            _data=data;_university=data.profile['university_id'];
            _degree=data.profile['degree_level'];_locale=data.profile['preferred_locale'];
            _program.text=data.profile['program_name']??'';
          });
        }
      }
-     if(mounted&&operation!=null){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[10])));}
+     if(mounted&&epoch==_epoch&&operation!=null){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[10])));}
    } catch (_) {
-     if(mounted){setState(()=>_error=true);}
+     if(mounted&&epoch==_epoch){setState((){_mask();_error=true;});}
    } finally {
-     if(mounted){setState(()=>_busy=false);}
+     if(mounted){setState(()=>_busy=false);if(_foreground&&_reload){_load();}}
    }
  }
  Widget _choice(String label,String? value,Map<String,String> options,ValueChanged<String?> change){
@@ -73,6 +85,7 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
    final data=_data;
    return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
      body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
+       if(_verified) ...[
        Text(widget.account.email),
        const SizedBox(height:16),
        TextField(controller:_name,enabled:!_busy,maxLength:120,decoration:InputDecoration(labelText:w[1])),
@@ -85,6 +98,7 @@ class _AccountProfilePageState extends State<AccountProfilePage> {
          Text(w[6]),_choice(w[6],_degree,{for(final key in data.degrees) key:_degreeKeys.contains(key)?w[13+_degreeKeys.indexOf(key)]:key},(v)=>_degree=v),
          Text(w[7]),_choice(w[7],_locale,{for(final key in data.locales) key:_languages[key]??key},(v)=>_locale=v),
          FilledButton(onPressed:_busy?null:()=>_load(operation:'academic'),child:Text(w[8])),
+       ],
        ],
        if(_busy) const LinearProgressIndicator(),
        if(_error) ...[Text(w[11]),OutlinedButton(onPressed:_busy?null:()=>_load(),child:Text(w[12]))],

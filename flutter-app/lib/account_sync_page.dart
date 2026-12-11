@@ -35,7 +35,9 @@ class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingOb
    save:(revision,snapshot)=>widget.lifecycle.saveToolkit(widget.account.id,revision,snapshot));
  Timer? _timer;
  String? _autoMessage;
- bool _foreground=true;
+ bool _foreground=true,_reload=false;
+ int _epoch=0;
+ bool _visible(int epoch)=>mounted&&_foreground&&epoch==_epoch;
  List<String> get a=>autoSyncWords[widget.locale]??autoSyncWords['en']!;
  void _stop([int note=5]){
    _timer?.cancel();_auto.stop();
@@ -44,10 +46,12 @@ class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingOb
  @override
  void didChangeAppLifecycleState(AppLifecycleState state){
    _foreground=state==AppLifecycleState.resumed;
-   if(!_foreground){_stop();}
+   if(!_foreground){_epoch++;_reload=true;_stop();if(mounted){setState((){_local=null;_cloud=null;_message=null;});}}
+   else if(mounted&&!_busy&&_reload){_load();}
  }
  @override
- void dispose(){WidgetsBinding.instance.removeObserver(this);_timer?.cancel();_auto.stop();super.dispose();}
+ void dispose(){_epoch++;WidgetsBinding.instance.removeObserver(this);_timer?.cancel();_auto.stop();super.dispose();}
+ void _finish(){if(mounted){setState(()=>_busy=false);if(_foreground&&_reload){_load();}}}
  void _schedule(){
    _timer?.cancel();
    if(!_auto.active){_stop();return;}
@@ -70,42 +74,43 @@ class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingOb
    }catch(error){
      if(mounted){_stop(error is NativeToolkitConflict?7:8);setState(()=>_cloud=null);}
    }finally{
-     if(mounted){setState(()=>_busy=false);if(_auto.active){_schedule();}}
+     _finish();if(mounted&&_auto.active){_schedule();}
    }
  }
  Future<void> _toggleAuto() async{
    if(_auto.active){_stop();return;}
+   final epoch=_epoch;
    final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
      title:Text(a[0]),content:Text(a[9]),actions:[
        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[11])),
        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[12])),
      ]));
-   if(yes!=true||!mounted||_busy||!_foreground){return;}
+   if(yes!=true||!_visible(epoch)||_busy){return;}
    setState(()=>_busy=true);
    try{
      final started=await _auto.start();
-     if(!mounted||!_foreground){_auto.stop();return;}
+     if(!_visible(epoch)){_auto.stop();return;}
      if(started){setState(()=>_autoMessage=a[4]);_schedule();}
      else{_stop(6);}
    }catch(_){if(mounted){_stop(8);}}
-   finally{if(mounted){setState(()=>_busy=false);}}
+   finally{_finish();}
  }
  Future<void> _importGuest() async{
-   final prior=_local;
-   if(prior==null||_busy){return;}
+   final prior=_local,epoch=_epoch;
+   if(prior==null||_busy||!_foreground){return;}
    final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
      title:Text(a[11]),content:Text(a[12]),actions:[
        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[11])),
        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[12])),
      ]));
-   if(yes!=true||!mounted||_busy){return;}
+   if(yes!=true||!_visible(epoch)||_busy){return;}
    _stop();setState(()=>_busy=true);
    try{
      final guest=await ToolkitStore().read();
      final next=await _store.replaceIfUnchanged(prior,guest);
-     if(mounted){setState((){_local=next;_message=w[15];});}
+     if(_visible(epoch)){setState((){_local=next;_message=w[15];});}
    }catch(_){if(mounted){setState(()=>_message=w[14]);}}
-   finally{if(mounted){setState(()=>_busy=false);}}
+   finally{_finish();}
  }
  Future<void> _edit() async{
    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ToolkitPage(
@@ -124,36 +129,38 @@ class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingOb
  @override
  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();}
  Future<void> _load({bool keepAuto=false}) async{
+   if(!_foreground){return;}
+   _reload=false;final epoch=++_epoch;
    if(!keepAuto){_stop();}
    setState((){_busy=true;_message=null;_cloud=null;_local=null;});
    try{
      final local=await _store.read();
      final cloud=await widget.lifecycle.toolkit(widget.account.id);
-     if(mounted){setState((){_local=local;_cloud=cloud;});}
+     if(_visible(epoch)){setState((){_local=local;_cloud=cloud;});}
    }catch(_){if(mounted){setState(()=>_message=w[14]);}}
-   finally{if(mounted){setState(()=>_busy=false);}}
+   finally{_finish();}
  }
  Future<void> _act(int action) async{
-   final local=_local,cloud=_cloud;
-   if(_busy||local==null||cloud==null){return;}
+   final local=_local,cloud=_cloud,epoch=_epoch;
+   if(_busy||!_foreground||local==null||cloud==null){return;}
    final confirmed=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
      title:Text(w[action]),content:Text(w[action+3]),actions:[
        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[11])),
        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[12])),
      ],
    ));
-   if(confirmed!=true||!mounted||_busy){return;}
+   if(confirmed!=true||!_visible(epoch)||_busy){return;}
    _stop();setState((){_busy=true;_message=null;});
    try{
      if(action==6){
        final fresh=await widget.lifecycle.toolkit(widget.account.id);
        if(fresh.revision!=cloud.revision||fresh.snapshot==null){throw const NativeToolkitConflict();}
        final next=await _store.replaceIfUnchanged(local,fresh.snapshot!);
-       if(mounted){setState((){_local=next;_cloud=fresh;});}
+       if(_visible(epoch)){setState((){_local=next;_cloud=fresh;});}
      }else{
        if(action==5&&(await _store.read()).fingerprint!=local.fingerprint){throw const NativeToolkitConflict();}
        final next=await widget.lifecycle.saveToolkit(widget.account.id,cloud.revision,action==5?local:null);
-       if(mounted){setState(()=>_cloud=next);}
+       if(_visible(epoch)){setState(()=>_cloud=next);}
      }
      if(mounted){setState(()=>_message=w[15]);}
    }on NativeToolkitConflict{
@@ -161,7 +168,7 @@ class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingOb
    }catch(_){
      // A lost response can mean the write committed. Require a fresh read.
      if(mounted){setState((){_cloud=null;_message=w[14];});}
-   }finally{if(mounted){setState(()=>_busy=false);}}
+   }finally{_finish();}
  }
  Widget _summary(String title,ToolkitSnapshot? snapshot)=>Card(child:Padding(
    padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -179,7 +186,7 @@ class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingOb
    final local=_local,cloud=_cloud;
    return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
      body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
-       Text(widget.account.email),Text(a[1]),
+       if(local!=null&&cloud!=null) Text(widget.account.email),Text(a[1]),
        OutlinedButton(onPressed:_busy?null:_edit,child:Text(a[10])),
        OutlinedButton(onPressed:_busy||local==null?null:_importGuest,child:Text(a[11])),
        OutlinedButton(onPressed:_busy?null:_toggleAuto,child:Text(a[_auto.active?3:2])),
