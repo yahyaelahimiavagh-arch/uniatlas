@@ -112,7 +112,7 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> with WidgetsBin
  Future<void> _share({required bool local}) async{
    if(_busy){return;}
    final title=l[local?2:0],epoch=_visibilityEpoch;
-   if(!await _confirm(title,l[6])||!mounted||_busy){return;}
+   if(!await _confirm(title,l[6])||!_visible(epoch)||_busy){return;}
    setState((){_busy=true;_failed=false;});
    try{
      final data=local
@@ -144,7 +144,7 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> with WidgetsBin
  Future<void> _sensitiveAction(NativeSensitivePurpose purpose) async{
    if(_busy||!_sensitiveEnabled){return;}
    final deleting=purpose==NativeSensitivePurpose.delete,epoch=_visibilityEpoch;
-   if(!await _confirm(sw[deleting?2:0],deleting?'${sw[3]}\n\n${l[4]}':sw[1])||!mounted||_busy){return;}
+   if(!await _confirm(sw[deleting?2:0],deleting?'${sw[3]}\n\n${l[4]}':sw[1])||!_visible(epoch)||_busy){return;}
    setState((){_busy=true;_failed=false;_export=null;_clearPreview();});
    try{
      final avatar=await widget.lifecycle.sensitive(widget.account.id,purpose);

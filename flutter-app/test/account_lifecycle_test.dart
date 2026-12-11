@@ -90,6 +90,24 @@ void main() {
     await expectLater(unavailable.change((s){called=true;return s;}),throwsStateError);
     expect(called,isFalse);
   });
+  test('session controls and export verification reject a different account before side effects',() async {
+    final store=MemoryStore()..value=bearer;
+    final calls=<String>[];
+    final life=AccountLifecycle(NativeSessionApi(MockClient((request) async{
+      final action=(jsonDecode(request.body) as Map)['action'] as String;
+      calls.add(action);
+      return http.Response(jsonEncode({'account':account}),200);
+    })),store,configured:false,requestCode:() async=>throw StateError('unused'),
+      signOutProvider:() async{calls.add('provider');},cancelAccountReminders:() async{calls.add('cancel');});
+    final other=List.filled(32,'f').join();
+    await expectLater(life.sessions(expectedId:other),throwsStateError);
+    await expectLater(life.revokeSessions(all:true,expectedId:other),throwsStateError);
+    await expectLater(life.verifyAccount(other),throwsStateError);
+    expect(calls,['status','status','status']);
+    expect(store.value,bearer);
+    await life.verifyAccount(account['id']!);
+    expect(calls.length,4);
+  });
   test('disabled capability prevents Google gesture',() async {
     var calls=0;
     final life=AccountLifecycle(NativeSessionApi(MockClient((_) async {

@@ -24,6 +24,13 @@ const _words=<String,List<String>>{
   'ar':['حسابي','تسجيل الدخول بواسطة Google','لم يُفعّل تسجيل الدخول داخل التطبيق بعد. يمكنك فتح حسابك الحالي في المتصفح الآمن.','فتح حساب الويب','المتابعة كضيف',"تسجيل الخروج","جارٍ التحقق من الجلسة…","تعذر إكمال العملية. حاول مجدداً.","إعادة المحاولة","تم التحقق من الجلسة.","تبديل الحساب","سيتم تسجيل خروج الجلسة الحالية. هل تريد المتابعة بحساب آخر؟","إلغاء"],
   'ru':['Мой аккаунт','Войти через Google','Вход в приложении ещё не включён. Можно открыть существующий аккаунт в безопасном браузере.','Открыть веб-аккаунт','Продолжить как гость',"Выйти","Проверка сессии…","Не удалось завершить операцию. Повторите попытку.","Повторить","Сессия подтверждена сервером.","Сменить аккаунт","Текущая сессия завершится. Продолжить с другим аккаунтом?","Отмена"],
 };
+const _accessNote=<String,String>{
+ 'tr':'E-posta ile kayıt henüz etkin değil. Yalnızca onaylı test hesapları desteklenir. Google hesabınıza erişemiyorsanız Google hesap kurtarma işlemini kullanın.',
+ 'en':'Email registration is not enabled. Only approved pilot accounts are supported. If you cannot access your Google account, use Google account recovery.',
+ 'fa':'ثبت‌نام ایمیلی هنوز فعال نیست. فقط حساب‌های آزمایشی تأییدشده پشتیبانی می‌شوند. اگر به حساب گوگل خود دسترسی ندارید، از بازیابی حساب گوگل استفاده کنید.',
+ 'ar':'التسجيل بالبريد الإلكتروني غير مفعّل. تُدعم الحسابات التجريبية المعتمدة فقط. إذا تعذر الوصول إلى حساب Google، استخدم استرداد حساب Google.',
+ 'ru':'Регистрация по электронной почте не включена. Поддерживаются только одобренные тестовые аккаунты. При потере доступа к Google используйте восстановление аккаунта Google.',
+};
 String accountTitle(String locale)=>_words[locale]![0];
 
 class AccountPage extends StatefulWidget {
@@ -241,6 +248,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
             FilledButton(onPressed:()=>_run('login'),child:Text(w[1]))
           else
             Text(w[2]),
+          const SizedBox(height:8),Text(_accessNote[widget.locale]!,style:Theme.of(context).textTheme.bodySmall),
         ],
         if(!_busy) ...[
           const SizedBox(height:16),
