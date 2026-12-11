@@ -196,7 +196,7 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
     if(!ua_student_native_transport($server,$cookies))return [403,['error'=>'request_denied']];
     $p=ua_student_native_request($raw);
     if($p===null)return [400,['error'=>'invalid_request']];
-    if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false]];
+    if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false,'sensitive_enabled'=>false]];
     if(in_array($p['action'],['challenge','exchange'],true))return ua_native_login_http($root,$server,$p);
     if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true)&&(!UA_NATIVE_HANDOFF_READY||!UA_NATIVE_SENSITIVE_READY))return [503,['error'=>'sensitive_disabled']];
     try{

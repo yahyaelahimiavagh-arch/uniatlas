@@ -52,7 +52,7 @@ foreach(['HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'HTTP_COOKIE'=>'x=y','
 ns_assert(!ua_student_native_transport($server,['x'=>'y']),'no cookies');
 foreach(['{"action":"login"}','{"action":"status","email":"someone@example.org"}','{"action":"status","token":"abc"}','[]','{}'] as $body)
     ns_assert(ua_student_native_request($body)===null,'reject request');
-ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"capabilities"}')===[200,['version'=>'1','login_enabled'=>false]],'closed login gate');
+ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"capabilities"}')===[200,['version'=>'1','login_enabled'=>false,'sensitive_enabled'=>false]],'closed login gate');
 ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"status"}')[0]===503,'no private policy');
 $purposeContext=['fixture'=>true];$accountId=str_repeat('a',32);
 $binding=ua_native_sensitive_binding($purposeContext,$token,$accountId,'delete');

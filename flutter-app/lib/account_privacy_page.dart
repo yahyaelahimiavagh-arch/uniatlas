@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import 'account_lifecycle.dart';
 import 'native_auth.dart';
+import 'native_session.dart';
 
 const _labels=<String,List<String>>{
  'tr':['Gizlilik ve veriler','Google profil fotoğrafı','Fotoğraf kayıtlı değil','Kayıtlı fotoğrafı göster','Fotoğrafı kaldır','Fotoğraf web ve uygulamadan kaldırılacak. Devam edilsin mi?','İptal','Onayla','Hesap verilerimi al','Dışa aktarılan veriler kişiseldir. Güvenli bir yerde saklayın.','JSON verisini kopyala','Kopyalandı','İşlem tamamlanamadı','Tekrar dene','Fotoğraf ekleme ve hesap silme','Bu işlemler için şimdilik güvenli web hesabını kullanın.','Web hesabını aç','Önizleme için Google sunucusuna istek gönderilir.'],
@@ -20,6 +21,13 @@ const _localData=<String,List<String>>{
  'ar':['مشاركة ملف JSON للحساب','بيانات الأدوات الخاصة على الجهاز','مشاركة ملف JSON المحلي','حذف النسخة المحلية الخاصة','تُحذف فقط قائمة المهام والميزانية والتواريخ والمحفوظات والتذكيرات المرتبطة لهذا الحساب على هذا الجهاز. لا تتغير بيانات السحابة والضيف.','حُذفت النسخة المحلية.','يحتوي الملف على بيانات شخصية؛ اختر التطبيق المستلم بعناية. قد تنشئ المشاركة ملفاً مؤقتاً.'],
  'ru':['Поделиться JSON аккаунта','Личные инструменты на устройстве','Поделиться локальным JSON','Удалить личную локальную копию','Удалятся только список, бюджет, даты, сохранённые записи и связанные напоминания этого аккаунта на устройстве. Облако и данные гостя не изменятся.','Локальная копия удалена.','Файл содержит личные данные; внимательно выберите приложение. При отправке может создаваться временный файл.'],
 };
+const _sensitive=<String,List<String>>{
+ 'tr':['Google fotoğrafını ekle','Fotoğraf web ve uygulama için saklanır. Yeniden kimlik doğrulaması gerekir.','Hesabı kalıcı olarak sil','Sunucudaki hesap, profil, araç verileri ve tüm oturumlar kalıcı olarak silinir. Yerel kopyayı önce ayrı olarak silebilirsiniz. Bu işlem geri alınamaz.','Hesap silindi.','Hassas işlemler henüz etkin değil.'],
+ 'en':['Add Google photo','Your photo will be stored for web and app. Fresh authentication is required.','Permanently delete account','Server account, profile, toolkit data and all sessions will be permanently deleted. You can clear the local copy separately first. This cannot be undone.','Account deleted.','Sensitive actions are not enabled yet.'],
+ 'fa':['افزودن تصویر گوگل','تصویر برای وب و اپ ذخیره می‌شود. احراز هویت تازه لازم است.','حذف دائمی حساب','حساب، پروفایل، داده‌های ابزارها و همه نشست‌ها روی سرور برای همیشه حذف می‌شوند. می‌توانید ابتدا نسخه محلی را جداگانه پاک کنید. این عملیات قابل بازگشت نیست.','حساب حذف شد.','عملیات حساس هنوز فعال نشده‌اند.'],
+ 'ar':['إضافة صورة Google','ستُحفظ الصورة للويب والتطبيق. يلزم تحقق جديد من الهوية.','حذف الحساب نهائياً','سيُحذف الحساب والملف وبيانات الأدوات وجميع الجلسات على الخادم نهائياً. يمكنك مسح النسخة المحلية أولاً. لا يمكن التراجع.','حُذف الحساب.','العمليات الحساسة غير مفعلة بعد.'],
+ 'ru':['Добавить фото Google','Фото сохранится для сайта и приложения. Требуется повторная аутентификация.','Удалить аккаунт навсегда','Аккаунт, профиль, данные инструментов и все сессии на сервере будут удалены. Локальную копию можно предварительно удалить отдельно. Действие необратимо.','Аккаунт удалён.','Чувствительные действия пока отключены.'],
+};
 String privacyPageTitle(String locale)=>(_labels[locale]??_labels['en']!)[0];
 
 class AccountPrivacyPage extends StatefulWidget {
@@ -31,7 +39,8 @@ class AccountPrivacyPage extends StatefulWidget {
  State<AccountPrivacyPage> createState()=>_AccountPrivacyPageState();
 }
 class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
- bool _busy=true,_failed=false,_loaded=false;
+ bool _busy=true,_failed=false,_loaded=false,_sensitiveEnabled=false;
+ List<String> get sw=>_sensitive[widget.locale]??_sensitive['en']!;
  String? _avatar,_export;
  NetworkImage? _preview;
  List<String> get w=>_labels[widget.locale]??_labels['en']!;
@@ -51,7 +60,8 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
        if(mounted){setState(()=>_export=const JsonEncoder.withIndent('  ').convert(data));}
      }else{
        final avatar=await widget.lifecycle.avatar(widget.account.id,remove:action=='remove');
-       if(mounted){setState((){_avatar=avatar;_loaded=true;});}
+       final enabled=await widget.lifecycle.sensitiveEnabled();
+       if(mounted){setState((){_avatar=avatar;_loaded=true;_sensitiveEnabled=enabled;});}
      }
    } catch (_) {
      if(mounted){setState((){_failed=true;_loaded=false;_avatar=null;});}
@@ -108,6 +118,24 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
    }catch(_){if(mounted){setState(()=>_failed=true);}}
    finally{if(mounted){setState(()=>_busy=false);}}
  }
+ Future<void> _sensitiveAction(NativeSensitivePurpose purpose) async{
+   if(_busy||!_sensitiveEnabled){return;}
+   final deleting=purpose==NativeSensitivePurpose.delete;
+   if(!await _confirm(sw[deleting?2:0],sw[deleting?3:1])||!mounted||_busy){return;}
+   setState((){_busy=true;_failed=false;_export=null;_clearPreview();});
+   try{
+     final avatar=await widget.lifecycle.sensitive(widget.account.id,purpose);
+     if(!mounted){return;}
+     if(deleting){
+       setState((){_busy=false;_loaded=false;_avatar=null;_sensitiveEnabled=false;});
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(sw[4])));
+       // Allow the PopScope to rebuild before returning to the account screen.
+       WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){Navigator.of(context).pop();}});
+     }else{setState((){_avatar=avatar;_loaded=true;});}
+   }catch(_){
+     if(mounted){setState((){_failed=true;_loaded=false;_avatar=null;_sensitiveEnabled=false;});}
+   }finally{if(mounted){setState(()=>_busy=false);}}
+ }
  Future<void> _openWeb() async {
    try {
      if(await launchUrl(Uri.https('uniatlas.elahimiavagh.com','/student-account.html',{'lang':widget.locale}),
@@ -150,7 +178,10 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
        OutlinedButton.icon(onPressed:_busy?null:_clearLocal,icon:const Icon(Icons.delete_outline),label:Text(l[3])),
        const SizedBox(height:24),
        Text(w[14],style:Theme.of(context).textTheme.titleLarge),
-       Text(w[15]),
+       if(_sensitiveEnabled) ...[
+         OutlinedButton(onPressed:_busy?null:()=>_sensitiveAction(NativeSensitivePurpose.avatar),child:Text(sw[0])),
+         OutlinedButton(onPressed:_busy?null:()=>_sensitiveAction(NativeSensitivePurpose.delete),child:Text(sw[2])),
+       ] else ...[Text(sw[5]),Text(w[15])],
        OutlinedButton(onPressed:_busy?null:_openWeb,child:Text(w[16])),
        if(_busy) const LinearProgressIndicator(),
        if(_failed) ...[Text(w[12]),OutlinedButton(onPressed:_busy?null:()=>_run('load'),child:Text(w[13]))],

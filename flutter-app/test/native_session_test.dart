@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:uniatlas/native_session.dart';
+import 'package:uniatlas/native_auth.dart';
 
 void main() {
   final bearer='n1.${List.filled(64,'1').join()}.${List.filled(64,'2').join()}';
@@ -88,6 +89,28 @@ void main() {
     await expectLater(invalid.avatar(bearer),throwsFormatException);
   });
 
+  test('sensitive challenge and confirmation bind purpose and bearer',() async{
+    final proof=NativeAuthProof.create(),handle=List.filled(64,'a').join();
+    final api=NativeSessionApi(MockClient((request) async{
+      final body=jsonDecode(request.body) as Map;
+      expect(request.headers['Authorization'],'Bearer $bearer');
+      expect(body['purpose'],'delete');
+      expect(body.containsKey('account_id'),false);
+      if(body['action']=='sensitive_challenge'){
+        expect(body['proof'],proof.challenge);
+        return http.Response(jsonEncode({'handle':handle,'expires_in':180}),200);
+      }
+      expect(body['verifier'],proof.verifier);
+      expect(body['handle'],handle);
+      return http.Response('{"deleted":true}',200);
+    }));
+    expect(await api.sensitiveChallenge(bearer,NativeSensitivePurpose.delete,proof),handle);
+    expect(await api.sensitiveConfirm(bearer,NativeSensitivePurpose.delete,handle,proof,'fixture-code'),isNull);
+    final closed=NativeSessionApi(MockClient((_) async=>http.Response('{"version":"1","login_enabled":false}',200)));
+    expect(await closed.sensitiveEnabled(),false);
+    final invalid=NativeSessionApi(MockClient((_) async=>http.Response('{"deleted":false}',200)));
+    await expectLater(invalid.sensitiveConfirm(bearer,NativeSensitivePurpose.delete,handle,proof,'fixture-code'),throwsFormatException);
+  });
   test('cloud revision conflict is distinct and request carries no target account',() async {
     final revision=List.filled(32,'a').join();
     final api=NativeSessionApi(MockClient((request) async {

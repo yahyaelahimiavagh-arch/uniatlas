@@ -31,14 +31,21 @@ class GoogleNativeProvider {
 
   /// Call only from a user gesture after the backend is ready for a new
   /// handoff. Caller must send the code once via the dedicated HTTPS exchange.
-  Future<String> requestServerCode() async {
+  Future<String> requestServerCode()=>_requestCode(const ['openid','email']);
+  // Sign-out and an interactive gesture do NOT establish fresh auth_time.
+  // The server must reject missing or stale signed provider proof.
+  Future<String> requestSensitiveCode({required bool avatar}) async{
+    await signOut();
+    return _requestCode(['openid','email',if(avatar) 'profile']);
+  }
+  Future<String> _requestCode(List<String> scopes) async {
     await initialize();
     if(!GoogleSignIn.instance.supportsAuthenticate()) {
       throw UnsupportedError('Native Google sign-in unavailable');
     }
     final account=await GoogleSignIn.instance.authenticate();
     final authorization=await account.authorizationClient.authorizeServer(
-      const ['openid','email']);
+      scopes);
     final code=authorization?.serverAuthCode;
     if(code==null || code.isEmpty || code.length>4096 ||
         !RegExp(r'^[\x21-\x7e]+$').hasMatch(code)) {

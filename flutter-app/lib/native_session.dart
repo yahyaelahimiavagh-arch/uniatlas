@@ -92,6 +92,8 @@ class NativeToolkitCopy {
   final String? revision;
   final ToolkitSnapshot? snapshot;
 }
+enum NativeSensitivePurpose { avatar, delete }
+
 class NativeSessionApi {
   const NativeSessionApi(this.client);
   final http.Client client;
@@ -150,6 +152,39 @@ class NativeSessionApi {
     } catch (_) {
       return false;
     }
+  }
+  Future<bool> sensitiveEnabled() async {
+    try{
+      final data=await _post('capabilities');
+      return data['version']=='1'&&data['sensitive_enabled']==true;
+    }catch(_){return false;}
+  }
+  Future<String> sensitiveChallenge(String bearer,NativeSensitivePurpose purpose,NativeAuthProof proof) async{
+    final data=await _post('sensitive_challenge',bearer:bearer,fields:{'purpose':purpose.name,'proof':proof.challenge});
+    final handle=data['handle'];
+    if(handle is! String||!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)||data['expires_in']!=180){
+      throw const FormatException('Invalid sensitive challenge');
+    }
+    return handle;
+  }
+  Future<String?> sensitiveConfirm(String bearer,NativeSensitivePurpose purpose,String handle,NativeAuthProof proof,String code) async{
+    if(!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)||code.isEmpty||code.length>4096||
+       !RegExp(r'^[\x21-\x7e]+$').hasMatch(code)){
+      throw const FormatException('Invalid sensitive proof');
+    }
+    final data=await _post('sensitive_confirm',bearer:bearer,fields:{
+      'purpose':purpose.name,'handle':handle,'verifier':proof.verifier,'code':code,
+    });
+    if(purpose==NativeSensitivePurpose.delete){
+      if(data['deleted']!=true){throw const FormatException('Deletion not confirmed');}
+      return null;
+    }
+    final value=data['avatar_url'];
+    if(value is! String||value.length>1024||value.contains('..')||
+       !RegExp(r'^https://lh[3-6]\.googleusercontent\.com/[A-Za-z0-9_./=+-]{1,950}$').hasMatch(value)){
+      throw const FormatException('Avatar not confirmed');
+    }
+    return value;
   }
   Future<String> challenge(NativeAuthProof proof) async {
     final data=await _post('challenge',fields:{'proof':proof.challenge});

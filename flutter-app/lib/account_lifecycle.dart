@@ -32,12 +32,13 @@ final _productionGate=AccountOperationGate();
 class AccountLifecycle {
   AccountLifecycle(this.api,this.store,{
     required this.configured,required this.requestCode,required this.signOutProvider,
-    AccountOperationGate? gate,this.cancelAccountReminders,this.cancelDateReminder,
+    AccountOperationGate? gate,this.cancelAccountReminders,this.cancelDateReminder,this.requestSensitiveCode,
   }):_gate=gate??AccountOperationGate();
   factory AccountLifecycle.production(NativeSessionApi api)=>AccountLifecycle(
     api,NativeSessionStore(),
     configured:GoogleNativeProvider.validClientId(_provider.serverClientId),
     requestCode:_provider.requestServerCode,signOutProvider:_provider.signOut,
+    requestSensitiveCode:(purpose)=>_provider.requestSensitiveCode(avatar:purpose==NativeSensitivePurpose.avatar),
     gate:_productionGate,cancelAccountReminders:LocalReminders.instance.cancelAccounts,
     cancelDateReminder:(account,key)=>LocalReminders.instance.cancelDate(key,scope:ReminderPlan.accountScope(account)),
   );
@@ -45,6 +46,7 @@ class AccountLifecycle {
   final NativeSessionStore store;
   final bool configured;
   final Future<String> Function() requestCode;
+  final Future<String> Function(NativeSensitivePurpose)? requestSensitiveCode;
   final Future<void> Function() signOutProvider;
   final AccountOperationGate _gate;
   final Future<void> Function()? cancelAccountReminders;
@@ -139,6 +141,23 @@ class AccountLifecycle {
   Future<NativeAcademicProfile> academic(String expectedId,{Map<String,String?>? profile})=>
     _profileOperation(expectedId,(bearer)=>api.academic(bearer,profile:profile));
 
+  Future<bool> sensitiveEnabled() async=>configured&&requestSensitiveCode!=null&&await api.sensitiveEnabled();
+  Future<String?> sensitive(String expectedId,NativeSensitivePurpose purpose)=>
+    _profileOperation(expectedId,(bearer) async{
+      if(!await sensitiveEnabled()){throw StateError('Sensitive operation unavailable');}
+      final proof=NativeAuthProof.create();
+      final handle=await api.sensitiveChallenge(bearer,purpose,proof);
+      final code=await requestSensitiveCode!(purpose);
+      final result=await api.sensitiveConfirm(bearer,purpose,handle,proof,code);
+      if(purpose==NativeSensitivePurpose.delete){
+        try{await cancelAccountReminders?.call();}
+        finally{
+          try{await store.clear();}
+          finally{try{await signOutProvider();}catch(_){/* Server deletion confirmed. */}}
+        }
+      }
+      return result;
+    });
   Future<Map<String,dynamic>> exportAccount(String expectedId)=>
     _profileOperation(expectedId,(bearer)=>api.exportAccount(bearer));
   Future<String?> avatar(String expectedId,{bool remove=false})=>
