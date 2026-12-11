@@ -14,6 +14,8 @@ import 'account_sync_page.dart';
 import 'toolkit.dart';
 import 'toolkit_page.dart';
 import 'toolkit_words.dart';
+import 'workspace_cards.dart';
+import 'design.dart';
 
 const _words=<String,List<String>>{
   'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı.","Hesap değiştir","Mevcut oturum kapatılacak. Başka bir hesapla giriş yapmak istiyor musunuz?","İptal"],
@@ -118,12 +120,10 @@ class _AccountPageState extends State<AccountPage> {
     return Card(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Padding(padding:const EdgeInsets.all(16),child:Text(tk[0],style:Theme.of(context).textTheme.titleMedium)),
       if(_privateReadFailed) Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Text(w[7])),
-      for(var i=0;i<4;i++) ListTile(
-        leading:Icon(icons[i]),title:Text(tk[i+1]),
-        subtitle:snapshot==null?null:Text(summaries[i]),
-        trailing:const Icon(Icons.chevron_right),
-        onTap:()=>_openPrivateToolkit(account,i),
-      ),
+      Padding(padding:const EdgeInsets.fromLTRB(12,0,12,12),child:WorkspaceGrid(columns:2,children:[
+        for(var i=0;i<4;i++) WorkspaceMetric(icon:icons[i],label:tk[i+1],
+          value:snapshot==null?'':summaries[i],onTap:()=>_openPrivateToolkit(account,i)),
+      ])),
     ]));
   }
 
@@ -157,8 +157,8 @@ class _AccountPageState extends State<AccountPage> {
     final account=_account;
     return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(24),children:[
-        const Icon(Icons.account_circle_outlined,size:72),
-        const SizedBox(height:16),
+        if(account==null) const Icon(Icons.account_circle_outlined,size:64,color:AtlasDesign.blue),
+        const SizedBox(height:12),
         if(_busy) ...[
           const LinearProgressIndicator(),Text(w[6]),
         ] else if(_error) ...[
@@ -166,8 +166,14 @@ class _AccountPageState extends State<AccountPage> {
           FilledButton(onPressed:()=>_run('restore'),child:Text(w[8])),
           OutlinedButton(onPressed:()=>_run('logout'),child:Text(w[5])),
         ] else if(account!=null) ...[
-          Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
-          Text(account.email),Text(w[9]),
+          Card(child:Padding(padding:const EdgeInsets.all(14),child:Row(children:[
+            const CircleAvatar(radius:26,backgroundColor:Color(0xffe5eeff),child:Icon(Icons.person_outline,color:AtlasDesign.blue,size:28)),
+            const SizedBox(width:12),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
+              Text(account.email),Text(w[9],style:Theme.of(context).textTheme.bodySmall),
+            ])),
+          ]))),
           _privateDashboard(account),
           for(final gpa in [true,false]) OutlinedButton.icon(
             icon:Icon(gpa?Icons.school_outlined:Icons.calculate_outlined),

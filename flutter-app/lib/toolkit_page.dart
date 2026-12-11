@@ -8,6 +8,7 @@ import 'account_toolkit_store.dart';
 import 'recent_panel.dart';
 import 'resources.dart';
 import 'strings.dart';
+import 'workspace_cards.dart';
 
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
@@ -101,8 +102,11 @@ class _ToolkitPageState extends State<ToolkitPage> {
         final labels=toolkitCosts[widget.locale]??toolkitCosts['en']!;
         return [
           Text(w[15]),
-          Card(child:ListTile(title:Text(w[13]),subtitle:Text(_money(data.monthly)))),
-          Card(child:ListTile(title:Text(w[14]),subtitle:Text(_money(data.annual)))),
+          WorkspaceGrid(columns:2,children:[
+            WorkspaceMetric(label:w[13],value:_money(data.monthly),icon:Icons.account_balance_wallet_outlined,positive:true),
+            WorkspaceMetric(label:w[14],value:_money(data.annual),icon:Icons.calendar_month_outlined,positive:true),
+          ]),
+          const SizedBox(height:8),
           for(var i=0;i<7;i++) TextField(controller:_budget[i],enabled:!_busy,
             keyboardType:const TextInputType.numberWithOptions(decimal:true),
             decoration:InputDecoration(labelText:labels[i],suffixText:'TRY')),
@@ -131,7 +135,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
           Wrap(spacing:6,children:[
             for(final (kind,label) in [('', '•'),('article',w[30]),('university',w[31])]) ChoiceChip(label:Text(kind.isEmpty?t(widget.locale,'all'):label),selected:_savedKind==kind,onSelected:(_)=>setState(()=>_savedKind=kind)),
           ]),
-          Text('${shown.length} / ${data.saved.length}'),
+          Text('${shown.length} / ${data.saved.length}',textDirection:TextDirection.ltr,textAlign:TextAlign.end),
           if(shown.isEmpty) Text(w[29]),
           for(final row in shown) ListTile(
             leading:Icon(row['path']!.startsWith('article/')?Icons.article_outlined:Icons.school_outlined),

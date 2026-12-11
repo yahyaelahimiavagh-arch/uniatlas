@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'design.dart';
+import 'workspace_cards.dart';
+import 'university_widgets.dart';
 import 'my_uniatlas.dart';
 import 'my_uniatlas_words.dart';
 import 'strings.dart';
@@ -87,9 +89,8 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
     await widget.openToolkit(index);
     if(mounted){await _load();}
   }
-  Widget _metric(String label,String value,IconData icon,int index)=>Card(elevation:0,
-    child:ListTile(leading:Icon(icon,color:AtlasDesign.blue),title:Text(label),subtitle:Text(value),
-      onTap:_busy?null:()=>_tool(index),trailing:const Icon(Icons.chevron_right)));
+  Widget _metric(String label,String value,IconData icon,int index)=>WorkspaceMetric(
+    label:label,value:value,icon:icon,onTap:_busy?null:()=>_tool(index));
   @override
   Widget build(BuildContext context){
     final records=_records;
@@ -99,10 +100,10 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
     final links=selected==null?<String,DiscoveryLink?>{}:myUniversityLinks(selected);
     return Card(elevation:0,child:ExpansionTile(
       key:const PageStorageKey('my-uniatlas'),
-      title:Text(w[0],style:const TextStyle(fontWeight:FontWeight.w700)),
+      title:Text(w[0],style:const TextStyle(fontWeight:FontWeight.w700,fontSize:16)),
       subtitle:Text(selected?.title??w[1]),
       onExpansionChanged:(open){if(open){_load();}},
-      childrenPadding:const EdgeInsets.fromLTRB(16,0,16,16),
+      childrenPadding:const EdgeInsets.fromLTRB(12,0,12,12),
       children:[
         ExpansionTile(title:Text(c[0]),children:[
           Text(c[1]),
@@ -135,7 +136,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
           OutlinedButton(onPressed:_busy?null:() async{await widget.openAccount();if(mounted){await _load();}},child:Text(c[0])),
         ],
         if(selected!=null) ...[
-          ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.school_outlined,color:AtlasDesign.blue),
+          ListTile(contentPadding:EdgeInsets.zero,leading:UniversityMark(item:selected,host:widget.api.host,size:44),
             title:Text(selected.title),subtitle:Text(w[3])),
           Wrap(spacing:8,children:[
             OutlinedButton(onPressed:_busy?null:() async{
@@ -143,14 +144,13 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
             },child:Text(w[7])),
             if(_guestSelection) TextButton(onPressed:_busy?null:()=>_select(null),child:Text(w[6])),
           ]),
-          for(var i=0;i<myServiceKinds.length;i++) ListTile(
-            leading:Icon([Icons.badge_outlined,Icons.calendar_month,Icons.support_agent,Icons.language,Icons.public][i]),
-            title:Text(c[7+i]),
-            subtitle:Text(links[myServiceKinds[i]]?.url.host??w[15]),
-            trailing:links[myServiceKinds[i]]==null?null:const Icon(Icons.open_in_new),
-            enabled:links[myServiceKinds[i]]!=null&&!_busy,
-            onTap:links[myServiceKinds[i]]==null||_busy?null:()=>_external(links[myServiceKinds[i]]!.url),
-          ),
+          WorkspaceGrid(columns:2,children:[
+            for(var i=0;i<myServiceKinds.length;i++) WorkspaceMetric(
+              icon:[Icons.badge_outlined,Icons.calendar_month,Icons.support_agent,Icons.language,Icons.public][i],
+              label:c[7+i],value:links[myServiceKinds[i]]?.url.host??w[15],
+              onTap:links[myServiceKinds[i]]==null||_busy?null:()=>_external(links[myServiceKinds[i]]!.url),
+              external:true),
+          ]),
           Text(w[14]),
           ExpansionTile(title:Text(c[3]),children:[
             for(var i=0;i<myServiceKinds.length;i++) ListTile(
@@ -166,9 +166,11 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
           ]),
         ]else Text(w[2]),
         if(data!=null) ...[
-          _metric(c[4],'${data.completed(widget.audience)} / ${data.visibleCount(widget.audience)}',Icons.checklist,0),
-          _metric(c[5],'${ToolkitSnapshot.amount(data.monthly)} TRY',Icons.account_balance_wallet_outlined,1),
-          _metric(c[6],data.saved.length.toString(),Icons.bookmark_outline,3),
+          WorkspaceGrid(columns:3,children:[
+            _metric(c[4],'${data.completed(widget.audience)} / ${data.visibleCount(widget.audience)}',Icons.checklist,0),
+            _metric(c[5],'${ToolkitSnapshot.amount(data.monthly)} TRY',Icons.account_balance_wallet_outlined,1),
+            _metric(c[6],data.saved.length.toString(),Icons.bookmark_outline,3),
+          ]),
           Card(elevation:0,child:ListTile(
             leading:const Icon(Icons.calendar_month,color:AtlasDesign.blue),title:Text(w[10]),
             subtitle:Text(next==null?w[11]:'${next['title']} · ${next['date']} · ${ToolkitSnapshot.daysLeft(next['date']!,DateTime.now())==0?tk[21]:'${ToolkitSnapshot.daysLeft(next['date']!,DateTime.now())} ${tk[23]}'}'),
