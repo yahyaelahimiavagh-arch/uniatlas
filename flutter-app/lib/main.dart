@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'strings.dart';
 import 'design.dart';
+import 'generated/design_tokens.dart';
 import 'preferences.dart';
 import 'discovery_page.dart';
 import 'home_layout.dart';
@@ -352,7 +353,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           for(var i=0;i<entries.length;i++) SizedBox(width:width,child:Material(color:backgrounds[i],
             shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13),side:const BorderSide(color:AtlasDesign.outline)),
             clipBehavior:Clip.antiAlias,child:InkWell(onTap:entries[i].$3,child:ConstrainedBox(
-              constraints:const BoxConstraints(minHeight:72),child:Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:7),
+              constraints:BoxConstraints(minHeight:MediaQuery.sizeOf(context).width>=620?76:SharedDesignTokens.shortcutHeight),child:Padding(padding:const EdgeInsets.symmetric(horizontal:4,vertical:7),
                 child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
                   Container(width:31,height:31,decoration:BoxDecoration(color:Colors.white70,borderRadius:BorderRadius.circular(9)),
                     child:Icon(entries[i].$2,color:tones[i],size:20)),

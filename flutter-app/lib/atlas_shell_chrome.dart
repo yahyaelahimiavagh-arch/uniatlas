@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'design.dart';
+import 'generated/design_tokens.dart';
 import 'strings.dart';
 import 'services_words.dart';
 
@@ -103,18 +104,18 @@ class AtlasDock extends StatelessWidget{
            padding:const EdgeInsets.symmetric(horizontal:1.5),child:Semantics(
              button:true,selected:selectedIndex==i,label:labels[i],
              child:Material(color:Colors.transparent,child:InkWell(
-               key:ValueKey('dock-$i'),borderRadius:BorderRadius.circular(18),onTap:()=>onSelected(i),
+               key:ValueKey('dock-$i'),borderRadius:BorderRadius.circular(SharedDesignTokens.dockRadius),onTap:()=>onSelected(i),
                child:AnimatedContainer(duration:reduce?Duration.zero:const Duration(milliseconds:180),
-                 constraints:const BoxConstraints(minHeight:59),
+                 constraints:const BoxConstraints(minHeight:SharedDesignTokens.dockHeight),
                  padding:const EdgeInsets.symmetric(horizontal:2,vertical:8),
                  decoration:BoxDecoration(
                    color:selectedIndex==i?AtlasDesign.blue:i==2?const Color(0xffe5eeff):Colors.transparent,
-                   borderRadius:BorderRadius.circular(18)),
+                   borderRadius:BorderRadius.circular(SharedDesignTokens.dockRadius)),
                  child:Column(mainAxisSize:MainAxisSize.min,mainAxisAlignment:MainAxisAlignment.center,children:[
                    Icon(icons[i],size:22,color:selectedIndex==i?Colors.white:i==2?AtlasDesign.blue:AtlasDesign.muted),
                    const SizedBox(height:5),
                    ExcludeSemantics(child:Text(labels[i],textAlign:TextAlign.center,maxLines:2,overflow:TextOverflow.ellipsis,
-                     style:TextStyle(fontSize:10,height:1.2,fontWeight:FontWeight.w700,color:selectedIndex==i?Colors.white:AtlasDesign.ink))),
+                     style:TextStyle(fontSize:MediaQuery.sizeOf(context).width<=310?9:10,height:1.2,fontWeight:FontWeight.w700,color:selectedIndex==i?Colors.white:AtlasDesign.ink))),
                  ]),
                ),
              )),

@@ -52,6 +52,33 @@ def generate(css, svg):
     for prefix, values in (("light", light), ("dark", dark), ("brand", brand)):
         for name, value in values.items():
             out.append(f"  static const {prefix}{name.title()} = Color({value});")
+    # Scope to the compact rules in pages.css rather than the older base
+    # liquid-glass theme. These are the mobile web layout contract.
+    def px(selector, property_name):
+        blocks = re.findall(re.escape(selector) + r"\s*\{([^{}]*)\}", css)
+        for block in blocks:
+            match = re.search(r"(?:^|;)" + re.escape(property_name) + r":\s*(\d+)px(?:;|$)", block)
+            if match:
+                return int(match.group(1))
+        raise ValueError("Missing layout token " + selector + " " + property_name)
+    compact = {
+        "topicHeight": px(".cards .topic", "min-height"),
+        "topicPadding": px(".cards .topic", "padding"),
+        "topicRadius": px(".cards .topic", "border-radius"),
+        "topicIconSize": px(".cards .topic .icon", "width"),
+        "topicIconRadius": px(".cards .topic .icon", "border-radius"),
+        "topicFontSize": px(".cards .topic b", "font-size"),
+        "dockHeight": px(".dock button", "min-height"),
+        "dockRadius": px(".dock button", "border-radius"),
+        "shortcutHeight": px(".shortcut", "min-height"),
+    }
+    # Gap uses a CSS custom property rather than a conventional property.
+    gap = re.search(r"\.cards\.ua-balanced\{[^{}]*--gap:(\d+)px", css)
+    if gap is None:
+        raise ValueError("Missing balanced topic gap")
+    compact["topicGap"] = int(gap.group(1))
+    for name, value in compact.items():
+        out.append(f"  static const {name} = {value}.0;")
     out.extend([f"  static const radius = {topic.group(1)}.0;", "}", ""])
     return "\n".join(out)
 

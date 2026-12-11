@@ -31,6 +31,7 @@ abstract final class AtlasDesign {
     const border = BorderSide(color:outline);
     final field = OutlineInputBorder(borderRadius:BorderRadius.circular(13),borderSide:border);
     final text=base.textTheme.apply(bodyColor:ink,displayColor:ink);
+    // Preserve OS script shaping and font fallback, as in web system-ui.
     return base.copyWith(
       scaffoldBackgroundColor: canvas,
       textTheme:text.copyWith(
