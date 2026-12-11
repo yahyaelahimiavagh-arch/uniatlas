@@ -5,6 +5,10 @@ import 'offline_notice.dart';
 import 'resources.dart';
 import 'services_words.dart';
 import 'strings.dart';
+import 'topic_cards.dart';
+import 'resource_pages.dart';
+import 'official_services.dart';
+import 'services_panel.dart';
 
 const _words=<String,List<String>>{
  'tr':['Tüm UniAtlas’ta ara','Tüm öğrenci türlerinde arama yapılır.','Arama kısmen tamamlandı. Yeniden deneyin.','Aranıyor…'],
@@ -90,7 +94,8 @@ class _GlobalSearchPageState extends State<GlobalSearchPage>{
 }
 
 class SearchTopicPage extends StatefulWidget{
- const SearchTopicPage({super.key,required this.api,required this.locale,required this.category,required this.openGuide});
+ const SearchTopicPage({super.key,required this.api,required this.locale,required this.category,required this.openGuide,this.audience='all'});
+ final String audience;
  final AtlasApi api;
  final String locale;
  final Category category;
@@ -99,15 +104,29 @@ class SearchTopicPage extends StatefulWidget{
  State<SearchTopicPage> createState()=>_SearchTopicPageState();
 }
 class _SearchTopicPageState extends State<SearchTopicPage>{
- late Future<PublicContent<List<Guide>>> _data=widget.api.guidesContent(widget.locale,audience:'all');
+ late Future<PublicContent<List<Guide>>> _data=widget.api.guidesContent(widget.locale,audience:widget.audience);
  @override
  Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text(widget.category.title)),
    body:SafeArea(child:FutureBuilder<PublicContent<List<Guide>>>(future:_data,builder:(context,snapshot){
      if(snapshot.connectionState!=ConnectionState.done){return const Center(child:CircularProgressIndicator());}
-     if(!snapshot.hasData){return Center(child:OutlinedButton(onPressed:()=>setState((){_data=widget.api.guidesContent(widget.locale,audience:'all');}),child:Text(t(widget.locale,'retry'))));}
+     if(!snapshot.hasData){return Center(child:OutlinedButton(onPressed:()=>setState((){_data=widget.api.guidesContent(widget.locale,audience:widget.audience);}),child:Text(t(widget.locale,'retry'))));}
      final content=snapshot.data!,guides=content.value.where((g)=>g.category==widget.category.id).toList();
      return ListView(padding:const EdgeInsets.all(16),children:[
        if(content.cachedAt!=null) OfflineNotice(locale:widget.locale,at:content.cachedAt!),
+       SizedBox(height:180,child:TopicCard(category:widget.category)),
+       Text(t(widget.locale,'independent')),
+       if(['transport','residence','living'].contains(widget.category.id)) FilledButton.icon(
+         icon:Icon(widget.category.id=='transport'?Icons.train_outlined:Icons.description_outlined),
+         label:Text(resourceTitle(widget.locale,widget.category.id=='transport')),
+         onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ResourcesPage(
+           locale:widget.locale,transit:widget.category.id=='transport')))),
+       if(widget.category.sources.isNotEmpty)...[
+         Text(t(widget.locale,'sources'),style:Theme.of(context).textTheme.titleLarge),
+         for(final s in widget.category.sources) Card(child:ListTile(
+           leading:const Icon(Icons.link),title:Text(s.name),subtitle:Text(s.url.host),
+           trailing:const Icon(Icons.open_in_new),onTap:()=>openOfficialService(context,OfficialService(s.name,s.url),widget.locale))),
+       ],
+       Text(t(widget.locale,'guides'),style:Theme.of(context).textTheme.titleLarge),
        if(guides.isEmpty) Text(t(widget.locale,'empty')),
        for(final g in guides) ListTile(title:Text(g.title),subtitle:Text(g.summary),trailing:const Icon(Icons.chevron_right),onTap:()=>widget.openGuide(g)),
      ]);

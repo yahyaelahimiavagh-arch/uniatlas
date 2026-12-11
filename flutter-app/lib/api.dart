@@ -46,9 +46,23 @@ class Category {
   Category.fromJson(Map<String, dynamic> json)
       : id = json['id'] as String,
         title = json['title'] as String,
-        searchSources = ((json['sources'] as List?) ?? []).whereType<Map>().map((s)=>s['name']).whereType<String>().toList();
+        searchSources = ((json['sources'] as List?) ?? []).whereType<Map>().map((s)=>s['name']).whereType<String>().toList(),
+        sources = _categorySources(json['sources']);
   final String id, title;
   final List<String> searchSources;
+  final List<Source> sources;
+  static List<Source> _categorySources(Object? raw){
+    if(raw is! List){return [];}
+    final result=<Source>[],seen=<String>{};
+    for(final row in raw.whereType<Map>()){
+      final name=row['name'],value=row['url'];
+      if(name is! String||name.trim().isEmpty||value is! String){continue;}
+      final uri=Uri.tryParse(value);
+      if(uri==null||uri.scheme!='https'||uri.host.isEmpty||uri.userInfo.isNotEmpty||uri.hasPort||!seen.add(uri.toString())){continue;}
+      result.add(Source(name,uri));
+    }
+    return List.unmodifiable(result);
+  }
 }
 
 class PublicContent<T>{

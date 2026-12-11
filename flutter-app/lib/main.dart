@@ -34,6 +34,8 @@ import 'community_page.dart';
 import 'recent_history.dart';
 import 'recent_panel.dart';
 import 'atlas_shell_chrome.dart';
+import 'topic_cards.dart';
+import 'resources.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -156,7 +158,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state){
     if(state!=AppLifecycleState.resumed){_invalidateWorkspace();}
   }
-  String _category = '', _query = '';
+  String _query = '';
   late final TextEditingController _search = TextEditingController();
   late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data = _load();
   late Future<HomeLayout> _layout = HomeLayout.fetch(widget.api.client,widget.api.host);
@@ -191,9 +193,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     await _rememberTopic(category.id);
     if(!mounted){return;}
     if(category.id=='universities'){await _openDirectory(widget.prefs.audience);return;}
-    setState(()=>_category=category.id);
     await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SearchTopicPage(
-      api:widget.api,locale:widget.prefs.locale,category:category,openGuide:_open)));
+      api:widget.api,locale:widget.prefs.locale,category:category,audience:widget.prefs.audience,openGuide:_open)));
     _invalidateWorkspace();
   }
   Future<void> _open(Guide guide) async {
@@ -476,10 +477,10 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             return FailureView(locale: locale, onRetry: _refresh);
           }
           final data = snapshot.data!;
-          final query = _query.trim().toLowerCase();
-          final shown = data.guides.where((guide) =>
-            (_category.isEmpty || guide.category == _category) &&
-            '${guide.title} ${guide.summary}'.toLowerCase().contains(query)).toList();
+          final query=normalizeFormQuery(_query.trim());
+          final topics=matchingTopics(data.categories,_query);
+          final shown=query.isEmpty?<Guide>[]:data.guides.where((guide)=>
+            normalizeFormQuery('${guide.title} ${guide.summary}').contains(query)).toList();
           return FutureBuilder<HomeLayout>(
             future: _layout,
             builder: (context, layoutSnapshot) {
@@ -492,21 +493,29 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             children: [
               if(data.cachedAt!=null) Padding(padding:_tab==0?const EdgeInsets.symmetric(horizontal:16):EdgeInsets.zero,child:OfflineNotice(locale:locale,at:data.cachedAt!)),
               ...(_tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
-              Text(t(locale,'topics'), style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 12),
-              TextField(controller: _search,
-                onChanged: (value) => setState(() => _query = value),
-                decoration: InputDecoration(labelText: t(locale,'search'),
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AtlasDesign.radius)))),
-              const SizedBox(height: 12),
-              Wrap(spacing: 6, runSpacing: 6, children: [
-                ChoiceChip(label: Text(t(locale,'all')), selected: _category.isEmpty,
-                  onSelected: (_) => setState(() => _category = '')),
-                for (final category in data.categories)
-                  ChoiceChip(label: Text(category.title), selected: _category == category.id,
-                    onSelected: (_) {setState(() => _category = category.id);_rememberTopic(category.id);}),
+              Row(children:[
+                Expanded(child:Text(t(locale,'topics'),style:Theme.of(context).textTheme.headlineSmall)),
+                Chip(label:Text('${topics.length} / ${data.categories.length}')),
               ]),
+              const SizedBox(height:12),
+              TextField(controller:_search,maxLength:160,
+                onChanged:(value)=>setState(()=>_query=value),
+                decoration:InputDecoration(labelText:serviceWords[locale]![16],counterText:'',
+                  prefixIcon:const Icon(Icons.search),
+                  suffixIcon:_query.isEmpty?null:IconButton(tooltip:MaterialLocalizations.of(context).deleteButtonTooltip,
+                    icon:const Icon(Icons.close),onPressed:(){_search.clear();setState(()=>_query='');}),
+                  border:OutlineInputBorder(borderRadius:BorderRadius.circular(15)))),
+              const SizedBox(height:12),
+              TopicGrid(categories:topics,open:_openTopic),
+              if(query.isNotEmpty)...[
+                const SizedBox(height:16),
+                Text(t(locale,'guides'),style:Theme.of(context).textTheme.titleLarge),
+                if(shown.isEmpty&&topics.isEmpty) Text(t(locale,'empty')),
+                for(final guide in shown) _guideTile(guide),
+              ]else if(topics.isEmpty) Text(t(locale,'empty')),
+              const SizedBox(height:12),
+              Text(t(locale,'independent')),
+            ]),
               const SizedBox(height: 16),
               Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
               if (shown.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(t(locale,'empty'))),
