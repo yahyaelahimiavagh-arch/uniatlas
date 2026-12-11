@@ -1,0 +1,163 @@
+import 'package:material_ui/material_ui.dart';
+import 'toolkit.dart';
+import 'toolkit_words.dart';
+
+String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
+
+class ToolkitPage extends StatefulWidget {
+  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved});
+  final String locale,audience;
+  final Future<void> Function(String path) openSaved;
+  @override
+  State<ToolkitPage> createState()=>_ToolkitPageState();
+}
+class _ToolkitPageState extends State<ToolkitPage> {
+  final _store=ToolkitStore();
+  final _budget=List.generate(7,(_)=>TextEditingController());
+  final _title=TextEditingController();
+  ToolkitSnapshot? _data;
+  bool _busy=true,_failed=false;
+  int _section=0;
+  String? _day;
+  List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
+  @override
+  void initState(){super.initState();_load();}
+  @override
+  void dispose(){for(final c in _budget){c.dispose();}_title.dispose();super.dispose();}
+  Future<void> _load() async {
+    setState((){_busy=true;_failed=false;});
+    try{
+      final data=await _store.read();
+      if(mounted){setState((){
+        _data=data;
+        for(var i=0;i<7;i++){_budget[i].text=ToolkitSnapshot.amount(data.budget[i]);}
+      });}
+    }catch(_){if(mounted){setState(()=>_failed=true);}}
+    finally{if(mounted){setState(()=>_busy=false);}}
+  }
+  Future<bool> _change(ToolkitSnapshot Function(ToolkitSnapshot) edit) async {
+    if(_busy){return false;}
+    setState((){_busy=true;_failed=false;});
+    try{
+      final next=await _store.change(edit);
+      if(mounted){setState(()=>_data=next);}
+      return true;
+    }catch(_){
+      if(mounted){setState(()=>_failed=true);}
+      return false;
+    }finally{if(mounted){setState(()=>_busy=false);}}
+  }
+  Future<void> _chooseDay() async {
+    final today=DateTime.parse(ToolkitSnapshot.istanbulToday(DateTime.now()));
+    final chosen=await showDatePicker(context:context,initialDate:_day==null?today:DateTime.parse(_day!),
+      firstDate:DateTime(2000),lastDate:DateTime(2100,12,31));
+    if(mounted&&chosen!=null){setState(()=>_day=ToolkitSnapshot.dayString(chosen));}
+  }
+  Future<void> _addDate() async {
+    final day=_day;
+    if(day==null||_title.text.trim().isEmpty){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[25])));return;
+    }
+    if(await _change((s)=>s.addDate(_title.text,day))&&mounted){
+      setState((){_title.clear();_day=null;});
+    }
+  }
+  String _deadline(String date){
+    final days=ToolkitSnapshot.daysLeft(date,DateTime.now());
+    return days==0?w[21]:days<0?w[22]:'$days ${w[23]}';
+  }
+  String _money(int value)=>'${ToolkitSnapshot.amount(value)} TRY';
+  List<Widget> _content(ToolkitSnapshot data){
+    switch(_section){
+      case 0:
+        final labels=toolkitChecks[widget.locale]??toolkitChecks['en']!;
+        final count=data.visibleCount(widget.audience);
+        return [
+          Text(w[12]),const SizedBox(height:12),
+          LinearProgressIndicator(value:data.completed(widget.audience)/count),
+          Text('${w[11]}: ${data.completed(widget.audience)} / $count'),
+          for(var i=0;i<count;i++) CheckboxListTile(
+            title:Text(labels[i]),value:data.check.contains(i),
+            onChanged:_busy?null:(value)=>_change((s)=>s.withCheck(i,value==true))),
+        ];
+      case 1:
+        final labels=toolkitCosts[widget.locale]??toolkitCosts['en']!;
+        return [
+          Text(w[15]),
+          Card(child:ListTile(title:Text(w[13]),subtitle:Text(_money(data.monthly)))),
+          Card(child:ListTile(title:Text(w[14]),subtitle:Text(_money(data.annual)))),
+          for(var i=0;i<7;i++) TextField(controller:_budget[i],enabled:!_busy,
+            keyboardType:const TextInputType.numberWithOptions(decimal:true),
+            decoration:InputDecoration(labelText:labels[i],suffixText:'TRY')),
+          const SizedBox(height:12),
+          FilledButton(onPressed:_busy?null:()=>_change((s)=>s.withBudget(_budget.map((c)=>ToolkitSnapshot.cents(c.text)).toList())),child:Text(w[27])),
+        ];
+      case 2:
+        final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));
+        return [
+          Text(w[24]),
+          TextField(controller:_title,enabled:!_busy,maxLength:100,decoration:InputDecoration(labelText:w[16])),
+          OutlinedButton(onPressed:_busy?null:_chooseDay,child:Text(_day??w[17])),
+          FilledButton(onPressed:_busy?null:_addDate,child:Text(w[18])),
+          if(dates.isEmpty) Text(w[20]),
+          for(final row in dates) ListTile(title:Text(row['title']!),subtitle:Text('${row['date']} · ${_deadline(row['date']!)}'),
+            trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:()=>_change((s)=>s.removeDate(row['id']!)))),
+        ];
+      default:
+        return [
+          Text(w[32]),
+          if(data.saved.isEmpty) Text(w[29]),
+          for(final row in data.saved) ListTile(
+            leading:Icon(row['path']!.startsWith('article/')?Icons.article_outlined:Icons.school_outlined),
+            title:Text(row['title']!),subtitle:Text(row['path']!.startsWith('article/')?w[30]:w[31]),
+            onTap:_busy?null:() async {await widget.openSaved(row['path']!);if(mounted){await _load();}},
+            trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:()=>_change((s)=>s.removeSaved(row['path']!)))),
+        ];
+    }
+  }
+  @override
+  Widget build(BuildContext context){
+    final data=_data;
+    return Scaffold(appBar:AppBar(title:Text(w[0])),body:SafeArea(child:ListView(
+      padding:const EdgeInsets.all(16),children:[
+        Text(w[9]),const SizedBox(height:12),
+        Wrap(spacing:8,runSpacing:8,children:[
+          for(var i=0;i<4;i++) ChoiceChip(label:Text(w[i+1]),selected:_section==i,
+            onSelected:_busy?null:(_)=>setState(()=>_section=i)),
+        ]),
+        const SizedBox(height:16),
+        if(_busy) const LinearProgressIndicator(),
+        if(_failed) ...[Text(w[10]),OutlinedButton(onPressed:_busy?null:_load,child:Text(w[27]))],
+        if(data!=null) ..._content(data),
+      ],
+    )));
+  }
+}
+
+class ToolkitSaveButton extends StatefulWidget {
+  const ToolkitSaveButton({super.key,required this.locale,required this.path,required this.title});
+  final String locale,path,title;
+  @override
+  State<ToolkitSaveButton> createState()=>_ToolkitSaveButtonState();
+}
+class _ToolkitSaveButtonState extends State<ToolkitSaveButton> {
+  final _store=ToolkitStore();
+  bool _busy=true,_saved=false,_error=false;
+  List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
+  @override
+  void initState(){super.initState();_load();}
+  Future<void> _load({bool toggle=false}) async {
+    setState((){_busy=true;_error=false;});
+    try{
+      final data=toggle?await _store.change((s)=>s.toggleSaved(widget.path,widget.title)):await _store.read();
+      if(mounted){setState(()=>_saved=data.saved.any((row)=>row['path']==widget.path));}
+    }catch(_){if(mounted){setState(()=>_error=true);}}
+    finally{if(mounted){setState(()=>_busy=false);}}
+  }
+  @override
+  Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    OutlinedButton.icon(icon:Icon(_saved?Icons.bookmark:Icons.bookmark_outline),
+      label:Text(w[_saved?28:27]),onPressed:_busy?null:()=>_load(toggle:true)),
+    if(_error) Text(w[10]),
+  ]);
+}

@@ -10,6 +10,8 @@ import 'home_layout.dart';
 import 'calculator_page.dart';
 import 'calculator_words.dart';
 import 'account_page.dart';
+import 'toolkit_page.dart';
+import 'toolkit.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -147,6 +149,27 @@ class _AtlasShellState extends State<AtlasShell> {
       slug: guide.slug, audience: widget.prefs.audience),
   ));
 
+  void _openToolkit()=>Navigator.of(context).push(MaterialPageRoute<void>(
+    builder:(_)=>ToolkitPage(locale:widget.prefs.locale,audience:widget.prefs.audience,openSaved:_openSaved)));
+  Future<void> _openSaved(String path) async {
+    if(!ToolkitSnapshot.validPath(path)){return;}
+    final id=path.split('/').last;
+    if(path.startsWith('article/')){
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder:(_)=>GuidePage(api:widget.api,locale:widget.prefs.locale,slug:id,audience:widget.prefs.audience)));
+      return;
+    }
+    try{
+      final feed=await widget.api.discovery('universities',widget.prefs.locale,audience:widget.prefs.audience);
+      final item=feed.items.where((row)=>row.id==id).single;
+      if(!mounted){return;}
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities')));
+    }catch(_){
+      if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.prefs.locale,'error'))));}
+    }
+  }
+
   Widget _discoveryTile(String kind, IconData icon) => Card(
     elevation: 0, child: ListTile(
       leading: Icon(icon,color: AtlasDesign.blue),
@@ -171,6 +194,7 @@ class _AtlasShellState extends State<AtlasShell> {
   );
 
   List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
+    Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
     for (final section in layout.sections) ...[
       ...switch (section) {
         'hero' => <Widget>[
@@ -243,6 +267,7 @@ class _AtlasShellState extends State<AtlasShell> {
         IconButton(tooltip: gpaWords[locale]![1],icon: const Icon(Icons.calculate_outlined),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => CalculatorHub(locale:locale)))),
+        IconButton(tooltip: toolkitTitle(locale),icon:const Icon(Icons.checklist),onPressed:_openToolkit),
         IconButton(tooltip: accountTitle(locale),icon: const Icon(Icons.account_circle_outlined),
           onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
             builder:(_)=>AccountPage(locale:locale)))),
@@ -370,6 +395,7 @@ class _GuidePageState extends State<GuidePage> {
               const SizedBox(height: 12),
               if (guide.reviewed != null) Text('${t(locale, 'review')}: ${guide.reviewed}'),
               const SizedBox(height: 16),
+              ToolkitSaveButton(locale:locale,path:'article/${guide.slug}',title:guide.title),
               SelectableText(guide.body!, style: const TextStyle(fontSize: 16, height: 1.6)),
               const SizedBox(height: 24),
               Text(t(locale, 'sources'), style: Theme.of(context).textTheme.titleLarge),

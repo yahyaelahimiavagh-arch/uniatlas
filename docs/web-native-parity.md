@@ -28,3 +28,6 @@ Native candidate: own account export v1 preview/copy, previously consented avata
 
 ## Sensitive backend progress
 Staged native avatar opt-in and account deletion server operations with purpose-bound fresh proof and separate closed release gate. Real Google fresh-auth support, Native UI, file export and full device acceptance remain open; browser fallback retained. Not yet counted as full parity.
+
+## Stage 10 local toolkit candidate 0.10.0+21
+Source: public/assets/app.js UA_TK, UA_TK_CHECK, UA_TK_COST, tkCount/tkCents/tkDays and server ua_student_toolkit_normalize. Four native tools share validated web snapshot keys, local guest storage, integer amounts, audience-specific checklist and Istanbul dates. Save from guide/university details; open current content, not offline copy. CI/device acceptance pending. Manual cloud sync, account-specific storage, home dashboard metrics, My UniAtlas university selection, reminders, offline guide cache and visual parity remain open. No automatic transfer.

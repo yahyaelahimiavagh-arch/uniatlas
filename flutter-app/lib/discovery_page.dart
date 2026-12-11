@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'design.dart';
 import 'strings.dart';
+import 'toolkit_page.dart';
 
 class DiscoveryPage extends StatefulWidget {
   const DiscoveryPage({super.key, required this.api, required this.locale,
@@ -121,6 +122,7 @@ class DiscoveryDetail extends StatelessWidget {
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         Text(item.title,style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
+        if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title),
         if (university) Text(t(locale,'partialDirectory')) else Text(item.source),
         if (item.status != null) Text(_label(locale,item.status!)),
         if (item.date != null) Text('${t(locale,university ? 'researchLabel' : 'review')}: ${item.date}'),
