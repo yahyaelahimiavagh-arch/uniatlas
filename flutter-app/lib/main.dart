@@ -12,6 +12,7 @@ import 'calculator_words.dart';
 import 'account_page.dart';
 import 'toolkit_page.dart';
 import 'toolkit.dart';
+import 'my_uniatlas_panel.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -149,8 +150,19 @@ class _AtlasShellState extends State<AtlasShell> {
       slug: guide.slug, audience: widget.prefs.audience),
   ));
 
-  void _openToolkit()=>Navigator.of(context).push(MaterialPageRoute<void>(
-    builder:(_)=>ToolkitPage(locale:widget.prefs.locale,audience:widget.prefs.audience,openSaved:_openSaved)));
+  Future<void> _openToolkit([int section=0]) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder:(_)=>ToolkitPage(locale:widget.prefs.locale,audience:widget.prefs.audience,
+        openSaved:_openSaved,initialSection:section)));
+  }
+  Future<void> _openAccount() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder:(_)=>AccountPage(locale:widget.prefs.locale)));
+  }
+  Future<void> _openUniversity(DiscoveryItem item) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities')));
+  }
   Future<void> _openSaved(String path) async {
     if(!ToolkitSnapshot.validPath(path)){return;}
     final id=path.split('/').last;
@@ -195,6 +207,8 @@ class _AtlasShellState extends State<AtlasShell> {
 
   List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
     Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
+    MyUniAtlasPanel(api:widget.api,locale:locale,audience:widget.prefs.audience,
+      openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
     for (final section in layout.sections) ...[
       ...switch (section) {
         'hero' => <Widget>[

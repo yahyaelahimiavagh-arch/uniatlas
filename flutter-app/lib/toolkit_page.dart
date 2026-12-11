@@ -5,7 +5,8 @@ import 'toolkit_words.dart';
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
 class ToolkitPage extends StatefulWidget {
-  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved});
+  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0});
+  final int initialSection;
   final String locale,audience;
   final Future<void> Function(String path) openSaved;
   @override
@@ -17,7 +18,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
   final _title=TextEditingController();
   ToolkitSnapshot? _data;
   bool _busy=true,_failed=false;
-  int _section=0;
+  late int _section=widget.initialSection.clamp(0,3).toInt();
   String? _day;
   List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override

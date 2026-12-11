@@ -34,3 +34,6 @@ Source: public/assets/app.js UA_TK, UA_TK_CHECK, UA_TK_COST, tkCount/tkCents/tkD
 
 ## 10B manual cloud sync candidate 0.10.1+22
 Native account toolkit read/upload/download/clear reuse web revisions and payload; server returns 409 on stale writes. Explicit confirmed transfer, fresh cloud revision check and local CAS before download, account-bound lifecycle and no auto-upload. Device copy remains shared guest data with explicit warning. Automatic sync and account-private storage remain open, as do visual/CI/physical acceptance. No new schema or dependency.
+
+## 10C My UniAtlas candidate 0.10.2+23
+Web source UA_MY_WORDS/COMPACT, myUniversityLinks, myNextDate and renderMyUniAtlas. Native collapsible home dashboard, device-local university selection, five service slots and source review, account entry, toolkit metrics/deep links and Istanbul deadline. Metrics available without university selection (deliberate usability adaptation); no invented service URLs. University logos/type styling, persisted collapsed state across restarts, offline directory/content, CI and physical/visual acceptance remain open. No account data auto-transfer.
