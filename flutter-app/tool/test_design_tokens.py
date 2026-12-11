@@ -14,6 +14,15 @@ class DesignTokenTests(unittest.TestCase):
         self.assertIn("static const brandBlue = Color(", result)
         self.assertNotEqual(palette(self.css, ":root"), palette(self.css, ":root[data-theme=dark]"))
 
+    def test_compact_layout_matches_web(self):
+        result = generate(self.css, self.svg)
+        for name, value in {"topicHeight":128, "topicGap":8,
+                            "topicIconSize":34, "topicFontSize":13,
+                            "dockHeight":59, "shortcutHeight":68}.items():
+            self.assertIn(f"static const {name} = {value}.0;", result)
+        changed = self.css.replace(".cards .topic{min-height:128px", ".cards .topic{min-height:132px", 1)
+        self.assertIn("static const topicHeight = 132.0;", generate(changed, self.svg))
+
     def test_web_change_propagates(self):
         changed = self.css.replace("--accent:#2462ad", "--accent:#123456", 1)
         self.assertNotEqual(self.css, changed)

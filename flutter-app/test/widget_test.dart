@@ -119,17 +119,28 @@ void main() {
     expect(find.textContaining('Yenikapı —'),findsWidgets);
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(line);
-    await tester.tap(line);
+    for(var attempt=0;attempt<8&&line.hitTestable().evaluate().isEmpty;attempt++){
+      await tester.drag(find.byType(ListView).first,const Offset(0,-180));
+      await tester.pumpAndSettle();
+    }
+    expect(line.hitTestable(),findsOneWidget);
+    await tester.tap(line.hitTestable());
     await tester.pumpAndSettle();
     final station=find.text('Yenikapı');
-    await tester.scrollUntilVisible(station,160,scrollable:find.byType(Scrollable).first);
-    expect(station,findsWidgets);
-    await tester.tap(station.first);
+    for(var attempt=0;attempt<12&&station.hitTestable().evaluate().isEmpty;attempt++){
+      await tester.drag(find.byType(ListView).first,const Offset(0,-180));
+      await tester.pumpAndSettle();
+    }
+    expect(station.hitTestable(),findsWidgets);
+    await tester.tap(station.hitTestable().first);
     await tester.pumpAndSettle();
     expect(find.text('Yenikapı'),findsWidgets);
-    await tester.scrollUntilVisible(find.text('Add to favorites'),160,scrollable:find.byType(Scrollable).first);
-    expect(find.text('Add to favorites'),findsOneWidget);
+    final favorite=find.text('Add to favorites');
+    for(var attempt=0;attempt<10&&favorite.hitTestable().evaluate().isEmpty;attempt++){
+      await tester.drag(find.byType(ListView).first,const Offset(0,-160));
+      await tester.pumpAndSettle();
+    }
+    expect(favorite.hitTestable(),findsOneWidget);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

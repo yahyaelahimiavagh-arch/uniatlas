@@ -61,6 +61,7 @@ def generate(css, svg):
             if match:
                 return int(match.group(1))
         raise ValueError("Missing layout token " + selector + " " + property_name)
+    compact_start = css.index(".shortcuts.ua-balanced{--cols:4;--gap:6px}")
     compact = {
         "topicHeight": px(".cards .topic", "min-height"),
         "topicPadding": px(".cards .topic", "padding"),
@@ -70,7 +71,7 @@ def generate(css, svg):
         "topicFontSize": px(".cards .topic b", "font-size"),
         "dockHeight": px(".dock button", "min-height"),
         "dockRadius": px(".dock button", "border-radius"),
-        "shortcutHeight": px(".shortcut", "min-height"),
+        "shortcutHeight": int(re.search(r"\.shortcut\{min-height:(\d+)px", css[compact_start:]).group(1)),
     }
     # Gap uses a CSS custom property rather than a conventional property.
     gap = re.search(r"\.cards\.ua-balanced\{[^{}]*--gap:(\d+)px", css)
