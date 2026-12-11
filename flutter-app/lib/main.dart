@@ -31,6 +31,8 @@ import 'university_widgets.dart';
 import 'official_services.dart';
 import 'article_actions.dart';
 import 'community_page.dart';
+import 'recent_history.dart';
+import 'recent_panel.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -179,6 +181,20 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   @override
   void dispose() { WidgetsBinding.instance.removeObserver(this); _search.dispose(); super.dispose(); }
 
+  Future<void> _rememberTopic(String id) async{
+    if(id.isEmpty){return;}
+    try{await RecentStore(await _workspace()).topic(id);}catch(_){/* Public navigation does not depend on local history. */}
+    _invalidateWorkspace();
+  }
+  Future<void> _openTopic(Category category) async{
+    await _rememberTopic(category.id);
+    if(!mounted){return;}
+    if(category.id=='universities'){await _openDirectory(widget.prefs.audience);return;}
+    setState(()=>_category=category.id);
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SearchTopicPage(
+      api:widget.api,locale:widget.prefs.locale,category:category,openGuide:_open)));
+    _invalidateWorkspace();
+  }
   Future<void> _open(Guide guide) async {
     final store=await _workspace();
     if(!mounted){return;}
@@ -266,6 +282,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       case SearchKind.guide:
         await _searchGuide(hit.value as Guide);
       case SearchKind.category:
+        await _rememberTopic(hit.id);
+        if(!mounted){return;}
         if(hit.id=='universities'){
           await _openDirectory('all');
         }else{
@@ -345,10 +363,12 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     kind:kind,guides:guides,openGuide:_open,openRoute:(route){
       if(route=='topics'){setState(()=>_tab=1);}else{_openResource(route=='metro');}
     });
-  List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
+  List<Widget> _homeChildren(String locale,List<Category> categories,List<Guide> guides,HomeLayout layout) => [
     Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
     MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
       resolveToolkit:_workspace,profileUniversity:(id) async=>(await _life.academic(id)).profile['university_id'],openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
+    RecentPanel(key:ValueKey('recent:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
+      categories:categories,guides:guides,resolve:_workspace,openTopic:_openTopic,openGuide:_open),
     for (final section in layout.sections) ...[
       ...switch (section) {
         'hero' => <Widget>[
@@ -493,7 +513,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(16),
             children: [
               if(data.cachedAt!=null) OfflineNotice(locale:locale,at:data.cachedAt!),
-              ...(_tab == 0 ? _homeChildren(locale,data.guides,layout) : [
+              ...(_tab == 0 ? _homeChildren(locale,data.categories,data.guides,layout) : [
               Text(t(locale,'topics'), style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 12),
               TextField(controller: _search,
@@ -507,7 +527,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
                   onSelected: (_) => setState(() => _category = '')),
                 for (final category in data.categories)
                   ChoiceChip(label: Text(category.title), selected: _category == category.id,
-                    onSelected: (_) => setState(() => _category = category.id)),
+                    onSelected: (_) {setState(() => _category = category.id);_rememberTopic(category.id);}),
               ]),
               const SizedBox(height: 16),
               Text(t(locale,'guides'), style: Theme.of(context).textTheme.titleLarge),
@@ -551,7 +571,14 @@ class GuidePage extends StatefulWidget {
 }
 
 class _GuidePageState extends State<GuidePage> {
-  late Future<Guide> _guide = widget.api.detail(widget.locale, widget.slug, audience: widget.audience);
+  late Future<Guide> _guide = _loadGuide();
+  Future<Guide> _loadGuide() async{
+    final guide=await widget.api.detail(widget.locale,widget.slug,audience:widget.audience);
+    if(mounted&&guide.body!=null){
+      try{await RecentStore(widget.toolkitStore??UnavailableToolkitStore()).article(guide.slug);}catch(_){/* History failure never blocks the article. */}
+    }
+    return guide;
+  }
   Future<void> _open(Uri url) async {
     try {
       if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
@@ -574,7 +601,7 @@ class _GuidePageState extends State<GuidePage> {
             if (snapshot.hasError || !snapshot.hasData) {
               return FailureView(locale: locale,
                 onRetry: () {
-                  final next = widget.api.detail(locale, widget.slug, audience: widget.audience);
+                  final next = _loadGuide();
                   setState(() { _guide = next; });
                 });
             }

@@ -4,6 +4,7 @@ import 'toolkit.dart';
 import 'account_toolkit_store.dart';
 import 'local_reminders.dart';
 import 'google_native_provider.dart';
+import 'recent_history.dart';
 
 final _provider=GoogleNativeProvider(
   serverClientId:const String.fromEnvironment('UA_GOOGLE_SERVER_CLIENT_ID'),
@@ -150,7 +151,7 @@ class AccountLifecycle {
       final code=await requestSensitiveCode!(purpose);
       final result=await api.sensitiveConfirm(bearer,purpose,handle,proof,code);
       if(purpose==NativeSensitivePurpose.delete){
-        try{await cancelAccountReminders?.call();}
+        try{await cancelAccountReminders?.call();await RecentStore.purgeDeletedAccount(expectedId);}
         finally{
           try{await store.clear();}
           finally{try{await signOutProvider();}catch(_){/* Server deletion confirmed. */}}

@@ -5,6 +5,9 @@ import 'reminder_page.dart';
 import 'local_reminders.dart';
 import 'calendar_export_button.dart';
 import 'account_toolkit_store.dart';
+import 'recent_panel.dart';
+import 'resources.dart';
+import 'strings.dart';
 
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
@@ -26,6 +29,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
   bool _busy=true,_failed=false;
   late int _section=widget.initialSection.clamp(0,3).toInt();
   String? _day;
+  String _savedQuery='',_savedKind='';
   List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override
   void initState(){super.initState();_load();}
@@ -39,7 +43,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
         _data=data;
         for(var i=0;i<7;i++){_budget[i].text=ToolkitSnapshot.amount(data.budget[i]);}
       });}
-    }catch(_){if(mounted){setState(()=>_failed=true);}}
+    }catch(_){if(mounted){setState((){_data=null;_failed=true;});}}
     finally{if(mounted){setState(()=>_busy=false);}}
   }
   Future<bool> _change(ToolkitSnapshot Function(ToolkitSnapshot) edit) async {
@@ -104,7 +108,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
         return [
           Text(w[24]),
           CalendarExportButton(locale:widget.locale,store:_store,enabled:!_busy&&data.dates.isNotEmpty),
-          if(!widget.privateWorkspace||_store is AccountToolkitStore) OutlinedButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(reminderTitle(widget.locale)),onPressed:_busy?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:widget.locale,accountStore:_store is AccountToolkitStore?_store:null)))),
+          if(_store is! UnavailableToolkitStore&&(!widget.privateWorkspace||_store is AccountToolkitStore)) OutlinedButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(reminderTitle(widget.locale)),onPressed:_busy?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:widget.locale,accountStore:_store is AccountToolkitStore?_store:null)))),
           TextField(controller:_title,enabled:!_busy,maxLength:100,decoration:InputDecoration(labelText:w[16])),
           OutlinedButton(onPressed:_busy?null:_chooseDay,child:Text(_day??w[17])),
           FilledButton(onPressed:_busy?null:_addDate,child:Text(w[18])),
@@ -113,10 +117,17 @@ class _ToolkitPageState extends State<ToolkitPage> {
             trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:() async { if(!widget.privateWorkspace){try{await LocalReminders.instance.cancelDate(row['id']!);}catch(_){if(mounted){setState(()=>_failed=true);}return;}} await _change((s)=>s.removeDate(row['id']!)); })),
         ];
       default:
+        final shown=data.saved.where((row)=>(_savedKind.isEmpty||row['path']!.startsWith('$_savedKind/'))&&
+          normalizeFormQuery(row['title']!).contains(normalizeFormQuery(_savedQuery.trim()))).toList();
         return [
           Text(w[32]),
-          if(data.saved.isEmpty) Text(w[29]),
-          for(final row in data.saved) ListTile(
+          TextField(maxLength:160,onChanged:(v)=>setState(()=>_savedQuery=v),decoration:InputDecoration(labelText:(recentWords[widget.locale]??recentWords['en']!)[9],prefixIcon:const Icon(Icons.search),counterText:'')),
+          Wrap(spacing:6,children:[
+            for(final (kind,label) in [('', '•'),('article',w[30]),('university',w[31])]) ChoiceChip(label:Text(kind.isEmpty?t(widget.locale,'all'):label),selected:_savedKind==kind,onSelected:(_)=>setState(()=>_savedKind=kind)),
+          ]),
+          Text('${shown.length} / ${data.saved.length}'),
+          if(shown.isEmpty) Text(w[29]),
+          for(final row in shown) ListTile(
             leading:Icon(row['path']!.startsWith('article/')?Icons.article_outlined:Icons.school_outlined),
             title:Text(row['title']!),subtitle:Text(row['path']!.startsWith('article/')?w[30]:w[31]),
             onTap:_busy?null:() async {await widget.openSaved(row['path']!);if(mounted){await _load();}},
@@ -161,13 +172,13 @@ class _ToolkitSaveButtonState extends State<ToolkitSaveButton> {
     try{
       final data=toggle?await _store.change((s)=>s.toggleSaved(widget.path,widget.title)):await _store.read();
       if(mounted){setState(()=>_saved=data.saved.any((row)=>row['path']==widget.path));}
-    }catch(_){if(mounted){setState(()=>_error=true);}}
+    }catch(_){if(mounted){setState((){_saved=false;_error=true;});}}
     finally{if(mounted){setState(()=>_busy=false);}}
   }
   @override
   Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     OutlinedButton.icon(icon:Icon(_saved?Icons.bookmark:Icons.bookmark_outline),
-      label:Text(w[_saved?28:27]),onPressed:_busy?null:()=>_load(toggle:true)),
+      label:Text(w[_saved?28:27]),onPressed:_busy?null:()=>_load(toggle:!_error)),
     if(_error) Text(w[10]),
   ]);
 }

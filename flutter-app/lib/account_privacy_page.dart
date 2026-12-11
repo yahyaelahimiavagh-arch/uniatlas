@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import 'account_lifecycle.dart';
 import 'native_auth.dart';
 import 'native_session.dart';
+import 'recent_history.dart';
+import 'recent_panel.dart';
 
 const _labels=<String,List<String>>{
  'tr':['Gizlilik ve veriler','Google profil fotoğrafı','Fotoğraf kayıtlı değil','Kayıtlı fotoğrafı göster','Fotoğrafı kaldır','Fotoğraf web ve uygulamadan kaldırılacak. Devam edilsin mi?','İptal','Onayla','Hesap verilerimi al','Dışa aktarılan veriler kişiseldir. Güvenli bir yerde saklayın.','JSON verisini kopyala','Kopyalandı','İşlem tamamlanamadı','Tekrar dene','Fotoğraf ekleme ve hesap silme','Bu işlemler için şimdilik güvenli web hesabını kullanın.','Web hesabını aç','Önizleme için Google sunucusuna istek gönderilir.'],
@@ -174,6 +176,14 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
        ],
        const SizedBox(height:24),
        Text(l[1],style:Theme.of(context).textTheme.titleLarge),
+       OutlinedButton(onPressed:_busy?null:() async{
+         final words=recentWords[widget.locale]??recentWords['en']!;
+         if(!await _confirm(words[2],words[3])||!mounted||_busy){return;}
+         setState(()=>_busy=true);
+         try{await RecentStore(widget.lifecycle.privateToolkit(widget.account.id)).clear();}
+         catch(_){if(mounted){setState(()=>_failed=true);}}
+         finally{if(mounted){setState(()=>_busy=false);}}
+       },child:Text((recentWords[widget.locale]??recentWords['en']!)[2])),
        OutlinedButton.icon(onPressed:_busy?null:()=>_share(local:true),icon:const Icon(Icons.share_outlined),label:Text(l[2])),
        OutlinedButton.icon(onPressed:_busy?null:_clearLocal,icon:const Icon(Icons.delete_outline),label:Text(l[3])),
        const SizedBox(height:24),
