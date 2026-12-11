@@ -48,6 +48,15 @@ void main() {
     await expectLater(unavailable.guides('en'), throwsStateError);
   });
 
+  test('missing discovery endpoint has explicit error and no fabricated feed', () async {
+    for(final status in [404,410,501]){
+      final api=AtlasApi(MockClient((_) async=>http.Response('',status)));
+      await expectLater(api.discovery('notices','fa'),throwsA(isA<DiscoveryEndpointUnavailable>().having((e)=>e.statusCode,'statusCode',status)));
+    }
+    final api=AtlasApi(MockClient((_) async=>http.Response('',503)));
+    await expectLater(api.discovery('notices','fa'),throwsA(allOf(isA<StateError>(),isNot(isA<DiscoveryEndpointUnavailable>()))));
+  });
+
   test('does not accept unsafe source links', () {
     final bad = item('bad');
     bad['sources'] = [{'name':'Unsafe','url':'http://example.org'}];
