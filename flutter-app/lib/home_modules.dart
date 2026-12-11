@@ -28,12 +28,12 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  final _controller=PageController();
  Timer? _timer;
  int _index=0;
- bool _paused=false,_foreground=true,_touch=false,_reduce=false;
+ bool _paused=false,_foreground=true,_touch=false,_reduce=false,_visible=true;
  List<String> get w=>discoveryWords[widget.locale]!;
  @override
  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
  @override
- void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_schedule();}
+ void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_visible=TickerMode.of(context);_schedule();}
  @override
  void didUpdateWidget(covariant HomeCarousel old){
    super.didUpdateWidget(old);
@@ -49,10 +49,10 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  void dispose(){_timer?.cancel();WidgetsBinding.instance.removeObserver(this);_controller.dispose();super.dispose();}
  void _schedule(){
    _timer?.cancel();
-   if(_paused||_reduce||!_foreground||_touch||widget.slides.length<2){return;}
+   if(_paused||_reduce||!_foreground||!_visible||_touch||widget.slides.length<2){return;}
    _timer=Timer(Duration(milliseconds:widget.alert?8000:5500),(){
      if(!mounted){return;}
-     if(ModalRoute.of(context)?.isCurrent==true&&_controller.hasClients){_go(_index+1);}else{_schedule();}
+     if(_visible&&ModalRoute.of(context)?.isCurrent==true&&_controller.hasClients){_go(_index+1);}else{_schedule();}
    });
  }
  void _go(int i){
@@ -148,7 +148,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver{
  @override
  void initState(){
    super.initState();WidgetsBinding.instance.addObserver(this);_load();
-   _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted){setState((){});}});
+   _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted&&TickerMode.of(context)){setState((){});}});
  }
  @override
  void dispose(){_epoch++;_clock?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
