@@ -37,10 +37,20 @@ function ua_student_native_session_revoke(PDO $db,string $token):void{
     $digest=ua_student_native_digest($token);
     if($digest!==null)ua_student_revoke_issuance($db,$digest);
 }
-// Existing-account-only issuance. Share the admission lock and account row
-// lock with web issuance/revocation; never create accounts or link identities.
+// Existing-account-only pilot entrypoint. HTTP callers remain unchanged.
 function ua_student_native_admit(PDO $db,array $identity,callable $recheck):?array{
+    return ua_student_native_admit_transaction($db,$identity,$recheck,null);
+}
+// Isolated public candidate; not connected to HTTP. Never infer native public
+// rollout from web policy alone. Callers must independently authorize rollout.
+function ua_student_native_public_candidate(PDO $db,array $identity,array $policy,callable $recheck):?array{
+    $policy=ua_student_public_settings($policy);
+    if($policy===null)return null;
+    return ua_student_native_admit_transaction($db,$identity,$recheck,$policy);
+}
+function ua_student_native_admit_transaction(PDO $db,array $identity,callable $recheck,?array $public):?array{
     if(!ua_student_public_identity($identity)||$db->inTransaction())return null;
+    if($public!==null&&ua_student_public_settings($public)===null)return null;
     $name=(string)$db->query('SELECT DATABASE()')->fetchColumn();
     if($name==='')return null;
     $lock='ua_student_admit_'.substr(hash('sha256',$name),0,32);
@@ -50,14 +60,32 @@ function ua_student_native_admit(PDO $db,array $identity,callable $recheck):?arr
         $held=(int)$q->fetchColumn()===1;$q->closeCursor();
         if(!$held||!$recheck())return null;
         $db->beginTransaction();
-        $q=$db->prepare("SELECT a.id,a.email FROM ua_student_identities i JOIN ua_student_accounts a ON a.id=i.account_id WHERE i.provider='google' AND i.subject=? AND a.status='active' AND a.email_verified_at IS NOT NULL FOR UPDATE");
+        $q=$db->prepare("SELECT a.id,a.email,a.status,a.email_verified_at FROM ua_student_identities i JOIN ua_student_accounts a ON a.id=i.account_id WHERE i.provider='google' AND i.subject=? FOR UPDATE");
         $q->execute([$identity['subject']]);$account=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();
-        if($account===false||$account['email']!==$identity['email']||!$recheck()){
-            $db->rollBack();return null;
+        if(!$recheck()){$db->rollBack();return null;}
+        if($account!==false){
+            if($account['status']!=='active'||$account['email_verified_at']===null||$account['email']!==$identity['email']){
+                $db->rollBack();return null;
+            }
+            $id=$account['id'];
+        }else{
+            if($public===null||!$public['enrollment_open']||
+                ($public['max_accounts']!==null&&(int)$db->query('SELECT COUNT(*) FROM ua_student_accounts')->fetchColumn()>=$public['max_accounts'])){
+                $db->rollBack();return null;
+            }
+            // Stable subject only: a matching email must never link another identity.
+            $q=$db->prepare('SELECT id FROM ua_student_accounts WHERE email=? FOR UPDATE');
+            $q->execute([$identity['email']]);$exists=$q->fetchColumn();$q->closeCursor();
+            if($exists!==false||!$recheck()){$db->rollBack();return null;}
+            $id=random_bytes(16);
+            $q=$db->prepare("INSERT INTO ua_student_accounts(id,email,email_verified_at,status) VALUES(?,?,UTC_TIMESTAMP(),'active')");
+            $q->execute([$id,$identity['email']]);
+            $q=$db->prepare("INSERT INTO ua_student_identities(provider,subject,account_id) VALUES('google',?,?)");
+            $q->execute([$identity['subject'],$id]);
         }
         $token=ua_student_secret();
         $q=$db->prepare('INSERT INTO ua_student_sessions(digest,account_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY))');
-        $q->execute([ua_student_native_digest($token),$account['id']]);
+        $q->execute([ua_student_native_digest($token),$id]);
         if(!$recheck()){$db->rollBack();return null;}
         $db->commit();
         return ['token'=>$token,'expires_in'=>UA_STUDENT_SESSION_TTL];
