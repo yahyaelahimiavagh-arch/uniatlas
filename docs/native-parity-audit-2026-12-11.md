@@ -37,3 +37,6 @@ University metadata and UI candidate added; 61 source records, 51 campus records
 
 ### 12A5 follow-up
 Native AI Connect and public article/community actions implemented as candidates. No provider SDK/payment, no private payload. Native privacy presentation, Telegram Mini App-only features, deep-link routing and exact visual parity still open. Next: signed-in account/toolkit integration.
+
+### 12A6.1 follow-up
+12A6.1 signed-in account dashboard candidate 0.11.4+35: add account-scoped private checklist progress, monthly budget, personal deadline and saved-item summaries and direct native section routes from the verified account overview. Reuse AccountLifecycle authorization and account-bound toolkit store, refresh after returning, no guest snapshot fallback on read failure, no implicit transfer, no auth gate change. Root home/default bookmark scope, private export/clear, fresh avatar proof, deletion, enrollment/recovery and real device/CI acceptance remain open. No merge or deployment.

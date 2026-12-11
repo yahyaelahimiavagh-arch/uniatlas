@@ -72,3 +72,6 @@ Add enriched directory projection, native filters, aliases/campus search, Russia
 
 ## 12A5 AI/community candidate 0.11.3+34
 Native AI Connect (8 tasks, 7 fixed external destinations, consent/preview/copy/local preference), article share/report and Russian translation note, community, bot language handoff, developer/about and photo credits. No private data, keys or automatic AI calls. Privacy policy and Telegram explanatory page are explicit website links, not native parity. Telegram Mini App story/prepared-message APIs remain distinct; real external handoff, deep links, visual and CI/device acceptance pending.
+
+## 12A6.1 account dashboard candidate 0.11.4+35
+12A6.1 signed-in account dashboard candidate 0.11.4+35: add account-scoped private checklist progress, monthly budget, personal deadline and saved-item summaries and direct native section routes from the verified account overview. Reuse AccountLifecycle authorization and account-bound toolkit store, refresh after returning, no guest snapshot fallback on read failure, no implicit transfer, no auth gate change. Root home/default bookmark scope, private export/clear, fresh avatar proof, deletion, enrollment/recovery and real device/CI acceptance remain open. No merge or deployment.

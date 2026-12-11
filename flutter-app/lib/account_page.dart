@@ -10,6 +10,8 @@ import 'account_profile_page.dart';
 import 'account_privacy_page.dart';
 import 'account_sync_page.dart';
 import 'toolkit.dart';
+import 'toolkit_page.dart';
+import 'toolkit_words.dart';
 
 const _words=<String,List<String>>{
   'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı.","Hesap değiştir","Mevcut oturum kapatılacak. Başka bir hesapla giriş yapmak istiyor musunuz?","İptal"],
@@ -34,6 +36,9 @@ class _AccountPageState extends State<AccountPage> {
   late final http.Client? _client=widget.lifecycle==null?http.Client():null;
   late final AccountLifecycle _life=widget.lifecycle??AccountLifecycle.production(NativeSessionApi(_client!));
   NativeAccount? _account;
+  ToolkitSnapshot? _privateSnapshot;
+  bool _privateReadFailed=false;
+  List<String> get tk=>toolkitWords[widget.locale]??toolkitWords['en']!;
   bool _busy=true,_enabled=false,_error=false;
   List<String> get w=>_words[widget.locale]!;
 
@@ -50,7 +55,7 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   Future<void> _run(String action) async {
-    setState(() { _busy=true; _error=false; _account=null; _enabled=false; });
+    setState(() { _busy=true; _error=false; _account=null; _enabled=false; _privateSnapshot=null; _privateReadFailed=false; });
     try {
       NativeAccount? account;
       if(action=='login') {
@@ -63,8 +68,19 @@ class _AccountPageState extends State<AccountPage> {
         account=await _life.restore();
       }
       final enabled=await _life.loginEnabled();
+      ToolkitSnapshot? snapshot;
+      bool privateReadFailed=false;
+      if(account!=null){
+        try{
+          snapshot=await _life.privateToolkit(account.id).read();
+        }catch(_){
+          // Never substitute the guest snapshot for an account read failure.
+          privateReadFailed=true;
+        }
+      }
       if(mounted) {
-        setState(() { _account=account; _enabled=enabled; });
+        setState(() { _account=account; _enabled=enabled;
+          _privateSnapshot=snapshot; _privateReadFailed=privateReadFailed; });
       }
     } catch (_) {
       if(mounted) {
@@ -75,6 +91,38 @@ class _AccountPageState extends State<AccountPage> {
         setState(() { _busy=false; });
       }
     }
+  }
+
+  Future<void> _openPrivateToolkit(NativeAccount account,int section) async {
+    if(_busy||_account?.id!=account.id){return;}
+    final store=_life.privateToolkit(account.id);
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder:(_)=>ToolkitPage(locale:widget.locale,audience:widget.audience,
+        initialSection:section,store:store,privateWorkspace:true,
+        openSaved:(path) async {await widget.openSaved?.call(path,store);}),
+    ));
+    if(mounted){await _run('restore');}
+  }
+
+  Widget _privateDashboard(NativeAccount account){
+    final snapshot=_privateSnapshot;
+    final summaries=<String>[
+      if(snapshot!=null) '${snapshot.completed(widget.audience)} / ${snapshot.visibleCount(widget.audience)}' else '',
+      if(snapshot!=null) '${ToolkitSnapshot.amount(snapshot.monthly)} TRY' else '',
+      if(snapshot!=null) '${snapshot.dates.length}' else '',
+      if(snapshot!=null) '${snapshot.saved.length}' else '',
+    ];
+    const icons=[Icons.checklist,Icons.account_balance_wallet_outlined,Icons.calendar_today_outlined,Icons.bookmark_outline];
+    return Card(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Padding(padding:const EdgeInsets.all(16),child:Text(tk[0],style:Theme.of(context).textTheme.titleMedium)),
+      if(_privateReadFailed) Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Text(w[7])),
+      for(var i=0;i<4;i++) ListTile(
+        leading:Icon(icons[i]),title:Text(tk[i+1]),
+        subtitle:snapshot==null?null:Text(summaries[i]),
+        trailing:const Icon(Icons.chevron_right),
+        onTap:()=>_openPrivateToolkit(account,i),
+      ),
+    ]));
   }
 
   Future<void> _switch() async {
@@ -118,6 +166,7 @@ class _AccountPageState extends State<AccountPage> {
         ] else if(account!=null) ...[
           Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
           Text(account.email),Text(w[9]),
+          _privateDashboard(account),
           OutlinedButton.icon(
             icon:const Icon(Icons.person_outline),
             label:Text(profilePageTitle(widget.locale)),
