@@ -66,6 +66,48 @@ $invalidContext=$publicContext;$invalidContext['native_public']=null;
 nl_assert(!ua_native_context_account_allowed($identity,$invalidContext),'malformed policy fails closed');
 $trialContext=$publicContext;$trialContext['pilot']['trial']=['force_stepup'=>true,'email'=>$outside['email']];
 nl_assert(ua_native_login_final_decision($outside,$trialContext,$trialContext,1,$now+300,$now)==='step_up_required','trial stepup retained');
+// Browser CAPTCHA is separate from Google identity and S256 proof.
+$key=str_repeat('d',64);$fp=ua_native_login_fingerprint($context);
+$captchaCalls=0;$budgetAllowed=true;$checkboxOk=true;$policyOk=true;
+$browserPorts=[
+    'now'=>static function()use(&$now){return $now;},
+    'guard'=>static function(int $n)use(&$guard){return $guard;},
+    'deadline'=>static function(string $h,string $p,int $n)use(&$state){return ua_native_stepup_deadline($state,$h,$p,$n);},
+    'budget'=>static function(int $n)use(&$budgetAllowed){return $budgetAllowed;},
+    'verify'=>static function(string $captcha)use(&$captchaCalls,&$checkboxOk){$captchaCalls++;return $checkboxOk;},
+    'policy'=>static function(string $p)use(&$policyOk){return $policyOk;},
+];
+$stagedPorts=$ports+['stepup'=>static fn(string $r,string $h,string $f,int $d,int $n)=>ua_native_stepup_valid($r,$h,$f,$d,$n,$key)];
+$h=$new();
+$issue=static fn(string $h)=>ua_native_stepup_issue($h,$fp,'captcha-fixture',$key,$browserPorts);
+$budgetAllowed=false;nl_assert($issue($h)===null&&$captchaCalls===0,'budget before CAPTCHA');$budgetAllowed=true;
+$checkboxOk=false;nl_assert($issue($h)===null&&$captchaCalls===1,'failed CAPTCHA no approval');$checkboxOk=true;
+$policyOk=false;nl_assert($issue($h)===null,'changed policy no approval');$policyOk=true;
+$receipt=$issue($h);nl_assert(is_string($receipt),'verified browser approval');
+nl_assert(ua_native_stepup_valid($receipt,$h,$fp,$now+300,$now,$key),'bound approval valid');
+nl_assert(!ua_native_stepup_valid($receipt,$h,$fp,$now+300,$now+121,$key),'approval expires before handoff');
+nl_assert(!ua_native_stepup_valid($receipt,$h,$fp,$now+300,$now-1,$key),'future approval denied');
+nl_assert(!ua_native_stepup_valid($receipt,str_repeat('e',64),$fp,$now+300,$now,$key),'different handle denied');
+nl_assert(!ua_native_stepup_valid($receipt,$h,str_repeat('f',64),$now+300,$now,$key),'different policy denied');
+nl_assert(!ua_native_stepup_valid($receipt,$h,$fp,$now+299,$now,$key),'different deadline denied');
+nl_assert(!ua_native_stepup_valid($receipt,$h,$fp,$now+300,$now,str_repeat('e',64)),'different key denied');
+$runApproved=static function(string $h,string $r,string $v)use(&$events,$context,$stagedPorts){
+    $events=[];return ua_native_login_flow(['action'=>'exchange','handle'=>$h,'verifier'=>$v,'code'=>'fixture','stepup_receipt'=>$r],$context,$stagedPorts);
+};
+$peer=10;nl_assert($runApproved($h,$receipt,$verifier)[0]===200&&in_array('verify',$events,true)&&in_array('admit',$events,true),'valid approval plus Google proof');
+nl_assert($runApproved($h,$receipt,$verifier)[0]===403&&!in_array('verify',$events,true),'approval replay blocked by consumed handoff');
+nl_assert($issue($h)===null,'consumed handoff cannot receive approval');
+$h=$new();nl_assert($runApproved($h,$receipt,$verifier)[0]===403&&!in_array('verify',$events,true),'approval not transferable');
+$h=$new();$receipt=$issue($h);$verified=null;
+nl_assert($runApproved($h,$receipt,$verifier)[0]===403&&!in_array('admit',$events,true),'CAPTCHA cannot replace Google identity');$verified=$identity;
+$h=$new();$receipt=$issue($h);$peer=15;
+nl_assert($runApproved($h,$receipt,$verifier)[0]===429&&!in_array('verify',$events,true),'approval cannot override peer cap');
+$peer=1;
+$h=$new();$receipt=$issue($h);
+nl_assert($runApproved($h,$receipt,str_repeat('c',43))[0]===403&&!in_array('verify',$events,true),'approval cannot replace S256 proof');
+$h=$new();$receipt=$issue($h);$now+=121;
+nl_assert($runApproved($h,$receipt,$verifier)[0]===403&&!in_array('verify',$events,true),'expired approval denied');
+nl_assert(ua_student_native_request(json_encode(['action'=>'exchange','handle'=>$h,'verifier'=>$verifier,'code'=>'fixture','stepup_receipt'=>$receipt]))===null,'HTTP envelope remains disabled for staged receipt');
 $server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
 nl_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],json_encode(['action'=>'challenge','proof'=>$proof]))===[503,['error'=>'login_disabled']],'live gate closed');
 echo "Native staged orchestration fixtures passed; real issuance remains disabled\n";
