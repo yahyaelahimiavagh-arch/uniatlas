@@ -35,6 +35,14 @@ class RecentHistory {
  Map<String,Object> toJson()=>{'topics':topics,'articles':articles};
 }
 
+// Compare scope identities, not store instance identities; resolution returns
+// a fresh store after account verification. Unavailable is never a match.
+bool sameHistoryWorkspace(ToolkitStore a,ToolkitStore b){
+ if(a is UnavailableToolkitStore||b is UnavailableToolkitStore){return false;}
+ if(a is AccountToolkitStore){return b is AccountToolkitStore&&a.accountId==b.accountId;}
+ return b is! AccountToolkitStore;
+}
+
 class RecentStore {
  RecentStore(this.workspace,{FlutterSecureStorage? secure}):_secure=secure??const FlutterSecureStorage();
  final ToolkitStore workspace;

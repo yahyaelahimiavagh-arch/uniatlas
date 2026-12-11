@@ -35,15 +35,21 @@ class _ToolkitPageState extends State<ToolkitPage> {
   void initState(){super.initState();_load();}
   @override
   void dispose(){for(final c in _budget){c.dispose();}_title.dispose();super.dispose();}
+  void _hidePrivateData(){
+    _data=null;
+    for(final controller in _budget){controller.clear();}
+    _title.clear();_day=null;_savedQuery='';_savedKind='';
+  }
+  bool get _privateScope=>widget.privateWorkspace||_store is AccountToolkitStore;
   Future<void> _load() async {
-    setState((){_busy=true;_failed=false;});
+    setState((){_busy=true;_failed=false;if(_privateScope){_hidePrivateData();}});
     try{
       final data=await _store.read();
       if(mounted){setState((){
         _data=data;
         for(var i=0;i<7;i++){_budget[i].text=ToolkitSnapshot.amount(data.budget[i]);}
       });}
-    }catch(_){if(mounted){setState((){_data=null;_failed=true;});}}
+    }catch(_){if(mounted){setState((){_data=null;_failed=true;if(_privateScope){_hidePrivateData();}});}}
     finally{if(mounted){setState(()=>_busy=false);}}
   }
   Future<bool> _change(ToolkitSnapshot Function(ToolkitSnapshot) edit) async {
@@ -54,7 +60,7 @@ class _ToolkitPageState extends State<ToolkitPage> {
       if(mounted){setState(()=>_data=next);}
       return true;
     }catch(_){
-      if(mounted){setState(()=>_failed=true);}
+      if(mounted){setState((){_failed=true;if(_privateScope){_hidePrivateData();}});}
       return false;
     }finally{if(mounted){setState(()=>_busy=false);}}
   }

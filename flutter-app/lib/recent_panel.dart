@@ -24,28 +24,35 @@ class RecentPanel extends StatefulWidget{
 }
 class _RecentPanelState extends State<RecentPanel>{
  RecentHistory? _data;
+ ToolkitStore? _displayedWorkspace;
  bool _busy=true,_error=false;
  List<String> get w=>recentWords[widget.locale]??recentWords['en']!;
  @override
  void initState(){super.initState();_load();}
- Future<void> _load({bool clear=false}) async{
-   setState((){_busy=true;_error=false;_data=null;});
+ Future<void> _load({ToolkitStore? clearConfirmedScope}) async{
+   setState((){_busy=true;_error=false;_data=null;_displayedWorkspace=null;});
    try{
-     final store=RecentStore(await widget.resolve());
-     if(clear){await store.clear();}
+     final workspace=await widget.resolve();
+     if(!mounted){return;}
+     if(clearConfirmedScope!=null&&!sameHistoryWorkspace(clearConfirmedScope,workspace)){
+       throw StateError('History workspace changed');
+     }
+     final store=RecentStore(workspace);
+     if(clearConfirmedScope!=null){await store.clear();}
      final data=await store.read();
-     if(mounted){setState(()=>_data=data);}
+     if(mounted){setState((){_data=data;_displayedWorkspace=workspace;});}
    }catch(_){if(mounted){setState(()=>_error=true);}}
    finally{if(mounted){setState(()=>_busy=false);}}
  }
  Future<void> _clear() async{
-   if(_busy){return;}
+   final expected=_displayedWorkspace;
+   if(_busy||expected==null){return;}
    final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
      title:Text(w[2]),content:Text(w[3]),actions:[
        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[4])),
        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[5])),
      ]));
-   if(yes==true&&mounted){await _load(clear:true);}
+   if(yes==true&&mounted&&!_busy){await _load(clearConfirmedScope:expected);}
  }
  @override
  Widget build(BuildContext context){
