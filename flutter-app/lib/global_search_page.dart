@@ -37,11 +37,16 @@ class _GlobalSearchPageState extends State<GlobalSearchPage>{
  void initState(){super.initState();_load();}
  @override
  void dispose(){_generation++;_controller.dispose();super.dispose();}
- void _load(){
+ void _load({bool retry=false}){
+   if(retry&&_pending.isNotEmpty){return;}
+   final targets=retry?_failed.toSet():{'forms','topics','guides','universities'};
+   if(targets.isEmpty){return;}
    final g=++_generation,locale=widget.locale;
-   setState((){_groups.clear();_failed.clear();_pending.clear();
-     _groups['static']=staticSearchHits(locale);
-     _pending.addAll(['forms','topics','guides','universities']);});
+   setState((){
+     if(!retry){_groups.clear();_groups['static']=staticSearchHits(locale);}
+     _failed.removeAll(targets);
+     _pending.addAll(targets);
+   });
    Future<void> part(String name,Future<List<SearchHit>> Function() fetch) async{
      try{
        final rows=await fetch();
@@ -49,10 +54,10 @@ class _GlobalSearchPageState extends State<GlobalSearchPage>{
      }catch(_){if(mounted&&g==_generation){setState(()=>_failed.add(name));}}
      finally{if(mounted&&g==_generation){setState(()=>_pending.remove(name));}}
    }
-   part('forms',() async=>resourceSearchHits(locale,await loadResource('forms')));
-   part('topics',() async=>categorySearchHits(await widget.api.categoriesContent(locale,audience:'all')));
-   part('guides',() async=>guideSearchHits(await widget.api.guidesContent(locale,audience:'all')));
-   part('universities',() async=>universitySearchHits(await widget.api.discovery('universities',locale,audience:'all')));
+   if(targets.contains('forms')){part('forms',() async=>resourceSearchHits(locale,await loadResource('forms')));}
+   if(targets.contains('topics')){part('topics',() async=>categorySearchHits(await widget.api.categoriesContent(locale,audience:'all')));}
+   if(targets.contains('guides')){part('guides',() async=>guideSearchHits(await widget.api.guidesContent(locale,audience:'all')));}
+   if(targets.contains('universities')){part('universities',() async=>universitySearchHits(await widget.api.discovery('universities',locale,audience:'all')));}
  }
  Future<void> _open(SearchHit hit) async{
    if(_opening){return;}
@@ -78,7 +83,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage>{
        Expanded(child:ListView(padding:const EdgeInsets.fromLTRB(16,0,16,16),children:[
          Text(w[1]),
          if(_pending.isNotEmpty) ...[const LinearProgressIndicator(),Text(w[3])],
-         if(_failed.isNotEmpty) ...[Text(w[2]),OutlinedButton(onPressed:_pending.isEmpty?_load:null,child:Text(t(locale,'retry')))],
+         if(_failed.isNotEmpty) ...[Text(w[2]),OutlinedButton(onPressed:_pending.isEmpty?()=>_load(retry:true):null,child:Text(t(locale,'retry')))],
          if(dates.isNotEmpty) OfflineNotice(locale:locale,at:dates.first),
          if(q.isNotEmpty&&groups.isEmpty&&_pending.isEmpty&&_failed.isEmpty) Text(serviceWords[locale]![15]),
          for(final group in groups.entries) ...[
