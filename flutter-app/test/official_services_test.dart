@@ -14,6 +14,12 @@ void main(){
    expect(usefulDocuments(list).single.title,'Student certificate');
    expect(serviceMatches(list.last,'student certificate'),true);
    expect(serviceMatches(list.last,'unknown'),false);
+   expect(serviceMatches(list[2],'Duplicate'),true);
+   final multilingual=officialServices('en',{'official':[
+     {'url':'https://e-ikamet.goc.gov.tr','title':{'en':'Applications and documents','fa':'مدارک اقامت'}},
+   ]});
+   expect(multilingual.length,5);
+   expect(serviceMatches(multilingual[1],'مدارک اقامت'),true);
  });
  test('all five locale dock and service labels exist',(){
    for(final locale in ['tr','en','fa','ar','ru']){
