@@ -5,6 +5,8 @@ import 'design.dart';
 import 'strings.dart';
 import 'toolkit_page.dart';
 import 'my_uniatlas_panel.dart';
+import 'my_uniatlas_words.dart';
+import 'account_toolkit_store.dart';
 import 'offline_notice.dart';
 import 'toolkit.dart';
 import 'university_directory.dart';
@@ -160,7 +162,8 @@ class DiscoveryDetail extends StatelessWidget {
           Wrap(spacing:6,children:[for(final (kind,index) in [('website',33),('programs',34),('calendar',35),('obs',36),('campus',37)]) Chip(label:Text('${(kind=='campus'?item.campuses.isNotEmpty:item.links.any((l)=>l.kind==kind))?'✓':'–'} ${w[index]}'))]),
         ],
         const SizedBox(height: 12),
-        if (university) MyUniversityChoice(item:item,locale:locale),
+        if (university&&toolkitStore is AccountToolkitStore) Text(profileUniversityWords[locale]??profileUniversityWords['en']!)
+        else if (university&&toolkitStore is! UnavailableToolkitStore) MyUniversityChoice(item:item,locale:locale),
         if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title,store:toolkitStore),
         if (university) Text(t(locale,'partialDirectory')) else Text(item.source),
         if (item.status != null) Text(_label(locale,item.status!)),

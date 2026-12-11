@@ -344,7 +344,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   List<Widget> _homeChildren(String locale,List<Guide> guides,HomeLayout layout) => [
     Card(elevation:0,child:ListTile(leading:const Icon(Icons.checklist,color:AtlasDesign.blue),title:Text(toolkitTitle(locale)),trailing:const Icon(Icons.chevron_right),onTap:_openToolkit)),
     MyUniAtlasPanel(key:ValueKey('workspace:$_workspaceEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
-      resolveToolkit:_workspace,openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
+      resolveToolkit:_workspace,profileUniversity:(id) async=>(await _life.academic(id)).profile['university_id'],openUniversity:_openUniversity,openToolkit:_openToolkit,openAccount:_openAccount),
     for (final section in layout.sections) ...[
       ...switch (section) {
         'hero' => <Widget>[

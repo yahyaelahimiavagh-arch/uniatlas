@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 import 'account_lifecycle.dart';
 import 'native_auth.dart';
 
@@ -11,6 +12,13 @@ const _labels=<String,List<String>>{
  'fa':['حریم خصوصی و داده‌ها','تصویر پروفایل گوگل','تصویری ذخیره نشده است','نمایش تصویر ذخیره‌شده','حذف تصویر','تصویر از وب و اپلیکیشن حذف می‌شود. ادامه می‌دهید؟','انصراف','تأیید','دریافت اطلاعات حساب','اطلاعات خروجی شخصی هستند. آن‌ها را در محل امن نگه دارید.','کپی داده‌های JSON','کپی شد','عملیات ناموفق بود','تلاش مجدد','افزودن تصویر و حذف حساب','فعلاً برای این عملیات از حساب امن وب استفاده کنید.','باز کردن حساب وب','پیش‌نمایش به سرورهای گوگل درخواست ارسال می‌کند.'],
  'ar':['الخصوصية والبيانات','صورة الملف الشخصي في Google','لا توجد صورة محفوظة','عرض الصورة المحفوظة','إزالة الصورة','ستزال الصورة من الويب والتطبيق. هل تريد المتابعة؟','إلغاء','تأكيد','الحصول على بيانات حسابي','البيانات المصدرة شخصية. احفظها في مكان آمن.','نسخ بيانات JSON','تم النسخ','تعذرت العملية','إعادة المحاولة','إضافة صورة وحذف الحساب','استخدم حساب الويب الآمن لهذه العمليات حالياً.','فتح حساب الويب','ترسل المعاينة طلباً إلى خوادم Google.'],
  'ru':['Конфиденциальность и данные','Фото профиля Google','Нет сохранённого фото','Показать сохранённое фото','Удалить фото','Фото будет удалено с сайта и из приложения. Продолжить?','Отмена','Подтвердить','Получить данные аккаунта','Экспорт содержит личные данные. Храните их безопасно.','Копировать JSON','Скопировано','Ошибка операции','Повторить','Добавление фото и удаление аккаунта','Пока используйте защищённый веб-аккаунт для этих действий.','Открыть веб-аккаунт','Предпросмотр отправляет запрос на серверы Google.'],
+};
+const _localData=<String,List<String>>{
+ 'tr':['Hesap JSON dosyasını paylaş','Bu cihazdaki özel araç verileri','Yerel JSON dosyasını paylaş','Bu cihazdaki özel kopyayı sil','Yalnızca bu hesabın bu cihazdaki kontrol listesi, bütçe, tarihler, kayıtlar ve ilgili hatırlatıcıları kaldırılır. Bulut ve misafir verileri değişmez.','Yerel kopya silindi.','Dosya kişisel veri içerir; alıcı uygulamayı dikkatle seçin. Paylaşım için geçici dosya oluşabilir.'],
+ 'en':['Share account JSON file','Private toolkit on this device','Share local JSON file','Delete private local copy','Only this account’s checklist, budget, dates, saved items and related reminders on this device will be removed. Cloud and guest data are unchanged.','Local copy deleted.','The file contains personal data; choose the receiving app carefully. Sharing may create a temporary file.'],
+ 'fa':['اشتراک فایل JSON حساب','اطلاعات اختصاصی ابزارها روی دستگاه','اشتراک فایل JSON محلی','حذف نسخه اختصاصی محلی','فقط چک‌لیست، بودجه، تاریخ‌ها، ذخیره‌ها و یادآوری‌های مرتبط این حساب روی همین دستگاه حذف می‌شوند. نسخه ابری و اطلاعات مهمان تغییر نمی‌کنند.','نسخه محلی حذف شد.','فایل حاوی اطلاعات شخصی است؛ برنامه دریافت‌کننده را با دقت انتخاب کن. ممکن است فایل موقت ایجاد شود.'],
+ 'ar':['مشاركة ملف JSON للحساب','بيانات الأدوات الخاصة على الجهاز','مشاركة ملف JSON المحلي','حذف النسخة المحلية الخاصة','تُحذف فقط قائمة المهام والميزانية والتواريخ والمحفوظات والتذكيرات المرتبطة لهذا الحساب على هذا الجهاز. لا تتغير بيانات السحابة والضيف.','حُذفت النسخة المحلية.','يحتوي الملف على بيانات شخصية؛ اختر التطبيق المستلم بعناية. قد تنشئ المشاركة ملفاً مؤقتاً.'],
+ 'ru':['Поделиться JSON аккаунта','Личные инструменты на устройстве','Поделиться локальным JSON','Удалить личную локальную копию','Удалятся только список, бюджет, даты, сохранённые записи и связанные напоминания этого аккаунта на устройстве. Облако и данные гостя не изменятся.','Локальная копия удалена.','Файл содержит личные данные; внимательно выберите приложение. При отправке может создаваться временный файл.'],
 };
 String privacyPageTitle(String locale)=>(_labels[locale]??_labels['en']!)[0];
 
@@ -27,6 +35,7 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
  String? _avatar,_export;
  NetworkImage? _preview;
  List<String> get w=>_labels[widget.locale]??_labels['en']!;
+ List<String> get l=>_localData[widget.locale]??_localData['en']!;
  @override
  void initState(){super.initState();_run('load');}
  @override
@@ -67,6 +76,38 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
      if(mounted){setState(()=>_failed=true);}
    }
  }
+ Future<void> _share({required bool local}) async{
+   if(_busy){return;}
+   final title=l[local?2:0];
+   if(!await _confirm(title,l[6])||!mounted||_busy){return;}
+   setState((){_busy=true;_failed=false;});
+   try{
+     final data=local
+       ?(await widget.lifecycle.privateToolkit(widget.account.id).read()).toJson()
+       :await widget.lifecycle.exportAccount(widget.account.id);
+     if(!mounted){return;}
+     final box=context.findRenderObject();
+     final origin=box is RenderBox&&box.hasSize?box.localToGlobal(Offset.zero)&box.size:null;
+     final bytes=utf8.encode(const JsonEncoder.withIndent('  ').convert(data));
+     await SharePlus.instance.share(ShareParams(
+       files:[XFile.fromData(bytes,mimeType:'application/json')],
+       fileNameOverrides:[local?'uniatlas-local-toolkit.json':'uniatlas-account.json'],
+       sharePositionOrigin:origin));
+   }catch(_){if(mounted){setState(()=>_failed=true);}}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
+ Future<void> _clearLocal() async{
+   if(_busy){return;}
+   setState((){_busy=true;_failed=false;});
+   try{
+     final store=widget.lifecycle.privateToolkit(widget.account.id);
+     final before=await store.read();
+     if(!mounted||!await _confirm(l[3],l[4])||!mounted){return;}
+     await store.clearIfUnchanged(before);
+     if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(l[5])));}
+   }catch(_){if(mounted){setState(()=>_failed=true);}}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
  Future<void> _openWeb() async {
    try {
      if(await launchUrl(Uri.https('uniatlas.elahimiavagh.com','/student-account.html',{'lang':widget.locale}),
@@ -98,10 +139,15 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
        Text(w[8],style:Theme.of(context).textTheme.titleLarge),
        Text(w[9]),
        FilledButton(onPressed:_busy?null:()=>_run('export'),child:Text(w[8])),
+       OutlinedButton.icon(onPressed:_busy?null:()=>_share(local:false),icon:const Icon(Icons.share_outlined),label:Text(l[0])),
        if(export!=null) ...[
          OutlinedButton(onPressed:_busy?null:_copy,child:Text(w[10])),
          SelectableText(export),
        ],
+       const SizedBox(height:24),
+       Text(l[1],style:Theme.of(context).textTheme.titleLarge),
+       OutlinedButton.icon(onPressed:_busy?null:()=>_share(local:true),icon:const Icon(Icons.share_outlined),label:Text(l[2])),
+       OutlinedButton.icon(onPressed:_busy?null:_clearLocal,icon:const Icon(Icons.delete_outline),label:Text(l[3])),
        const SizedBox(height:24),
        Text(w[14],style:Theme.of(context).textTheme.titleLarge),
        Text(w[15]),

@@ -32,6 +32,22 @@ void main(){
    await expectLater(first.replaceIfUnchanged(prior,ToolkitSnapshot.empty()),throwsStateError);
    expect((await first.read()).check,[2,4]);
  });
+ test('clear local copy requires matching authorized snapshot and preserves guest',() async{
+   FlutterSecureStorage.setMockInitialValues({});
+   SharedPreferences.setMockInitialValues({});
+   final cancelled=<String>[];
+   final store=AccountToolkitStore(accountId:List.filled(32,'a').join(),
+     authorize:(action)=>action(),cancelChanged:(key) async{cancelled.add(key);});
+   await ToolkitStore().change((s)=>s.withCheck(1,true));
+   final prior=await store.change((s)=>s.addDate('Test','2027-01-01'));
+   final newer=await store.change((s)=>s.withCheck(2,true));
+   await expectLater(store.clearIfUnchanged(prior),throwsStateError);
+   expect(cancelled,isEmpty);
+   await store.clearIfUnchanged(newer);
+   expect((await store.read()).fingerprint,ToolkitSnapshot.empty().fingerprint);
+   expect(cancelled,[prior.dates.single['id']]);
+   expect((await ToolkitStore().read()).check,[1]);
+ });
  test('private date cancellation precedes persistence and failure preserves data',() async{
    FlutterSecureStorage.setMockInitialValues({});
    final cancelled=<String>[];

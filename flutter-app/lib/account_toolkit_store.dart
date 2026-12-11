@@ -6,8 +6,9 @@ import 'local_reminders.dart';
 // Account scope is verified by the lifecycle under its account operation gate.
 typedef ToolkitAuthorization=Future<ToolkitSnapshot> Function(Future<ToolkitSnapshot> Function());
 class AccountToolkitStore extends ToolkitStore{
- AccountToolkitStore({required String accountId,required this.authorize,FlutterSecureStorage? storage,this.cancelChanged})
+ AccountToolkitStore({required this.accountId,required this.authorize,FlutterSecureStorage? storage,this.cancelChanged})
    :scope=ReminderPlan.accountScope(accountId),_key=_accountKey(accountId),_storage=storage??const FlutterSecureStorage();
+ final String accountId;
  final ToolkitAuthorization authorize;
  final String scope;
  final Future<void> Function(String key)? cancelChanged;
@@ -23,6 +24,17 @@ class AccountToolkitStore extends ToolkitStore{
  Future<ToolkitSnapshot> _read() async{
    final raw=await _storage.read(key:_key);
    return raw==null?ToolkitSnapshot.empty():ToolkitSnapshot.parse(jsonDecode(raw));
+ }
+ // Delete only this authorized local copy, not guest data or cloud state.
+ Future<void> clearIfUnchanged(ToolkitSnapshot expected) async{
+   await authorize(() async{
+     final current=await _read();
+     if(current.fingerprint!=expected.fingerprint){throw StateError('Local toolkit changed');}
+     for(final row in current.dates){await cancelChanged?.call(row['id']!);}
+     await _storage.delete(key:_key);
+     if(await _storage.read(key:_key)!=null){throw StateError('Private toolkit deletion failed');}
+     return ToolkitSnapshot.empty();
+   });
  }
  @override
  Future<ToolkitSnapshot> read()=>authorize(_read);

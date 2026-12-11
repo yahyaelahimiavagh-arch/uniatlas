@@ -6,12 +6,14 @@ import 'my_uniatlas.dart';
 import 'my_uniatlas_words.dart';
 import 'strings.dart';
 import 'toolkit.dart';
+import 'account_toolkit_store.dart';
 import 'toolkit_words.dart';
 import 'offline_notice.dart';
 
 class MyUniAtlasPanel extends StatefulWidget{
   const MyUniAtlasPanel({super.key,required this.api,required this.locale,required this.audience,
-    required this.openUniversity,required this.openToolkit,required this.openAccount,this.resolveToolkit});
+    required this.openUniversity,required this.openToolkit,required this.openAccount,this.resolveToolkit,this.profileUniversity});
+  final Future<String?> Function(String accountId)? profileUniversity;
   final Future<ToolkitStore> Function()? resolveToolkit;
   final AtlasApi api;
   final String locale,audience;
@@ -24,6 +26,7 @@ class MyUniAtlasPanel extends StatefulWidget{
 class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
   final _store=MyUniversityStore();
   String? _id;
+  bool _guestSelection=false;
   List<DiscoveryItem>? _records;
   DateTime? _cachedAt;
   ToolkitSnapshot? _toolkit;
@@ -33,18 +36,23 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
   List<String> get tk=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override
   void initState(){super.initState();_readSelection();}
-  Future<void> _readSelection() async{
+  Future<void> _readSelection({ToolkitStore? workspace}) async{
     try{
-      final id=await _store.read();
-      if(mounted){setState(()=>_id=id);}
-    }catch(_){if(mounted){setState(()=>_storageFailed=true);}}
+      final scope=workspace??await widget.resolveToolkit?.call()??ToolkitStore();
+      final guest=scope is! AccountToolkitStore&&scope is! UnavailableToolkitStore;
+      if(scope is UnavailableToolkitStore){throw StateError('Workspace unavailable');}
+      final id=scope is AccountToolkitStore
+        ?await (widget.profileUniversity??(String _) async=>throw StateError('Profile unavailable'))(scope.accountId)
+        :await _store.read();
+      if(mounted){setState((){_id=id;_guestSelection=guest;_storageFailed=false;});}
+    }catch(_){if(mounted){setState((){_id=null;_guestSelection=false;_storageFailed=true;});}}
   }
   Future<void> _load({bool refreshDirectory=false}) async{
     if(_busy){return;}
     setState((){_busy=true;_storageFailed=false;_toolkitFailed=false;});
-    await _readSelection();
     try{
       final store=await widget.resolveToolkit?.call()??ToolkitStore();
+      await _readSelection(workspace:store);
       final data=await store.read();
       if(mounted){setState(()=>_toolkit=data);}
     }catch(_){if(mounted){setState((){_toolkit=null;_toolkitFailed=true;});}}
@@ -60,7 +68,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
     if(mounted){setState(()=>_busy=false);}
   }
   Future<void> _select(String? id) async{
-    if(_busy){return;}
+    if(_busy||!_guestSelection){return;}
     if(id!=null&&mySelectedUniversity(id,_records??[])==null){return;}
     setState((){_busy=true;_storageFailed=false;});
     try{
@@ -109,7 +117,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
           OutlinedButton(onPressed:_busy?null:()=>_load(refreshDirectory:true),child:Text(t(widget.locale,'retry'))),
         ],
         if(_cachedAt!=null) OfflineNotice(locale:widget.locale,at:_cachedAt!),
-        if(records!=null) ...[
+        if(records!=null&&_guestSelection) ...[
           Align(alignment:AlignmentDirectional.centerStart,child:Text(w[selected==null?4:5])),
           DropdownButton<String>(isExpanded:true,value:selected?.id??'',
             items:[
@@ -122,6 +130,10 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
             TextButton(onPressed:_busy?null:()=>_select(null),child:Text(w[6])),
           ],
         ],
+        if(!_guestSelection&&!_storageFailed) ...[
+          Text(profileUniversityWords[widget.locale]??profileUniversityWords['en']!),
+          OutlinedButton(onPressed:_busy?null:() async{await widget.openAccount();if(mounted){await _load();}},child:Text(c[0])),
+        ],
         if(selected!=null) ...[
           ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.school_outlined,color:AtlasDesign.blue),
             title:Text(selected.title),subtitle:Text(w[3])),
@@ -129,7 +141,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
             OutlinedButton(onPressed:_busy?null:() async{
               await widget.openUniversity(selected,_cachedAt);if(mounted){await _load();}
             },child:Text(w[7])),
-            TextButton(onPressed:_busy?null:()=>_select(null),child:Text(w[6])),
+            if(_guestSelection) TextButton(onPressed:_busy?null:()=>_select(null),child:Text(w[6])),
           ]),
           for(var i=0;i<myServiceKinds.length;i++) ListTile(
             leading:Icon([Icons.badge_outlined,Icons.calendar_month,Icons.support_agent,Icons.language,Icons.public][i]),
@@ -163,7 +175,7 @@ class _MyUniAtlasPanelState extends State<MyUniAtlasPanel>{
             onTap:_busy?null:()=>_tool(2),trailing:const Icon(Icons.chevron_right))),
         ],
         if(_toolkitFailed) Text(tk[10]),
-        if(_storageFailed) Text(w[13]) else Text(w[12]),
+        if(_storageFailed) Text(w[13]) else if(_guestSelection) Text(w[12]),
       ],
     ));
   }
