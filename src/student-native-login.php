@@ -15,15 +15,38 @@ function ua_native_login_context(string $root):?array{
         return ['pilot'=>$pilot,'native'=>$native,'risk'=>$risk,'oauth'=>$oauth];
     }catch(Throwable $e){return null;}
 }
+// Staged server-only rollout projection. A separate explicit native approval
+// is mandatory; web public enrollment alone must never expand native access.
+// Not loaded by HTTP until a later reviewed activation change.
+function ua_native_public_context(array $context,array $rollout):?array{
+    if($rollout!==['enabled'=>true]||array_key_exists('native_public',$context))return null;
+    $web=$context['pilot']['public']??null;
+    if(!is_array($web)||($policy=ua_student_public_settings($web))===null)return null;
+    return $context+['native_public'=>$policy];
+}
+function ua_native_context_public_policy(array $context):?array{
+    $policy=$context['native_public']??null;
+    $web=$context['pilot']['public']??null;
+    if(!is_array($policy)||!is_array($web))return null;
+    $normalized=ua_student_public_settings($web);
+    return $normalized!==null&&$policy===$normalized?$normalized:null;
+}
+// A valid public context may authorize an already server-resolved account,
+// including when enrollment is closed. Pilot remains strictly allowlisted.
+function ua_native_context_account_allowed(?array $account,array $context):bool{
+    $email=$account['email']??null;
+    if(!is_string($email)||ua_student_email($email)!==$email)return false;
+    if(array_key_exists('native_public',$context))return ua_native_context_public_policy($context)!==null;
+    return is_array($context['pilot']['emails']??null)&&in_array($email,$context['pilot']['emails'],true);
+}
 function ua_native_login_fingerprint(array $context):string{
     // Only the digest is written to the private handoff file.
     return hash('sha256',json_encode($context,JSON_THROW_ON_ERROR));
 }
 function ua_native_login_final_decision(?array $identity,array $context,?array $current,?int $peerCount,int $deadline,int $now):string{
-    if($current!==$context||$deadline<$now||$identity===null)return 'denied';
-    // Initial native pilot is existing-account only and explicitly allowlisted
-    // even if the existing web enrollment policy is public.
-    if(!in_array($identity['email']??null,$context['pilot']['emails'],true))return 'denied';
+    if($current!==$context||$deadline<$now||!ua_student_public_identity($identity))return 'denied';
+    // Public scope requires a separate, validated server-only context.
+    if(!ua_native_context_account_allowed($identity,$context))return 'denied';
     return ua_native_risk_decision($identity,$context['pilot'],$context['risk'],$peerCount);
 }
 // Isolated orchestration: testable ports allow CI to verify ordering without
