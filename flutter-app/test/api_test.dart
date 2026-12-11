@@ -81,6 +81,29 @@ void main() {
     await api.discovery('universities','fa');
     expect(calls,3);
   });
+  test('concurrent catalog and paginated guide loads share only exact scope',() async{
+    SharedPreferences.setMockInitialValues({});
+    final gate=Completer<void>();
+    final calls=<String>[];
+    final api=AtlasApi(MockClient((request) async{
+      final p=request.url.queryParameters;
+      calls.add('${request.url.path}:${p['lang']}:${p['audience']}:${p['page']??''}');
+      await gate.future;
+      return response({'version':'1','language':p['lang'],'audience':p['audience'],
+        'offline_copy':1,'has_more':p['page']=='1','items':[]});
+    }),cache:PublicContentCache.testing());
+    final a=api.categoriesContent('fa'),b=api.categoriesContent('fa');
+    final g1=api.guidesContent('fa'),g2=api.guidesContent('fa');
+    final other=api.categoriesContent('fa',audience:'international');
+    gate.complete();
+    await Future.wait<Object>([a,b,g1,g2,other]);
+    expect(calls.length,4);
+    expect(calls.where((x)=>x.contains('articles.php')).length,2);
+    expect(identical(await a,await b),isTrue);
+    expect(identical(await g1,await g2),isTrue);
+    await api.guidesContent('fa');
+    expect(calls.length,6);
+  });
   test('does not accept unsafe source links', () {
     final bad = item('bad');
     bad['sources'] = [{'name':'Unsafe','url':'http://example.org'}];
