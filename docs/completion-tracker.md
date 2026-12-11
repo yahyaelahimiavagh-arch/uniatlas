@@ -9,7 +9,7 @@ A gate can be active while individual rows have verified evidence.
 
 | ID | Gate / task | Status | Evidence / next action |
 |---|---|---|---|
-| F0.1 | Verify PR/head/version and CI | ACTIVE | PR #169 unmerged; Release 48812727494 success, Flutter 48812727476 analysis and Flutter tests successful; Android APK build running. Recheck final builds and identity. |
+| F0.1 | Verify PR/head/version and CI | VERIFIED | PR #169 unmerged; Release 48812727494 success, Flutter 48812727476 completed success including analysis, Flutter tests, Android debug and OAuth pilot CI artifacts. Runtime 0.11.42+73 source a696e3d; later tooling/docs CI pending. |
 | F0.2 | Pin main/deploy/live contract | ACTIVE | Three Git trees compared; exact endpoint gaps in deployment-baseline.md. Public web retrieval unavailable. Read-only bounded public smoke checker added; actual host result pending. |
 | F0.3 | Inventory every web/native route/action/state | OPEN | Prior partial parity audits exist; need current source-based action matrix, exact gaps and fixtures. |
 | F1.1 | Home, discovery, notices, opportunities, calendar | IMPLEMENTED | Check current API contract, freshness/error states and actual visuals. |
@@ -31,10 +31,7 @@ A gate can be active while individual rows have verified evidence.
 | F5.2 | Actual rollout and smoke verification | OPEN | No production merge/deploy/gate activation at this checkpoint. |
 
 ## Next concrete work
-F0.1: inspect terminal result of Flutter run 48812727476 for source a696e3d.
-If red, inspect exact failed steps/logs, repair and rerun. If green, record
-artifact identity and continue F0.2/F0.3. Do not add unrelated features or
-ask for another device install during this baseline pass.
+F0.2/F0.3: obtain the public smoke output from an authorized network, then compare exact web/native route and action contracts. Recheck tooling CI at e121426; do not install another APK yet. F0.1 runtime candidate verified, not a signed release.
 
 ## Evidence log
 - 2026-12-11: source checkpoint a696e3d; release 48812727494 success;
@@ -44,3 +41,5 @@ ask for another device install during this baseline pass.
   Email/password registration is not enabled; native remains staged.
 
 - F0.2 source comparison: main/deploy/PR trees complete (1157/1155/1319 entries); discovery absent in deploy, native home and native auth endpoints PR-only; catalog/articles differ from main. Public smoke tool added, CI tests pending; no live deployment or policy change.
+
+- Runtime a696e3d both Release 48812727494 and Flutter 48812727476 completed success. Android debug/OAuth pilot builds are CI-signed, not final release. New probe/tooling CI pending; runtime unchanged.
