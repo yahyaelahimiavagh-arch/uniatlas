@@ -161,18 +161,19 @@ class _AtlasShellState extends State<AtlasShell> {
   }
   Future<void> _openAccount() async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder:(_)=>AccountPage(locale:widget.prefs.locale)));
+      builder:(_)=>AccountPage(locale:widget.prefs.locale,audience:widget.prefs.audience,openSaved:_openAccountSaved)));
   }
   Future<void> _openUniversity(DiscoveryItem item,DateTime? cachedAt) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:cachedAt)));
   }
-  Future<void> _openSaved(String path) async {
+  Future<void> _openAccountSaved(String path,ToolkitStore store)=>_openSaved(path,store:store);
+  Future<void> _openSaved(String path,{ToolkitStore? store}) async {
     if(!ToolkitSnapshot.validPath(path)){return;}
     final id=path.split('/').last;
     if(path.startsWith('article/')){
       await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>GuidePage(api:widget.api,locale:widget.prefs.locale,slug:id,audience:widget.prefs.audience)));
+        builder:(_)=>GuidePage(api:widget.api,locale:widget.prefs.locale,slug:id,audience:widget.prefs.audience,toolkitStore:store)));
       return;
     }
     try{
@@ -180,7 +181,7 @@ class _AtlasShellState extends State<AtlasShell> {
       final item=feed.items.where((row)=>row.id==id).single;
       if(!mounted){return;}
       await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:feed.cachedAt)));
+        builder:(_)=>DiscoveryDetail(item:item,locale:widget.prefs.locale,kind:'universities',cachedAt:feed.cachedAt,toolkitStore:store)));
     }catch(_){
       if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(widget.prefs.locale,'error'))));}
     }
@@ -307,7 +308,7 @@ class _AtlasShellState extends State<AtlasShell> {
         IconButton(tooltip: toolkitTitle(locale),icon:const Icon(Icons.checklist),onPressed:_openToolkit),
         IconButton(tooltip: accountTitle(locale),icon: const Icon(Icons.account_circle_outlined),
           onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-            builder:(_)=>AccountPage(locale:locale)))),
+            builder:(_)=>AccountPage(locale:locale,audience:widget.prefs.audience,openSaved:_openAccountSaved)))),
         IconButton(tooltip: t(locale,'settings'), icon: const Icon(Icons.settings_outlined),
           onPressed: () => setState(() => _tab = 2)),
       ]),
@@ -394,7 +395,8 @@ class FailureView extends StatelessWidget {
 }
 
 class GuidePage extends StatefulWidget {
-  const GuidePage({super.key, required this.api, required this.locale, required this.slug, this.audience = 'all'});
+  const GuidePage({super.key, required this.api, required this.locale, required this.slug, this.audience = 'all',this.toolkitStore});
+  final ToolkitStore? toolkitStore;
   final AtlasApi api;
   final String locale, slug, audience;
   @override
@@ -436,7 +438,7 @@ class _GuidePageState extends State<GuidePage> {
               const SizedBox(height: 12),
               if (guide.reviewed != null) Text('${t(locale, 'review')}: ${guide.reviewed}'),
               const SizedBox(height: 16),
-              ToolkitSaveButton(locale:locale,path:'article/${guide.slug}',title:guide.title),
+              ToolkitSaveButton(locale:locale,path:'article/${guide.slug}',title:guide.title,store:widget.toolkitStore),
               SelectableText(guide.body!, style: const TextStyle(fontSize: 16, height: 1.6)),
               const SizedBox(height: 24),
               Text(t(locale, 'sources'), style: Theme.of(context).textTheme.titleLarge),

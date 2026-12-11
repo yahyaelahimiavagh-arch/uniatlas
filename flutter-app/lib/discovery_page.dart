@@ -6,6 +6,7 @@ import 'strings.dart';
 import 'toolkit_page.dart';
 import 'my_uniatlas_panel.dart';
 import 'offline_notice.dart';
+import 'toolkit.dart';
 
 class DiscoveryPage extends StatefulWidget {
   const DiscoveryPage({super.key, required this.api, required this.locale,
@@ -102,7 +103,8 @@ String _label(String locale, String key) {
 }
 
 class DiscoveryDetail extends StatelessWidget {
-  const DiscoveryDetail({super.key, required this.item, required this.locale, required this.kind,this.cachedAt});
+  const DiscoveryDetail({super.key, required this.item, required this.locale, required this.kind,this.cachedAt,this.toolkitStore});
+  final ToolkitStore? toolkitStore;
   final DateTime? cachedAt;
   final DiscoveryItem item;
   final String locale, kind;
@@ -128,7 +130,7 @@ class DiscoveryDetail extends StatelessWidget {
         Text(item.title,style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
         if (university) MyUniversityChoice(item:item,locale:locale),
-        if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title),
+        if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title,store:toolkitStore),
         if (university) Text(t(locale,'partialDirectory')) else Text(item.source),
         if (item.status != null) Text(_label(locale,item.status!)),
         if (item.date != null) Text('${t(locale,university ? 'researchLabel' : 'review')}: ${item.date}'),

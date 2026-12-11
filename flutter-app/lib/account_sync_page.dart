@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'toolkit_auto_sync.dart';
+import 'auto_sync_words.dart';
+import 'toolkit_page.dart';
 import 'account_lifecycle.dart';
 import 'native_auth.dart';
 import 'native_session.dart';
@@ -6,24 +10,111 @@ import 'toolkit.dart';
 import 'toolkit_words.dart';
 
 const _words=<String,List<String>>{
- 'tr':['Bulut eşitleme','Bu cihaz','Bulut kopyası','Bulut kopyası yok','Yenile','Buluta yükle','Cihaza indir','Bulut kopyasını sil','Cihaz verileri bulut kopyasının yerini alacak.','Bulut verileri bu cihazın ortak misafir verilerinin yerini alacak. Cihazı kullanan diğer kişiler de görebilir.','Yalnızca bulut kopyası silinecek.','İptal','Onayla','Veriler değişti. Yenileyip tekrar inceleyin.','İşlem tamamlanamadı.','İşlem tamamlandı.','Aktarım isteğe bağlıdır. Otomatik eşitleme kapalıdır.'],
- 'en':['Cloud sync','This device','Cloud copy','No cloud copy','Refresh','Upload to cloud','Download to device','Delete cloud copy','Device data will replace the cloud copy.','Cloud data will replace this device’s shared guest data. Other people using the device may see it.','Only the cloud copy will be deleted.','Cancel','Confirm','Data changed. Refresh and review before retrying.','Operation failed.','Operation completed.','Transfer is optional. Automatic sync is off.'],
- 'fa':['همگام‌سازی ابری','این دستگاه','نسخه ابری','نسخه ابری وجود ندارد','تازه‌سازی','ارسال به ابر','دریافت روی دستگاه','حذف نسخه ابری','اطلاعات دستگاه جایگزین نسخه ابری خواهد شد.','اطلاعات ابری جایگزین داده‌های مشترک مهمان روی این دستگاه خواهد شد. افراد دیگری که از دستگاه استفاده می‌کنند هم ممکن است آن را ببینند.','فقط نسخه ابری حذف خواهد شد.','انصراف','تأیید','داده‌ها تغییر کرده‌اند. ابتدا تازه‌سازی و بررسی کن.','عملیات ناموفق بود.','عملیات انجام شد.','انتقال اختیاری است. همگام‌سازی خودکار خاموش است.'],
- 'ar':['المزامنة السحابية','هذا الجهاز','النسخة السحابية','لا توجد نسخة سحابية','تحديث','رفع إلى السحابة','تنزيل إلى الجهاز','حذف النسخة السحابية','ستحل بيانات الجهاز محل النسخة السحابية.','ستحل بيانات السحابة محل بيانات الضيف المشتركة على الجهاز. قد يراها مستخدمون آخرون للجهاز.','ستُحذف النسخة السحابية فقط.','إلغاء','تأكيد','تغيرت البيانات. حدّثها وراجعها قبل المحاولة.','تعذرت العملية.','تمت العملية.','النقل اختياري. المزامنة التلقائية متوقفة.'],
- 'ru':['Облачная синхронизация','Это устройство','Облачная копия','Нет облачной копии','Обновить','Загрузить в облако','Скачать на устройство','Удалить облачную копию','Данные устройства заменят облачную копию.','Облачные данные заменят общие гостевые данные устройства. Другие пользователи устройства могут их увидеть.','Будет удалена только облачная копия.','Отмена','Подтвердить','Данные изменились. Обновите и проверьте их.','Ошибка операции.','Операция завершена.','Перенос необязателен. Автосинхронизация отключена.'],
+ 'tr':['Bulut eşitleme','Bu cihaz','Bulut kopyası','Bulut kopyası yok','Yenile','Buluta yükle','Cihaza indir','Bulut kopyasını sil','Cihaz verileri bulut kopyasının yerini alacak.','Bulut verileri bu hesabın cihazdaki özel kopyasının yerini alacak.','Yalnızca bulut kopyası silinecek.','İptal','Onayla','Veriler değişti. Yenileyip tekrar inceleyin.','İşlem tamamlanamadı.','İşlem tamamlandı.','Aktarım isteğe bağlıdır. Otomatik eşitleme kapalıdır.'],
+ 'en':['Cloud sync','This device','Cloud copy','No cloud copy','Refresh','Upload to cloud','Download to device','Delete cloud copy','Device data will replace the cloud copy.','Cloud data will replace this account’s private local copy.','Only the cloud copy will be deleted.','Cancel','Confirm','Data changed. Refresh and review before retrying.','Operation failed.','Operation completed.','Transfer is optional. Automatic sync is off.'],
+ 'fa':['همگام‌سازی ابری','این دستگاه','نسخه ابری','نسخه ابری وجود ندارد','تازه‌سازی','ارسال به ابر','دریافت روی دستگاه','حذف نسخه ابری','اطلاعات دستگاه جایگزین نسخه ابری خواهد شد.','اطلاعات ابری جایگزین نسخه محلی اختصاصی این حساب خواهد شد.','فقط نسخه ابری حذف خواهد شد.','انصراف','تأیید','داده‌ها تغییر کرده‌اند. ابتدا تازه‌سازی و بررسی کن.','عملیات ناموفق بود.','عملیات انجام شد.','انتقال اختیاری است. همگام‌سازی خودکار خاموش است.'],
+ 'ar':['المزامنة السحابية','هذا الجهاز','النسخة السحابية','لا توجد نسخة سحابية','تحديث','رفع إلى السحابة','تنزيل إلى الجهاز','حذف النسخة السحابية','ستحل بيانات الجهاز محل النسخة السحابية.','ستحل بيانات السحابة محل النسخة المحلية الخاصة بهذا الحساب.','ستُحذف النسخة السحابية فقط.','إلغاء','تأكيد','تغيرت البيانات. حدّثها وراجعها قبل المحاولة.','تعذرت العملية.','تمت العملية.','النقل اختياري. المزامنة التلقائية متوقفة.'],
+ 'ru':['Облачная синхронизация','Это устройство','Облачная копия','Нет облачной копии','Обновить','Загрузить в облако','Скачать на устройство','Удалить облачную копию','Данные устройства заменят облачную копию.','Облачные данные заменят личную локальную копию этого аккаунта.','Будет удалена только облачная копия.','Отмена','Подтвердить','Данные изменились. Обновите и проверьте их.','Ошибка операции.','Операция завершена.','Перенос необязателен. Автосинхронизация отключена.'],
 };
 String syncPageTitle(String locale)=>(_words[locale]??_words['en']!)[0];
 
 class AccountSyncPage extends StatefulWidget {
- const AccountSyncPage({super.key,required this.locale,required this.lifecycle,required this.account});
+ const AccountSyncPage({super.key,required this.locale,required this.lifecycle,required this.account,this.openSaved,this.audience='all'});
+ final String audience;
+ final Future<void> Function(String,ToolkitStore)? openSaved;
  final String locale;
  final AccountLifecycle lifecycle;
  final NativeAccount account;
  @override
  State<AccountSyncPage> createState()=>_AccountSyncPageState();
 }
-class _AccountSyncPageState extends State<AccountSyncPage>{
- final _store=ToolkitStore();
+class _AccountSyncPageState extends State<AccountSyncPage> with WidgetsBindingObserver{
+ late final _store=widget.lifecycle.privateToolkit(widget.account.id);
+ late final _auto=ToolkitAutoSync(read:_store.read,replace:_store.replaceIfUnchanged,
+   fetch:()=>widget.lifecycle.toolkit(widget.account.id),
+   save:(revision,snapshot)=>widget.lifecycle.saveToolkit(widget.account.id,revision,snapshot));
+ Timer? _timer;
+ String? _autoMessage;
+ bool _foreground=true;
+ List<String> get a=>autoSyncWords[widget.locale]??autoSyncWords['en']!;
+ void _stop([int note=5]){
+   _timer?.cancel();_auto.stop();
+   if(mounted){setState(()=>_autoMessage=a[note]);}
+ }
+ @override
+ void didChangeAppLifecycleState(AppLifecycleState state){
+   _foreground=state==AppLifecycleState.resumed;
+   if(!_foreground){_stop();}
+ }
+ @override
+ void dispose(){WidgetsBinding.instance.removeObserver(this);_timer?.cancel();_auto.stop();super.dispose();}
+ void _schedule(){
+   _timer?.cancel();
+   if(!_auto.active){_stop();return;}
+   final remaining=_auto.remaining;
+   _timer=Timer(remaining<ToolkitAutoSync.interval?remaining:ToolkitAutoSync.interval,_tick);
+ }
+ Future<void> _tick() async{
+   if(!_foreground||!mounted||!_auto.active){_stop();return;}
+   if(_busy){_schedule();return;}
+   setState(()=>_busy=true);
+   try{
+     final decision=await _auto.tick();
+     if(!mounted){return;}
+     if(decision==AutoSyncAction.conflict){_stop(7);setState(()=>_cloud=null);}
+     else if(_auto.active){
+       final local=await _store.read();
+       final cloud=await widget.lifecycle.toolkit(widget.account.id);
+       if(mounted&&_auto.active){setState((){_autoMessage=a[4];_local=local;_cloud=cloud;});}
+     }
+   }catch(error){
+     if(mounted){_stop(error is NativeToolkitConflict?7:8);setState(()=>_cloud=null);}
+   }finally{
+     if(mounted){setState(()=>_busy=false);if(_auto.active){_schedule();}}
+   }
+ }
+ Future<void> _toggleAuto() async{
+   if(_auto.active){_stop();return;}
+   final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+     title:Text(a[0]),content:Text(a[9]),actions:[
+       TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[11])),
+       FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[12])),
+     ]));
+   if(yes!=true||!mounted||_busy||!_foreground){return;}
+   setState(()=>_busy=true);
+   try{
+     final started=await _auto.start();
+     if(!mounted||!_foreground){_auto.stop();return;}
+     if(started){setState(()=>_autoMessage=a[4]);_schedule();}
+     else{_stop(6);}
+   }catch(_){if(mounted){_stop(8);}}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
+ Future<void> _importGuest() async{
+   final prior=_local;
+   if(prior==null||_busy){return;}
+   final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
+     title:Text(a[11]),content:Text(a[12]),actions:[
+       TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[11])),
+       FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[12])),
+     ]));
+   if(yes!=true||!mounted||_busy){return;}
+   _stop();setState(()=>_busy=true);
+   try{
+     final guest=await ToolkitStore().read();
+     final next=await _store.replaceIfUnchanged(prior,guest);
+     if(mounted){setState((){_local=next;_message=w[15];});}
+   }catch(_){if(mounted){setState(()=>_message=w[14]);}}
+   finally{if(mounted){setState(()=>_busy=false);}}
+ }
+ Future<void> _edit() async{
+   await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ToolkitPage(
+     locale:widget.locale,audience:widget.audience,store:_store,
+     openSaved:(path) async{await widget.openSaved?.call(path,_store);},
+     privateWorkspace:true,
+   )));
+   if(mounted&&!_busy){await _load(keepAuto:true);}
+ }
  ToolkitSnapshot? _local;
  NativeToolkitCopy? _cloud;
  bool _busy=true;
@@ -31,8 +122,9 @@ class _AccountSyncPageState extends State<AccountSyncPage>{
  List<String> get w=>_words[widget.locale]??_words['en']!;
  List<String> get tk=>toolkitWords[widget.locale]??toolkitWords['en']!;
  @override
- void initState(){super.initState();_load();}
- Future<void> _load() async{
+ void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();}
+ Future<void> _load({bool keepAuto=false}) async{
+   if(!keepAuto){_stop();}
    setState((){_busy=true;_message=null;_cloud=null;_local=null;});
    try{
      final local=await _store.read();
@@ -51,7 +143,7 @@ class _AccountSyncPageState extends State<AccountSyncPage>{
      ],
    ));
    if(confirmed!=true||!mounted||_busy){return;}
-   setState((){_busy=true;_message=null;});
+   _stop();setState((){_busy=true;_message=null;});
    try{
      if(action==6){
        final fresh=await widget.lifecycle.toolkit(widget.account.id);
@@ -87,7 +179,11 @@ class _AccountSyncPageState extends State<AccountSyncPage>{
    final local=_local,cloud=_cloud;
    return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
      body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
-       Text(widget.account.email),Text(w[16]),
+       Text(widget.account.email),Text(a[1]),
+       OutlinedButton(onPressed:_busy?null:_edit,child:Text(a[10])),
+       OutlinedButton(onPressed:_busy||local==null?null:_importGuest,child:Text(a[11])),
+       OutlinedButton(onPressed:_busy?null:_toggleAuto,child:Text(a[_auto.active?3:2])),
+       if(_autoMessage!=null) Text(_autoMessage!),
        if(local!=null) _summary(w[1],local),
        if(cloud!=null) _summary(w[2],cloud.snapshot),
        OutlinedButton(onPressed:_busy?null:_load,child:Text(w[4])),

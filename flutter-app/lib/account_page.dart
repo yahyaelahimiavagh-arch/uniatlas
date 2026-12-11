@@ -9,6 +9,7 @@ import 'account_sessions_page.dart';
 import 'account_profile_page.dart';
 import 'account_privacy_page.dart';
 import 'account_sync_page.dart';
+import 'toolkit.dart';
 
 const _words=<String,List<String>>{
   'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı.","Hesap değiştir","Mevcut oturum kapatılacak. Başka bir hesapla giriş yapmak istiyor musunuz?","İptal"],
@@ -20,7 +21,9 @@ const _words=<String,List<String>>{
 String accountTitle(String locale)=>_words[locale]![0];
 
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key,required this.locale,this.lifecycle});
+  const AccountPage({super.key,required this.locale,this.lifecycle,this.openSaved,this.audience='all'});
+  final String audience;
+  final Future<void> Function(String,ToolkitStore)? openSaved;
   final String locale;
   final AccountLifecycle? lifecycle;
   @override
@@ -147,7 +150,7 @@ class _AccountPageState extends State<AccountPage> {
             label:Text(syncPageTitle(widget.locale)),
             onPressed:() async {
               await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>AccountSyncPage(locale:widget.locale,lifecycle:_life,account:account)));
+                builder:(_)=>AccountSyncPage(locale:widget.locale,lifecycle:_life,account:account,openSaved:widget.openSaved,audience:widget.audience)));
               if(mounted) { await _run('restore'); }
             },
           ),
