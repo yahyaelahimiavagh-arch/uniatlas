@@ -308,7 +308,11 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       Wrap(spacing:8,runSpacing:8,children:[
         for(final entry in entries) OutlinedButton.icon(onPressed:entry.$3,icon:Icon(entry.$2),label:Text(entry.$1)),
       ]),
-      OutlinedButton.icon(icon:const Icon(Icons.calculate_outlined),label:Text(gpaWords[locale]![1]),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorHub(locale:locale)))),
+      for(final gpa in [true,false]) OutlinedButton.icon(
+        icon:Icon(gpa?Icons.school_outlined:Icons.calculate_outlined),
+        label:Text((gpa?gpaWords:gradeWords)[locale]![1]),
+        onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:gpa)))),
+
       OfficialServicesPanel(locale:locale,home:true,openAll:()=>setState(()=>_tab=3)),
     ]);
   }

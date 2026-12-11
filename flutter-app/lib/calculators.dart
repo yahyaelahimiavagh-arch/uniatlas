@@ -1,6 +1,21 @@
 // Port of the existing web calculators. Integer hundredths preserve thresholds.
 import 'dart:math' as math;
 
+const illustrativeGradePoints=<String,String>{'AA':'4','BA':'3.5','BB':'3','CB':'2.5','CC':'2','DC':'1.5','DD':'1','FD':'0.5','FF':'0'};
+
+// Keep exact threshold decisions in the calculator; formatting is display-only.
+String formatCalculatorNumber(Object? value,String locale,{int digits=2,bool trim=false}){
+  if(value is! num||!value.isFinite){return '—';}
+  var text=value.toStringAsFixed(digits);
+  if(trim&&text.contains('.')){text=text.replaceFirst(RegExp(r'0+$'),'').replaceFirst(RegExp(r'\.$'),'');}
+  if(locale=='tr'||locale=='ru'){return text.replaceAll('.',',');}
+  if(locale=='fa'||locale=='ar'){
+    final zero=locale=='fa'?1776:1632;
+    return text.replaceAllMapped(RegExp(r'[0-9]'),(m)=>String.fromCharCode(zero+int.parse(m[0]!))).replaceAll('.','٫');
+  }
+  return text;
+}
+
 int? decimal(Object? raw, int max, {bool grade = false}) {
   if (raw is! String && raw is! num) {
     return null;

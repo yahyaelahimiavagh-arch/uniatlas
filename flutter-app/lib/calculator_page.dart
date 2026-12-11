@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'calculators.dart';
 import 'calculator_words.dart';
 import 'resource_pages.dart';
+import 'strings.dart';
 
 class CalculatorHub extends StatelessWidget {
   const CalculatorHub({super.key,required this.locale});
@@ -36,14 +37,14 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
-  static const preset = {'AA':'4','BA':'3.5','BB':'3','CB':'2.5','CC':'2',
-    'DC':'1.5','DD':'1','FD':'0.5','FF':'0'};
+  late String _locale=widget.locale;
+  bool _attempted=false;
   final _rows = <int,Map<String,Object?>>{0:{},1:{}};
   final _previous = <String,Object?>{}, _grade = <String,Object?>{};
   Map<String,Object?>? _result;
   int _nextId = 2, _epoch = 0;
   bool _ects = true;
-  List<String> get w => (widget.isGpa ? gpaWords : gradeWords)[widget.locale]!;
+  List<String> get w => (widget.isGpa ? gpaWords : gradeWords)[_locale]!;
 
   void _reset() => setState(() {
     _rows.clear();
@@ -54,18 +55,21 @@ class _CalculatorPageState extends State<CalculatorPage> {
     _ects = true;
     _epoch++;
     _result = null;
+    _attempted=false;
   });
 
   Widget _input(String label,Map<String,Object?> values,String key,String identity,
-      {bool numeric = true}) => Padding(
+      {bool numeric = true,bool enabled=true,String? error}) => Padding(
     padding: const EdgeInsets.only(bottom:12),
     child: TextFormField(
       key: ValueKey('${_epoch}_${identity}_$key'),
       initialValue: values[key]?.toString() ?? '',
+      enabled:enabled,
+      maxLength:numeric?8:100,
       keyboardType: numeric ? const TextInputType.numberWithOptions(decimal:true) : TextInputType.text,
       textDirection: numeric ? TextDirection.ltr : null,
-      decoration: InputDecoration(labelText:label,border:const OutlineInputBorder()),
-      onChanged: (value) => setState(() { values[key]=value; _result=null; }),
+      decoration: InputDecoration(labelText:label,errorText:_attempted?error:null,counterText:'',border:const OutlineInputBorder()),
+      onChanged: (value) => setState(() { values[key]=value; if(key=='points'){values['letter']='';} _result=null; _attempted=false; }),
     ),
   );
 
@@ -73,25 +77,41 @@ class _CalculatorPageState extends State<CalculatorPage> {
     key: ValueKey('course-$_epoch-$id'),
     child: Padding(padding: const EdgeInsets.all(12),child: Column(children: [
       _input(w[6],row,'name','course$id',numeric:false),
-      _input(w[7],row,'credits','course$id'),
-      Wrap(spacing:6,children: [
-        for (final entry in preset.entries)
-          ActionChip(label:Text(entry.key),onPressed: () => setState(() {
-            row['points']=entry.value;
-            row['revision']=((row['revision'] as int?) ?? 0)+1;
-            _result=null;
-          })),
-      ]),
+      _input(w[7],row,'credits','course$id',error:_error(row['credits'],100,positive:true)),
+      DropdownButtonFormField<String>(
+        key:ValueKey('letter-$_epoch-$id-${row['letter']??''}'),
+        initialValue:row['letter'] as String? ?? '',
+        isExpanded:true,decoration:InputDecoration(labelText:w[8],border:const OutlineInputBorder()),
+        items:[
+          DropdownMenuItem(value:'',child:Text(w[23])),
+          for(final entry in illustrativeGradePoints.entries)
+            DropdownMenuItem(value:entry.key,child:Text('${entry.key} · ${entry.value}')),
+        ],
+        onChanged:(value)=>setState((){
+          row['letter']=value??'';
+          if(illustrativeGradePoints.containsKey(value)){
+            row['points']=illustrativeGradePoints[value];
+            row['revision']=((row['revision'] as int?)??0)+1;
+          }
+          _result=null;_attempted=false;
+        }),
+      ),
       const SizedBox(height:8),
-      _input(w[9],row,'points','course$id-${row['revision'] ?? 0}'),
+      _input(w[9],row,'points','course$id-${row['revision'] ?? 0}',error:_error(row['points'],4)),
       TextButton(onPressed:_rows.length<=1 ? null : () => setState(() {
-        _rows.remove(id); _result=null;
+        _rows.remove(id); _result=null; _attempted=false;
       }),child:Text(w[10])),
     ])),
   );
 
-  String _format(Object? value,{int digits=2}) =>
-    value is num ? value.toStringAsFixed(digits) : '—';
+  String? _error(Object? value,int max,{bool positive=false,bool optional=false,bool grade=false}){
+    if(optional&&(value==null||value.toString().trim().isEmpty)){return null;}
+    final n=decimal(value,max,grade:grade);
+    return n==null||(positive&&n==0)?w[widget.isGpa?21:17]:null;
+  }
+
+  String _format(Object? value,{int digits=2,bool trim=false})=>
+    formatCalculatorNumber(value,_locale,digits:digits,trim:trim);
 
   Widget _results() {
     final result = _result!;
@@ -103,15 +123,15 @@ class _CalculatorPageState extends State<CalculatorPage> {
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         if (widget.isGpa) ...[
           Text('${w[17]}: ${_format(result['semester'])}',style:Theme.of(context).textTheme.headlineSmall),
-          Text('${w[18]}: ${_format(result['credits'])}'),
+          Text('${w[18]}: ${_format(result['credits'],trim:true)}'),
           Text('${w[19]}: ${_format(result['cumulative'])}'),
-          Text('${w[20]}: ${_format(result['totalCredits'])}'),
+          Text('${w[20]}: ${_format(result['totalCredits'],trim:true)}'),
         ] else ...[
           Text(w[result['meets']==true ? 13 : result['meets']==false ? 14 : result['possible']==true ? 15 : 16]),
           const SizedBox(height:8),
           Text('${w[10]}: ${_format(result['required'])}',style:Theme.of(context).textTheme.titleLarge),
-          Text('${w[11]}: ${_format(result['maximum'],digits:4)}'),
-          Text('${w[12]}: ${_format(result['weighted'],digits:4)}'),
+          Text('${w[11]}: ${_format(result['maximum'],digits:4,trim:true)}'),
+          Text('${w[12]}: ${_format(result['weighted'],digits:4,trim:true)}'),
         ],
       ]),
     ));
@@ -120,36 +140,48 @@ class _CalculatorPageState extends State<CalculatorPage> {
   @override
   Widget build(BuildContext context) {
     final gpa=widget.isGpa;
-    return Scaffold(appBar:AppBar(title:Text(w[1])),
+    final fullFinal=decimal(_grade['finalWeight'],100,grade:true)==10000;
+    final previousBlank=(_previous['credits']?.toString().trim()??'').isEmpty&&(_previous['gpa']?.toString().trim()??'').isEmpty;
+    return Directionality(textDirection:const ['fa','ar'].contains(_locale)?TextDirection.rtl:TextDirection.ltr,
+      child:Scaffold(appBar:AppBar(title:Text(w[1])),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
+        DropdownButtonFormField<String>(initialValue:_locale,isExpanded:true,
+          decoration:InputDecoration(labelText:w[0],border:const OutlineInputBorder()),
+          items:[for(final entry in languages.entries) DropdownMenuItem(value:entry.key,child:Text(entry.value))],
+          onChanged:(value){if(value!=null){setState(()=>_locale=value);}}),
+        const SizedBox(height:12),
         Text(w[2]),
         const SizedBox(height:16),
         if (gpa) ...[
           Text(w[3]),
           Wrap(spacing:8,children:[
             ChoiceChip(label:Text(w[4]),selected:_ects,onSelected:(_) => setState(() {
-              _ects=true; _result=null;
+              _ects=true; _result=null; _attempted=false;
             })),
             ChoiceChip(label:Text(w[5]),selected:!_ects,onSelected:(_) => setState(() {
-              _ects=false; _result=null;
+              _ects=false; _result=null; _attempted=false;
             })),
           ]),
           const SizedBox(height:12),
           for (final entry in _rows.entries) _course(entry.key,entry.value),
           OutlinedButton(onPressed:_rows.length>=50 ? null : () => setState(() {
-            _rows[_nextId++]={}; _result=null;
+            _rows[_nextId++]={}; _result=null; _attempted=false;
           }),child:Text(w[11])),
           if (_rows.length>=50) Text(w[26]),
           const SizedBox(height:16),
           Text(w[12]),
           const SizedBox(height:8),
-          _input(w[13],_previous,'credits','previous'),
-          _input(w[14],_previous,'gpa','previous'),
+          _input(w[13],_previous,'credits','previous',error:_error(_previous['credits'],1000,positive:true,optional:previousBlank)),
+          _input(w[14],_previous,'gpa','previous',error:_error(_previous['gpa'],4,optional:previousBlank)),
         ] else ...[
           for (final entry in ['prior','finalWeight','target','minimum','final'].asMap().entries)
-            _input(w[entry.key+3],_grade,entry.value,'grade'),
+            _input(w[entry.key+3],_grade,entry.value,'grade',
+              enabled:entry.value!='prior'||!fullFinal,
+              error:entry.value=='prior'&&fullFinal?null:_error(_grade[entry.value],100,
+                grade:true,positive:entry.value=='finalWeight',optional:entry.value=='minimum'||entry.value=='final')),
         ],
         FilledButton(onPressed:() => setState(() {
+          _attempted=true;
           _result=gpa ? calculateGpa(_rows.values.toList(),_previous) : calculateGrade(_grade);
         }),child:Text(w[gpa ? 15 : 8])),
         TextButton(onPressed:_reset,child:Text(w[gpa ? 16 : 9])),
@@ -157,6 +189,6 @@ class _CalculatorPageState extends State<CalculatorPage> {
         const SizedBox(height:12),
         Text(w[gpa ? 22 : 18]),
       ])),
-    );
+    ));
   }
 }

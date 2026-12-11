@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'calculator_page.dart';
+import 'calculator_words.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'strings.dart';
 import 'package:http/http.dart' as http;
@@ -167,6 +169,12 @@ class _AccountPageState extends State<AccountPage> {
           Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
           Text(account.email),Text(w[9]),
           _privateDashboard(account),
+          for(final gpa in [true,false]) OutlinedButton.icon(
+            icon:Icon(gpa?Icons.school_outlined:Icons.calculate_outlined),
+            label:Text((gpa?gpaWords:gradeWords)[widget.locale]![1]),
+            onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+              builder:(_)=>CalculatorPage(locale:widget.locale,isGpa:gpa)))),
+
           OutlinedButton.icon(
             icon:const Icon(Icons.person_outline),
             label:Text(profilePageTitle(widget.locale)),

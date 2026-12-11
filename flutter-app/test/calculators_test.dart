@@ -22,6 +22,17 @@ void compare(Map<String,Object?> actual,Map<String,dynamic> expected) {
   }
 }
 void main() {
+  test('localized display preserves exact decision precision',(){
+    expect(formatCalculatorNumber(53.34,'en'),'53.34');
+    expect(formatCalculatorNumber(53.34,'tr'),'53,34');
+    expect(formatCalculatorNumber(3.5,'fa'),'۳٫۵۰');
+    expect(formatCalculatorNumber(3.5,'ar'),'٣٫٥٠');
+    expect(formatCalculatorNumber(30,'ru',trim:true),'30');
+    expect(formatCalculatorNumber(59.9999,'en',digits:4,trim:true),'59.9999');
+    expect(formatCalculatorNumber(null,'en'),'—');
+    expect(illustrativeGradePoints['FF'],'0');
+    expect(calculateGrade({'prior':99,'finalWeight':100,'target':60,'final':59.99})['meets'],false);
+  });
   test('native GPA agrees with every existing web fixture',() {
     for(final raw in fixtures('gpa') as List) {
       final c=raw as Map<String,dynamic>;
