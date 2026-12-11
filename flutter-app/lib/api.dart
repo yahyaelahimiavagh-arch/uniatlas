@@ -41,8 +41,10 @@ class Guide {
 class Category {
   Category.fromJson(Map<String, dynamic> json)
       : id = json['id'] as String,
-        title = json['title'] as String;
+        title = json['title'] as String,
+        searchSources = ((json['sources'] as List?) ?? []).whereType<Map>().map((s)=>s['name']).whereType<String>().toList();
   final String id, title;
+  final List<String> searchSources;
 }
 
 class PublicContent<T>{

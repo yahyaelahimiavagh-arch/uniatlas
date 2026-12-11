@@ -60,3 +60,6 @@ Follow multiple universities locally; current institutional domain filter, unrea
 
 ## 12A1 source audit and navigation candidate 0.10.9+30
 See docs/native-parity-audit-2026-12-11.md for current source-based route and gap matrix. Five web dock items restored with direct native resources, services and quick access, official links/three document shortcuts from same web definitions. Native pushes resource routes; not yet matching exact visual dock. Global search/home/directory/article/account/visual acceptance open. Prior analysis clean, 74 tests passed, 5 failed. No deployment or merge.
+
+## 12A2 global search candidate 0.11.0+31
+Grouped native public search across six web groups; all-audience API scope, local query matching, independent partial results, cached-source labeling, typed direct native destinations. Calculator hub remains accessible from home and search. University alias/campus metadata, recent history, exact web header overlay appearance, CI and device acceptance pending. No backend or paid dependency change.

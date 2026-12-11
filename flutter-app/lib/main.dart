@@ -19,6 +19,9 @@ import 'notice_center_page.dart';
 import 'resource_pages.dart';
 import 'services_words.dart';
 import 'services_panel.dart';
+import 'global_search.dart';
+import 'global_search_page.dart';
+import 'official_services.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -192,6 +195,47 @@ class _AtlasShellState extends State<AtlasShell> {
     }
   }
 
+  Future<void> _searchGuide(Guide guide) async{
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>GuidePage(
+      api:widget.api,locale:widget.prefs.locale,slug:guide.slug,audience:'all')));
+  }
+  Future<void> _searchHit(SearchHit hit) async{
+    final locale=widget.prefs.locale;
+    switch(hit.kind){
+      case SearchKind.toolkit:
+        await _openToolkit(hit.value as int);
+      case SearchKind.calculator:
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:hit.value as bool)));
+      case SearchKind.university:
+        await _openUniversity(hit.value as DiscoveryItem,hit.cachedAt);
+      case SearchKind.guide:
+        await _searchGuide(hit.value as Guide);
+      case SearchKind.category:
+        if(hit.id=='universities'){
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DiscoveryPage(api:widget.api,locale:locale,audience:'all',kind:'universities')));
+        }else{
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SearchTopicPage(
+            api:widget.api,locale:locale,category:hit.value as Category,openGuide:_searchGuide)));
+        }
+      case SearchKind.form:
+        final form=hit.value as SearchForm;
+        await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>FormEditor(locale:locale,form:form.form,copy:form.copy)));
+      case SearchKind.service:
+        await openOfficialService(context,hit.value as OfficialService,locale);
+      case SearchKind.route:
+        if(hit.id=='metro'||hit.id=='forms'){
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ResourcesPage(locale:locale,transit:hit.id=='metro')));
+        }else if(hit.id=='services'){
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>Scaffold(appBar:AppBar(title:Text(serviceWords[locale]![4])),body:SafeArea(child:OfficialServicesPanel(locale:locale)))));
+        }else if(hit.id=='topics'){
+          Navigator.of(context).pop();
+          setState(()=>_tab=1);
+        }
+    }
+  }
+  void _globalSearch()=>Navigator.of(context).push(MaterialPageRoute<void>(
+    builder:(_)=>GlobalSearchPage(api:widget.api,locale:widget.prefs.locale,open:_searchHit)));
+
   void _openResource(bool transit)=>Navigator.of(context).push(MaterialPageRoute<void>(
     builder:(_)=>ResourcesPage(locale:widget.prefs.locale,transit:transit)));
   void _dock(int index){
@@ -209,6 +253,7 @@ class _AtlasShellState extends State<AtlasShell> {
       Wrap(spacing:8,runSpacing:8,children:[
         for(final entry in entries) OutlinedButton.icon(onPressed:entry.$3,icon:Icon(entry.$2),label:Text(entry.$1)),
       ]),
+      OutlinedButton.icon(icon:const Icon(Icons.calculate_outlined),label:Text(gpaWords[locale]![1]),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorHub(locale:locale)))),
       OfficialServicesPanel(locale:locale,home:true,openAll:()=>setState(()=>_tab=3)),
     ]);
   }
@@ -331,9 +376,7 @@ class _AtlasShellState extends State<AtlasShell> {
         BrandMark(), SizedBox(width: 8),
         Text('UniAtlas', style: TextStyle(fontWeight: FontWeight.w800, color: AtlasDesign.ink)),
       ]), actions: [
-        IconButton(tooltip: gpaWords[locale]![1],icon: const Icon(Icons.calculate_outlined),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => CalculatorHub(locale:locale)))),
+        IconButton(tooltip:serviceWords[locale]![16],icon:const Icon(Icons.search),onPressed:_globalSearch),
         IconButton(tooltip:noticeCenterTitle(locale),icon:const Icon(Icons.notifications_outlined),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
         IconButton(tooltip: toolkitTitle(locale),icon:const Icon(Icons.checklist),onPressed:_openToolkit),
         IconButton(tooltip: accountTitle(locale),icon: const Icon(Icons.account_circle_outlined),

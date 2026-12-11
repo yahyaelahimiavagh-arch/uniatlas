@@ -25,3 +25,6 @@ Baseline: branch commit 38a268ae878450599f345a6c0cead52ce3075086, web version 0.
 
 ## Acceptance
 Use source and device evidence, five locales, Android and iOS, guest and permitted pilot account, error/stale/offline, narrow/wide and text scaling. Do not count a web fallback as native parity. Source audit is expanded but not exhaustive for individual controls, CSS, all account modes or Telegram bot/admin-only routes; follow-up slices inspect the exact implementations. No deployment, native endpoint admission, production credentials, new paid service or merge. 
+
+### 12A2 follow-up
+Global search candidate added, all-audience queries, six groups and direct native destinations. University directory API lacks aliases/campuses and translated name metadata; these must be added/verified in 12A4. Source and cached states remain distinct. Device and visual acceptance pending.
