@@ -13,8 +13,8 @@ const _words=<String,List<String>>{
 };
 
 class FormPdfActions extends StatefulWidget {
-  const FormPdfActions({super.key,required this.draft,required this.locale});
-  final String draft,locale;
+  const FormPdfActions({super.key,required this.draft,required this.locale,this.formId=''});
+  final String draft,locale,formId;
   @override
   State<FormPdfActions> createState()=>_FormPdfActionsState();
 }
@@ -37,9 +37,9 @@ class _FormPdfActionsState extends State<FormPdfActions> {
         final box=context.findRenderObject();
         final bounds=box is RenderBox && box.hasSize
           ? box.localToGlobal(Offset.zero)&box.size : null;
-        await Printing.sharePdf(bytes:bytes,filename:'UniAtlas-form.pdf',bounds:bounds);
+        await Printing.sharePdf(bytes:bytes,filename:formPdfFilename(widget.formId),bounds:bounds);
       } else {
-        await Printing.layoutPdf(name:'UniAtlas-form.pdf',format:PdfPageFormat.a4,
+        await Printing.layoutPdf(name:formPdfFilename(widget.formId),format:PdfPageFormat.a4,
           dynamicLayout:false,onLayout:(_) async=>bytes);
       }
     } catch (_) {
