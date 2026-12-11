@@ -51,6 +51,17 @@ Future<void> openUniversityLink(BuildContext context,Uri url,String locale) asyn
  catch(_){/* Localized failure. */}
  if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(locale,'linkError'))));}
 }
+// Request a bounded thumbnail rather than downloading the original photograph.
+Uri? universityThumbnail(UniversityMedia media){
+ final full=media.full;
+ if(media.kind!='photo'||full==null||full.scheme!='https'||full.host!='commons.wikimedia.org'||full.hasPort||full.userInfo.isNotEmpty||
+   !full.path.startsWith('/wiki/Special:FilePath/')||full.path.length>800){return null;}
+ return full.replace(queryParameters:{'width':'1024'},fragment:'');
+}
+ImageProvider<Object>? universityPhotoProvider(UniversityMedia media){
+ final thumb=universityThumbnail(media);
+ return thumb==null?null:ResizeImage.resizeIfNeeded(1024,null,NetworkImage(thumb.toString()));
+}
 class UniversityMediaCredit extends StatelessWidget{
  const UniversityMediaCredit({super.key,required this.media,required this.locale,this.image=false});
  final UniversityMedia media;
@@ -58,14 +69,17 @@ class UniversityMediaCredit extends StatelessWidget{
  final bool image;
  @override
  Widget build(BuildContext context){
-   final w=universityWords[locale]!;
+   final w=universityWords[locale]!,provider=image?universityPhotoProvider(media):null;
    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-     if(image&&media.full!=null) AspectRatio(aspectRatio:16/9,child:Image.network(media.full.toString(),
-       fit:BoxFit.contain,cacheWidth:960,semanticLabel:media.caption,
-       errorBuilder:(context,error,stack)=>Center(child:Text(w[40])))),
+     if(image) ClipRRect(borderRadius:BorderRadius.circular(14),child:AspectRatio(aspectRatio:16/9,child:ColoredBox(
+       color:AtlasDesign.surface,child:provider==null?Center(child:Text(w[40])):Image(
+         key:ValueKey(provider),image:provider,fit:BoxFit.contain,gaplessPlayback:true,semanticLabel:media.caption,
+         frameBuilder:(context,child,frame,synchronous)=>synchronous||frame!=null?child:const Center(child:Icon(Icons.image_outlined,color:AtlasDesign.muted)),
+         errorBuilder:(context,error,stack)=>Center(child:Text(w[40])))))),
+     if(image&&media.full!=null) TextButton.icon(onPressed:()=>openUniversityLink(context,media.source,locale),icon:const Icon(Icons.open_in_new,size:16),label:Text(w[41])),
      Text(media.caption),Text('${media.author} · ${media.license}'),
      Wrap(children:[
-       TextButton(onPressed:()=>openUniversityLink(context,media.source,locale),child:Text(w[41])),
+       if(!image||media.full==null) TextButton(onPressed:()=>openUniversityLink(context,media.source,locale),child:Text(w[41])),
        TextButton(onPressed:()=>openUniversityLink(context,media.licenseUrl,locale),child:Text(media.license)),
      ]),
    ]);

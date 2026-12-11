@@ -18,6 +18,20 @@ void main(){
    expect(rows.map((r)=>r.meters),orderedEquals(rows.map((r)=>r.meters).toList()..sort()));
    expect(()=>nearestStations(data,geo,(lat:double.nan,lon:29.0)),throwsArgumentError);
  });
+ test('dormitory query and results distinguish student housing from hostels',(){
+   const origin=(lat:41.0,lon:29.0);
+   final query=campusSearchUri(origin,kind:NearbyKind.dormitory).queryParameters['data']!;
+   expect(query,contains('student_accommodation'));
+   expect(query,contains('building"="dormitory'));
+   expect(query,isNot(contains('tourism')));
+   final rows=parseCampuses({'elements':[
+     {'tags':{'name':'Student housing','amenity':'student_accommodation'},'lat':41.001,'lon':29.0},
+     {'tags':{'name':'Dorm building','building':'dormitory'},'lat':41.002,'lon':29.0},
+     {'tags':{'name':'Hostel','tourism':'hostel'},'lat':41.003,'lon':29.0},
+     {'tags':{'name':'Far','building':'dormitory'},'lat':42.0,'lon':29.0},
+   ]},origin,kind:NearbyKind.dormitory);
+   expect(rows.map((x)=>x.name),['Student housing','Dorm building']);
+ });
  test('campuses are limited, deduplicated and distance ranked',(){
    const origin=(lat:41.0,lon:29.0);
    final rows=parseCampuses({'elements':[

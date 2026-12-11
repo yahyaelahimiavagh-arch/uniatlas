@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uniatlas/api.dart';
+import 'package:uniatlas/university_widgets.dart';
 import 'package:uniatlas/university_directory.dart';
 import 'package:uniatlas/notice_center.dart';
 void main(){
@@ -15,6 +16,18 @@ void main(){
    expect(featuredUniversities([item]),[item]);
    expect(campusMap(item,item.campuses.single).queryParameters['query'],contains('Ayazağa'));
    expect(universityNoticeDomain(item),'istinye.edu.tr');
+ });
+ test('campus photo requests a fixed thumbnail and preserves provenance',(){
+   final raw={'kind':'photo','author':'Fixture','license':'CC BY-SA','caption':'Campus',
+      'source':'https://commons.wikimedia.org/wiki/File:Campus.jpg',
+      'license_url':'https://creativecommons.org/licenses/by-sa/4.0/',
+      'full':'https://commons.wikimedia.org/wiki/Special:FilePath/Campus.jpg'};
+   final media=UniversityMedia.parse(raw)!;
+   expect(universityThumbnail(media)!.queryParameters,{'width':'1024'});
+   expect(universityPhotoProvider(media),isNotNull);
+   expect(media.full!.query,isEmpty);
+   expect(UniversityMedia.parse({...raw,'display_review':'hold'}),isNull);
+   expect(UniversityMedia.parse({...raw,'full':'https://evil.example/image.jpg'}),isNull);
  });
  test('unsafe or held university media never renders',(){
    final media={'kind':'logo','author':'Fixture','license':'Fixture','caption':'Fixture','source':'https://example.org','license_url':'https://example.org','path':'assets/university-logos/istinye-012345abcdef.png'};
