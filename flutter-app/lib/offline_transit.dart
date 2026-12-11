@@ -52,13 +52,13 @@ String offlineTransitHtml(Map<String,dynamic> data,PinnedMap map,Uint8List bytes
 const _offlineScript=r'''
 'use strict';
 const $=s=>document.querySelector(s);
-const view=$('#view'),img=$('#map'),dot=$('#dot'),search=$('#search'),list=$('#list'),status=$('#status');
+const view=$('#view'),img=$('#map'),dot=$('#dot'),search=$('#search'),list=$('#list'),statusEl=$('#status');
 let zoom=1;
 function scale(n){zoom=Math.max(1,Math.min(16,n));img.style.width=(view.clientWidth*zoom)+'px';dot.hidden=true}
 function show(l,s){
  const p=d.points.find(p=>p.line===l.id&&p.station===s);
- if(!p){dot.hidden=true;status.textContent=d.missing;return}
- status.textContent=l.id+' · '+s;
+ if(!p){dot.hidden=true;statusEl.textContent=d.missing;return}
+ statusEl.textContent=l.id+' · '+s;
  scale(Math.min(16,Math.max(5,2300/view.clientWidth)));
  const w=img.clientWidth,h=img.clientHeight;
  view.scrollLeft=p.x/d.width*w-view.clientWidth/2;view.scrollTop=p.y/d.height*h-view.clientHeight/2;
