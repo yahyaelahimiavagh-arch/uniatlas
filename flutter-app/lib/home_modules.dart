@@ -61,12 +61,18 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
    if(_reduce){_controller.jumpToPage(next);}
    else{_controller.animateToPage(next,duration:const Duration(milliseconds:350),curve:Curves.easeInOut);}
  }
+ Widget _control(String label,IconData icon,VoidCallback? action)=>IconButton(
+   tooltip:label,onPressed:action,icon:Icon(icon,size:20),
+   style:IconButton.styleFrom(backgroundColor:AtlasDesign.surface,foregroundColor:AtlasDesign.ink,
+     minimumSize:const Size(40,36),padding:EdgeInsets.zero,
+     shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10),side:const BorderSide(color:AtlasDesign.outline))),
+ );
  @override
  Widget build(BuildContext context){
    if(widget.slides.isEmpty){return const SizedBox.shrink();}
    final scale=MediaQuery.textScalerOf(context).scale(1);
    final width=MediaQuery.sizeOf(context).width;
-   final height=widget.alert?190.0:widget.edgeToEdge?(width*8.7/16).clamp(245.0,365.0).toDouble():285.0;
+   final height=widget.alert?190.0:widget.edgeToEdge?(width*8.7/16).clamp(218.0,365.0).toDouble():285.0;
    final rtl=Directionality.of(context)==TextDirection.rtl;
    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
      if(!widget.edgeToEdge)...[
@@ -93,32 +99,33 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
                if(!widget.alert) const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
                  begin:Alignment.topCenter,end:Alignment.bottomCenter,stops:[0,.52,1],
                  colors:[Color(0x260b2440),Color(0x9c0c244c),Color(0xea07192e)]))),
-               Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+               Padding(padding:EdgeInsets.all((width*.05).clamp(16.0,32.0).toDouble()),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                  Expanded(child:SingleChildScrollView(reverse:widget.edgeToEdge,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                    Text(widget.alert?'● ${widget.heading}':widget.heading,style:const TextStyle(color:Colors.white70,fontSize:12,fontWeight:FontWeight.w600)),
                    const SizedBox(height:6),
-                   Text(slide.title,style:TextStyle(color:Colors.white,fontSize:widget.alert?19:23,fontWeight:FontWeight.w800,height:1.25)),
-                   if(slide.meta.isNotEmpty) Padding(padding:const EdgeInsets.only(top:8),child:Text(slide.meta,style:const TextStyle(color:Colors.white70))),
+                   Text(slide.title,style:TextStyle(color:Colors.white,fontSize:widget.alert?19:(width*.055).clamp(22.0,35.0).toDouble(),fontWeight:FontWeight.w800,height:1.25)),
+                   if(slide.meta.isNotEmpty) Padding(padding:const EdgeInsets.only(top:8),child:Text(slide.meta,style:const TextStyle(color:Colors.white70,fontSize:11))),
                  ]))),
-                 TextButton(style:TextButton.styleFrom(foregroundColor:Colors.white),onPressed:slide.open,child:Text('${slide.cta} ↗')),
+                 Padding(padding:const EdgeInsets.only(top:3),child:Text('${slide.cta} ↗',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w700))),
                ])),
              ])));
          })),
      ),
-     if(widget.slides.length>1) Padding(padding:const EdgeInsets.symmetric(horizontal:8),child:Column(children:[
+     if(widget.slides.length>1) Padding(padding:const EdgeInsets.fromLTRB(8,5,8,0),child:
        Row(mainAxisAlignment:MainAxisAlignment.center,children:[
-         IconButton(tooltip:w[7],onPressed:()=>_go(_index-1),icon:Icon(rtl?Icons.chevron_right:Icons.chevron_left)),
+         _control(w[7],rtl?Icons.chevron_right:Icons.chevron_left,()=>_go(_index-1)),
+         const SizedBox(width:3),
          Flexible(child:SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(mainAxisSize:MainAxisSize.min,children:[
            for(var i=0;i<widget.slides.length;i++) Semantics(button:true,selected:i==_index,label:'${i+1} / ${widget.slides.length}',
-             child:InkWell(onTap:()=>_go(i),child:Padding(padding:const EdgeInsets.symmetric(horizontal:3,vertical:18),
-               child:AnimatedContainer(duration:_reduce?Duration.zero:const Duration(milliseconds:200),height:7,width:i==_index?14:7,
-                 decoration:BoxDecoration(color:i==_index?AtlasDesign.blue:AtlasDesign.outline,borderRadius:BorderRadius.circular(8)))))),
+             child:InkWell(onTap:()=>_go(i),child:SizedBox(width:18,height:40,child:Center(
+               child:AnimatedContainer(duration:_reduce?Duration.zero:const Duration(milliseconds:200),height:7,width:i==_index?13:7,
+                 decoration:BoxDecoration(color:i==_index?AtlasDesign.blue:const Color(0xffa7b8ca),borderRadius:BorderRadius.circular(8))))))),
          ]))),
-         IconButton(tooltip:w[8],onPressed:()=>_go(_index+1),icon:Icon(rtl?Icons.chevron_left:Icons.chevron_right)),
-         IconButton(tooltip:w[_paused?10:9],onPressed:_reduce?null:(){setState(()=>_paused=!_paused);_schedule();},icon:Icon(_paused?Icons.play_arrow:Icons.pause)),
-       ]),
-       Text('${_index+1} / ${widget.slides.length}',style:Theme.of(context).textTheme.bodySmall),
-     ])),
+         const SizedBox(width:3),
+         _control(w[8],rtl?Icons.chevron_left:Icons.chevron_right,()=>_go(_index+1)),
+         const SizedBox(width:6),
+         _control(w[_paused||_reduce?10:9],_paused||_reduce?Icons.play_arrow:Icons.pause,_reduce?null:(){setState(()=>_paused=!_paused);_schedule();}),
+       ])),
    ]);
  }
 }
