@@ -17,8 +17,9 @@ const _words=<String,List<String>>{
 };
 
 class PinnedMapPage extends StatefulWidget {
-  const PinnedMapPage({super.key,required this.locale,required this.transit,this.initialType=''});
-  final String initialType;
+  const PinnedMapPage({super.key,required this.locale,required this.transit,this.initialType='',this.selectedLine='',this.embedded=false});
+  final String initialType,selectedLine;
+  final bool embedded;
   final String locale;
   final Map<String,dynamic> transit;
   @override
@@ -28,7 +29,7 @@ class PinnedMapPage extends StatefulWidget {
 class _PinnedMapPageState extends State<PinnedMapPage> {
   final _controller=TransformationController();
   final _client=http.Client();
-  String _line='';
+  late String _line=widget.selectedLine;
   late String _type=widget.initialType;
   String _query='';
   List<String> get tw=>transitWords[widget.locale]??transitWords['en']!;
@@ -52,6 +53,16 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
       codec.dispose();
     }
     return (map:map,bytes:bytes);
+  }
+
+  @override
+  void didUpdateWidget(covariant PinnedMapPage old){
+    super.didUpdateWidget(old);
+    if(widget.embedded&&(old.initialType!=widget.initialType||old.selectedLine!=widget.selectedLine)){
+      _type=widget.initialType;
+      _line=widget.selectedLine;
+      _controller.value=Matrix4.identity();
+    }
   }
 
   @override
@@ -102,8 +113,62 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
     )));
   }
 
+  Widget _viewport(PinnedMap map,Uint8List bytes,Set<String> ids)=>LayoutBuilder(builder:(context,box){
+            final width=box.maxWidth<box.maxHeight*map.width/map.height?box.maxWidth:box.maxHeight*map.width/map.height;
+            final size=Size(width,width*map.height/map.width);
+            final viewport=Size(box.maxWidth,box.maxHeight);
+            return Stack(children:[
+              Positioned.fill(child:InteractiveViewer(transformationController:_controller,minScale:1,maxScale:16,
+                child:SizedBox(width:viewport.width,height:viewport.height,child:Center(
+                  child:SizedBox(width:size.width,height:size.height,child:GestureDetector(
+                    behavior:HitTestBehavior.opaque,onTapUp:(details){
+                      final scale=_controller.value.getMaxScaleOnAxis();
+                      if(scale<2){return;}
+                      final x=details.localPosition.dx*map.width/size.width,y=details.localPosition.dy*map.height/size.height;
+                      final radius=20*map.width/size.width/scale;
+                      _choose(map.filtered(ids).where((p)=>(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)<=radius*radius).toList());
+                    },child:Stack(fit:StackFit.expand,children:[
+                      Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0],filterQuality:FilterQuality.medium),
+                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids))),
+                    ])),
+                  ),
+                )))),
+              PositionedDirectional(end:8,bottom:8,child:Card(child:Column(mainAxisSize:MainAxisSize.min,children:[
+                IconButton(tooltip:tw[0],icon:const Icon(Icons.add),onPressed:()=>_zoom(viewport,1.5)),
+                IconButton(tooltip:tw[1],icon:const Icon(Icons.remove),onPressed:()=>_zoom(viewport,1/1.5)),
+                IconButton(tooltip:tw[2],icon:const Icon(Icons.fit_screen),onPressed:()=>_controller.value=Matrix4.identity()),
+              ]))),
+            ]);
+          });
+  Widget _inline()=>Card(
+    key:const ValueKey('inline-official-map'),
+    clipBehavior:Clip.antiAlias,
+    child:Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Text(w[0],style:Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height:6),
+      SizedBox(height:260,child:FutureBuilder<({PinnedMap map,Uint8List bytes})>(
+        future:_image,builder:(context,snapshot){
+          if(snapshot.connectionState!=ConnectionState.done){
+            return const Center(child:CircularProgressIndicator());
+          }
+          if(snapshot.hasError||!snapshot.hasData){
+            return Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+              Text(w[2],textAlign:TextAlign.center),
+              TextButton(onPressed:()=>setState((){_image=_load();}),child:Text(t(widget.locale,'retry'))),
+              TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['officialMap'] as String)),child:Text(t(widget.locale,'sourceLink'))),
+            ]);
+          }
+          final value=snapshot.data!;
+          final ids=transitLines(widget.transit,type:_type).where((l)=>_line.isEmpty||l['id']==_line).map((l)=>l['id'] as String).toSet();
+          return _viewport(value.map,value.bytes,ids);
+        })),
+      const SizedBox(height:6),
+      Text(w[1],style:Theme.of(context).textTheme.bodySmall),
+      TextButton(onPressed:()=>_open(safeResourceUrl(widget.transit['mapPortal'] as String)),child:Text(tw[19])),
+    ])));
+
   @override
-  Widget build(BuildContext context)=>Scaffold(
+  Widget build(BuildContext context)=>widget.embedded?_inline():Scaffold(
     appBar:AppBar(title:Text(w[0])),
     body:SafeArea(child:FutureBuilder<({PinnedMap map,Uint8List bytes})>(
       future:_image,builder:(context,snapshot) {
@@ -146,33 +211,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> {
                 label:Text(id.isEmpty?w[3]:id),selected:_line==id,
                 onSelected:(_)=>setState((){_line=id;}))),
           ])),
-          Expanded(child:LayoutBuilder(builder:(context,box){
-            final width=box.maxWidth<box.maxHeight*map.width/map.height?box.maxWidth:box.maxHeight*map.width/map.height;
-            final size=Size(width,width*map.height/map.width);
-            final viewport=Size(box.maxWidth,box.maxHeight);
-            return Stack(children:[
-              Positioned.fill(child:InteractiveViewer(transformationController:_controller,minScale:1,maxScale:16,
-                child:SizedBox(width:viewport.width,height:viewport.height,child:Center(
-                  child:SizedBox(width:size.width,height:size.height,child:GestureDetector(
-                    behavior:HitTestBehavior.opaque,onTapUp:(details){
-                      final scale=_controller.value.getMaxScaleOnAxis();
-                      if(scale<2){return;}
-                      final x=details.localPosition.dx*map.width/size.width,y=details.localPosition.dy*map.height/size.height;
-                      final radius=20*map.width/size.width/scale;
-                      _choose(map.filtered(ids).where((p)=>(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)<=radius*radius).toList());
-                    },child:Stack(fit:StackFit.expand,children:[
-                      Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0]),
-                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids))),
-                    ])),
-                  ),
-                )))),
-              PositionedDirectional(end:8,bottom:8,child:Card(child:Column(mainAxisSize:MainAxisSize.min,children:[
-                IconButton(tooltip:tw[0],icon:const Icon(Icons.add),onPressed:()=>_zoom(viewport,1.5)),
-                IconButton(tooltip:tw[1],icon:const Icon(Icons.remove),onPressed:()=>_zoom(viewport,1/1.5)),
-                IconButton(tooltip:tw[2],icon:const Icon(Icons.fit_screen),onPressed:()=>_controller.value=Matrix4.identity()),
-              ]))),
-            ]);
-          })),
+          Expanded(child:_viewport(map,bytes,ids)),
           ListTile(title:Text('${tw[10]}: ${covered.length} / $total'),
             subtitle:Text(tw[21]),trailing:const Icon(Icons.list),
             onTap:()=>showModalBottomSheet<void>(context:context,isScrollControlled:true,builder:(sheet)=>SafeArea(child:SizedBox(
