@@ -522,8 +522,12 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           return FutureBuilder<HomeLayout>(
             future: _layout,
             builder: (context, layoutSnapshot) {
-              final layout = layoutSnapshot.connectionState == ConnectionState.done
-                ? layoutSnapshot.data ?? HomeLayout.fallback : HomeLayout.fallback;
+              // Do not mount or fetch optional modules using a provisional
+              // fallback while a bounded server-layout request is in flight.
+              if(_tab==0&&layoutSnapshot.connectionState!=ConnectionState.done){
+                return const Center(child:CircularProgressIndicator());
+              }
+              final layout=layoutSnapshot.data??HomeLayout.fallback;
               return RefreshIndicator(onRefresh: _refresh, child: ListView(
             key: ValueKey(_tab),
             physics: const AlwaysScrollableScrollPhysics(),

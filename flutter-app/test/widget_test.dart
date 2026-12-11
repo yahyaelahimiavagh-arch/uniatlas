@@ -9,6 +9,7 @@ import 'package:uniatlas/main.dart';
 import 'package:uniatlas/preferences.dart';
 import 'package:uniatlas/strings.dart';
 import 'package:uniatlas/content_cache.dart';
+import 'package:uniatlas/home_modules.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 http.Response homeFixture(Uri uri){
@@ -104,25 +105,41 @@ void main() {
   });
 
   testWidgets('server layout hides optional home module while retaining navigation', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      AtlasPreferences.key: jsonEncode({'locale':'en','audience':'all'}),
-    });
-    final api = AtlasApi(MockClient((request) async {
-      if (request.url.path == '/assets/native-home.json') {
+    final kinds=<String>[];
+    var layoutRequests=0;
+    final api=AtlasApi(MockClient((request) async {
+      if(request.url.path=='/assets/native-home.json'){
+        layoutRequests++;
         return http.Response.bytes(utf8.encode(jsonEncode({
           'version':1,'sections':['hero','explore','guides'],'guide_limit':2,
         })),200);
       }
+      final kind=request.url.queryParameters['kind'];
+      if(kind!=null){kinds.add(kind);}
       return homeFixture(request.url);
     }),cache:PublicContentCache.testing());
-    await tester.pumpWidget(UniAtlasApp(api:api));
-    await tester.pumpAndSettle();
+    // Onboarding and preference persistence are covered by the first test.
+    // Test the shell directly, with motion disabled and a bounded pump until
+    // the actual visible banner arrives, rather than settling endless clocks.
+    await tester.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(
+      data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:AtlasShell(api:api,prefs:AtlasPreferences('en','all'),saving:false,saveError:false,
+        onPreferences:(locale,audience) async{})));
+    for(var i=0;i<50&&welcomeBanner('en').evaluate().isEmpty;i++){
+      await tester.pump(const Duration(milliseconds:100));
+    }
     expect(welcomeBanner('en'),findsOneWidget);
+    expect(layoutRequests,1);
     final scrollable=find.descendant(of:find.byKey(const ValueKey(0)),matching:find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.text(t('en','explore')),200,scrollable:scrollable);
     expect(find.text(t('en','explore')),findsOneWidget);
-    expect(find.text(t('en','notices')),findsNothing);
+    expect(find.byWidgetPredicate((w)=>w is HomeModules&&w.kind=='notices'),findsNothing);
+    expect(kinds,isNot(contains('notices')));
+    expect(kinds,isNot(contains('opportunities')));
+    expect(kinds,isNot(contains('universities')));
     expect(find.byKey(const ValueKey('dock-3')),findsOneWidget);
     expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
   });
 }

@@ -4,11 +4,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:uniatlas/native_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uniatlas/account_page.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:uniatlas/native_session.dart';
 import 'package:uniatlas/account_lifecycle.dart';
+
+// Separate widget rendering from streamed transport and platform storage.
+class EmptySessionStore extends NativeSessionStore{
+  @override
+  Future<String?> read() async=>null;
+}
+class VerifiedCapabilityFixture extends NativeSessionApi{
+  VerifiedCapabilityFixture(super.client,this.enabled);
+  final bool enabled;
+  int calls=0;
+  @override
+  Future<bool> loginEnabled() async{calls++;return enabled;}
+}
 
 void main() {
   test('proof uses secure random bytes and URL-safe S256 challenge',() {
@@ -26,13 +38,20 @@ void main() {
     expect(()=>NativeAccount.fromJson({'id':'email','email':'test@gmail.com'}),throwsFormatException);
   });
   testWidgets('account screen does not claim native authentication is available',(tester) async {
-    FlutterSecureStorage.setMockInitialValues({});
     var capabilityCalls=0,providerCalls=0;
-    final life=AccountLifecycle(NativeSessionApi(MockClient((request) async{
+    final client=MockClient((request) async{
       expect(jsonDecode(request.body)['action'],'capabilities');
       capabilityCalls++;
       return http.Response('{"version":"1","login_enabled":false}',200);
-    })),NativeSessionStore(),configured:true,requestCode:() async{providerCalls++;throw StateError('Provider must not run');},
+    });
+    addTearDown(client.close);
+    // Execute the real streamed capability contract outside widget fake time.
+    final enabled=await tester.runAsync(()=>NativeSessionApi(client).loginEnabled());
+    expect(enabled,isFalse);
+    expect(capabilityCalls,1);
+    final fixture=VerifiedCapabilityFixture(client,enabled!);
+    final life=AccountLifecycle(fixture,EmptySessionStore(),configured:true,
+      requestCode:() async{providerCalls++;throw StateError('Provider must not run');},
       signOutProvider:() async{providerCalls++;},cancelAccountReminders:() async{});
     await tester.pumpWidget(MaterialApp(home:AccountPage(locale:'en',lifecycle:life)));
     await tester.pumpAndSettle();
@@ -41,6 +60,7 @@ void main() {
     expect(find.text('Continue as guest'),findsOneWidget);
     expect(find.widgetWithText(FilledButton,'Sign in with Google'),findsNothing);
     expect(capabilityCalls,1);
+    expect(fixture.calls,1);
     expect(providerCalls,0);
   });
 }

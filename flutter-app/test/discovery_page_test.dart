@@ -7,6 +7,7 @@ import 'package:uniatlas/api.dart';
 import 'package:uniatlas/discovery_page.dart';
 import 'package:uniatlas/strings.dart';
 import 'package:uniatlas/content_cache.dart';
+import 'package:uniatlas/university_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 http.Response response(String kind,List<Map<String,dynamic>> items,{bool stale=false}) =>
@@ -32,10 +33,16 @@ void main() {
     await tester.enterText(find.byType(TextField),'First');
     await tester.pumpAndSettle();
     expect(find.text('Second University'),findsNothing);
-    await tester.scrollUntilVisible(find.text('First University'),150);
-    await tester.tap(find.text('First University'));
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text(t('en','calendar')),150);
+    final list=find.descendant(of:find.byType(DiscoveryPage),matching:find.byType(Scrollable)).first;
+    final first=find.widgetWithText(UniversityCard,'First University');
+    await tester.scrollUntilVisible(first,150,scrollable:list);
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    final detailList=find.descendant(of:find.byType(DiscoveryDetail),matching:find.byType(Scrollable)).first;
+    final service=find.widgetWithText(UniversityServiceCard,t('en','calendar'));
+    await tester.scrollUntilVisible(service,150,scrollable:detailList);
     expect(find.text(t('en','calendar')),findsOneWidget);
     expect(find.text('example.edu.tr'),findsWidgets);
     expect(tester.takeException(),isNull);
