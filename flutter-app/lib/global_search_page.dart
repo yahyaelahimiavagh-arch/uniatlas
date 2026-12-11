@@ -18,8 +18,9 @@ const _words=<String,List<String>>{
  'ru':['Поиск по UniAtlas','Поиск по всем категориям студентов.','Некоторые результаты недоступны. Повторите попытку.','Поиск…'],
 };
 class GlobalSearchPage extends StatefulWidget{
- const GlobalSearchPage({super.key,required this.api,required this.locale,required this.open});
+ const GlobalSearchPage({super.key,required this.api,required this.locale,required this.open,this.resourceLoader=loadResource});
  final AtlasApi api;
+ final Future<Map<String,dynamic>> Function(String) resourceLoader;
  final String locale;
  final Future<void> Function(SearchHit) open;
  @override
@@ -54,7 +55,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage>{
      }catch(_){if(mounted&&g==_generation){setState(()=>_failed.add(name));}}
      finally{if(mounted&&g==_generation){setState(()=>_pending.remove(name));}}
    }
-   if(targets.contains('forms')){part('forms',() async=>resourceSearchHits(locale,await loadResource('forms')));}
+   if(targets.contains('forms')){part('forms',() async=>resourceSearchHits(locale,await widget.resourceLoader('forms')));}
    if(targets.contains('topics')){part('topics',() async=>categorySearchHits(await widget.api.categoriesContent(locale,audience:'all')));}
    if(targets.contains('guides')){part('guides',() async=>guideSearchHits(await widget.api.guidesContent(locale,audience:'all')));}
    if(targets.contains('universities')){part('universities',() async=>universitySearchHits(await widget.api.discovery('universities',locale,audience:'all')));}
