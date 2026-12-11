@@ -56,6 +56,39 @@ void main() {
     expect(welcomeBanner('fa'),findsOneWidget);
   });
 
+  testWidgets('editorial slider has web controls without visible reversed counter', (tester) async {
+    var opens=0;
+    await tester.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(
+      data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:Scaffold(body:Directionality(textDirection:TextDirection.rtl,child:HomeCarousel(
+        locale:'fa',heading:'Facts',edgeToEdge:true,slides:[
+          HomeSlide('First','Read',()=>opens++),
+          HomeSlide('Second','Read',()=>opens++),
+        ])))));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'),findsNothing);
+    expect(find.text('2 / 1'),findsNothing);
+    await tester.tap(find.text('Read ↗'));
+    expect(opens,1);
+    await tester.tap(find.byTooltip('بعدی'));
+    await tester.pumpAndSettle();
+    expect(find.text('Second'),findsOneWidget);
+    expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('unavailable notices retain visible retry inside web red panel', (tester) async {
+    final api=AtlasApi(MockClient((request) async=>http.Response('Unavailable',503)),cache:PublicContentCache.testing());
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:HomeModules(api:api,locale:'en',audience:'all',
+      kind:'notices',guides:const [],openGuide:(_){},openRoute:(_){}))));
+    await tester.pumpAndSettle();
+    final panel=find.byKey(const ValueKey('home-notice-panel'));
+    expect(panel,findsOneWidget);
+    expect((tester.widget<Container>(panel).decoration as BoxDecoration).color,const Color(0xffad2335));
+    expect(find.descendant(of:panel,matching:find.text(t('en','retry'))),findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('home retry after network failure rebuilds with fresh data', (tester) async {
     SharedPreferences.setMockInitialValues({
       AtlasPreferences.key: jsonEncode({'locale':'en','audience':'all'}),
