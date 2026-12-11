@@ -11,6 +11,9 @@ import 'services_panel.dart';
 import 'strings.dart';
 import 'toolkit.dart';
 
+bool homeFeedRecentlyLoaded(DateTime last,DateTime now)=>
+  !now.isBefore(last)&&now.difference(last)<const Duration(seconds:60)&&dayIndex(last)==dayIndex(now);
+
 class HomeSlide{
  const HomeSlide(this.title,this.cta,this.open,{this.meta='',this.photo});
  final String title,cta,meta;
@@ -153,6 +156,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
  bool _loading=true,_failed=false,_missingEndpoint=false;
  int _epoch=0;
  Timer? _clock;
+ DateTime? _lastSuccess;
  List<String> get w=>discoveryWords[widget.locale]!;
  @override
  void initState(){
@@ -162,13 +166,20 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
  @override
  void dispose(){_epoch++;_clock?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
  @override
- void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed&&mounted){_load();}}
+ void didChangeAppLifecycleState(AppLifecycleState state){
+   if(state!=AppLifecycleState.resumed||!mounted||_loading){return;}
+   final now=DateTime.now(),last=_lastSuccess;
+   // A brief app switch is not a reason to discard an already validated feed.
+   // Never bypass refresh after a clock rollback, Istanbul day change or failure.
+   if(_failed||last==null||!homeFeedRecentlyLoaded(last,now)){_load();}
+   else{setState((){});}
+ }
  Future<void> _load() async{
    final epoch=++_epoch;
    setState((){_loading=true;_failed=false;_missingEndpoint=false;_feed=null;});
    try{
      final result=await widget.api.discovery(widget.kind,widget.locale,audience:widget.audience);
-     if(mounted&&epoch==_epoch){setState(()=>_feed=result);}
+     if(mounted&&epoch==_epoch){setState((){_feed=result;_lastSuccess=DateTime.now();});}
    }catch(error){if(mounted&&epoch==_epoch){setState((){_failed=true;_missingEndpoint=error is DiscoveryEndpointUnavailable;});}}
    finally{if(mounted&&epoch==_epoch){setState(()=>_loading=false);}}
  }

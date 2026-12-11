@@ -159,6 +159,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   void _invalidateWorkspace(){if(mounted){setState(()=>_workspaceEpoch++);}}
   @override
   void initState(){super.initState();WidgetsBinding.instance.addObserver(this);
+    // Start bounded layout request concurrently with the public data request.
+    _layout=HomeLayout.fetch(widget.api.client,widget.api.host);
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmTopicPhotos(context);}});
   }
   @override
@@ -168,7 +170,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   String _query = '';
   late final TextEditingController _search = TextEditingController();
   late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data = _load();
-  late Future<HomeLayout> _layout = HomeLayout.fetch(widget.api.client,widget.api.host);
+  late Future<HomeLayout> _layout;
+  bool _refreshing=false;
 
   Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _load() async {
     final values=await Future.wait<Object>([
@@ -182,10 +185,13 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   }
 
   Future<void> _refresh() async {
+    if(_refreshing){return;}
+    _refreshing=true;
     final future = _load();
     final layout = HomeLayout.fetch(widget.api.client,widget.api.host);
     setState(() { _data = future; _layout = layout; _homeEpoch++; });
-    try { await future; } catch (_) { /* FutureBuilder displays failure. */ }
+    try { await Future.wait<Object>([future,layout]); } catch (_) { /* FutureBuilder displays failure. */ }
+    finally{_refreshing=false;}
   }
 
   @override
@@ -531,7 +537,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
           }
           final data = snapshot.data!;
           final query=tab==0?'':normalizeFormQuery(_query.trim());
-          final topics=matchingTopics(data.categories,_query);
+          final topics=tab==1?matchingTopics(data.categories,_query):const <Category>[];
           final shown=query.isEmpty?<Guide>[]:data.guides.where((guide)=>
             normalizeFormQuery('${guide.title} ${guide.summary}').contains(query)).toList();
           return FutureBuilder<HomeLayout>(

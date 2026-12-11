@@ -85,6 +85,14 @@ class AtlasApi {
   final String host;
   final PublicContentCache cache;
   final _universityInFlight=<String,Future<PublicContent<DiscoveryFeed>>>{};
+  final _catalogInFlight=<String,Future<PublicContent<List<Category>>>>{};
+  final _guidesInFlight=<String,Future<PublicContent<List<Guide>>>>{};
+  String _scopeKey(String locale,String audience)=>jsonEncode([host,locale,audience,cache.generation]);
+  Future<T> _coalesce<T>(Map<String,Future<T>> active,String key,Future<T> Function() load) async{
+    final pending=active.putIfAbsent(key,load);
+    try{return await pending;}
+    finally{if(identical(active[key],pending)){active.remove(key);}}
+  }
 
   void _validateScope(String locale,String audience){
     if(!locales.contains(locale)){throw ArgumentError.value(locale);}
@@ -166,13 +174,13 @@ class AtlasApi {
     }
   }
   Future<PublicContent<List<Category>>> categoriesContent(String locale,{String audience='all'})=>
-    _cached('catalog',locale,audience,()=>_get('catalog',locale,{},audience),
-      (data,at)=>(data['items'] as List).map((x)=>Category.fromJson(x as Map<String,dynamic>)).toList());
+    _coalesce(_catalogInFlight,_scopeKey(locale,audience),()=>_cached('catalog',locale,audience,()=>_get('catalog',locale,{},audience),
+      (data,at)=>(data['items'] as List).map((x)=>Category.fromJson(x as Map<String,dynamic>)).toList()));
   Future<List<Category>> categories(String locale,{String audience='all'}) async=>
     (await categoriesContent(locale,audience:audience)).value;
 
   Future<PublicContent<List<Guide>>> guidesContent(String locale,{String audience='all'})=>
-    _cached('guides',locale,audience,() async{
+    _coalesce(_guidesInFlight,_scopeKey(locale,audience),()=>_cached('guides',locale,audience,() async{
       final rows=<String,Map<String,dynamic>>{};
       var permitted=true;
       for(var page=1;page<=20;page++){
@@ -193,7 +201,7 @@ class AtlasApi {
       final rows=(data['items'] as List).cast<Map<String,dynamic>>();
       return rows.where((row)=>at==null||_withinGuideValidity(row))
         .map((row)=>Guide.fromJson(row,cachedAt:at)).toList();
-    });
+    }));
   Future<List<Guide>> guides(String locale,{String audience='all'}) async=>
     (await guidesContent(locale,audience:audience)).value;
 
@@ -205,10 +213,7 @@ class AtlasApi {
       return DiscoveryFeed.fromJson(data,cachedAt:at);
     }
     if(kind!='universities'){return parse(await fetch(),null);}
-    final key=jsonEncode([host,locale,audience,cache.generation]);
-    final pending=_universityInFlight.putIfAbsent(key,()=>_cached('universities',locale,audience,fetch,parse));
-    try{return (await pending).value;}
-    finally{if(identical(_universityInFlight[key],pending)){_universityInFlight.remove(key);}}
+    return (await _coalesce(_universityInFlight,_scopeKey(locale,audience),()=>_cached('universities',locale,audience,fetch,parse))).value;
   }
 
   Future<Guide> detail(String locale,String slug,{String audience='all'}) async{
