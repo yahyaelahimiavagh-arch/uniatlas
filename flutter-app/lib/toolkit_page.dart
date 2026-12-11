@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'toolkit.dart';
 import 'toolkit_words.dart';
+import 'reminder_page.dart';
+import 'local_reminders.dart';
 
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
@@ -99,12 +101,13 @@ class _ToolkitPageState extends State<ToolkitPage> {
         final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));
         return [
           Text(w[24]),
+          if(!widget.privateWorkspace) OutlinedButton.icon(icon:const Icon(Icons.notifications_outlined),label:Text(reminderTitle(widget.locale)),onPressed:_busy?null:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:widget.locale)))),
           TextField(controller:_title,enabled:!_busy,maxLength:100,decoration:InputDecoration(labelText:w[16])),
           OutlinedButton(onPressed:_busy?null:_chooseDay,child:Text(_day??w[17])),
           FilledButton(onPressed:_busy?null:_addDate,child:Text(w[18])),
           if(dates.isEmpty) Text(w[20]),
           for(final row in dates) ListTile(title:Text(row['title']!),subtitle:Text('${row['date']} · ${_deadline(row['date']!)}'),
-            trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:()=>_change((s)=>s.removeDate(row['id']!)))),
+            trailing:IconButton(tooltip:w[19],icon:const Icon(Icons.delete_outline),onPressed:_busy?null:() async { if(!widget.privateWorkspace){try{await LocalReminders.instance.cancelDate(row['id']!);}catch(_){if(mounted){setState(()=>_failed=true);}return;}} await _change((s)=>s.removeDate(row['id']!)); })),
         ];
       default:
         return [

@@ -56,7 +56,7 @@ void main(){
    Completer<NativeToolkitCopy>? pending;
    final engine=ToolkitAutoSync(read:() async=>device,
      replace:(a,b) async=>b,
-     fetch:() async=>pending==null?copy(1,base):await pending!.future,
+     fetch:() async=>pending==null?copy(1,base):await pending.future,
      save:(r,s) async{writes++;return copy(2,s);});
    expect(await engine.start(),true);
    device=local;
@@ -64,7 +64,7 @@ void main(){
    final tick=engine.tick();
    await Future<void>.delayed(Duration.zero);
    engine.stop();
-   pending!.complete(copy(1,base));
+   pending.complete(copy(1,base));
    expect(await tick,isNull);
    expect(writes,0);
  });

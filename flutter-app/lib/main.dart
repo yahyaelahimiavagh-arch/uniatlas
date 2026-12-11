@@ -14,6 +14,7 @@ import 'toolkit_page.dart';
 import 'toolkit.dart';
 import 'my_uniatlas_panel.dart';
 import 'offline_notice.dart';
+import 'reminder_page.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -290,6 +291,7 @@ class _AtlasShellState extends State<AtlasShell> {
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
+    ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:locale)))),
     ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
     Text(t(locale,'independent')),
   ]);
