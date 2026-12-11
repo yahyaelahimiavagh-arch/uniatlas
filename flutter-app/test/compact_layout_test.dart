@@ -11,8 +11,8 @@ void main(){
    expect(balancedColumns(620,596,1),3);
    expect(balancedColumns(850,826,1),4);
    expect(balancedColumns(850,826,1.6),1);
-   expect(homeUniversityWidth(360,390,1),126);
-   expect(homeUniversityWidth(600,620,1),113.6);
+   expect(homeUniversityWidth(360,390,1),closeTo(126,0.001));
+   expect(homeUniversityWidth(600,620,1),closeTo(113.6,0.001));
    expect(homeUniversityWidth(360,390,1.5),360);
  });
  testWidgets('balanced final row fills width in RTL', (tester) async{
