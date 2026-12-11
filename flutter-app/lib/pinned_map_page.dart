@@ -41,19 +41,17 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
   Future<({PinnedMap map,Uint8List bytes})> _load() async {
     final map=PinnedMap.fromJson(await loadResource('map-hotspots'),widget.transit);
     final bytes=await map.fetch(_client);
-    final codec=await ui.instantiateImageCodec(bytes);
-    try {
-      final frame=await codec.getNextFrame();
-      try {
-        if(frame.image.width!=map.width || frame.image.height!=map.height) {
+    // Inspect the encoded image dimensions without decoding a second 71 MB
+    // full-resolution raster. Image.memory performs the display decode once.
+    final buffer=await ui.ImmutableBuffer.fromUint8List(bytes);
+    try{
+      final descriptor=await ui.ImageDescriptor.encoded(buffer);
+      try{
+        if(descriptor.width!=map.width||descriptor.height!=map.height){
           throw const FormatException('Image dimensions mismatch');
         }
-      } finally {
-        frame.image.dispose();
-      }
-    } finally {
-      codec.dispose();
-    }
+      }finally{descriptor.dispose();}
+    }finally{buffer.dispose();}
     return (map:map,bytes:bytes);
   }
 
