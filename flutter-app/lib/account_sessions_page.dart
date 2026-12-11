@@ -19,13 +19,30 @@ class AccountSessionsPage extends StatefulWidget {
  @override
  State<AccountSessionsPage> createState()=>_AccountSessionsPageState();
 }
-class _AccountSessionsPageState extends State<AccountSessionsPage> {
+class _AccountSessionsPageState extends State<AccountSessionsPage> with WidgetsBindingObserver {
+ int _epoch=0;
+ bool _foreground=true,_needsReload=false;
  NativeSessionList? _data;
  bool _busy=true,_failed=false;
  List<String> get w=>_labels[widget.locale]??_labels['en']!;
  @override
- void initState(){super.initState();_load();}
+ void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_load();}
+ @override
+ void dispose(){_epoch++;WidgetsBinding.instance.removeObserver(this);super.dispose();}
+ @override
+ void didChangeAppLifecycleState(AppLifecycleState state){
+   if(state!=AppLifecycleState.resumed){
+     _foreground=false;_needsReload=true;_epoch++;
+     if(mounted){setState(()=>_data=null);}
+   }else{
+     _foreground=true;
+     if(mounted&&!_busy&&_needsReload){_load();}
+   }
+ }
  Future<void> _load({bool? revokeAll}) async {
+   if(!_foreground){return;}
+   _needsReload=false;
+   final epoch=++_epoch;
    setState((){_busy=true;_failed=false;_data=null;});
    try {
      if(revokeAll!=null) {
@@ -36,21 +53,22 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
        }
      }
      final data=await widget.lifecycle.sessions(expectedId:widget.accountId);
-     if(mounted){setState(()=>_data=data);}
+     if(mounted&&_foreground&&epoch==_epoch){setState(()=>_data=data);}
    } catch (_) {
-     if(mounted){setState(()=>_failed=true);}
+     if(mounted&&epoch==_epoch){setState(()=>_failed=true);}
    } finally {
-     if(mounted){setState(()=>_busy=false);}
+     if(mounted){setState(()=>_busy=false);if(_foreground&&_needsReload&&ModalRoute.of(context)?.isCurrent==true){_load();}}
    }
  }
  Future<void> _confirm(bool all) async {
+   final epoch=_epoch;
    final yes=await showDialog<bool>(context:context,builder:(context)=>AlertDialog(
      title:Text(w[all?6:5]),content:Text(w[7]),actions:[
        TextButton(onPressed:()=>Navigator.of(context).pop(false),child:Text(w[8])),
        FilledButton(onPressed:()=>Navigator.of(context).pop(true),child:Text(w[9])),
      ],
    ));
-   if(yes==true&&mounted&&!_busy){await _load(revokeAll:all);}
+   if(yes==true&&mounted&&!_busy&&_foreground&&epoch==_epoch){await _load(revokeAll:all);}
  }
  String _date(BuildContext context,DateTime date){
    final local=date.toLocal();

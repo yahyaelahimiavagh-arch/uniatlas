@@ -25,11 +25,11 @@ const _words=<String,List<String>>{
   'ru':['Мой аккаунт','Войти через Google','Вход в приложении ещё не включён. Можно открыть существующий аккаунт в безопасном браузере.','Открыть веб-аккаунт','Продолжить как гость',"Выйти","Проверка сессии…","Не удалось завершить операцию. Повторите попытку.","Повторить","Сессия подтверждена сервером.","Сменить аккаунт","Текущая сессия завершится. Продолжить с другим аккаунтом?","Отмена"],
 };
 const _accessNote=<String,String>{
- 'tr':'E-posta ile kayıt henüz etkin değil. Yalnızca onaylı test hesapları desteklenir. Google hesabınıza erişemiyorsanız Google hesap kurtarma işlemini kullanın.',
- 'en':'Email registration is not enabled. Only approved pilot accounts are supported. If you cannot access your Google account, use Google account recovery.',
- 'fa':'ثبت‌نام ایمیلی هنوز فعال نیست. فقط حساب‌های آزمایشی تأییدشده پشتیبانی می‌شوند. اگر به حساب گوگل خود دسترسی ندارید، از بازیابی حساب گوگل استفاده کنید.',
- 'ar':'التسجيل بالبريد الإلكتروني غير مفعّل. تُدعم الحسابات التجريبية المعتمدة فقط. إذا تعذر الوصول إلى حساب Google، استخدم استرداد حساب Google.',
- 'ru':'Регистрация по электронной почте не включена. Поддерживаются только одобренные тестовые аккаунты. При потере доступа к Google используйте восстановление аккаунта Google.',
+ 'tr':'Web hesabına Google ile giriş yapabilir veya kayıt olabilirsiniz (web kayıt durumu sunucuda belirlenir). Uygulama içi giriş ayrı bir test aşamasındadır. E-posta/şifre ile kayıt desteklenmez. Google hesabınıza erişemiyorsanız Google hesap kurtarmayı kullanın.',
+ 'en':'Use Google to sign in or register on the web (subject to the website’s current enrollment policy). Native sign-in is a separate pilot. Email/password registration is not supported. Use Google account recovery if you lose access to your Google account.',
+ 'fa':'در نسخه وب می‌توانید با گوگل وارد شوید یا حساب بسازید؛ ثبت‌نام تابع وضعیت فعلی سایت است. ورود داخل اپ مرحله آزمایشی جداگانه‌ای دارد. ثبت‌نام با ایمیل و رمز عبور پشتیبانی نمی‌شود. برای بازیابی حساب گوگل از سرویس بازیابی گوگل استفاده کنید.',
+ 'ar':'يمكنك تسجيل الدخول أو التسجيل عبر Google على الويب وفق سياسة التسجيل الحالية للموقع. الدخول داخل التطبيق اختبار منفصل. لا يدعم التسجيل بالبريد وكلمة المرور. استخدم استرداد حساب Google عند فقدان الوصول إليه.',
+ 'ru':'На сайте можно войти или зарегистрироваться через Google согласно текущим правилам регистрации сайта. Вход в приложении проходит отдельное тестирование. Регистрация по почте и паролю не поддерживается. Для восстановления доступа используйте восстановление аккаунта Google.',
 };
 String accountTitle(String locale)=>_words[locale]![0];
 
