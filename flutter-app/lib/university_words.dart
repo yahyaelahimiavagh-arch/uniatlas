@@ -12,3 +12,49 @@ const directoryWords=<String,List<String>>{
 'ar':['نوع المؤسسة','الخدمة المدرجة','كل الخدمات','الترتيب','أ–ي','ي–أ','مسح عوامل التصفية','روابط مدرجة','إدراج الرابط لا يضمن إتاحة الخدمة أو حداثتها.','غيّر البحث أو عوامل التصفية.'],
 'ru':['Тип учреждения','Указанная услуга','Все услуги','Сортировка','А–Я','Я–А','Сбросить фильтры','Указанные ссылки','Наличие ссылки не гарантирует доступность или актуальность услуги.','Измените запрос или фильтры.'],
 };
+
+// Exact localized review and identification notes from the web.
+const universityReviewWords=<String,Map<String,String>>{
+  "tr": {
+    "researched": "Kamuya açık sayfa daha önce incelenmiş; güncel erişimi kontrol edin.",
+    "source_listed": "Kaynakta listelenmiş; doğrudan erişim doğrulanmadı.",
+    "directory_listed": "Dizin kaydı; güncellik doğrulanmadı.",
+    "unreviewed": "İnceleme durumu doğrulanmadı.",
+    "owner_browser_reviewed": "Proje sahibi tarayıcıda görüntüledi; otomatik erişim doğrulanmadı."
+  },
+  "en": {
+    "researched": "Public page previously reviewed; check current access.",
+    "source_listed": "Listed by a source; direct access not verified.",
+    "directory_listed": "Directory listing; currency not verified.",
+    "unreviewed": "Review status not verified.",
+    "owner_browser_reviewed": "Viewed in the project owner's browser; automated access not verified."
+  },
+  "fa": {
+    "researched": "صفحه عمومی قبلاً بررسی شده؛ دسترسی فعلی را بررسی کنید.",
+    "source_listed": "در منبع معرفی شده؛ دسترسی مستقیم تأیید نشده.",
+    "directory_listed": "ثبت در فهرست؛ به‌روز بودن تأیید نشده.",
+    "unreviewed": "وضعیت بررسی تأیید نشده است.",
+    "owner_browser_reviewed": "در مرورگر مدیر پروژه مشاهده شد؛ دسترسی خودکار تأیید نشده است."
+  },
+  "ar": {
+    "researched": "تمت مراجعة الصفحة العامة سابقاً؛ تحقق من الوصول الحالي.",
+    "source_listed": "مدرج في مصدر؛ لم يتم التحقق من الوصول المباشر.",
+    "directory_listed": "مدرج في دليل؛ لم يتم التحقق من حداثته.",
+    "unreviewed": "حالة المراجعة غير مؤكدة.",
+    "owner_browser_reviewed": "عُرضت الصفحة في متصفح مسؤول المشروع؛ لم يُتحقق من الوصول الآلي."
+  },
+  "ru": {
+    "researched": "Публичная страница ранее изучена; проверьте текущий доступ.",
+    "source_listed": "Указано в источнике; прямой доступ не проверен.",
+    "directory_listed": "Запись каталога; актуальность не проверена.",
+    "unreviewed": "Статус проверки не подтверждён.",
+    "owner_browser_reviewed": "Страница открыта в браузере владельца проекта; автоматический доступ не подтверждён."
+  }
+};
+const universityLogoNotice=<String,String>{
+  "tr": "Commons lisans bilgisi kurumsal izin veya güncel logo doğrulaması değildir. Logo yalnızca kurumu tanımlamak içindir.",
+  "en": "Commons license metadata is not institutional permission or confirmation of a current logo. Marks are used only to identify institutions.",
+  "fa": "اطلاعات مجوز Commons به‌معنی اجازه رسمی دانشگاه یا تأیید لوگوی فعلی نیست؛ نشان‌ها صرفاً برای شناسایی مؤسسات‌اند.",
+  "ar": "بيانات ترخيص Commons لا تعني إذناً من المؤسسة أو تأكيد الشعار الحالي؛ تستخدم العلامات للتعريف بالمؤسسات فقط.",
+  "ru": "Данные лицензии Commons не подтверждают разрешение учреждения или актуальность логотипа; знаки служат только для идентификации."
+};

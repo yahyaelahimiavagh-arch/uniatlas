@@ -75,6 +75,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 if (university) ...[
                   Text(t(locale,'partialDirectory')),
                   const SizedBox(height: 12),
+                  Card(elevation:0,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                   TextField(controller:_search,onChanged: (value) => setState(() => _query = value),
                     decoration: InputDecoration(labelText: t(locale,'universitySearch'),
                       prefixIcon: const Icon(Icons.search), border: const OutlineInputBorder())),
@@ -84,6 +85,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   Text('${shown.length} / ${feed.items.length} ${w[6]}'),
                   TextButton(onPressed:(){_search.clear();setState((){_query='';_type='all';_service='all';_descending=false;});},child:Text(d[6])),
                   Text(d[8]),
+                  ]))),
                 ],
                 if (feed.checked != null) Text('${t(locale,'review')}: ${feed.checked}'),
                 if (feed.stale) Padding(padding: const EdgeInsets.all(12), child: Text(t(locale,'staleNotices')))
@@ -92,6 +94,14 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 ]);
               }
               final item = shown[index-1];
+              Future<void> open() async{
+                final store=university?await widget.resolveToolkit?.call()??UnavailableToolkitStore():null;
+                if(!context.mounted){return;}
+                await Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder:(_)=>DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt,host:widget.api.host,toolkitStore:store)));
+              }
+              if(university) return Padding(padding:const EdgeInsets.only(bottom:8),child:UniversityCard(
+                item:item,host:widget.api.host,locale:locale,onTap:open));
               return Card(elevation: 0,child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
                 leading: university?UniversityMark(item:item,host:widget.api.host,size:48):Icon(widget.kind == 'notices' ? Icons.campaign_outlined : Icons.auto_awesome,color: AtlasDesign.blue),
@@ -101,12 +111,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   if (item.until != null) '${t(locale,'validUntil')}: ${item.until}',
                 ].join('\n')),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  final store=university?await widget.resolveToolkit?.call():null;
-                  if(!context.mounted){return;}
-                  await Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => DiscoveryDetail(item:item,locale:locale,kind:widget.kind,cachedAt:feed.cachedAt,host:widget.api.host,toolkitStore:store)));
-                },
+                onTap:open,
               ));
             },
           ));
@@ -148,23 +153,18 @@ class DiscoveryDetail extends StatelessWidget {
     return Scaffold(appBar: AppBar(title: Text(t(locale,kind))),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         if(cachedAt!=null) OfflineNotice(locale:locale,at:cachedAt!),
-        if(university) Center(child:UniversityMark(item:item,host:host,size:120)),
-        Text(university?universityName(item,locale):item.title,style: Theme.of(context).textTheme.headlineSmall),
+        if(university) UniversityIdentity(item:item,host:host,locale:locale)
+        else Text(item.title,style:Theme.of(context).textTheme.headlineSmall),
         if(university) ...[
-          Text(universityTypeLabel(item,locale)),
-          if(universityName(item,locale)!=item.title) Text(item.title),
-          if(item.city!=null&&item.scopeNote==null) Text(item.city!),
           if(item.scopeNote!=null) Text(item.scopeNote!),
           if(item.scopeSource!=null) TextButton(onPressed:()=>_open(context,item.scopeSource!),child:Text(w[19])),
-          if(item.logo!=null) UniversityMediaCredit(media:item.logo!,locale:locale),
-          if(item.brandSource!=null) TextButton(onPressed:()=>_open(context,item.brandSource!),child:Text('${w[42]} · ${w[19]}')),
           Text(w[32],style:Theme.of(context).textTheme.titleMedium),
           Wrap(spacing:6,children:[for(final (kind,index) in [('website',33),('programs',34),('calendar',35),('obs',36),('campus',37)]) Chip(label:Text('${(kind=='campus'?item.campuses.isNotEmpty:item.links.any((l)=>l.kind==kind))?'✓':'–'} ${w[index]}'))]),
         ],
         const SizedBox(height: 12),
         if (university&&toolkitStore is AccountToolkitStore) Text(profileUniversityWords[locale]??profileUniversityWords['en']!)
-        else if (university&&toolkitStore is! UnavailableToolkitStore) MyUniversityChoice(item:item,locale:locale),
-        if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title,store:toolkitStore),
+        else if (university&&toolkitStore!=null&&toolkitStore is! UnavailableToolkitStore) MyUniversityChoice(item:item,locale:locale),
+        if (university) ToolkitSaveButton(locale:locale,path:'university/${item.id}',title:item.title,store:toolkitStore??UnavailableToolkitStore()),
         if (university) Text(t(locale,'partialDirectory')) else Text(item.source),
         if (item.status != null) Text(_label(locale,item.status!)),
         if (item.date != null) Text('${t(locale,university ? 'researchLabel' : 'review')}: ${item.date}'),
@@ -173,7 +173,10 @@ class DiscoveryDetail extends StatelessWidget {
         if (item.url != null) FilledButton(onPressed: () => _open(context,item.url!),child: Text(t(locale,'sourceLink'))),
         if (university && source != null && source.scheme == 'https' && source.host.isNotEmpty)
           OutlinedButton(onPressed: () => _open(context,source),child: Text(t(locale,'sourceLink'))),
-        for (final link in item.links) Card(elevation:0,child: Column(children: [
+        if(university&&item.links.isNotEmpty) Text(w[28],style:Theme.of(context).textTheme.titleLarge),
+        if(university) ...[
+          for(final link in item.links) UniversityServiceCard(link:link,locale:locale),
+        ]else for (final link in item.links) Card(elevation:0,child: Column(children: [
           ListTile(title: Text(_label(locale,link.kind)), subtitle: Text([
             link.url.host, if (link.status != null) _label(locale,link.status!),
             if (link.date != null) '${t(locale,'researchLabel')}: ${link.date}',
@@ -184,12 +187,13 @@ class DiscoveryDetail extends StatelessWidget {
         if(university) ...[
           Text(w[14],style:Theme.of(context).textTheme.titleLarge),
           if(item.campuses.isEmpty) Text(w[24]),
-          if(item.photo!=null) UniversityMediaCredit(media:item.photo!,locale:locale,image:true),
+          if(item.photo!=null) UniversityMediaCredit(media:item.photo!,locale:locale,image:true)
+          else if(item.campuses.every((c)=>c.photo==null)) Text(w[40]),
           for(final campus in item.campuses) Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(campus.name,style:Theme.of(context).textTheme.titleMedium),Text(campus.district),Text(campus.address.isEmpty?w[24]:campus.address),
             if(campus.reviewed!=null) Text('${w[22]}: ${campus.reviewed}'),
             if(campus.photo!=null) UniversityMediaCredit(media:campus.photo!,locale:locale,image:true),
-            Wrap(children:[TextButton(onPressed:()=>_open(context,campusMap(item,campus)),child:Text(w[18])),
+            Wrap(children:[OutlinedButton.icon(onPressed:()=>_open(context,campusMap(item,campus)),icon:const Icon(Icons.location_on_outlined),label:Text(w[18])),
               if(campus.source!=null) TextButton(onPressed:()=>_open(context,campus.source!),child:Text(w[19])),
               if(campus.gallery!=null) TextButton(onPressed:()=>_open(context,campus.gallery!),child:Text(w[43])),]),
           ]))),

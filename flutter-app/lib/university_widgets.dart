@@ -15,9 +15,10 @@ class UniversityMark extends StatelessWidget{
  @override
  Widget build(BuildContext context){
    final fallback=Center(child:Text(universityMonogram(item),style:const TextStyle(color:AtlasDesign.blue,fontWeight:FontWeight.bold)));
-   final path=item.logo?.path;
+   final candidate=item.logo?.path;
+   final path=candidate!=null&&RegExp(r'^assets/university-logos/[a-z0-9-]+-[a-f0-9]{12}\.png$').hasMatch(candidate)?candidate:null;
    return Container(width:size,height:size,padding:const EdgeInsets.all(6),
-     decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(12)),
+     decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(12),border:Border.all(color:AtlasDesign.outline)),
      child:path==null?fallback:Image.network(Uri.https(host,'/$path').toString(),
        fit:BoxFit.contain,cacheWidth:240,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>fallback));
  }
@@ -47,6 +48,92 @@ class UniversityMediaCredit extends StatelessWidget{
    ]);
  }
 }
+String universityReviewLabel(String locale,String? status){
+ final words=universityReviewWords[locale]??universityReviewWords['en']!;
+ return words[status]??words['unreviewed']!;
+}
+String universityServiceLabel(String locale,String kind)=>universityWords[locale]![universityServices[kind]??28];
+IconData universityServiceIcon(String kind)=>switch(kind){
+ 'website'=>Icons.language,'calendar'=>Icons.calendar_month_outlined,'obs'=>Icons.settings_outlined,
+ 'international'=>Icons.public,'library'=>Icons.menu_book_outlined,'student'=>Icons.badge_outlined,
+ 'campuses'=>Icons.location_on_outlined,'announcements'=>Icons.campaign_outlined,'forms'=>Icons.description_outlined,
+ 'programs'=>Icons.school_outlined,_=>Icons.link,
+};
+
+class UniversityCard extends StatelessWidget{
+ const UniversityCard({super.key,required this.item,required this.host,required this.locale,required this.onTap,this.home=false});
+ final DiscoveryItem item;
+ final String host,locale;
+ final VoidCallback onTap;
+ final bool home;
+ @override
+ Widget build(BuildContext context){
+   final w=universityWords[locale]!,name=universityName(item,locale),logo=item.logo;
+   return Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(
+     borderRadius:BorderRadius.circular(14),side:const BorderSide(color:AtlasDesign.outline)),
+     child:InkWell(borderRadius:BorderRadius.circular(14),onTap:onTap,child:Padding(
+       padding:const EdgeInsets.all(10),child:Row(crossAxisAlignment:CrossAxisAlignment.center,children:[
+         UniversityMark(item:item,host:host,size:home?46:64),
+         const SizedBox(width:10),
+         Expanded(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+           Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:14,height:1.35)),
+           Text(universityTypeLabel(item,locale),style:Theme.of(context).textTheme.bodySmall),
+           if(name!=item.title) Text(item.title,style:Theme.of(context).textTheme.bodySmall),
+           if(logo!=null) Text(logo.kind=='logo'?w[42]:'${logo.author} · ${logo.license}',
+             style:Theme.of(context).textTheme.bodySmall),
+           if(!home) Text('${item.links.length} · ${directoryWords[locale]![7]}',style:Theme.of(context).textTheme.bodySmall),
+         ])),
+         if(!home) const Icon(Icons.chevron_right,size:20),
+       ]),
+     )),
+   );
+ }
+}
+class UniversityIdentity extends StatelessWidget{
+ const UniversityIdentity({super.key,required this.item,required this.host,required this.locale});
+ final DiscoveryItem item;
+ final String host,locale;
+ @override
+ Widget build(BuildContext context){
+   final w=universityWords[locale]!;
+   return Card(elevation:0,child:Padding(padding:const EdgeInsets.all(12),child:Row(
+     crossAxisAlignment:CrossAxisAlignment.start,children:[
+       UniversityMark(item:item,host:host,size:84),
+       const SizedBox(width:12),
+       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+         Text(universityName(item,locale),style:Theme.of(context).textTheme.titleLarge),
+         Text(universityTypeLabel(item,locale)),
+         if(universityName(item,locale)!=item.title) Text(item.title),
+         if(item.city!=null&&item.scopeNote==null) Text('${item.city} · Türkiye'),
+         if(item.date!=null) Text('${w[22]}: ${item.date}'),
+         if(item.logo!=null) ...[
+           Text(universityLogoNotice[locale]??universityLogoNotice['en']!,style:Theme.of(context).textTheme.bodySmall),
+           UniversityMediaCredit(media:item.logo!,locale:locale),
+         ],
+         if(item.brandSource!=null) TextButton(onPressed:()=>openUniversityLink(context,item.brandSource!,locale),child:Text('${w[42]} · ${w[19]}')),
+       ])),
+     ],
+   )));
+ }
+}
+class UniversityServiceCard extends StatelessWidget{
+ const UniversityServiceCard({super.key,required this.link,required this.locale});
+ final DiscoveryLink link;
+ final String locale;
+ @override
+ Widget build(BuildContext context)=>Card(elevation:0,child:Padding(padding:const EdgeInsets.all(10),child:Column(
+   crossAxisAlignment:CrossAxisAlignment.start,children:[
+     ListTile(contentPadding:EdgeInsets.zero,leading:Icon(universityServiceIcon(link.kind),color:AtlasDesign.blue),
+       title:Text(universityServiceLabel(locale,link.kind),style:const TextStyle(fontWeight:FontWeight.w700)),
+       subtitle:Text(link.url.host),trailing:const Icon(Icons.open_in_new,size:18),
+       onTap:()=>openUniversityLink(context,link.url,locale)),
+     Text(universityReviewLabel(locale,link.status),style:Theme.of(context).textTheme.bodySmall),
+     if(link.date!=null) Text('${universityWords[locale]![22]}: ${link.date}',style:Theme.of(context).textTheme.bodySmall),
+     TextButton(onPressed:()=>openUniversityLink(context,link.source,locale),child:Text(universityWords[locale]![19])),
+   ],
+ )));
+}
+
 class HomeUniversityGrid extends StatefulWidget{
  const HomeUniversityGrid({super.key,required this.api,required this.locale,required this.audience,required this.open,required this.openAll});
  final AtlasApi api;
@@ -70,15 +157,15 @@ class _HomeUniversityGridState extends State<HomeUniversityGrid>{
      if(stamp!=null) OfflineNotice(locale:widget.locale,at:stamp),
      if(snapshot.connectionState!=ConnectionState.done) const LinearProgressIndicator(),
      if(snapshot.hasError) TextButton(onPressed:()=>setState((){_feed=_load();}),child:Text(t(widget.locale,'retry'))),
-     LayoutBuilder(builder:(context,box)=>Wrap(spacing:8,runSpacing:8,children:[
-       for(final item in rows) SizedBox(width:(box.maxWidth-8)/2,child:Card(child:InkWell(
-         onTap:()=>widget.open(item,stamp),child:Padding(padding:const EdgeInsets.all(10),
-           child:Column(children:[
-             UniversityMark(item:item,host:widget.api.host),
-             const SizedBox(height:8),Text(universityName(item,widget.locale),textAlign:TextAlign.center),
-             Text(universityTypeLabel(item,widget.locale),style:Theme.of(context).textTheme.bodySmall),
-           ]))))),
-     ])),
+     LayoutBuilder(builder:(context,box){
+       final scale=MediaQuery.textScalerOf(context).scale(1);
+       final columns=scale>=1.5||box.maxWidth<300?1:box.maxWidth>=720?3:2;
+       final width=(box.maxWidth-(columns-1)*8)/columns;
+       return Wrap(spacing:8,runSpacing:8,children:[
+         for(final item in rows) SizedBox(width:width,child:UniversityCard(item:item,host:widget.api.host,
+           locale:widget.locale,home:true,onTap:()=>widget.open(item,stamp))),
+       ]);
+     }),
    ]);
  });
 }
