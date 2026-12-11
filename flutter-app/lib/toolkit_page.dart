@@ -118,7 +118,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
     if(await _change((s){
       if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}
       return s.withBudget(values);
-    })&&mounted){
+    })&&mounted&&_data!=null&&(!_privateScope||_foreground)){
       setState((){for(var i=0;i<7;i++){_budget[i].text=values[i]==0?'':ToolkitSnapshot.amount(values[i]);}});
     }
   }

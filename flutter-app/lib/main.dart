@@ -382,7 +382,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       (w[3],Icons.grid_view_outlined,()=>_selectTab(1)),
       (w[4],Icons.account_balance_outlined,()=>_selectTab(3))];
     return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(w[5],style:Theme.of(context).textTheme.titleLarge),
+      Text(w[5],key:const ValueKey('home-quick-access'),style:Theme.of(context).textTheme.titleLarge),
       const SizedBox(height:8),
       LayoutBuilder(builder:(context,box){
         const tones=[Color(0xff23549a),Color(0xff17684d),Color(0xff744ba2),Color(0xff8c5b1f)];

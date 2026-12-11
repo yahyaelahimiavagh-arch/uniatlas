@@ -260,8 +260,8 @@ void main() {
     expect(welcomeBanner('en'),findsOneWidget);
     expect(layoutRequests,1);
     final scrollable=find.descendant(of:find.byKey(const ValueKey(0)),matching:find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text(t('en','explore')),200,scrollable:scrollable);
-    expect(find.text(t('en','explore')),findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('home-quick-access')),200,scrollable:scrollable);
+    expect(find.byKey(const ValueKey('home-quick-access')),findsOneWidget);
     expect(find.byWidgetPredicate((w)=>w is HomeModules&&w.kind=='notices'),findsNothing);
     expect(kinds,isNot(contains('notices')));
     expect(kinds,isNot(contains('opportunities')));
