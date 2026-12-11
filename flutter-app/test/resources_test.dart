@@ -11,6 +11,18 @@ void main() {
     expect(raw,jsonDecode(match!.group(1)!));
     final forms=(raw['templates'] as List).cast<Map<String,dynamic>>();
     expect(forms.length,13);
+    expect(filterForms(raw,selected:'rent').single['id'],'rent');
+    expect(filterForms(raw,query:'kira sozlesmesi').any((x)=>x['id']=='rent'),isTrue);
+    expect(filterForms(raw,category:'housing').where((x)=>x['url']==null).length,4);
+    expect(filterForms(raw,selected:'unknown'),isEmpty);
+    final dedup={...raw,'official':[...raw['official'] as List,...raw['official'] as List]};
+    expect(formRecords(dedup).length,formRecords(raw).length);
+    final html=formHtml(forms.first,{0:'<script>alert(1)</script>\nTürkçe & örnek'});
+    expect(html,contains('&lt;script&gt;'));
+    expect(html,contains('Türkçe &amp; örnek'));
+    expect(html,isNot(contains('<script>')));
+    expect(html,contains('Content-Security-Policy'));
+    expect(html,contains('Resmî form değildir'));
     for(final form in forms) {
       final draft=formDraft(form,{0:'Türkçe örnek <&>'});
       expect(draft,contains(form['subject']));

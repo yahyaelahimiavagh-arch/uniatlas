@@ -21,6 +21,64 @@ Uri safeResourceUrl(String value) {
   return url;
 }
 
+String normalizeFormQuery(String raw)=>raw.toLowerCase()
+  .replaceAll('ı','i').replaceAll(RegExp(r'[\u0300-\u036f]'),'')
+  .replaceAll('ç','c').replaceAll('ğ','g').replaceAll('ö','o')
+  .replaceAll('ş','s').replaceAll('ü','u').replaceAll('ي','ی').replaceAll('ك','ک');
+
+List<Map<String,dynamic>> formRecords(Map<String,dynamic> data){
+  final seenIds=<String>{},seenUrls=<String>{};
+  final result=<Map<String,dynamic>>[];
+  for(final raw in data['templates'] as List){
+    final row=Map<String,dynamic>.from(raw as Map);
+    final id=row['id'];
+    if(id is String&&RegExp(r'^[a-z-]{1,40}$').hasMatch(id)&&seenIds.add(id)){result.add(row);}
+  }
+  for(final raw in data['official'] as List){
+    final row=Map<String,dynamic>.from(raw as Map);
+    try{
+      final url=safeResourceUrl(row['url'] as String).toString().replaceFirst(RegExp(r'/$'),'');
+      if(seenUrls.add(url)){result.add(row);}
+    }catch(_){/* Invalid official links are omitted. */}
+  }
+  return result;
+}
+
+List<Map<String,dynamic>> filterForms(Map<String,dynamic> data,{String query='',String category='',String selected=''}){
+  final q=normalizeFormQuery(query.trim()),categories=data['categories'] as Map;
+  return formRecords(data).where((row){
+    if(selected.isNotEmpty&&(row['url']!=null||row['id']!=selected)){return false;}
+    if(category.isNotEmpty&&row['cat']!=category){return false;}
+    final title=(row['title'] as Map).values.join(' ');
+    final labels=(categories[row['cat']] as Map?)?.values.join(' ')??'';
+    return normalizeFormQuery("$title ${row['subject']??''} $labels").contains(q);
+  }).toList();
+}
+
+// The editable file is local, static HTML. No executable user content, remote
+// assets, browser storage or automatic network requests.
+String formHtml(Map<String,dynamic> form,Map<int,String> values){
+  const escape=HtmlEscape(HtmlEscapeMode.element);
+  String e(Object? v)=>escape.convert(v?.toString()??'');
+  final fields=form['fields'] as List;
+  final rows=[for(var i=0;i<fields.length;i++)
+    '<tr><th>${e((fields[i] as Map)['label'])}</th><td>${e(values[i]??'')}</td></tr>'].join();
+  final body=(form['body'] as List).map((p)=>'<p>${e(p)}</p>').join();
+  final signatures=(form['signature'] as List).map((s)=>'<div>${e(s)}<br><br>İmza:</div>').join();
+  return '<!doctype html><html lang="tr"><head><meta charset="utf-8">'
+    '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;">'
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    '<title>${e(form['subject'])}</title><style>@page{size:A4;margin:14mm}'
+    '*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#111;margin:0 auto;max-width:185mm;padding:12px}'
+    'h1{font-size:17px;text-align:center}header,footer{font-size:10px;color:#555;border-bottom:1px solid #aaa;padding:7px 0}'
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #aaa;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}'
+    'th{width:39%;background:#f4f5f7}td{white-space:pre-wrap;height:26px}p{line-height:1.45}tr,.sign{break-inside:avoid}'
+    '.sign{display:flex;gap:24px;margin-top:24px}.sign div{flex:1;min-height:65px;border-top:1px solid #888;padding-top:6px}'
+    '</style></head><body><header>UniAtlas · Örnek belge / Resmî form değildir</header>'
+    '<h1>${e(form['subject'])}</h1><table>$rows</table>$body<div class="sign">$signatures</div>'
+    '<footer>Örnek belge · Resmî form değildir. Üniversite örneklerinin kaynağı Marmara Fen Fakültesidir; kendi kurumunuzun şartlarını kontrol ediniz. Hukuki belgeler uzman incelemesi gerektirebilir. Kaynak: ${e(form['source'])}</footer></body></html>';
+}
+
 String formDraft(Map<String,dynamic> form,Map<int,String> values) {
   final fields=form['fields'] as List;
   return [

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'dart:convert';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
 import 'form_pdf_actions.dart';
@@ -27,7 +29,8 @@ Future<void> _open(BuildContext context,String raw,String locale) async {
 }
 
 class ResourcesPage extends StatefulWidget {
-  const ResourcesPage({super.key,required this.locale,required this.transit});
+  const ResourcesPage({super.key,required this.locale,required this.transit,this.selectedForm=''});
+  final String selectedForm;
   final String locale;
   final bool transit;
   @override
@@ -37,6 +40,7 @@ class ResourcesPage extends StatefulWidget {
 class _ResourcesPageState extends State<ResourcesPage> {
   late final Future<Map<String,dynamic>> _data=loadResource(widget.transit?'metro-data':'forms');
   String _query='',_filter='';
+  late String _selected=widget.selectedForm;
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar:AppBar(title:Text(resourceTitle(widget.locale,widget.transit))),
@@ -55,7 +59,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
   );
 
   Widget _search(String label)=>TextField(
-    onChanged:(value)=>setState(() { _query=value.trim().toLowerCase(); }),
+    onChanged:(value)=>setState(() { _query=value.trim().toLowerCase(); _selected=''; }),
     decoration:InputDecoration(labelText:label,prefixIcon:const Icon(Icons.search),
       border:const OutlineInputBorder()),
   );
@@ -65,25 +69,29 @@ class _ResourcesPageState extends State<ResourcesPage> {
     final copy=data['copy'] as Map<String,dynamic>;
     final categories=data['categories'] as Map<String,dynamic>;
     String c(String key)=>localized(copy[key],locale);
-    final records=[...(data['templates'] as List),...(data['official'] as List)]
-      .cast<Map<String,dynamic>>();
-    final shown=records.where((r)=>(_filter.isEmpty||r['cat']==_filter)&&
-      (r['title'] as Map).values.join(' ').toLowerCase().contains(_query)).toList();
+    final records=formRecords(data);
+    final shown=filterForms(data,query:_query,category:_filter,selected:_selected);
     return ListView(padding:const EdgeInsets.all(16),children:[
       Text(c('notice')),
+      if(_selected.isNotEmpty) TextButton(onPressed:()=>setState(()=>_selected=''),child:Text(c('all'))),
       const SizedBox(height:12),
       _search(c('search')),
       Wrap(spacing:6,children:[
-        ChoiceChip(label:Text(c('all')),selected:_filter.isEmpty,onSelected:(_)=>setState(() { _filter=''; })),
+        ChoiceChip(label:Text(c('all')),selected:_filter.isEmpty,onSelected:(_)=>setState(() { _filter=''; _selected=''; })),
         for(final entry in categories.entries)
           ChoiceChip(label:Text(localized(entry.value,locale)),selected:_filter==entry.key,
-            onSelected:(_)=>setState(() { _filter=entry.key; })),
+            onSelected:(_)=>setState(() { _filter=entry.key; _selected=''; })),
       ]),
+      Text('${shown.length} / ${records.length}',key:const ValueKey('form-count')),
       if(shown.isEmpty) Text(c('empty')),
-      for(final row in shown)
+      for(final entry in categories.entries)
+        if(shown.any((row)=>row['cat']==entry.key)) ...[
+        Padding(padding:const EdgeInsets.symmetric(vertical:12),child:Text(localized(entry.value,locale),
+          style:Theme.of(context).textTheme.titleLarge)),
+        for(final row in shown.where((row)=>row['cat']==entry.key))
         Card(child:ListTile(
           title:Text(localized(row['title'],locale)),
-          subtitle:Text(row['url']==null?c('sample'):c('official')),
+          subtitle:Text(row['url']==null?"${c('sample')} · TR":c('official')),
           trailing:Icon(row['url']==null?Icons.chevron_right:Icons.open_in_new),
           onTap:() {
             if(row['url']!=null) {
@@ -94,6 +102,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
             }
           },
         )),
+      ],
     ]);
   }
 
@@ -159,6 +168,7 @@ class _FormEditorState extends State<FormEditor> {
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
         Text(c('notice')),
         Text(w[9]),
+        Text(c('privacy')),
         Text(c('lang')),
         Text(c('entry')),
         if(widget.form['cat']=='housing') Text(c('rentnote')),
@@ -181,12 +191,26 @@ class _FormEditorState extends State<FormEditor> {
           child:Text(c('source'))),
         FilledButton(onPressed:() {
           final draft=formDraft(widget.form,_values);
+          final html=formHtml(widget.form,_values);
           Navigator.of(context).push(MaterialPageRoute<void>(
             builder:(previewContext)=>Scaffold(appBar:AppBar(title:Text(w[2])),
               body:SafeArea(child:ListView(padding:const EdgeInsets.all(16),children:[
                 Text(w[10]),
                 const SizedBox(height:12),
                 FormPdfActions(draft:draft,locale:widget.locale),
+                OutlinedButton.icon(icon:const Icon(Icons.download_outlined),label:Text(c('download')),onPressed:() async{
+                  try{
+                    final box=previewContext.findRenderObject();
+                    final origin=box is RenderBox&&box.hasSize?box.localToGlobal(Offset.zero)&box.size:null;
+                    final id=widget.form['id'] as String;
+                    if(!RegExp(r'^[a-z-]{1,40}$').hasMatch(id)){throw const FormatException('Invalid form ID');}
+                    await SharePlus.instance.share(ShareParams(
+                      files:[XFile.fromData(utf8.encode(html),mimeType:'text/html')],
+                      fileNameOverrides:['UniAtlas-$id.html'],sharePositionOrigin:origin));
+                  }catch(_){
+                    if(previewContext.mounted){ScaffoldMessenger.of(previewContext).showSnackBar(SnackBar(content:Text(t(widget.locale,'error'))));}
+                  }
+                }),
                 const SizedBox(height:12),
                 SelectableText(draft,textDirection:TextDirection.ltr),
                 FilledButton(onPressed:() async {
