@@ -32,4 +32,23 @@ void main(){
    await expectLater(first.replaceIfUnchanged(prior,ToolkitSnapshot.empty()),throwsStateError);
    expect((await first.read()).check,[2,4]);
  });
+ test('private date cancellation precedes persistence and failure preserves data',() async{
+   FlutterSecureStorage.setMockInitialValues({});
+   final cancelled=<String>[];
+   var fail=false;
+   final store=AccountToolkitStore(accountId:List.filled(32,'a').join(),
+     authorize:(action)=>action(),cancelChanged:(key) async{
+       cancelled.add(key);if(fail){throw StateError('OS cancellation failed');}
+     });
+   final first=await store.change((s)=>s.addDate('Test','2027-01-01'));
+   final id=first.dates.single['id']!;
+   fail=true;
+   await expectLater(store.change((s)=>s.removeDate(id)),throwsStateError);
+   expect((await store.read()).dates.single['id'],id);
+   fail=false;
+   await store.change((s)=>s.removeDate(id));
+   expect((await store.read()).dates,isEmpty);
+   expect(cancelled,[id,id]);
+ });
+
 }

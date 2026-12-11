@@ -133,4 +133,23 @@ void main() {
     expect(store.value,isNull);
   });
 
+ test('account reminder cleanup precedes logout and invalid session clears token',() async{
+   final store=MemoryStore()..value=bearer;
+   final calls=<String>[];
+   var invalid=false;
+   final life=AccountLifecycle(NativeSessionApi(MockClient((request) async{
+     final action=(jsonDecode(request.body) as Map)['action'];
+     calls.add(action as String);
+     return invalid?http.Response('',401):http.Response('{"signed_out":true}',200);
+   })),store,configured:false,requestCode:() async=>throw StateError('unused'),
+     signOutProvider:() async{},cancelAccountReminders:() async{calls.add('cancel');});
+   await life.signOut();
+   expect(calls,['cancel','logout']);
+   expect(store.value,isNull);
+   store.value=bearer;invalid=true;calls.clear();
+   expect(await life.restore(),isNull);
+   expect(calls,['status','cancel']);
+   expect(store.value,isNull);
+ });
+
 }
