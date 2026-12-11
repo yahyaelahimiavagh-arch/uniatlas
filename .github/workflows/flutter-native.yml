@@ -6,6 +6,7 @@ on:
       - 'public/api/v1/**'
       - 'public/guide-feed.php'
       - 'public/assets/pages.css'
+      - 'public/assets/visuals.css'
       - 'public/assets/native-home.json'
       - 'public/assets/app.js'
       - 'public/assets/metro-data.json'
@@ -46,7 +47,12 @@ jobs:
       - run: python3 -m unittest discover -s tool -p 'test_design_tokens.py'
       - run: python3 -m unittest discover -s tool -p 'test_android_identity.py'
       - name: Install SVG launcher rasterizer
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin python3-pil
+      - name: Cache bundled editorial photo sources
+        uses: actions/cache@v4
+        with:
+          path: flutter-app/assets/editorial-photos
+          key: editorial-photos-v1-${{ hashFiles('flutter-app/tool/editorial_photos.py', 'public/assets/visuals.css') }}
       - run: bash tool/bootstrap.sh
       - name: Cache Gradle dependency downloads
         uses: actions/cache@v4

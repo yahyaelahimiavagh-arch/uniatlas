@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'resources.dart';
+import 'editorial_photos.dart';
 
 const topicPhotoIds=<String,int>{'residence':33497885,'transport':30765105,'health':5407238,'benefits':34804003,'museums':13098032,'courses':8197511,'events':13137880,'universities':13167195,'career':5439152,'rights':5668882,'community':6340691,'living':27505120,'scholarships':27638188};
-ImageProvider<Object> topicPhoto(int photo)=>ResizeImage.resizeIfNeeded(480,null,
-  NetworkImage('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=480'));
+ImageProvider<Object> topicPhoto(int photo)=>editorialPhoto(photo,width:480);
 
 // Use identical cache keys for warm-up and actual cards. At most four
 // concurrent decodes; no repeat requests on tab changes and no disk writes.

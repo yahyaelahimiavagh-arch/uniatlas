@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tool/design_tokens.py
 python3 tool/resource_assets.py
+python3 tool/editorial_photos.py
 mkdir -p assets
 cp ../public/assets/uniatlas-brand-mark.svg assets/uniatlas-brand-mark.svg
 tmp="$(mktemp -d)"

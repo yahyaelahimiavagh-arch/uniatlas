@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'design.dart';
+import 'editorial_photos.dart';
 import 'home_discovery.dart';
 import 'home_words.dart';
 import 'notice_center.dart';
@@ -33,7 +34,7 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  @override
  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
  @override
- void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_visible=TickerMode.of(context);_schedule();}
+ void didChangeDependencies(){super.didChangeDependencies();_reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);_visible=TickerMode.of(context);_schedule();_warmAdjacent();}
  @override
  void didUpdateWidget(covariant HomeCarousel old){
    super.didUpdateWidget(old);
@@ -42,6 +43,12 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
      WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&_controller.hasClients){_controller.jumpToPage(0);}});
    }
    _schedule();
+   if(old.slides.map((s)=>s.photo).join(',')!=widget.slides.map((s)=>s.photo).join(',')){_warmAdjacent();}
+ }
+ void _warmAdjacent(){
+   if(!_visible||widget.slides.isEmpty){return;}
+   final next=widget.slides[(_index+1)%widget.slides.length].photo;
+   if(next!=null){WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&_visible){precacheImage(editorialPhoto(next,width:800),context,onError:(error,stack){});}});}
  }
  @override
  void didChangeAppLifecycleState(AppLifecycleState state){_foreground=state==AppLifecycleState.resumed;_schedule();}
@@ -85,7 +92,7 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
        onPointerUp:(_){_touch=false;_schedule();},
        onPointerCancel:(_){_touch=false;_schedule();},
        child:PageView.builder(controller:_controller,itemCount:widget.slides.length,
-         onPageChanged:(i){setState(()=>_index=i);_schedule();},
+         onPageChanged:(i){setState(()=>_index=i);_schedule();_warmAdjacent();},
          itemBuilder:(context,i){
            final slide=widget.slides[i],photo=slide.photo;
            return Card(
@@ -94,8 +101,8 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
              shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(widget.edgeToEdge?0:AtlasDesign.radius)),
              color:widget.alert?const Color(0xffad2335):AtlasDesign.ink,
              child:InkWell(onTap:slide.open,child:Stack(fit:StackFit.expand,children:[
-               if(photo!=null) Image.network('https://images.pexels.com/photos/$photo/pexels-photo-$photo.jpeg?auto=compress&cs=tinysrgb&w=1000',
-                 fit:BoxFit.cover,cacheWidth:800,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>const SizedBox.shrink()),
+               if(photo!=null) Image(image:editorialPhoto(photo,width:800),
+                 fit:BoxFit.cover,gaplessPlayback:true,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>const SizedBox.shrink()),
                if(!widget.alert) const DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(
                  begin:Alignment.topCenter,end:Alignment.bottomCenter,stops:[0,.52,1],
                  colors:[Color(0x260b2440),Color(0x9c0c244c),Color(0xea07192e)]))),
