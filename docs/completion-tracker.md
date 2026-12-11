@@ -1,6 +1,6 @@
 # UniAtlas v2.9 — Completion tracker
-Updated 2026-12-11. Runtime candidate 0.11.50+81 (new CI pending).
-Last fully verified runtime source checkpoint fe0744de502e9df158f240f412765e9cec20640a (0.11.46+77).
+Updated 2026-12-11. Runtime candidate 0.11.50+81 (fully green at 4fb811b; subsequent isolated backend candidate CI pending).
+Last fully verified runtime source checkpoint 4fb811bed1a7d142f79c9a741d84eaa960f62725 (0.11.50+81).
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
 
 Status vocabulary: OPEN, ACTIVE, IMPLEMENTED (code only), VERIFIED (specific
@@ -9,7 +9,7 @@ A gate can be active while individual rows have verified evidence.
 
 | ID | Gate / task | Status | Evidence / next action |
 |---|---|---|---|
-| F0.1 | Verify PR/head/version and CI | VERIFIED | PR #169 unmerged; runtime 0.11.46+77 at fe0744d: Release 48839427983 and Flutter 48839427904 completed success (android-debug job success); subsequent tooling/docs CI pending. |
+| F0.1 | Verify PR/head/version and CI | VERIFIED | PR #169 unmerged; 0.11.50+81 at 4fb811b: Release 48871743993 and Flutter 48871744022 completed success, including analysis/tests/debug APK and CI-signed pilot build. Subsequent isolated backend CI pending. |
 | F0.2 | Pin main/deploy/live contract | ACTIVE | Three Git trees compared; exact endpoint gaps in deployment-baseline.md. Public web retrieval unavailable. Read-only bounded public smoke checker added; actual host result pending. |
 | F0.3 | Inventory every web/native route/action/state | ACTIVE | Initial current-source action matrix in f0-route-action-matrix.md; route regex and form ID regression added, toolkit ordering fixed. More control/state and live acceptance required. |
 | F1.1 | Home, discovery, notices, opportunities, calendar | IMPLEMENTED | Check current API contract, freshness/error states and actual visuals. |
@@ -17,14 +17,14 @@ A gate can be active while individual rows have verified evidence.
 | F1.3 | University directory, logos/media, My UniAtlas | IMPLEMENTED | Verify data/credits/filters, actual campus thumbnails and selected university behavior. |
 | F1.4 | 13 forms, metro/map/GPS/offline export, calculators | IMPLEMENTED | Verify template/output, station data/map alignment, permissions, print/share and all numeric cases. |
 | F1.5 | Toolkit, saved, history, sync, local notifications | IMPLEMENTED | Verify guest/account scope, expiry, conflict, reminders and device actions. |
-| F2.1 | Public Google native enrollment design/implementation | OPEN | Web public confirmed by owner; native pilot still gated and allowlisted. Shared identity, policy and admission integration required. |
+| F2.1 | Public Google native enrollment design/implementation | ACTIVE | Preparatory isolated native admission transaction and disposable MySQL tests added; HTTP unchanged. Public policy scope, step-up and signed integration remain required. F0/F1 not accepted. |
 | F2.2 | Required step-up and sensitive proof | OPEN | No bypass; actual signed provider proof and bounded challenge review. |
 | F2.3 | Account switching/revocation/deletion/recovery | IMPLEMENTED | Existing candidate only; retry-safe cleanup and actual multi-account acceptance missing. |
 | F2.4 | Signed pilot and real Google flows | OPEN | Exact signing identity, approved test environment and provider verification required. |
 | F3.1 | Whole repository security/dependency review | OPEN | Targeted source inspection done, no complete automated scan claimed. |
 | F3.2 | Privacy/store data inventory, rights, disclosures | OPEN | Inspect actual flows; verify terms and store requirements before submission. |
 | F3.3 | Verified Android/iOS app links | IMPLEMENTED | Staging only; approved signed association and real fallback verification pending. |
-| F4.1 | Consolidated Android APK and visual/functional acceptance | OPEN | Runtime CI green at fe0744d; consolidated physical acceptance pending; do not reuse stale artifacts as latest. |
+| F4.1 | Consolidated Android APK and visual/functional acceptance | OPEN | Runtime CI green at 4fb811b; consolidated physical acceptance pending; do not reuse stale artifacts as latest. |
 | F4.2 | iOS build and device acceptance | OPEN | Actual signing/build/device access required; do not claim Android evidence as iOS acceptance. |
 | F4.3 | Performance/accessibility/regression | OPEN | PERFORMANCE.md targets; no measured results yet. |
 | F5.1 | Signed release, deployment/rollback and explicit approval | OPEN | All gates above; owner approval separately required. |
@@ -69,3 +69,5 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - F1.5 candidate 0.11.50+81: 0.11.49 CI Flutter native checks 48867023563: in_progress; Release checks 48867023522: success. Compared tkPage web checklist, budget, deadlines and saved records with native. Date deletion now locks controls before awaiting guest reminder cancellation, stops if cancellation fails, and delegates private cancellation to authorized AccountToolkitStore; explicit 100-date limit displayed and Add disabled. Two widget regression fixtures cover pending cancellation and failure preserving record. Explicit native budget Save retained intentionally; no auto upload or new storage. Cancellation and persistence are not an atomic platform transaction, and physical notification/device acceptance is still pending. No production deployment, merge or auth change. Next: verify latest CI and finish necessary F0 host contract/remaining F1 acceptance rather than cosmetic expansion, then F2 shared public Google identity.
 
 - 0.11.50 CI at 972e58f: Release 48867377817 success; Flutter 48867377822 analysis clean, 155 tests passed and one failed. Global search retry and deadline cancellation failure regressions passed. Remaining failure was a test-only type cast: find.byTooltip returns RawTooltip, not IconButton. Use a typed IconButton predicate with the same tooltip to retain the disabled-control assertion (888899b). No runtime code or version change. New CI pending; APK build was not reached in failed run. No deployment or merge.
+
+- 0.11.50+81 at 4fb811b fully green: Release 48871743993 and Flutter 48871744022, android-debug job 150289776867 success including debug and CI-signed OAuth pilot artifacts. Not owner-signed, no device acceptance. F0.2 actual host still blocked and F1 remains unaccepted. Independent preparatory F2.1 work: isolate public native admission candidate (600060f), reuse web admission advisory lock and shared account/Google subject tables, enforce enrollment closed and all-account cap, refuse email-only linking/disabled identities, atomic account/identity/native session insertion with recheck before commit. Existing native pilot caller remains existing-only; public candidate has no HTTP caller. Disposable MySQL fixtures cf6445f cover native-first enrollment/web returning identity, capacity, closed enrollment, collisions, policy rollback and domain separation. CI pending. No web policy change, production activation, deployment, schema or client version bump. Next verify CI; design explicit native rollout authorization and scope plus step-up, not simply removing allowlists. F0/F1 still require host and acceptance evidence before gate exit.
