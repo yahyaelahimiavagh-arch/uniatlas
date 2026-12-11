@@ -30,7 +30,12 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   final _search=TextEditingController();
   @override
   void dispose(){_search.dispose();super.dispose();}
-  Widget _filter(String label,String value,Map<String,String> options,ValueChanged<String?> change)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label),DropdownButton<String>(isExpanded:true,value:value,items:[for(final option in options.entries) DropdownMenuItem(value:option.key,child:Text(option.value,overflow:TextOverflow.ellipsis))],onChanged:change)]);
+  Widget _filter(String label,String value,Map<String,String> options,ValueChanged<String?> change)=>Padding(
+    padding:const EdgeInsets.only(top:10),child:InputDecorator(
+      decoration:InputDecoration(labelText:label,contentPadding:const EdgeInsets.symmetric(horizontal:8,vertical:4),
+        border:OutlineInputBorder(borderRadius:BorderRadius.circular(9))),
+      child:DropdownButtonHideUnderline(child:DropdownButton<String>(isExpanded:true,value:value,
+        items:[for(final option in options.entries) DropdownMenuItem(value:option.key,child:Text(option.value,overflow:TextOverflow.ellipsis))],onChanged:change))));
 
   Future<DiscoveryFeed> _load() async {
     final feed=await widget.api.discovery(widget.kind,widget.locale,audience:widget.audience);
@@ -82,10 +87,13 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                   TextField(controller:_search,onChanged: (value) => setState(() => _query = value),
                     decoration: InputDecoration(labelText: t(locale,'universitySearch'),
                       prefixIcon: const Icon(Icons.search), border: const OutlineInputBorder())),
-                  _filter(d[0],_type,{for(final e in universityTypes.entries)e.key:w[e.value]},(v)=>setState(()=>_type=v??'all')),
-                  _filter(d[1],_service,{'all':d[2],for(final e in universityServices.entries)e.key:w[e.value]},(v)=>setState(()=>_service=v??'all')),
+                  LayoutBuilder(builder:(context,box){
+                    final filters=[_filter(d[0],_type,{for(final e in universityTypes.entries)e.key:w[e.value]},(v)=>setState(()=>_type=v??'all')),
+                      _filter(d[1],_service,{'all':d[2],for(final e in universityServices.entries)e.key:w[e.value]},(v)=>setState(()=>_service=v??'all'))];
+                    return MediaQuery.sizeOf(context).width<=360||MediaQuery.textScalerOf(context).scale(1)>1.4?Column(children:filters):Row(children:[Expanded(child:filters[0]),const SizedBox(width:10),Expanded(child:filters[1])]);
+                  }),
                   _filter(d[3],_descending?'desc':'asc',{'asc':d[4],'desc':d[5]},(v)=>setState(()=>_descending=v=='desc')),
-                  Text('${shown.length} / ${feed.items.length} ${w[6]}'),
+                  Row(children:[Text('${shown.length} / ${feed.items.length}',textDirection:TextDirection.ltr),const SizedBox(width:5),Flexible(child:Text(w[6]))]),
                   TextButton(onPressed:(){_search.clear();setState((){_query='';_type='all';_service='all';_descending=false;});},child:Text(d[6])),
                   Text(d[8]),
                   ]))),

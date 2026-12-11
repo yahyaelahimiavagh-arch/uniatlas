@@ -12,6 +12,8 @@ import 'nearby_stations.dart';
 import 'offline_transit.dart';
 import 'strings.dart';
 import 'design.dart';
+import 'generated/design_tokens.dart';
+import 'balanced_grid.dart';
 
 const _labels=<String,List<String>>{
   'tr':['Form ve belgeler','İstanbul ulaşım haritası','Türkçe taslağı önizle','Kopyala','Panoya kopyalandı; hassas bilgileri koruyun.','Hat veya istasyon ara','Canlı sefer bilgisi değildir.','Haritayı aç','Aktarmalar (yürüme gerekebilir)','Bilgiler yalnızca bu ekranda tutulur.','Taslak çıktı; PDF değildir.','Metro','Tramvay','Füniküler','Teleferik','Banliyö','Metrobüs'],
@@ -140,7 +142,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
         child:InkWell(onTap:(){
           if(external){_open(context,row['url'] as String,locale);}
           else{Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>FormEditor(locale:locale,form:row,copy:copy)));}
-        },child:ConstrainedBox(constraints:const BoxConstraints(minHeight:76),child:Padding(
+        },child:ConstrainedBox(constraints:const BoxConstraints(minHeight:SharedDesignTokens.formHeight),child:Padding(
           padding:const EdgeInsets.all(8),child:Row(children:[
             Container(width:27,height:31,decoration:BoxDecoration(color:tone.$1,borderRadius:BorderRadius.circular(8)),
               child:Icon(tone.$3,color:Colors.white,size:17)),
@@ -176,7 +178,7 @@ class _ResourcesPageState extends State<ResourcesPage> {
         if(shown.any((row)=>row['cat']==entry.key)) ...[
           Padding(padding:const EdgeInsets.only(top:10,bottom:6),child:Text(localized(entry.value,locale),
             style:const TextStyle(fontSize:17,fontWeight:FontWeight.w700,color:AtlasDesign.ink))),
-          _grid([for(final row in shown.where((row)=>row['cat']==entry.key)) _formTile(row,copy,locale)]),
+          BalancedGrid(children:[for(final row in shown.where((row)=>row['cat']==entry.key)) _formTile(row,copy,locale)]),
         ],
       const SizedBox(height:12),
       Text(c('notice'),style:const TextStyle(fontSize:12,color:AtlasDesign.muted,height:1.5)),

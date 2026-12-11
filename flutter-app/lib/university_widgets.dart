@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'design.dart';
+import 'generated/design_tokens.dart';
 import 'offline_notice.dart';
 import 'strings.dart';
 import 'university_directory.dart';
@@ -30,16 +31,17 @@ Future<void> warmUniversityLogos(BuildContext context,List<DiscoveryItem> rows,S
 }
 
 class UniversityMark extends StatelessWidget{
- const UniversityMark({super.key,required this.item,required this.host,this.size=64});
+ const UniversityMark({super.key,required this.item,required this.host,this.size=64,this.width,this.padding=6,this.radius=12});
  final DiscoveryItem item;
  final String host;
- final double size;
+ final double size,padding,radius;
+ final double? width;
  @override
  Widget build(BuildContext context){
    final fallback=Center(child:Text(universityMonogram(item),style:const TextStyle(color:AtlasDesign.blue,fontWeight:FontWeight.bold)));
    final provider=universityLogoProvider(item,host);
-   return Container(width:size,height:size,padding:const EdgeInsets.all(6),
-     decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(12),border:Border.all(color:AtlasDesign.outline)),
+   return Container(width:width??size,height:size,padding:EdgeInsets.all(padding),
+     decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(radius),border:Border.all(color:AtlasDesign.outline)),
      child:provider==null?fallback:Image(key:ValueKey(provider),image:provider,
        fit:BoxFit.contain,gaplessPlayback:true,excludeFromSemantics:true,errorBuilder:(context,error,stack)=>fallback));
  }
@@ -90,23 +92,29 @@ class UniversityCard extends StatelessWidget{
  @override
  Widget build(BuildContext context){
    final w=universityWords[locale]!,name=universityName(item,locale),logo=item.logo;
+   final narrow=MediaQuery.sizeOf(context).width<=360;
+   final labels=Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(name,style:TextStyle(fontWeight:FontWeight.w700,fontSize:home?12:14,height:1.45)),
+     Text(universityTypeLabel(item,locale),style:Theme.of(context).textTheme.bodySmall),
+     if(!home&&name!=item.title) Text(item.title,style:Theme.of(context).textTheme.bodySmall),
+     if(logo!=null) Text(logo.kind=='logo'?w[42]:'${logo.author} · ${logo.license}',
+       style:TextStyle(fontSize:home?10:11,height:1.35,color:AtlasDesign.muted)),
+     if(!home) Text('${item.links.length} · ${directoryWords[locale]![7]}',style:Theme.of(context).textTheme.bodySmall),
+   ]);
    return Material(color:AtlasDesign.surface,shape:RoundedRectangleBorder(
-     borderRadius:BorderRadius.circular(14),side:const BorderSide(color:AtlasDesign.outline)),
-     child:InkWell(borderRadius:BorderRadius.circular(14),onTap:onTap,child:Padding(
-       padding:const EdgeInsets.all(10),child:Row(crossAxisAlignment:CrossAxisAlignment.center,children:[
-         UniversityMark(item:item,host:host,size:home?46:64),
-         const SizedBox(width:10),
-         Expanded(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-           Text(name,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:14,height:1.35)),
-           Text(universityTypeLabel(item,locale),style:Theme.of(context).textTheme.bodySmall),
-           if(name!=item.title) Text(item.title,style:Theme.of(context).textTheme.bodySmall),
-           if(logo!=null) Text(logo.kind=='logo'?w[42]:'${logo.author} · ${logo.license}',
-             style:Theme.of(context).textTheme.bodySmall),
-           if(!home) Text('${item.links.length} · ${directoryWords[locale]![7]}',style:Theme.of(context).textTheme.bodySmall),
-         ])),
-         if(!home) const Icon(Icons.chevron_right,size:20),
-       ]),
-     )),
+     borderRadius:BorderRadius.circular(12),side:const BorderSide(color:AtlasDesign.outline)),
+     clipBehavior:Clip.antiAlias,
+     child:InkWell(onTap:onTap,child:home?Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+       UniversityMark(item:item,host:host,width:double.infinity,
+         size:MediaQuery.sizeOf(context).width>=620?108:SharedDesignTokens.homeUniversityLogoHeight,padding:12,radius:0),
+       Padding(padding:const EdgeInsets.fromLTRB(8,4,8,9),child:labels),
+     ]):ConstrainedBox(constraints:const BoxConstraints(minHeight:SharedDesignTokens.directoryCardHeight),
+       child:Padding(padding:EdgeInsets.all(narrow?9:12),child:Row(children:[
+         UniversityMark(item:item,host:host,size:narrow?52:SharedDesignTokens.directoryLogoSize),
+         SizedBox(width:narrow?9:12),
+         Expanded(child:labels),
+         const Icon(Icons.chevron_right,size:20),
+       ])))),
    );
  }
 }
@@ -155,6 +163,9 @@ class UniversityServiceCard extends StatelessWidget{
  )));
 }
 
+double homeUniversityWidth(double available,double viewport,double scale)=>
+  scale>=1.5?available:viewport>=620?((available-32)/5).clamp(112.0,240.0).toDouble():(available*.35).clamp(112.0,168.0).toDouble();
+
 class HomeUniversityGrid extends StatefulWidget{
  const HomeUniversityGrid({super.key,required this.api,required this.locale,required this.audience,required this.open,required this.openAll});
  final AtlasApi api;
@@ -188,12 +199,19 @@ class _HomeUniversityGridState extends State<HomeUniversityGrid> with AutomaticK
      if(snapshot.hasError) TextButton(onPressed:()=>setState((){_feed=_load();}),child:Text(t(widget.locale,'retry'))),
      LayoutBuilder(builder:(context,box){
        final scale=MediaQuery.textScalerOf(context).scale(1);
-       final columns=scale>=1.5||box.maxWidth<300?1:box.maxWidth>=720?3:2;
-       final width=(box.maxWidth-(columns-1)*8)/columns;
-       return Wrap(spacing:8,runSpacing:8,children:[
-         for(final item in rows) SizedBox(width:width,child:UniversityCard(item:item,host:widget.api.host,
-           locale:widget.locale,home:true,onTap:()=>widget.open(item,stamp))),
-       ]);
+       final width=homeUniversityWidth(box.maxWidth,MediaQuery.sizeOf(context).width,scale);
+       if(scale>=1.5){return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+         for(final item in rows) Padding(padding:const EdgeInsets.only(bottom:8),child:UniversityCard(item:item,host:widget.api.host,
+           locale:widget.locale,onTap:()=>widget.open(item,stamp))),
+       ]);}
+       return SingleChildScrollView(key:const ValueKey('home-university-rail'),scrollDirection:Axis.horizontal,
+         child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+           for(var i=0;i<rows.length;i++) ...[
+             if(i>0) const SizedBox(width:8),
+             SizedBox(width:width,child:UniversityCard(item:rows[i],host:widget.api.host,
+               locale:widget.locale,home:true,onTap:()=>widget.open(rows[i],stamp))),
+           ],
+         ]));
      }),
    ]);
  });

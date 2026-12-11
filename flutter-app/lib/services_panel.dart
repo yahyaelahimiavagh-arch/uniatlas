@@ -5,6 +5,8 @@ import 'resources.dart';
 import 'services_words.dart';
 import 'strings.dart';
 import 'design.dart';
+import 'generated/design_tokens.dart';
+import 'balanced_grid.dart';
 
 Future<void> openOfficialService(BuildContext context,OfficialService service,String locale) async{
  try{if(await launchUrl(safeResourceUrl(service.url.toString()),mode:LaunchMode.externalApplication)){return;}}
@@ -36,21 +38,15 @@ class _OfficialServicesPanelState extends State<OfficialServicesPanel>{
  Widget _tile(OfficialService item)=>Material(color:AtlasDesign.surface,
    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(11),side:const BorderSide(color:AtlasDesign.outline)),
    clipBehavior:Clip.antiAlias,child:InkWell(onTap:()=>openOfficialService(context,item,widget.locale),
-     child:ConstrainedBox(constraints:const BoxConstraints(minHeight:54),child:Padding(
-       padding:const EdgeInsets.all(8),child:Row(children:[
+     child:ConstrainedBox(constraints:const BoxConstraints(minHeight:SharedDesignTokens.serviceHeight),child:Padding(
+       padding:const EdgeInsets.symmetric(vertical:7,horizontal:8),child:Row(children:[
          Container(width:30,height:30,decoration:BoxDecoration(color:const Color(0xffe5eeff),borderRadius:BorderRadius.circular(8)),
            child:Icon(_icon(item),color:const Color(0xff214b80),size:19)),
          const SizedBox(width:7),
          Expanded(child:Text(item.title,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700,color:AtlasDesign.ink,height:1.35))),
          const Icon(Icons.open_in_new,size:13,color:AtlasDesign.muted),
        ])))));
- Widget _grid(Iterable<OfficialService> items)=>LayoutBuilder(builder:(context,box){
-   final columns=MediaQuery.textScalerOf(context).scale(1)>1.4||box.maxWidth<250?1:box.maxWidth>=900?4:box.maxWidth>=620?3:2;
-   final width=(box.maxWidth-7*(columns-1))/columns;
-   return Wrap(spacing:7,runSpacing:7,children:[
-     for(final item in items) SizedBox(width:width,child:_tile(item)),
-   ]);
- });
+ Widget _grid(Iterable<OfficialService> items)=>BalancedGrid(children:[for(final item in items) _tile(item)]);
  @override
  Widget build(BuildContext context)=>FutureBuilder<Map<String,dynamic>>(
    future:_forms,builder:(context,snapshot){

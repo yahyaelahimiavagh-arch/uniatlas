@@ -78,6 +78,13 @@ def generate(css, svg):
     if gap is None:
         raise ValueError("Missing balanced topic gap")
     compact["topicGap"] = int(gap.group(1))
+    compact.update({
+        "formHeight": int(re.search(r"\.ua-form-tile\{min-height:(\d+)px", css[compact_start:]).group(1)),
+        "serviceHeight": int(re.search(r"\.featured-service\{min-height:(\d+)px", css[compact_start:]).group(1)),
+        "homeUniversityLogoHeight": px(".ua-home-uni-card .ua-uni-visual", "height"),
+        "directoryLogoSize": px(".ua-directory-grid .ua-uni-visual", "width"),
+        "directoryCardHeight": px(".ua-directory-grid>.ua-university-card", "min-height"),
+    })
     for name, value in compact.items():
         out.append(f"  static const {name} = {value}.0;")
     out.extend([f"  static const radius = {topic.group(1)}.0;", "}", ""])

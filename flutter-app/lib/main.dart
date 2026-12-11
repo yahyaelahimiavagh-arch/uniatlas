@@ -502,17 +502,17 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   Widget _settings(String locale) => ListView(padding: const EdgeInsets.all(20), children: [
     Text(t(locale,'settings'), style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 20),
-    Text(t(locale,'language'), style: Theme.of(context).textTheme.titleMedium),
-    for (final entry in languages.entries)
-      ListTile(title: Text(entry.value),
-        trailing: entry.key == locale ? const Icon(Icons.check, color: AtlasDesign.blue) : null,
-        onTap: widget.saving ? null : () => widget.onPreferences(entry.key, widget.prefs.audience)),
-    const Divider(),
-    Text(t(locale,'audience'), style: Theme.of(context).textTheme.titleMedium),
-    for (final audience in audiences)
-      ListTile(title: Text(t(locale,audience == 'all' ? 'everyone' : audience)),
-        trailing: audience == widget.prefs.audience ? const Icon(Icons.check, color: AtlasDesign.blue) : null,
-        onTap: widget.saving ? null : () => widget.onPreferences(locale, audience)),
+    Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      DropdownButtonFormField<String>(initialValue:locale,key:ValueKey('settings-language-$locale'),isExpanded:true,
+        decoration:InputDecoration(labelText:t(locale,'language'),prefixIcon:const Icon(Icons.language)),
+        items:[for(final entry in languages.entries) DropdownMenuItem(value:entry.key,child:Text(entry.value))],
+        onChanged:widget.saving?null:(value){if(value!=null&&value!=locale){widget.onPreferences(value,widget.prefs.audience);}}),
+      const SizedBox(height:12),
+      DropdownButtonFormField<String>(initialValue:widget.prefs.audience,key:ValueKey('settings-audience-${widget.prefs.audience}'),isExpanded:true,
+        decoration:InputDecoration(labelText:t(locale,'audience'),prefixIcon:const Icon(Icons.school_outlined)),
+        items:[for(final audience in audiences) DropdownMenuItem(value:audience,child:Text(t(locale,audience=='all'?'everyone':audience),overflow:TextOverflow.ellipsis))],
+        onChanged:widget.saving?null:(value){if(value!=null&&value!=widget.prefs.audience){widget.onPreferences(locale,value);}}),
+    ]))),
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),
     const Divider(),
