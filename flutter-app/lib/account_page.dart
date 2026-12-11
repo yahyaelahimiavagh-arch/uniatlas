@@ -210,7 +210,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
             label:Text(sessionPageTitle(widget.locale)),
             onPressed:() async {
               await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>AccountSessionsPage(locale:widget.locale,lifecycle:_life)));
+                builder:(_)=>AccountSessionsPage(locale:widget.locale,lifecycle:_life,accountId:account.id)));
               if(mounted) { await _run('restore'); }
             },
           ),

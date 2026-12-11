@@ -134,7 +134,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
             keyboardType:const TextInputType.numberWithOptions(decimal:true),
             decoration:InputDecoration(labelText:labels[i],suffixText:'TRY')),
           const SizedBox(height:12),
-          FilledButton(onPressed:_busy?null:(){final values=_budget.map((c)=>c.text).toList();return _change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(values.map(ToolkitSnapshot.cents).toList());});},child:Text(w[27])),
+          FilledButton(onPressed:_busy?null:(){final values=_budget.map((c)=>c.text).toList();_change((s){if(s.budget.join(',')!=data.budget.join(',')){throw StateError('Budget changed');}return s.withBudget(values.map(ToolkitSnapshot.cents).toList());});},child:Text(w[27])),
         ];
       case 2:
         final dates=data.dates.toList()..sort((a,b)=>a['date']!.compareTo(b['date']!));

@@ -47,7 +47,9 @@ class AccountPrivacyPage extends StatefulWidget {
  @override
  State<AccountPrivacyPage> createState()=>_AccountPrivacyPageState();
 }
-class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
+class _AccountPrivacyPageState extends State<AccountPrivacyPage> with WidgetsBindingObserver {
+ int _visibilityEpoch=0;
+ bool _foreground=true;
  bool _busy=true,_failed=false,_loaded=false,_sensitiveEnabled=false;
  List<String> get sw=>_sensitive[widget.locale]??_sensitive['en']!;
  String? _avatar,_export;
@@ -55,22 +57,32 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
  List<String> get w=>_labels[widget.locale]??_labels['en']!;
  List<String> get l=>_localData[widget.locale]??_localData['en']!;
  @override
- void initState(){super.initState();_run('load');}
+ void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_run('load');}
  @override
- void dispose(){_preview?.evict();super.dispose();}
+ void dispose(){_visibilityEpoch++;WidgetsBinding.instance.removeObserver(this);_preview?.evict();super.dispose();}
+ @override
+ void didChangeAppLifecycleState(AppLifecycleState state){
+   if(state!=AppLifecycleState.resumed){
+     _foreground=false;_visibilityEpoch++;
+     if(mounted){setState((){_export=null;_avatar=null;_loaded=false;_sensitiveEnabled=false;_clearPreview();});}
+   }else{_foreground=true;}
+ }
+ bool _visible(int epoch)=>mounted&&_foreground&&epoch==_visibilityEpoch;
  void _clearPreview(){
    _preview?.evict();_preview=null;
  }
  Future<void> _run(String action) async {
+   if(!_foreground){return;}
+   final epoch=_visibilityEpoch;
    setState((){_busy=true;_failed=false;_export=null;_clearPreview();});
    try {
      if(action=='export'){
        final data=await widget.lifecycle.exportAccount(widget.account.id);
-       if(mounted){setState(()=>_export=const JsonEncoder.withIndent('  ').convert(data));}
+       if(_visible(epoch)){setState(()=>_export=const JsonEncoder.withIndent('  ').convert(data));}
      }else{
        final avatar=await widget.lifecycle.avatar(widget.account.id,remove:action=='remove');
        final enabled=await widget.lifecycle.sensitiveEnabled();
-       if(mounted){setState((){_avatar=avatar;_loaded=true;_sensitiveEnabled=enabled;});}
+       if(_visible(epoch)){setState((){_avatar=avatar;_loaded=true;_sensitiveEnabled=enabled;});}
      }
    } catch (_) {
      if(mounted){setState((){_failed=true;_loaded=false;_avatar=null;});}
@@ -86,9 +98,11 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
      ],
    ))??false;
  Future<void> _copy() async {
-   final data=_export;
+   final data=_export,epoch=_visibilityEpoch;
    if(data==null||!await _confirm(w[10],w[9])||!mounted||_export!=data){return;}
    try {
+     await widget.lifecycle.verifyAccount(widget.account.id);
+     if(!_visible(epoch)||_export!=data){return;}
      await Clipboard.setData(ClipboardData(text:data));
      if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[11])));}
    } catch (_) {
@@ -97,14 +111,14 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
  }
  Future<void> _share({required bool local}) async{
    if(_busy){return;}
-   final title=l[local?2:0];
+   final title=l[local?2:0],epoch=_visibilityEpoch;
    if(!await _confirm(title,l[6])||!mounted||_busy){return;}
    setState((){_busy=true;_failed=false;});
    try{
      final data=local
        ?(await widget.lifecycle.privateToolkit(widget.account.id).read()).toJson()
        :await widget.lifecycle.exportAccount(widget.account.id);
-     if(!mounted){return;}
+     if(!_visible(epoch)){return;}
      final box=context.findRenderObject();
      final origin=box is RenderBox&&box.hasSize?box.localToGlobal(Offset.zero)&box.size:null;
      final bytes=utf8.encode(const JsonEncoder.withIndent('  ').convert(data));
@@ -129,7 +143,7 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
  }
  Future<void> _sensitiveAction(NativeSensitivePurpose purpose) async{
    if(_busy||!_sensitiveEnabled){return;}
-   final deleting=purpose==NativeSensitivePurpose.delete;
+   final deleting=purpose==NativeSensitivePurpose.delete,epoch=_visibilityEpoch;
    if(!await _confirm(sw[deleting?2:0],deleting?'${sw[3]}\n\n${l[4]}':sw[1])||!mounted||_busy){return;}
    setState((){_busy=true;_failed=false;_export=null;_clearPreview();});
    try{
@@ -140,7 +154,7 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(sw[4])));
        // Allow the PopScope to rebuild before returning to the account screen.
        WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){Navigator.of(context).pop();}});
-     }else{setState((){_avatar=avatar;_loaded=true;});}
+     }else if(_visible(epoch)){setState((){_avatar=avatar;_loaded=true;});}
    }on AccountDeletedCleanupFailed{
      if(mounted){
        setState((){_busy=false;_loaded=false;_avatar=null;_sensitiveEnabled=false;});
@@ -165,13 +179,17 @@ class _AccountPrivacyPageState extends State<AccountPrivacyPage> {
      appBar:AppBar(title:Text(w[0])),
      body:SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
        Text(w[1],style:Theme.of(context).textTheme.titleLarge),
+       if(!_loaded&&!_busy) OutlinedButton(onPressed:_foreground?()=>_run('load'):null,child:Text(w[13])),
        if(_loaded&&avatar==null) Text(w[2]),
        if(_loaded&&avatar!=null) ...[
          if(preview!=null) Image(image:preview,height:96,width:96,fit:BoxFit.contain,
            errorBuilder:(_,error,stack)=>const Icon(Icons.account_circle_outlined,size:72)),
          OutlinedButton(onPressed:_busy?null:() async {
-           if(await _confirm(w[3],w[17])&&mounted&&_avatar==avatar){
-             setState(()=>_preview=NetworkImage(avatar));
+           final epoch=_visibilityEpoch;
+           if(await _confirm(w[3],w[17])&&_visible(epoch)&&_avatar==avatar){
+             try{await widget.lifecycle.verifyAccount(widget.account.id);
+               if(_visible(epoch)&&_avatar==avatar){setState(()=>_preview=NetworkImage(avatar));}
+             }catch(_){if(mounted){setState((){_failed=true;_avatar=null;_loaded=false;_clearPreview();});}}
            }
          },child:Text(w[3])),
          OutlinedButton(onPressed:_busy?null:() async {

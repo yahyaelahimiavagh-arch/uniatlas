@@ -12,7 +12,8 @@ const _labels=<String,List<String>>{
 String sessionPageTitle(String locale)=>(_labels[locale]??_labels['en']!)[0];
 
 class AccountSessionsPage extends StatefulWidget {
- const AccountSessionsPage({super.key,required this.locale,required this.lifecycle});
+ const AccountSessionsPage({super.key,required this.locale,required this.lifecycle,required this.accountId});
+ final String accountId;
  final String locale;
  final AccountLifecycle lifecycle;
  @override
@@ -28,13 +29,13 @@ class _AccountSessionsPageState extends State<AccountSessionsPage> {
    setState((){_busy=true;_failed=false;_data=null;});
    try {
      if(revokeAll!=null) {
-       await widget.lifecycle.revokeSessions(all:revokeAll);
+       await widget.lifecycle.revokeSessions(all:revokeAll,expectedId:widget.accountId);
        if(revokeAll) {
          if(mounted) { setState(()=>_busy=false); Navigator.of(context).pop(); }
          return;
        }
      }
-     final data=await widget.lifecycle.sessions();
+     final data=await widget.lifecycle.sessions(expectedId:widget.accountId);
      if(mounted){setState(()=>_data=data);}
    } catch (_) {
      if(mounted){setState(()=>_failed=true);}

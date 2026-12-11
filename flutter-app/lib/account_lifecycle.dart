@@ -193,18 +193,25 @@ class AccountLifecycle {
     _profileOperation(expectedId,(bearer)=>api.toolkit(bearer));
   Future<NativeToolkitCopy> saveToolkit(String expectedId,String? revision,ToolkitSnapshot? snapshot)=>
     _profileOperation(expectedId,(bearer)=>api.saveToolkit(bearer,revision,snapshot));
-  Future<NativeSessionList> sessions()=>_gate.run(() async {
+  Future<void> verifyAccount(String expectedId)=>_profileOperation(expectedId,(_) async{});
+  Future<NativeSessionList> sessions({String? expectedId})=>_gate.run(() async {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }
-    try { return await api.sessions(bearer); }
+    try {
+      if(expectedId!=null&&(await api.status(bearer)).id!=expectedId){throw StateError('Account changed');}
+      return await api.sessions(bearer);
+    }
     on NativeSessionInvalid { await _clearInvalid(); rethrow; }
   });
 
-  Future<void> revokeSessions({required bool all})=>_gate.run(() async {
+  Future<void> revokeSessions({required bool all,String? expectedId})=>_gate.run(() async {
     final bearer=await store.read();
     if(bearer==null) { throw const NativeSessionInvalid(); }
-    if(all){await cancelAccountReminders?.call();}
-    try { await api.revokeSessions(bearer,all:all); }
+    try {
+      if(expectedId!=null&&(await api.status(bearer)).id!=expectedId){throw StateError('Account changed');}
+      if(all){await cancelAccountReminders?.call();}
+      await api.revokeSessions(bearer,all:all);
+    }
     on NativeSessionInvalid { await _clearInvalid(); rethrow; }
     if(all) {
       await store.clear();
