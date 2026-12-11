@@ -69,3 +69,6 @@ Add dated facts/calendar API projection, native carousels, reviewed daily opport
 
 ## 12A4 university candidate 0.11.2+33
 Add enriched directory projection, native filters, aliases/campus search, Russian names, eight home cards, hosted logos/monograms, source credits, campus photos/maps/gallery/coverage. Older server lacks enriched data; deployment pending. Locale collation and exact visuals, media rights and device acceptance pending. PageView compile fix included.
+
+## 12A5 AI/community candidate 0.11.3+34
+Native AI Connect (8 tasks, 7 fixed external destinations, consent/preview/copy/local preference), article share/report and Russian translation note, community, bot language handoff, developer/about and photo credits. No private data, keys or automatic AI calls. Privacy policy and Telegram explanatory page are explicit website links, not native parity. Telegram Mini App story/prepared-message APIs remain distinct; real external handoff, deep links, visual and CI/device acceptance pending.

@@ -26,6 +26,8 @@ import 'home_discovery.dart';
 import 'home_words.dart';
 import 'university_widgets.dart';
 import 'official_services.dart';
+import 'article_actions.dart';
+import 'community_page.dart';
 
 void main() => runApp(const UniAtlasApp());
 
@@ -317,6 +319,7 @@ class _AtlasShellState extends State<AtlasShell> {
         ],
         'explore' => <Widget>[
           _quickAccess(locale),
+          CommunityPanel(locale:locale),
           Card(elevation: 0, child: ListTile(
                 leading: const Icon(Icons.explore_outlined, color: AtlasDesign.blue),
                 title: Text(t(locale,'explore')),
@@ -381,6 +384,8 @@ class _AtlasShellState extends State<AtlasShell> {
     ListTile(leading:const Icon(Icons.notifications_active_outlined),title:Text(noticeCenterTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>NoticeCenterPage(api:widget.api,locale:locale,audience:widget.prefs.audience)))),
     ListTile(leading:const Icon(Icons.notifications_outlined),title:Text(reminderTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:locale)))),
     ListTile(leading:const Icon(Icons.cloud_off_outlined),title:Text((offlineWords[locale]??offlineWords['en']!)[3]),onTap:()=>_clearOffline(locale)),
+    ListTile(leading:const Icon(Icons.info_outline),title:Text(aboutTitle(locale)),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale)))),
+    CommunityPanel(locale:locale),
     Text(t(locale,'independent')),
   ]);
 
@@ -530,6 +535,9 @@ class _GuidePageState extends State<GuidePage> {
               if (guide.reviewed != null) Text('${t(locale, 'review')}: ${guide.reviewed}'),
               const SizedBox(height: 16),
               ToolkitSaveButton(locale:locale,path:'article/${guide.slug}',title:guide.title,store:widget.toolkitStore),
+              Text(guide.summary,style:Theme.of(context).textTheme.bodyMedium),
+              if(locale=='ru') const Padding(padding:EdgeInsets.symmetric(vertical:8),child:Text('Русский перевод подготовлен и проверен с помощью ИИ на основе существующих материалов. Уточняйте актуальные условия по официальным источникам.')),
+              const SizedBox(height:12),
               SelectableText(guide.body!, style: const TextStyle(fontSize: 16, height: 1.6)),
               const SizedBox(height: 24),
               Text(t(locale, 'sources'), style: Theme.of(context).textTheme.titleLarge),
@@ -537,6 +545,7 @@ class _GuidePageState extends State<GuidePage> {
                 ListTile(leading: const Icon(Icons.link), title: Text(source.name),
                   subtitle: Text(source.url.host), onTap: () => _open(source.url)),
               const SizedBox(height: 12),
+              ArticleActions(guide:guide,locale:locale),
               Text(t(locale, 'independent')),
             ]);
           },

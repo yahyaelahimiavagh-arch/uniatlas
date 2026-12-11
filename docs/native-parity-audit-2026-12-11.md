@@ -34,3 +34,6 @@ Dated home facts, red notice slider, daily opportunity, calendar/countdown and l
 
 ### 12A4 follow-up
 University metadata and UI candidate added; 61 source records, 51 campus records, 28 displayable hosted logo entries (not universal), 15 record-level photo entries. Held logos withheld. Network media and exact locale collation/device/rights review remain open. No deployment.
+
+### 12A5 follow-up
+Native AI Connect and public article/community actions implemented as candidates. No provider SDK/payment, no private payload. Native privacy presentation, Telegram Mini App-only features, deep-link routing and exact visual parity still open. Next: signed-in account/toolkit integration.
