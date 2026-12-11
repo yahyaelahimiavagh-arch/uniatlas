@@ -295,6 +295,14 @@ ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,true,$privacy
 ss_assert(ua_student_avatar_read($db,$session['token'],[$fixture['email']])===null,'avatar removed on web too');
 ss_assert(ua_student_toolkit_read($db,$session['token'],[$fixture['email']])===$lastCopy,'avatar removal preserves toolkit');
 ss_assert(ua_student_avatar_change($db,$session['token'],[$fixture['email']],$photoIdentity,$academic['id']),'restore existing cascade fixture');
+ss_assert(ua_native_sensitive_apply($db,$privacyToken,$privacyPilot,array_replace($photoIdentity,['subject'=>'wrong']),$academic['id'],'avatar',$privacyAllow)===null,'wrong sensitive subject');
+ss_assert(ua_native_sensitive_apply($db,$privacyToken,$privacyPilot,$photoIdentity,$academic['id'],'avatar',$privacyAllow)===['avatar_url'=>$photo],'native verified avatar mutation');
+ss_assert(ua_student_toolkit_read($db,$session['token'],[$fixture['email']])===$lastCopy,'verified avatar preserves revision');
+ss_assert(ua_native_sensitive_apply($db,$session['token'],$privacyPilot,$photoIdentity,$academic['id'],'avatar',$privacyAllow)===null,'web credential not sensitive native');
+ss_assert(ua_native_sensitive_apply($db,$privacyToken,$privacyPilot,$fixture,str_repeat('0',32),'delete',$privacyAllow)===null,'wrong sensitive account');
+$deleteChecks=0;
+ss_assert(ua_native_sensitive_apply($db,$privacyToken,$privacyPilot,$fixture,$academic['id'],'delete',static function()use(&$deleteChecks){return ++$deleteChecks<3;})===null,'delete policy rollback');
+ss_assert(ua_student_session_account($db,$session['token'])!==null,'rollback retains account');
 ua_student_native_session_revoke($db,$privacyToken);
 ss_assert(ua_student_native_export($db,$privacyToken,$privacyPilot,$privacyAllow)===null,'revoked native export denied');
 ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,false,$privacyAllow)===null,'revoked avatar denied');
@@ -320,6 +328,16 @@ ss_assert(ua_student_delete_verified($db,$session['token'],[$fixture['email']],$
 ss_assert(ua_student_session_account($db,$another['token'])===null&&ua_student_session_account($db,$session['token'])===null,'all deleted account sessions revoked');
 ss_assert(!ua_student_delete_verified($db,$session['token'],[$fixture['email']],$fixture,$academic['id']),'deleted session replay denied');
 ss_assert(ua_student_account_export($db,$session['token'],[$fixture['email']])===null,'deleted session cannot export');
+// Separate disposable fixture proves the native verified delete cascade.
+$ndIdentity=array_replace($fixture,['subject'=>'native-delete-fixture','email'=>'native-delete-fixture@gmail.com']);
+$ndWeb=ua_student_google_account_session($db,$ndIdentity);
+ss_assert(is_array($ndWeb),'native delete fixture web');
+$nd=ua_student_native_admit($db,$ndIdentity,static fn()=>true);
+ss_assert(is_array($nd),'native delete fixture native');
+$ndAccount=ua_student_native_session_account($db,$nd['token']);
+$ndPilot=['emails'=>[$ndIdentity['email']]];
+ss_assert(ua_native_sensitive_apply($db,$nd['token'],$ndPilot,$ndIdentity,$ndAccount['id'],'delete',static fn()=>true)===['deleted'=>true],'native verified deletion');
+ss_assert(ua_student_session_account($db,$ndWeb['token'])===null&&ua_student_native_session_account($db,$nd['token'])===null,'native delete revokes both domains');
 ss_assert(ua_student_session_account($db,$b['token'])===null,'unrelated prior expired session stays expired');
 
 ss_assert((int)$db->query('SELECT COUNT(*) FROM ua_student_academic_profiles')->fetchColumn()===0,'academic profile cascades on account deletion');

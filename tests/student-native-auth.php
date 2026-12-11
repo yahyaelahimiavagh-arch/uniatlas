@@ -22,6 +22,13 @@ na_assert(ua_student_native_verified_claims($claims,$web,['enabled'=>true,'autho
 na_assert(ua_student_native_verified_claims($claims,$web,$native,$claims['exp'])===null,'expiry at verification');
 $noAzp=$claims;unset($noAzp['azp']);
 na_assert(ua_student_native_verified_claims($noAzp,$web,$native,$now)===null,'azp required');
+$fresh=array_replace($claims,['auth_time'=>$now-20,'picture'=>'https://lh3.googleusercontent.com/a-/fixture=s96-c']);
+na_assert(ua_student_native_sensitive_claims($claims,$web,$native,$now,$now-30,'delete')===null,'fresh token not fresh authentication');
+na_assert(ua_student_native_sensitive_claims($fresh,$web,$native,$now,$now-10,'delete')===null,'authentication before challenge');
+na_assert(ua_student_native_sensitive_claims($fresh,$web,$native,$now,$now-181,'delete')===null,'sensitive deadline');
+na_assert(ua_student_native_sensitive_claims($fresh,$web,$native,$now,$now-30,'delete')===ua_student_native_verified_claims($claims,$web,$native,$now),'delete no picture');
+na_assert(ua_student_native_sensitive_claims($fresh,$web,$native,$now,$now-30,'avatar')['picture']===$fresh['picture'],'verified picture');
+na_assert(ua_student_native_sensitive_claims(array_replace($fresh,['picture'=>'https://other.example/a']),$web,$native,$now,$now-30,'avatar')===null,'untrusted picture');
 $verifier=str_repeat('a',43);
 $proof=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
 $state=ua_student_native_challenge($proof,$now);

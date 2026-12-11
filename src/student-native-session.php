@@ -5,6 +5,7 @@ require_once __DIR__.'/student-auth-pilot.php';
 require_once __DIR__.'/student-native-handoff.php';
 require_once __DIR__.'/student-native-login.php';
 require_once __DIR__.'/student-native-privacy.php';
+require_once __DIR__.'/student-native-sensitive.php';
 
 // Domain-separated mobile bearer envelope. Only issue after a verified native
 // admission and completed risk/step-up. Browser cookies alone cannot authorize it.
@@ -166,6 +167,11 @@ function ua_student_native_request(string $raw):?array{
     if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get','account_export','avatar_get','avatar_remove'],true)&&$keys===['action'])return $p;
     if($action==='profile_name'&&$keys===['action','display_name']&&is_string($p['display_name'])&&ua_student_display_name($p['display_name'])!==null)return $p;
     if($action==='academic_save'&&$keys===['action','profile']&&is_array($p['profile'])&&ua_student_academic_normalize($p['profile'])!==null)return $p;
+    if($action==='sensitive_challenge'&&$keys===['action','proof','purpose']&&in_array($p['purpose'],['avatar','delete'],true)&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
+    if($action==='sensitive_confirm'&&$keys===['action','code','handle','purpose','verifier']&&in_array($p['purpose'],['avatar','delete'],true)
+        &&is_string($p['code'])&&ua_student_native_code_valid($p['code'])
+        &&is_string($p['handle'])&&preg_match('/^[a-f0-9]{64}$/D',$p['handle'])
+        &&is_string($p['verifier'])&&preg_match('/^[A-Za-z0-9_-]{43,128}$/D',$p['verifier']))return $p;
     if($action==='challenge'&&$keys===['action','proof']&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
     if($action==='exchange'&&$keys===['action','code','handle','verifier']
         &&is_string($p['code'])&&ua_student_native_code_valid($p['code'])
@@ -187,6 +193,7 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
     if($p===null)return [400,['error'=>'invalid_request']];
     if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false]];
     if(in_array($p['action'],['challenge','exchange'],true))return ua_native_login_http($root,$server,$p);
+    if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true)&&(!UA_NATIVE_HANDOFF_READY||!UA_NATIVE_SENSITIVE_READY))return [503,['error'=>'sensitive_disabled']];
     try{
         $pilot=ua_student_pilot_load($root);
         if($pilot===null)return [503,['error'=>'unavailable']];
@@ -211,6 +218,8 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
             $result=ua_student_native_profile($db,$token,$pilot,$p,$recheck);
             return $result===null?[403,['error'=>'request_denied']]:[200,$result];
         }
+        if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true))
+            return ua_native_sensitive_http($root,$server,$p,$db,$token,$account,$pilot);
         if($p['action']==='account_export'){
             $export=ua_student_native_export($db,$token,$pilot,$recheck);
             return $export===null?[403,['error'=>'request_denied']]:[200,['export'=>$export]];

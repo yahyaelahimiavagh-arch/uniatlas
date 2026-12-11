@@ -25,3 +25,6 @@ Display name and academic fields (university, program, degree, preferred locale)
 
 ## 0.9.9+20 privacy progress
 Native candidate: own account export v1 preview/copy, previously consented avatar read/optional preview/remove, five-language privacy page. Native file save/share, fresh Google avatar opt-in and confirmed deletion still open; secure web fallback is temporary, not parity acceptance. Tests and device acceptance pending.
+
+## Sensitive backend progress
+Staged native avatar opt-in and account deletion server operations with purpose-bound fresh proof and separate closed release gate. Real Google fresh-auth support, Native UI, file export and full device acceptance remain open; browser fallback retained. Not yet counted as full parity.

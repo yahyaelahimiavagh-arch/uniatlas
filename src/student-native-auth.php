@@ -73,7 +73,22 @@ function ua_student_native_token_reply(int $status,string $raw):?string{
     // Do not return or persist provider access/refresh tokens.
     return $token;
 }
-function ua_student_native_exchange(string $root,string $code,int $now,?array $expectedNative=null,?array $expectedOauth=null):?array{
+// Fresh authentication is stronger than a freshly issued ID token. A provider
+// that does not deliver a signed auth_time for this flow stays unsupported.
+function ua_student_native_sensitive_claims(array $claims,string $webClient,array $native,int $now,int $issued,string $purpose):?array{
+    if(!in_array($purpose,['avatar','delete'],true)||$issued>$now||$now-$issued>180)return null;
+    $auth=$claims['auth_time']??null;
+    if(!is_int($auth)||$auth<$issued||$auth>$now||$auth>($claims['iat']??-1))return null;
+    $identity=ua_student_native_verified_claims($claims,$webClient,$native,$now);
+    if($identity===null)return null;
+    if($purpose==='avatar'){
+        $picture=ua_student_google_picture($claims['picture']??null);
+        if($picture===null)return null;
+        $identity['picture']=$picture;
+    }
+    return $identity;
+}
+function ua_student_native_exchange(string $root,string $code,int $now,?array $expectedNative=null,?array $expectedOauth=null,?int $sensitiveIssued=null,?string $purpose=null):?array{
     try{
         $root=realpath($root);
         if($root===false||basename($root)!=='uniatlas_private'||str_contains($root,'/public_html/'))return null;
@@ -112,6 +127,10 @@ function ua_student_native_exchange(string $root,string $code,int $now,?array $e
         $claims=$client->verifyIdToken($token);
         $verifiedAt=time();
         if(!is_array($claims)||$verifiedAt<$now||$verifiedAt>$now+60||ua_student_native_load($root)!==$native||ua_student_oauth_settings(ua_student_private_json($root.'/google-oauth.json'))!==$oauth)return null;
+        if($purpose!==null||$sensitiveIssued!==null){
+            if($purpose===null||$sensitiveIssued===null)return null;
+            return ua_student_native_sensitive_claims($claims,$form['client_id'],$native,$verifiedAt,$sensitiveIssued,$purpose);
+        }
         return ua_student_native_verified_claims($claims,$form['client_id'],$native,$verifiedAt);
     }catch(Throwable $e){return null;}
 }

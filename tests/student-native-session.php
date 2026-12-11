@@ -44,4 +44,23 @@ foreach(['{"action":"login"}','{"action":"status","email":"someone@example.org"}
     ns_assert(ua_student_native_request($body)===null,'reject request');
 ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"capabilities"}')===[200,['version'=>'1','login_enabled'=>false]],'closed login gate');
 ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],'{"action":"status"}')[0]===503,'no private policy');
+$purposeContext=['fixture'=>true];$accountId=str_repeat('a',32);
+$binding=ua_native_sensitive_binding($purposeContext,$token,$accountId,'delete');
+$otherPurpose=ua_native_sensitive_binding($purposeContext,$token,$accountId,'avatar');
+$otherToken=ua_native_sensitive_binding($purposeContext,str_repeat('3',64),$accountId,'delete');
+$otherAccount=ua_native_sensitive_binding($purposeContext,$token,str_repeat('b',32),'delete');
+ns_assert(count(array_unique([$binding,$otherPurpose,$otherToken,$otherAccount]))===4,'purpose session account bound');
+$now=time();$verifier=str_repeat('a',43);
+$proof=rtrim(strtr(base64_encode(hash('sha256',$verifier,true)),'+/','-_'),'=');
+foreach([$otherPurpose,$otherToken,$otherAccount,hash('sha256','login')] as $wrong){
+    $s=[];$h=ua_native_handoff_create($s,$proof,$binding,$now);
+    ns_assert(ua_native_sensitive_take($s,$h,$verifier,$wrong,$now)===null&&$s===[],'wrong binding consumed');
+}
+$s=[];$h=ua_native_handoff_create($s,$proof,$binding,$now);
+ns_assert(ua_native_sensitive_take($s,$h,$verifier,$binding,$now+181)===null,'sensitive expiry');
+$s=[];$h=ua_native_handoff_create($s,$proof,$binding,$now);
+ns_assert(ua_native_sensitive_take($s,$h,$verifier,$binding,$now)===$now,'valid sensitive handoff');
+ns_assert(ua_native_sensitive_take($s,$h,$verifier,$binding,$now)===null,'sensitive replay');
+ns_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],json_encode(['action'=>'sensitive_challenge','purpose'=>'delete','proof'=>$proof]))===[503,['error'=>'sensitive_disabled']],'sensitive gate closed');
+ns_assert(ua_student_native_request(json_encode(['action'=>'sensitive_challenge','purpose'=>'delete','proof'=>$proof,'account_id'=>$accountId]))===null,'caller account forbidden');
 echo "Native bearer transport fixtures passed; no native login issuance or live API enabled\n";
