@@ -11,7 +11,7 @@ import urllib.request
 
 HOST = "https://uniatlas.elahimiavagh.com"
 PIN = "387362043c58f2b5614e6d5df9e1e05825fd4068d4572159632a793b7f0a31cb"
-MAX_JSON = 4 * 1024 * 1024
+MAX_JSON = 1024 * 1024  # Match native ApiClient's public envelope limit.
 MAX_IMAGE = 15 * 1024 * 1024
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -36,7 +36,7 @@ def read_public(path, limit=MAX_JSON):
                     break
                 data.extend(part)
                 if len(data) > limit:
-                    return None, b"", "response_too_large"
+                    return response.status, b"", "response_too_large"
             return response.status, bytes(data), response.headers.get_content_type()
     except urllib.error.HTTPError as exc:
         status = exc.code
@@ -50,13 +50,20 @@ def classify(name, status, body, mime, lang=None, audience=None, kind=None):
     if status != 200:
         result["state"] = "missing" if status == 404 else "unavailable"
         return result
+    if mime == "response_too_large":
+        result.update(state="incompatible", reason="response_too_large")
+        return result
     if name == "map":
         result["state"] = "compatible" if mime in ("image/jpeg", "image/png", "image/webp") and hashlib.sha256(body).hexdigest() == PIN else "incompatible"
         return result
     try:
         if mime != "application/json":
             raise ValueError("mime")
-        obj = json.loads(body)
+        limit = 8192 if name == "home-layout" else MAX_JSON
+        if len(body) > limit:
+            result.update(state="incompatible", reason="response_too_large")
+            return result
+        obj = json.loads(body.decode("utf-8"))
         if not isinstance(obj, dict):
             raise ValueError("shape")
         if name == "version":
@@ -80,8 +87,11 @@ def classify(name, status, body, mime, lang=None, audience=None, kind=None):
             raise ValueError("pagination")
         result["items"] = len(obj["items"])
         cache_required = kind == "universities" or name.startswith(("catalog", "articles"))
-        cache_allowed = obj.get("offline_copy") == 1 and obj.get("audience") == audience
-        if not cache_required and obj.get("offline_copy") == 1:
+        # Python bool is an int subclass; Dart true does not equal numeric 1.
+        offline = obj.get("offline_copy")
+        numeric_permission = type(offline) in (int, float) and offline == 1
+        cache_allowed = numeric_permission and obj.get("audience") == audience
+        if not cache_required and numeric_permission:
             raise ValueError("unexpected_offline_permission")
         result["state"] = "legacy_online_only" if cache_required and not cache_allowed else "compatible"
         return result
