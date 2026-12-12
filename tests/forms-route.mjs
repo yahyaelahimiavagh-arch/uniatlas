@@ -29,3 +29,7 @@ const preferred=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_PREFERRE
 const order=new Function(line('preferredMatch')+';'+line('preferredOrder')+';return preferredOrder;')();
 assert.ok(preferred.records.some(x=>x.category==='university'));
 assert.deepEqual(order([{id:'normal',priority:'normal',url:'https://goc.gov.tr/news'},{id:'bad',priority:'important',url:'https://goc.gov.tr.evil.example/'},{id:'urgent',priority:'urgent',url:'https://osym.gov.tr/'}],{ids:['goc'],only:true},preferred.records).map(x=>x.id),['urgent','normal']);
+
+const transport=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_TRANSPORT_GUIDE=')).slice('const UA_TRANSPORT_GUIDE='.length,-1));
+assert.equal(transport.transit.length,5);assert.equal(transport.providers.length,3);assert.ok(transport.providers.every(x=>x.rate===null));
+const scooter=new Function(line('scooterEstimate')+';return scooterEstimate;')();assert.equal(scooter('5,25','2.50','10','1'),3125);assert.throws(()=>scooter('0','-1','10','0'));assert.throws(()=>scooter('0','1','1441','0'));
