@@ -128,4 +128,36 @@ void main() {
     await expectLater(api.saveToolkit(bearer,revision,null),throwsA(isA<NativeToolkitConflict>()));
   });
 
+
+  test('step-up status uses proof in HTTPS POST and returns only a boolean',() async {
+    final proof=NativeAuthProof.create(),handle=List.filled(64,'a').join();
+    var approved=false;
+    var calls=0;
+    final api=NativeSessionApi(MockClient((request) async {
+      calls++;
+      expect(request.method,'POST');
+      expect(request.url.scheme,'https');
+      expect(request.url.host,'uniatlas.elahimiavagh.com');
+      expect(request.url.path,'/api/v1/student-native.php');
+      expect(request.url.query,isEmpty);
+      expect(request.followRedirects,false);
+      expect(request.headers.keys.map((x)=>x.toLowerCase()),isNot(contains('authorization')));
+      expect(request.headers.keys.map((x)=>x.toLowerCase()),isNot(contains('cookie')));
+      expect(jsonDecode(request.body),{
+        'action':'stepup_status','handle':handle,'verifier':proof.verifier,
+      });
+      return http.Response(jsonEncode({'approved':approved}),200);
+    }));
+    expect(await api.stepUpApproved(handle,proof),false);
+    approved=true;
+    expect(await api.stepUpApproved(handle,proof),true);
+    await expectLater(api.stepUpApproved('bad',proof),throwsFormatException);
+    expect(calls,2);
+    final invalid=NativeSessionApi(MockClient((_) async=>http.Response('{"approved":"true"}',200)));
+    await expectLater(invalid.stepUpApproved(handle,proof),throwsFormatException);
+    final extra=NativeSessionApi(MockClient((_) async=>http.Response('{"approved":true,"receipt":"unexpected"}',200)));
+    await expectLater(extra.stepUpApproved(handle,proof),throwsFormatException);
+    final denied=NativeSessionApi(MockClient((_) async=>http.Response('',403)));
+    await expectLater(denied.stepUpApproved(handle,proof),throwsStateError);
+  });
 }

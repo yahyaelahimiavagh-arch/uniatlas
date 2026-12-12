@@ -159,3 +159,26 @@ $serverRequest=['action'=>'exchange','handle'=>$h,'verifier'=>$verifier,'code'=>
 nl_assert(ua_native_login_flow($serverRequest,$context,$serverPorts)[0]===200,'server receipt plus app proof and Google code');
 nl_assert(ua_native_login_flow($serverRequest,$context,$serverPorts)[0]===403,'server receipt consumed once');
 echo "Staged server-side approval exchange fixtures passed\n";
+
+// Proof-bound native status cannot disclose an approval receipt or issue a session.
+$peer=1;$h=$new();$fp=ua_native_login_fingerprint($context);
+$statusPorts=$serverPorts+['status'=>static function(string $h,string $v,string $f,int $n)use(&$state,&$events,$key){
+    $events[]='status';return ua_native_stepup_status($state,$h,$v,$f,$n,$key);
+}];
+$statusRequest=['action'=>'stepup_status','handle'=>$h,'verifier'=>$verifier];
+nl_assert(ua_student_native_request(json_encode($statusRequest))===$statusRequest,'status envelope accepted');
+foreach(['receipt'=>'s1.fixture','code'=>'fixture','email'=>'test@gmail.com'] as $k=>$v)
+    nl_assert(ua_student_native_request(json_encode($statusRequest+[$k=>$v]))===null,'status rejects extra '.$k);
+nl_assert(ua_student_native_request(json_encode(array_replace($statusRequest,['verifier'=>'bad'])))===null,'status invalid proof format');
+$events=[];nl_assert(ua_native_login_flow($statusRequest,$context,$statusPorts)===[200,['approved'=>false]],'status pending');
+nl_assert($events===['guard','status','context'],'status never calls provider or admission');
+$r='s1.'.$now.'.'.ua_native_stepup_mac($h,$fp,$now+300,$now,$key);
+nl_assert(ua_native_stepup_publish($state,$h,$fp,$r,$now,$key),'publish for status');
+nl_assert(ua_native_login_flow(array_replace($statusRequest,['verifier'=>str_repeat('c',43)]),$context,$statusPorts)[0]===403,'status wrong proof');
+nl_assert(ua_native_login_flow($statusRequest,$context,$statusPorts)===[200,['approved'=>true]],'status returns boolean only');
+$current=null;nl_assert(ua_native_login_flow($statusRequest,$context,$statusPorts)[0]===403,'status changed context');$current=$context;
+$guard=false;$events=[];nl_assert(ua_native_login_flow($statusRequest,$context,$statusPorts)[0]===429&&$events===['guard'],'status rate limit');$guard=true;
+nl_assert(ua_native_login_consume($state,$h,$verifier,$fp,$now)!==null,'status does not consume original proof');
+nl_assert(ua_native_login_flow($statusRequest,$context,$statusPorts)[0]===403,'consumed handoff status denied');
+nl_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],json_encode($statusRequest))===[503,['error'=>'login_disabled']],'status route remains gated');
+echo "Staged proof-bound native status contract passed\n";

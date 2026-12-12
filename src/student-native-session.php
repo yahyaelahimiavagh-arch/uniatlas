@@ -206,6 +206,9 @@ function ua_student_native_request(string $raw):?array{
         &&is_string($p['handle'])&&preg_match('/^[a-f0-9]{64}$/D',$p['handle'])
         &&is_string($p['verifier'])&&preg_match('/^[A-Za-z0-9_-]{43,128}$/D',$p['verifier']))return $p;
     if($action==='challenge'&&$keys===['action','proof']&&is_string($p['proof'])&&preg_match('/^[A-Za-z0-9_-]{43}$/D',$p['proof']))return $p;
+    if($action==='stepup_status'&&$keys===['action','handle','verifier']
+        &&is_string($p['handle'])&&preg_match('/^[a-f0-9]{64}$/D',$p['handle'])
+        &&is_string($p['verifier'])&&preg_match('/^[A-Za-z0-9_-]{43,128}$/D',$p['verifier']))return $p;
     if($action==='exchange'&&$keys===['action','code','handle','verifier']
         &&is_string($p['code'])&&ua_student_native_code_valid($p['code'])
         &&is_string($p['handle'])&&preg_match('/^[a-f0-9]{64}$/D',$p['handle'])
@@ -232,7 +235,7 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
     $p=ua_student_native_request($raw);
     if($p===null)return [400,['error'=>'invalid_request']];
     if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false,'sensitive_enabled'=>false]];
-    if(in_array($p['action'],['challenge','exchange'],true))return ua_native_login_http($root,$server,$p);
+    if(in_array($p['action'],['challenge','exchange','stepup_status'],true))return ua_native_login_http($root,$server,$p);
     if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true)&&(!UA_NATIVE_HANDOFF_READY||!UA_NATIVE_SENSITIVE_READY))return [503,['error'=>'sensitive_disabled']];
     try{
         $pilot=ua_student_pilot_load($root);

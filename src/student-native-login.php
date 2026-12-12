@@ -70,6 +70,14 @@ function ua_native_login_flow(array $p,array $context,array $ports):array{
         if(!is_string($handle))return [503,['error'=>'unavailable']];
         return [200,['handle'=>$handle,'expires_in'=>300]];
     }
+    if($p['action']==='stepup_status'){
+        // A status read cannot consume a handoff or issue a session.
+        if(!isset($ports['status']))return [503,['error'=>'unavailable']];
+        $approved=$ports['status']($p['handle'],$p['verifier'],$fingerprint,$now);
+        $current=$ports['context']();
+        if(!is_bool($approved)||$current!==$context)return [403,['error'=>'request_denied']];
+        return [200,['approved'=>$approved]];
+    }
     if($p['action']!=='exchange')return [400,['error'=>'invalid_request']];
     $consumed=$ports['consume']($p['handle'],$p['verifier'],$fingerprint,$now);
     $deadline=is_array($consumed)?($consumed['deadline']??null):$consumed;
@@ -118,6 +126,8 @@ function ua_native_login_http(string $root,array $server,array $p):array{
                 ua_native_handoff_transaction($root,static function(array &$s)use($handle,$verifier,$fingerprint,$now){
                     return ua_native_login_consume($s,$handle,$verifier,$fingerprint,$now);
                 }),
+            'status'=>static fn(string $h,string $verifier,string $fp,int $now)=>
+                ua_native_handoff_transaction($root,static fn(array &$s)=>ua_native_stepup_status($s,$h,$verifier,$fp,time(),$key)),
             'stepup'=>static fn(string $receipt,string $h,string $fp,int $deadline,int $now)=>
                 ua_native_stepup_valid($receipt,$h,$fp,$deadline,$now,$key),
             'peer'=>static fn(int $now)=>ua_student_smart_peer_attempt($root,$server,$key,$now),
