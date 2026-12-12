@@ -113,6 +113,56 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
     super.dispose();
   }
 
+  Widget _welcomeCard(String title,IconData icon,VoidCallback? onTap)=>Card(
+    margin:const EdgeInsets.only(bottom:10),clipBehavior:Clip.antiAlias,
+    child:ListTile(
+      contentPadding:const EdgeInsets.symmetric(horizontal:16,vertical:8),
+      leading:Container(width:46,height:46,decoration:BoxDecoration(
+        color:const Color(0xffe5eeff),borderRadius:BorderRadius.circular(14)),
+        child:Icon(icon,color:AtlasDesign.blue)),
+      title:Text(title,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w700)),
+      trailing:const Icon(Icons.chevron_right,color:AtlasDesign.blue),
+      onTap:onTap,
+    ),
+  );
+  Widget _welcome()=>Scaffold(
+    body:Builder(builder:(context)=>SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(24,20,24,28),children:[
+      Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(
+        borderRadius:BorderRadius.circular(24),gradient:const LinearGradient(
+          colors:[Color(0xffe5eeff),Color(0xfff3edff)],begin:Alignment.topStart,end:Alignment.bottomEnd)),
+        child:Column(children:[
+          const BrandMark(size:76),const SizedBox(height:12),
+          const Text('UniAtlas',style:TextStyle(fontSize:32,fontWeight:FontWeight.w800)),
+          const SizedBox(height:4),Text(t(_language,'welcome'),textAlign:TextAlign.center),
+          const SizedBox(height:16),
+          Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+            for(var i=0;i<2;i++) AnimatedContainer(
+              duration:atlasReduceMotion(context)?Duration.zero:const Duration(milliseconds:200),
+              margin:const EdgeInsets.symmetric(horizontal:4),height:6,width:(_languageChosen?1:0)==i?34:16,
+              decoration:BoxDecoration(color:(_languageChosen?1:0)==i?AtlasDesign.blue:const Color(0xffb3c4dd),borderRadius:BorderRadius.circular(8))),
+          ]),
+        ])),
+      const SizedBox(height:22),
+      AtlasEntrance(key:ValueKey(_languageChosen),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Text(t(_language,_languageChosen?'audience':'language'),style:Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height:12),
+        if(!_languageChosen)
+          for(final entry in languages.entries)
+            _welcomeCard(entry.value,Icons.language,()=>setState((){_language=entry.key;_languageChosen=true;})),
+        if(_languageChosen)
+          for(final audience in audiences)
+            _welcomeCard(t(_language,audience=='all'?'everyone':audience),
+              audience=='international'?Icons.public:audience=='local'?Icons.school_outlined:Icons.people_outline,
+              _saving?null:()=>_save(_language,audience)),
+        if(_saving) const LinearProgressIndicator(),
+        if(_saveError) Text(t(_language,'saveError')),
+        if(_languageChosen) TextButton(onPressed:_saving?null:()=>setState((){
+          _languageChosen=false;_saveError=false;
+        }),child:Text(t(_language,'language'))),
+      ])),
+    ]))),
+  );
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'UniAtlas',
@@ -122,31 +172,11 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: AtlasDesign.theme(),
     home: !_loaded
-      ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+      ? const Scaffold(body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+          BrandMark(size:84),SizedBox(height:18),Text('UniAtlas',style:TextStyle(fontSize:30,fontWeight:FontWeight.w700)),
+        ])))
       : _prefs == null
-        ? Scaffold(
-            appBar: AppBar(title: const Text('UniAtlas')),
-            body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
-              const Center(child: BrandMark(size: 100)),
-              const SizedBox(height: 24),
-              Text(t(_language, _languageChosen ? 'audience' : 'language'),
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              if (!_languageChosen)
-                for (final entry in languages.entries)
-                  ListTile(title: Text(entry.value), trailing: const Icon(Icons.chevron_right),
-                    onTap: () => setState(() { _language = entry.key; _languageChosen = true; })),
-              if (_languageChosen)
-                for (final audience in audiences)
-                  ListTile(title: Text(t(_language, audience == 'all' ? 'everyone' : audience)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _saving ? null : () => _save(_language, audience)),
-              if (_saving) const LinearProgressIndicator(),
-              if (_saveError) Text(t(_language, 'saveError')),
-              if (_languageChosen) TextButton(onPressed: _saving ? null : () => setState(() {
-                _languageChosen = false; _saveError = false;
-              }), child: Text(t(_language, 'language'))),
-            ])),
-          )
+        ? _welcome()
         : AtlasShell(
             key: ValueKey('${_prefs!.locale}:${_prefs!.audience}'),
             api: _api, prefs: _prefs!, saving: _saving, saveError: _saveError,
@@ -170,8 +200,9 @@ class AtlasShell extends StatefulWidget {
   State<AtlasShell> createState() => _AtlasShellState();
 }
 
-class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
+class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int _tab = 0;
+  late final AnimationController _tabMotion=AnimationController(vsync:this,duration:const Duration(milliseconds:210),value:1);
   bool _openingLink=false;
   Future<void> _consumeLink() async{
     final pending=widget.incoming?.value;
@@ -236,7 +267,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
   }
 
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _search.dispose(); super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _tabMotion.dispose(); _search.dispose(); super.dispose(); }
 
   Future<void> _rememberTopic(String id) async{
     if(id.isEmpty){return;}
@@ -365,6 +396,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
     if(_tab==tab){return;}
     FocusManager.instance.primaryFocus?.unfocus();
     setState(()=>_tab=tab);
+    if(atlasReduceMotion(context)){_tabMotion.value=1;}else{_tabMotion.forward(from:0);}
   }
   void _openResource(bool transit)=>_selectTab(transit?4:5);
   void _dock(int index)=>_selectTab(const [4,5,0,1,3][index]);
@@ -549,11 +581,15 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
       onAbout:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AboutPage(locale:locale))),onToolkit:_openToolkit),
   ]);
 
+  Widget _publicLoading(String locale)=>Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+    const BrandMark(size:56),const SizedBox(height:12),Text(t(locale,'welcome'),textAlign:TextAlign.center),
+  ]));
+
   Widget _publicTab(String locale,int tab)=>FutureBuilder(
         future: _data,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done&&!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return _publicLoading(locale);
           }
           if (snapshot.hasError || !snapshot.hasData) {
             return FailureView(locale: locale, onRetry: _refresh);
@@ -569,7 +605,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
               // Do not mount or fetch optional modules using a provisional
               // fallback while a bounded server-layout request is in flight.
               if(tab==0&&layoutSnapshot.connectionState!=ConnectionState.done&&!layoutSnapshot.hasData){
-                return const Center(child:CircularProgressIndicator());
+                return _publicLoading(locale);
               }
               final layout=layoutSnapshot.data??HomeLayout.fallback;
               return RefreshIndicator(onRefresh: _refresh, child: ListView(
@@ -625,7 +661,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
         selectedIndex:const [2,3,-1,4,0,1][_tab],onSelected:_dock),
       body:SafeArea(child:Column(children:[
         _incomingBanner(),
-        Expanded(child:IndexedStack(index:_tab,children:[
+        Expanded(child:FadeTransition(opacity:_tabMotion.drive(Tween<double>(begin:.88,end:1)),child:SlideTransition(
+          position:_tabMotion.drive(Tween<Offset>(begin:const Offset(0,.012),end:Offset.zero)),child:IndexedStack(index:_tab,children:[
         for(var i=0;i<6;i++) TickerMode(enabled:i==_tab,child:
           !_visited.contains(i)?const SizedBox.shrink():switch(i){
             0||1=>_publicTab(locale,i),
@@ -634,7 +671,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver {
             4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true,resourceLoader:widget.resourceLoader,inlineMapBuilder:widget.inlineMapBuilder),
             _=>const SizedBox.shrink(),
           }),
-      ])),
+      ])))),
       ])),
     ));
   }

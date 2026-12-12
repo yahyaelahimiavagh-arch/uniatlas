@@ -354,4 +354,17 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   });
+
+  testWidgets('long red alert lays out the full notice without a nested scroll viewport',(tester) async {
+    const longNotice='Important student announcement with an extended explanation that must remain fully visible. Important student announcement with an extended explanation that must remain fully visible. Important student announcement with an extended explanation that must remain fully visible.';
+    await tester.pumpWidget(MaterialApp(home:Scaffold(body:SingleChildScrollView(child:SizedBox(width:320,
+      child:HomeCarousel(locale:'en',heading:'Important notices',alert:true,slides:[HomeSlide(longNotice,'Open source',(){})]),
+    )))));
+    await tester.pumpAndSettle();
+    final body=find.byKey(const ValueKey('updates-carousel'));
+    expect(tester.getSize(body).height,greaterThan(136));
+    expect(find.descendant(of:body,matching:find.byType(Scrollable)),findsNothing);
+    expect(find.text(longNotice),findsOneWidget);
+    expect(tester.takeException(),isNull);
+  });
 }

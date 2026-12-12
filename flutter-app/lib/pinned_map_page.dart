@@ -302,7 +302,7 @@ class _Markers extends CustomPainter {
       final multiple=group.points.length>1;
       final radius=(multiple?11.0:10.0)/scale;
       final color=colors[p.line]??const Color(0xff2462ad);
-      canvas.drawCircle(center,radius+1/scale,Paint()..color=Colors.white);
+      canvas.drawCircle(center,radius+.5/scale,Paint()..color=Colors.white..style=PaintingStyle.stroke..strokeWidth=1/scale);
       canvas.drawCircle(center,radius,Paint()..color=multiple?Colors.white:const Color(0x58ffffff));
       canvas.drawCircle(center,radius-1/scale,Paint()..color=color..style=PaintingStyle.stroke..strokeWidth=2/scale);
       if(multiple){
