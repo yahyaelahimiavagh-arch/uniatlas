@@ -142,3 +142,90 @@ function ua_native_login_http(string $root,array $server,array $p):array{
         return ua_native_login_flow($p,$context,$ports);
     }catch(Throwable $e){return [503,['error'=>'unavailable']];}
 }
+
+// Browser adapter, staged only. No public route calls this function.
+// Guard before session creation; persist one-time CSRF consumption before
+// provider work. Session generations reject superseded in-flight approvals.
+function ua_native_stepup_browser_flow(array $p,array $context,string $siteKey,array $ports):array{
+    $now=$ports['now']();$fp=ua_native_login_fingerprint($context);$h=$p['handle'];
+    if(!$ports['guard']($now))return [429,['error'=>'try_later']];
+    $deadline=$ports['deadline']($h,$fp,$now);
+    if(!is_int($deadline)||$deadline<$now||$deadline-$now>300||!$ports['policy']($fp))
+        return [403,['error'=>'request_denied']];
+    if($p['action']==='challenge'){
+        $csrf=$ports['session'](static function(array &$s)use($h,$fp,$deadline,$now){
+            unset($s['native_stepup_generation']);
+            return ua_native_stepup_browser_challenge($s,$h,$fp,$deadline,$now);
+        });
+        if(!is_string($csrf))return [503,['error'=>'unavailable']];
+        if(!$ports['policy']($fp)||$ports['deadline']($h,$fp,$ports['now']())!==$deadline)
+            return [403,['error'=>'request_denied']];
+        return [200,['csrf'=>$csrf,'site_key'=>$siteKey]];
+    }
+    if($p['action']!=='approve')return [400,['error'=>'invalid_request']];
+    $generation=$ports['session'](static function(array &$s)use($p,$h,$fp,$deadline,$now){
+        unset($s['native_stepup_generation']);
+        if(!ua_native_stepup_browser_take($s,$h,$fp,$p['csrf'],$deadline,$now))return false;
+        return $s['native_stepup_generation']=bin2hex(random_bytes(32));
+    });
+    if(!is_string($generation))return [$generation===false?403:503,['error'=>$generation===false?'request_denied':'unavailable']];
+    // The outer shared guard has already charged this request. Never use this
+    // precharged port set outside this single browser approval operation.
+    $issuePorts=array_replace($ports,[
+        'guard'=>static fn(int $at):bool=>true,
+        'deadline'=>static fn(string $handle,string $policy,int $at)=>
+            $ports['deadline']($handle,$policy,$at)===$deadline?$deadline:null,
+    ]);
+    $receipt=null;
+    try{
+        $receipt=ua_native_stepup_issue($h,$fp,$p['captcha'],$context['pilot']['rate_key'],$issuePorts);
+    }finally{
+        $fresh=$ports['session'](static function(array &$s)use($generation){
+            if(!is_string($s['native_stepup_generation']??null)||!hash_equals($generation,$s['native_stepup_generation']))return false;
+            unset($s['native_stepup_generation']);return true;
+        });
+    }
+    $at=$ports['now']();
+    if($fresh!==true||!is_string($receipt)||!$ports['policy']($fp)
+        ||$ports['deadline']($h,$fp,$at)!==$deadline
+        ||!ua_native_stepup_valid($receipt,$h,$fp,$deadline,$at,$context['pilot']['rate_key']))
+        return [403,['error'=>'step_up_denied']];
+    // Internal staged result only. The future app transport must use a
+    // proof-bound exchange, not a receipt-bearing redirect or URL.
+    return [200,['stepup_receipt'=>$receipt]];
+}
+function ua_native_stepup_browser_http(string $root,array $server,string $raw):array{
+    if(!UA_NATIVE_HANDOFF_READY)return [503,['error'=>'login_disabled']];
+    if(!ua_native_stepup_browser_transport($server))return [403,['error'=>'request_denied']];
+    $p=ua_native_stepup_browser_parse($raw);
+    if($p===null)return [400,['error'=>'invalid_request']];
+    try{
+        $context=ua_native_login_context($root);
+        if($context===null)return [503,['error'=>'unavailable']];
+        $captcha=ua_student_google_config($root)['captcha'];
+        $key=$context['pilot']['rate_key'];$sessionId=null;
+        $ports=[
+            'now'=>static fn()=>time(),
+            'guard'=>static fn(int $now)=>ua_student_guard_allow($root,$server,$key,$now),
+            'deadline'=>static fn(string $h,string $fp,int $now)=>
+                ua_native_handoff_transaction($root,static fn(array &$s)=>ua_native_stepup_deadline($s,$h,$fp,$now)),
+            'policy'=>static function(string $fp)use($root,$context,$captcha):bool{
+                return ua_native_login_context($root)===$context
+                    &&hash_equals(ua_native_login_fingerprint($context),$fp)
+                    &&ua_student_google_config($root)['captcha']===$captcha;
+            },
+            'budget'=>static fn(int $now)=>ua_student_provider_budget_charge($root,$now),
+            'verify'=>static fn(string $token)=>ua_student_captcha_verify($captcha,$token),
+            'session'=>static function(callable $mutate)use($root,&$sessionId):mixed{
+                if(!ua_student_guard_open_session($root))return null;
+                try{
+                    $id=session_id();
+                    if($id===''||($sessionId!==null&&!hash_equals($sessionId,$id)))return null;
+                    $sessionId=$id;$result=$mutate($_SESSION);
+                    return session_write_close()?$result:null;
+                }finally{if(session_status()===PHP_SESSION_ACTIVE)session_abort();}
+            },
+        ];
+        return ua_native_stepup_browser_flow($p,$context,$captcha['site_key'],$ports);
+    }catch(Throwable $e){return [503,['error'=>'unavailable']];}
+}

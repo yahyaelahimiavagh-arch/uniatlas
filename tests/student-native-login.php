@@ -111,3 +111,39 @@ nl_assert(ua_student_native_request(json_encode(['action'=>'exchange','handle'=>
 $server=['REQUEST_METHOD'=>'POST','HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','CONTENT_TYPE'=>'application/json'];
 nl_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],json_encode(['action'=>'challenge','proof'=>$proof]))===[503,['error'=>'login_disabled']],'live gate closed');
 echo "Native staged orchestration fixtures passed; real issuance remains disabled\n";
+
+// Browser orchestration with isolated session/provider fixtures, no network.
+$browserNow=1700000000;$browserDeadline=$browserNow+300;
+$browserHandle=str_repeat('a',64);$browserKey=str_repeat('b',64);
+$browserContext=['pilot'=>['rate_key'=>$browserKey],'native'=>[],'risk'=>[],'oauth'=>[]];
+$browserFp=ua_native_login_fingerprint($browserContext);
+$browserSession=[];$browserEvents=[];$browserAllowed=true;$browserBudget=true;$browserVerified=true;$browserReplace=false;$browserPolicy=true;
+$browserFlowPorts=[
+    'now'=>static fn()=>$browserNow,
+    'guard'=>static function(int $n)use(&$browserEvents,&$browserAllowed){$browserEvents[]='guard';return $browserAllowed;},
+    'deadline'=>static fn(string $h,string $f,int $n)=>$h===$browserHandle&&$f===$browserFp&&$n<=$browserDeadline?$browserDeadline:null,
+    'policy'=>static function(string $f)use(&$browserPolicy,$browserFp){return $browserPolicy&&$f===$browserFp;},
+    'budget'=>static function(int $n)use(&$browserBudget,&$browserEvents){$browserEvents[]='budget';return $browserBudget;},
+    'verify'=>static function(string $token)use(&$browserVerified,&$browserEvents,&$browserReplace,&$browserSession){
+        $browserEvents[]='verify';if($browserReplace)unset($browserSession['native_stepup_generation']);return $browserVerified;
+    },
+    'session'=>static function(callable $mutate)use(&$browserSession,&$browserEvents){$browserEvents[]='session';return $mutate($browserSession);},
+];
+$browserChallenge=static fn()=>ua_native_stepup_browser_flow(['action'=>'challenge','handle'=>$browserHandle],$browserContext,'site-fixture',$browserFlowPorts);
+$browserApprove=static fn(string $csrf)=>ua_native_stepup_browser_flow(['action'=>'approve','handle'=>$browserHandle,'csrf'=>$csrf,'captcha'=>'fixture'],$browserContext,'site-fixture',$browserFlowPorts);
+$browserAllowed=false;nl_assert($browserChallenge()[0]===429&&$browserEvents===['guard'],'guard before session');
+$browserAllowed=true;$browserEvents=[];
+[$status,$body]=$browserChallenge();nl_assert($status===200&&isset($body['csrf'])&&$body['site_key']==='site-fixture','browser challenge response');
+$browserEvents=[];$csrf=$body['csrf'];[$status,$body]=$browserApprove($csrf);
+nl_assert($status===200&&ua_native_stepup_valid($body['stepup_receipt'],$browserHandle,$browserFp,$browserDeadline,$browserNow,$browserKey),'browser receipt verified');
+nl_assert($browserEvents===['guard','session','budget','verify','session'],'one charge; consume before provider; finalize after');
+nl_assert($browserApprove($csrf)[0]===403,'browser approval replay');
+$csrf=$browserChallenge()[1]['csrf'];$browserBudget=false;$browserEvents=[];
+nl_assert($browserApprove($csrf)[0]===403&&!in_array('verify',$browserEvents,true),'browser budget before provider');$browserBudget=true;
+$csrf=$browserChallenge()[1]['csrf'];$browserVerified=false;
+nl_assert($browserApprove($csrf)[0]===403,'failed checkbox denied');$browserVerified=true;
+$csrf=$browserChallenge()[1]['csrf'];$browserReplace=true;
+nl_assert($browserApprove($csrf)[0]===403,'superseded in-flight receipt denied');$browserReplace=false;
+$browserPolicy=false;nl_assert($browserChallenge()[0]===403,'changed policy denies challenge');$browserPolicy=true;
+nl_assert(ua_native_stepup_browser_http('',[],'{}')===[503,['error'=>'login_disabled']],'browser HTTP release gate remains closed');
+echo "Staged browser approval orchestration fixtures passed\n";
