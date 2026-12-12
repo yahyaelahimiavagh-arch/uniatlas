@@ -94,6 +94,10 @@ class NativeToolkitCopy {
 }
 enum NativeSensitivePurpose { avatar, delete }
 
+class NativeStepUpRequired implements Exception {
+  const NativeStepUpRequired();
+}
+
 class NativeSessionApi {
   const NativeSessionApi(this.client);
   final http.Client client;
@@ -121,7 +125,7 @@ class NativeSessionApi {
       if(response.statusCode==409&&action=='toolkit_save') {
         throw const NativeToolkitConflict();
       }
-      if(response.statusCode!=200) {
+      if(response.statusCode!=200&&!(action=='exchange'&&response.statusCode==403)) {
         throw StateError('Native session unavailable');
       }
       final data=<int>[];
@@ -138,6 +142,14 @@ class NativeSessionApi {
           throw const FormatException('Invalid session response');
         }
         data.addAll(chunk);
+      }
+      if(response.statusCode==403) {
+        Object? decoded;
+        try { decoded=jsonDecode(utf8.decode(data)); } on FormatException { throw StateError('Native session unavailable'); }
+        if(decoded is Map&&decoded['error']=='step_up_required') {
+          throw const NativeStepUpRequired();
+        }
+        throw StateError('Native session unavailable');
       }
       return jsonDecode(utf8.decode(data)) as Map<String,dynamic>;
     } finally {

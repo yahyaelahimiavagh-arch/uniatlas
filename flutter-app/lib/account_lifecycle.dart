@@ -78,8 +78,9 @@ class AccountLifecycle {
     }
   }
 
-  Future<NativeAccount> signIn()=>_gate.run(_signIn);
-  Future<NativeAccount> _signIn() async {
+  Future<NativeAccount> signIn({Future<bool> Function(String)? approveStepUp,bool verifyFirst=false})=>
+    _gate.run(()=>_signIn(approveStepUp:approveStepUp,verifyFirst:verifyFirst));
+  Future<NativeAccount> _signIn({Future<bool> Function(String)? approveStepUp,bool verifyFirst=false}) async {
     if(await store.read()!=null||!await loginEnabled()) {
       throw StateError('Native login unavailable');
     }
@@ -91,6 +92,14 @@ class AccountLifecycle {
     try {
       final proof=NativeAuthProof.create();
       final handle=await api.challenge(proof);
+      // Explicit second attempt uses a new handoff, not a replay of the
+      // rejected exchange. Five shared guard calls maximum for this attempt.
+      if(verifyFirst){
+        if(approveStepUp==null||!await approveStepUp(handle)||
+           !await api.stepUpApproved(handle,proof)){
+          throw StateError('Verification not completed');
+        }
+      }
       final code=await requestCode();
       bearer=await api.exchange(handle,proof,code);
       final account=await api.status(bearer);
@@ -224,11 +233,11 @@ class AccountLifecycle {
 
   // Switch only after confirmed server revocation; if the new sign-in is
   // cancelled, the user remains a guest. Never keep two local account tokens.
-  Future<NativeAccount> switchAccount()=>_gate.run(() async {
+  Future<NativeAccount> switchAccount({Future<bool> Function(String)? approveStepUp,bool verifyFirst=false})=>_gate.run(() async {
     if(!await loginEnabled()) {
       throw StateError('Native login unavailable');
     }
     await _signOut();
-    return _signIn();
+    return _signIn(approveStepUp:approveStepUp,verifyFirst:verifyFirst);
   });
 }

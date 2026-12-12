@@ -197,4 +197,52 @@ void main() {
    expect(store.value,isNull);
  });
 
+
+  test('explicit step-up retry uses new proof and confirms before Google',() async {
+    final store=MemoryStore(),calls=<String>[];
+    final second=List.filled(64,'d').join();
+    var challenges=0,exchanges=0,google=0;
+    final proofs=<String>[];
+    final api=NativeSessionApi(MockClient((request) async {
+      final body=jsonDecode(request.body) as Map;
+      final action=body['action'] as String;calls.add(action);
+      if(action=='challenge'){
+        proofs.add(body['proof'] as String);
+        return http.Response(jsonEncode({'handle':++challenges==1?handle:second}),200);
+      }
+      if(action=='exchange'){
+        exchanges++;
+        expect(body['code'],'fixture-'+exchanges.toString());
+        expect(body['handle'],exchanges==1?handle:second);
+        if(exchanges==1)return http.Response('{"error":"step_up_required"}',403);
+        return http.Response(jsonEncode({'bearer':bearer}),200);
+      }
+      if(action=='stepup_status'){
+        expect(body['handle'],second);
+        return http.Response('{"approved":true}',200);
+      }
+      return http.Response(jsonEncode(action=='capabilities'?{'version':'1','login_enabled':true}:{'account':account}),200);
+    }));
+    final life=AccountLifecycle(api,store,configured:true,
+      requestCode:() async=>'fixture-'+(++google).toString(),signOutProvider:() async{});
+    await expectLater(life.signIn(),throwsA(isA<NativeStepUpRequired>()));
+    expect((await life.signIn(verifyFirst:true,approveStepUp:(h) async {expect(h,second);calls.add('browser');return true;})).id,account['id']);
+    expect(proofs[0],isNot(proofs[1]));
+    expect(calls,['capabilities','challenge','exchange','capabilities','challenge','browser','stepup_status','exchange','status']);
+    expect(store.value,bearer);
+  });
+  test('cancelled browser verification never requests Google or stores a session',() async {
+    final store=MemoryStore();
+    var google=0,challenges=0;
+    final api=NativeSessionApi(MockClient((request) async {
+      final action=(jsonDecode(request.body) as Map)['action'];
+      if(action=='capabilities')return http.Response('{"version":"1","login_enabled":true}',200);
+      if(action=='challenge'){challenges++;return http.Response(jsonEncode({'handle':handle}),200);}
+      throw StateError('Unexpected request');
+    }));
+    final life=AccountLifecycle(api,store,configured:true,
+      requestCode:() async{google++;return 'fixture';},signOutProvider:() async{});
+    await expectLater(life.signIn(verifyFirst:true,approveStepUp:(_) async=>false),throwsStateError);
+    expect(challenges,1);expect(google,0);expect(store.value,isNull);
+  });
 }
