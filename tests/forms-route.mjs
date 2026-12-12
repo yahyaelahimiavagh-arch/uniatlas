@@ -38,4 +38,6 @@ assert.equal(journey.glossary.terms.length,13);for(const term of journey.glossar
 
 const printLines=new Function(line('journeyVisible')+';'+line('journeyPrintLines')+';return journeyPrintLines;')();const draft=printLines(journey,'en','dorm',new Set([items[0].id])).join('\n');assert.ok(draft.includes('[x] '));assert.ok(!draft.toLowerCase().includes('notarized lease'));assert.equal(journey.reminders.types.length,3);
 
-assert.equal(journey.guides.records.length,6);assert.ok(journey.guides.records.find(x=>x.id==='work-exemption').sources.some(x=>x.url==='https://calismaizni.csgb.gov.tr/'));for(const g of journey.guides.records){assert.deepEqual(Object.keys(g.body).sort(),['ar','en','fa','ru','tr']);assert.ok(g.sources.every(s=>s.url.startsWith('https://')))}
+assert.equal(journey.guides.records.length,8);assert.ok(journey.guides.records.find(x=>x.id==='work-exemption').sources.some(x=>x.url==='https://calismaizni.csgb.gov.tr/'));for(const g of journey.guides.records){assert.deepEqual(Object.keys(g.body).sort(),['ar','en','fa','ru','tr']);assert.ok(g.sources.every(s=>s.url.startsWith('https://')))}
+
+assert.ok(journey.sections.slice(0,2).every(s=>s.sources.some(x=>x.id==='gib-residence-payment')));assert.ok(!journey.sections[0].sources.some(x=>x.id==='ptt-uets'));assert.ok(journey.sections[1].sources.some(x=>x.id==='ptt-uets'));
