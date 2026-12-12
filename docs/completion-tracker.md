@@ -1,6 +1,6 @@
-# UniAtlas v2.9 — Completion tracker
-Updated 2026-12-11. Runtime candidate 0.11.50+81 (fully green at 4fb811b; subsequent isolated backend candidate CI pending).
-Last fully verified runtime source checkpoint 4fb811bed1a7d142f79c9a741d84eaa960f62725 (0.11.50+81).
+# UniAtlas v3.0 — Completion tracker
+Updated 2026-12-12. Runtime candidate 0.11.53+84; both CI workflows passed, signed APK reported, physical acceptance pending.
+Last CI-verified runtime source checkpoint 8be5a25cce33f0e24dfad8ac04fa56cd5d0dcd45.
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
 
 Status vocabulary: OPEN, ACTIVE, IMPLEMENTED (code only), VERIFIED (specific
@@ -31,7 +31,7 @@ A gate can be active while individual rows have verified evidence.
 | F5.2 | Actual rollout and smoke verification | OPEN | No production merge/deploy/gate activation at this checkpoint. |
 
 ## Next concrete work
-F0.2/F0.3: obtain the public smoke output from an authorized network, then compare exact web/native route and action contracts. Recheck new tooling/docs CI; do not install another APK yet. F0.1 runtime candidate verified, not a signed release.
+Install signed OAuth 84 from Downloads/UniAtlas (owner reported signing, installation not confirmed); verify real allowed login, notice text, metro marker parity, onboarding, transitions and measured performance. Finish F0–F5 before S1–S6. Read authoritative v3.0 handoff in master-plan.md. Historical evidence rows are not current acceptance claims.
 
 ## Evidence log
 - 2026-12-11: source checkpoint a696e3d; release 48812727494 success;
@@ -107,3 +107,16 @@ F0.2/F0.3: obtain the public smoke output from an authorized network, then compa
 - 2026-12-12 physical retest: owner screenshots still show old uncarded onboarding, clipped notices and uniform blue map rings, plus browser account fallback and abrupt navigation. 08b8730 CI 48950471603 checked out merge 22ea1a6 (head 08b8730) and built code 82; inspected merge source includes the changes. Owner reported verified pilot signature and successful host pilot gate activation, but installed app identity and native exchange not established. Do not mark F1 or F2 accepted. Candidate 0.11.52+83: visible build/version/flavor, build source pin and APK-embedded identity verification, clean separate OAuth build, explicit native status/retry. No host changes or public activation; do not reissue code-82 package. Fresh CI pending.
 
 - Physical retest 0.11.52+83: owner screenshot shows Guest 237f99a5ff3a; actual installed source matches CI merge, but no Google SDK define in Guest. CI 48958556581 and 48958556520 both success; distinct OAuth artifact 16610203944, CI SHA-256 b631264d0ff4010113f713331be5a93cba96bcbcfc93eef94d8a5083761e7e6a. Guest API OFF label is combined readiness, not independent live API evidence. Owner video shows notice full text and several seconds of map spinner; motion still not accepted. Candidate 0.11.53+84 starts verified map prefetch after initial public content in real app only, shares existing in-memory bounded request (no persistent disk cache), isolates map raster/markers and tab repaint boundaries, more visible eased 280ms tab animation with reduced-motion bypass. Adds map preload reuse test. Device performance not measured; debug builds not final release performance. No server or signing changes; pilot only. Fresh CI pending.
+
+## v3.0 approved expansion backlog (after F0–F5)
+
+| ID | Task | Status |
+|---|---|---|
+| S1 | Shared five-language content/API and Student Journey | OPEN |
+| S2 | First residence, renewal, address checklists and campus mobile service | OPEN |
+| S3 | Post-residence, banking/cards, Istanbulkart, newcomer essentials | OPEN |
+| S4 | Preferred Sources | OPEN |
+| S5 | Transit hours and scooter app links/prices/calculator | OPEN |
+| S6 | Smart checklists, reminders, PDF, complementary guides and acceptance | OPEN |
+
+- 2026-12-12: 8be5a25 Release 48971311443 and Flutter 48971311429 success; OAuth artifact 16615821523, owner terminal integrity/signature confirmed. Device installation/login/performance pending. Student Life Assistant approved backlog documented in master-plan.md v3.0. No runtime or host change, merge or public activation.

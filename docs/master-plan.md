@@ -1,5 +1,52 @@
 # UniAtlas — Master plan
-Version 2.9 · 2026-12-11 · Istanbul-first Public Alpha — native completion and release readiness (planning revision, not a runtime release)
+Version 3.0 · 2026-12-12 · completion + Student Life Assistant (planning revision, not runtime release)
+
+## AUTHORITATIVE HANDOFF — v3.0 (2026-12-12)
+
+Planning-only update; supersedes historical checkpoint/resume statements below. Existing F0–F5 release gates remain binding. Owner approved the following web and native expansion AFTER stabilization. Do not restart completed setup.
+
+### Resume first: current Android candidate
+- PR #169, branch dev/flutter-native-foundation, runtime 0.11.53+84 at 8be5a25cce33f0e24dfad8ac04fa56cd5d0dcd45. Release CI 48971311443 and Flutter CI 48971311429 both success; OAuth artifact 16615821523; source merge f0dbb3065724ee059b85e9d24e84a7bd75f7c204; CI APK SHA-256 e0f0a69e9174f740da1534708679b4b6a68d614233f5d15267982dbacf3b3851.
+- Owner reported APK integrity and original Android pilot signer verified. Latest instruction copies it to Downloads/UniAtlas/UniAtlas-OAuth-84.apk. Installed identity must read 0.11.53+84 · OAuth · f0dbb3065724, not Guest. Installation, real login and physical performance acceptance not yet reported. Preserve local data; do not issue ordinary Guest APK for OAuth.
+- Hostinger owner evidence: 17/17 public envelope checks compatible after targeted catalog/articles/native-home patch, live web 0.6.0-alpha.73.12. Native OAuth config and nine backend files installed from pinned 08b8730, pilot gate enabled and live capabilities verified; public native rollout absent, sensitive gate disabled. Keep public web Google login unchanged. Reconcile repo/deploy with targeted host changes before release.
+- Next: real allowed Google account login, persistence/reopen/logout/switch and required CAPTCHA; reviewed public native rollout with existing and new accounts; independent sensitive proof. Verify full notices, metro fixed-size colored rings/clusters, onboarding, transitions, cold/warm performance; map prefetch/paint isolation implemented but unmeasured. Complete F0–F5 security/privacy/signed release/rollback. No new feature implementation in this planning checkpoint.
+
+### Student Life Assistant — approved web + native backlog
+One shared versioned content/API contract, stable checklist/item/source IDs, conditional eligibility, official URL/provenance/review date, five languages TR/EN/FA/AR/RU and RTL. Guest local progress and signed-in account-isolated sync, conflict/offline/reset/export/deletion support. Store completion only, not identity document images, addresses, bank or UETS credentials. Extend existing toolkit; Telegram may link to canonical pages later. No new paid infrastructure unless separately justified and approved.
+
+| Gate | Scope | Exit criteria |
+|---|---|---|
+| S1 | Shared content schema/API and Student Journey | Same content and navigation on web/native, backward compatibility, five locales, offline/freshness. |
+| S2 | First residence, renewal, address registration | Conditional documents, official links, campus mobile service notice, university/housing variations. |
+| S3 | Post-residence, banking, Istanbulkart | Verified prerequisites, bank/cards/limits and student essentials. |
+| S4 | Preferred Sources | Favoriting, feed priority, guest/account persistence; urgent notices never suppressed. |
+| S5 | Transit hours and scooter providers | Verified line-specific schedules, app links, timestamped prices, optional calculator. |
+| S6 | Smart checklist, reminders, printable PDF, supplementary guides | Conditional rules, opt-in reminders, privacy, localization, tests and device acceptance. |
+
+#### S1/S2: Student Journey / Türkiye'ye Hoş Geldin!
+Progress overview with separate İlk İkamet Başvurusu, İkamet Uzatma Başvurusu, Adres Tescili and İkamet Sonrası İşlemler. Conditional rules for university, housing (dorm/home/other), status and request type. Owner-provided renewal checklist retained as candidate items, not universal legal claims:
+- e-İkamet Online Uzatma Başvurusu (initial application equivalent); e-İkamet Başvuru Formu Çıktısı; Parmak izi as required; Kırmızı Dosya per university; 4 Adet Biyometrik Fotoğraf (verify quantity); Güncel Öğrenci Belgesi; Yerleşim Yeri / Adres Belgesi; Yurt Belgesi and İmza Sirküleri for dorm when applicable; rented home notarized lease and water/electricity/gas bill when required; passport first page, most recent entry page and validity page photocopies; Mevcut İkamet Kartı front/back copy for renewal; Geçerli Sağlık Sigortası photocopy (owner suggests first four pages; verify); İkamet Harcı / Belge Bedeli Ödeme Makbuzu; UETS Hesap Bilgileri Belgesi for renewal, not default first application; transcript if applicable.
+- Official links https://e-ikamet.goc.gov.tr/ and https://e-ikamet.goc.gov.tr/Ikamet/IstenenBelgeler and https://dijital.gib.gov.tr/hizliOdemeler/gocIdaresiIkametTezkeresiHarciOdeme . Explain Tahakkuk Numarası on application form, distinguish card/document fee vs residence fee/exemptions. Verify PTT UETS instructions before publication.
+- Address checklist: passport, residence card, student certificate, lease/dorm proof, signature circular/notarization and utility bill as applicable, appointment proof when necessary. Link https://randevu.goc.gov.tr/#/ . On opening, prominently show mobile Göç Danışma Araçları campus services for address registration/fingerprints as scheduled; students can use campus service instead of ordinary appointment queues where university/authority permits. Do not guarantee universal no-appointment access. Link official notice and confirmed university schedule when available.
+
+#### S3: post-residence checklist
+Address registration, bank account, student Istanbulkart, e-Devlet, local SIM, tax number when relevant, insurance/SGK/GSS, PTT card tracking. Distinguish legal requirements vs suggestions.
+- Ziraat suggested as a practical option, with Halkbank/VakıfBank alternatives; branch-dependent approval, no universal promise that other banks are unsuitable. Bank checklist: passport, residence card, foreign ID number, registered address document, student certificate, Turkish phone, tax ID if required. Suggest branch near registered address/university; confirm branch policy. Explain TROY vs Mastercard vs Visa Bankkart, international and internet usage, fees and settings. Copyable Turkish request: Yurt dışı internet alışverişlerinde kullanabilmek için Mastercard logolu bir banka kartı istiyorum. Owner proposed 15,000 TRY ATM limit; prior discussion noted 10,000 standard, 7,500 QR and higher account-specific limits. Recheck official current figures before publishing; label date/account/fees. https://www.ziraatbank.com.tr/
+- Student Istanbulkart: online application, documents/status/photo/contact requirements per official form, top-up, abonman, QR and eligibility/tariffs. https://bireysel.istanbulkart.istanbul/
+
+#### S4: Preferred Sources
+Directory with source logo/name/category/official URL; favorite toggle, follow/unfollow, priority and filters; initial Göç İdaresi, ÖSYM, YÖK, e-Devlet, Metro İstanbul, İstanbulkart, universities and relevant existing sources. Urgent notices always visible, all-sources/reset option. Separate official/university/commercial provenance.
+
+#### S5: transport
+Metro usual 06:00–00:00 subject to line and last departure, selected weekend night metro; Metrobus 24/7 subject to official schedule; IETT buses line-specific including night services (not universal midnight cutoff). Official schedules and exceptions. Martı, BinBin, HOP scooter service cards subject to availability; official Android/iOS links, unlock/per-minute charges and date/zone, additional fees where relevant, riding rules and check provider app before unlock. Do not publish unofficial previous price examples as today's rates. Optional calculator with unlock fee, per-minute fee and duration.
+
+#### S6: complementary backlog
+Smart checklist by university/housing/request type; opt-in residence/passport/insurance expiry reminders; e-Devlet, tax number, SIM/IMEI, SGK/GSS, emergency numbers, work permit/internship exemption, PTT residence card tracking, five-language administrative dictionary, printable PDF. Integrate current reminders/toolkit. All law/document/rate claims must be verified with current official sources before publication. No claim of feature completion until web/native parity, source verification, translations, tests and actual acceptance.
+
+**New chat:** read this v3.0 top section and completion-tracker.md, inspect branch head/CI, resume with missing OAuth 84 device result and stabilization before S1–S6. No blind deploy, merge, repeated setup, or unrequested purchases.
+
+---
+
 
 ## AUTHORITATIVE EXECUTION ROADMAP — v2.9 (resume here)
 
