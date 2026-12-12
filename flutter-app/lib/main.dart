@@ -254,14 +254,13 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
   void _startHomeFeeds(Future<HomeLayout> layout){
     final epoch=_homeEpoch;
     final facts=widget.api.discovery('facts',widget.prefs.locale,audience:widget.prefs.audience);
-    final notices=layout.then((value){
+    final noticeFeed=layout.then<DiscoveryFeed>((value){
       if(!mounted||epoch!=_homeEpoch||!value.sections.contains('notices')){
-        return null;
+        throw StateError('Notice module unavailable');
       }
       return widget.api.discovery('notices',widget.prefs.locale,audience:widget.prefs.audience);
     });
     // An omitted module must not produce an unhandled asynchronous error.
-    final noticeFeed=notices.then((value)=>value??(throw StateError('Notice module unavailable')));
     facts.ignore();noticeFeed.ignore();
     _initialFeeds={'facts':facts,'notices':noticeFeed};
   }

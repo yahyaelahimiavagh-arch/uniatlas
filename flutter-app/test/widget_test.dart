@@ -373,10 +373,12 @@ void main() {
     final guides=Completer<http.Response>();
     final kinds=<String>[];
     final api=AtlasApi(MockClient((request) async {
-      if(request.url.path.endsWith('/articles.php'))return guides.future;
-      if(request.url.path=='/assets/native-home.json')return http.Response(jsonEncode({
-        'version':1,'sections':['hero','explore','notices','guides'],'guide_limit':5,
-      }),200);
+      if(request.url.path.endsWith('/articles.php')){return guides.future;}
+      if(request.url.path=='/assets/native-home.json'){
+        return http.Response(jsonEncode({
+          'version':1,'sections':['hero','explore','notices','guides'],'guide_limit':5,
+        }),200);
+      }
       final kind=request.url.queryParameters['kind'];
       if(kind!=null)kinds.add(kind);
       return homeFixture(request.url);
