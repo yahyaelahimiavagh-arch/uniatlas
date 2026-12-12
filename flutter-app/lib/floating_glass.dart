@@ -1,0 +1,32 @@
+import 'dart:ui' as ui;
+import 'package:material_ui/material_ui.dart';
+import 'design.dart';
+
+/// Opt-in candidate only; existing shell stays default until visual acceptance.
+const atlasGlassPreview=String.fromEnvironment('UA_GLASS_PREVIEW');
+const atlasGlassEnabled=atlasGlassPreview=='full'||atlasGlassPreview=='lite';
+const atlasGlassGradient=LinearGradient(colors:[Color(0xff7a3dff),Color(0xff2f6bff)],begin:Alignment.topLeft,end:Alignment.bottomRight);
+class AtlasGlassPanel extends StatelessWidget{
+  const AtlasGlassPanel({super.key,required this.child,required this.radius,this.dock=false,this.mode=atlasGlassPreview});
+  final Widget child;
+  final double radius;
+  final bool dock;
+  final String mode;
+  @override
+  Widget build(BuildContext context){
+    if(mode!='full'&&mode!='lite'){return child;}
+    final dark=Theme.of(context).brightness==Brightness.dark;
+    final lite=mode=='lite'||atlasReduceMotion(context);
+    final color=lite?(dark?const Color(0xff111725):const Color(0xfff8faff)):
+      (dark?const Color(0x17111125):const Color(0x9effffff));
+    final edge=dark?const Color(0x24ffffff):const Color(0xf2ffffff);
+    final border=BorderRadius.circular(radius);
+    final inner=DecoratedBox(decoration:BoxDecoration(color:color,borderRadius:border,border:Border.all(color:edge)),child:child);
+    return DecoratedBox(decoration:BoxDecoration(borderRadius:border,boxShadow:[
+      BoxShadow(color:dark?const Color(0x80000000):const Color(0x33263278),blurRadius:24,offset:const Offset(0,8),spreadRadius:-8)
+    ]),child:ClipRRect(borderRadius:border,child:lite?inner:BackdropFilter(filter:ui.ImageFilter.blur(sigmaX:dock?16:13,sigmaY:dock?16:13),child:inner)));
+  }
+}
+Widget atlasDockSurface({required Widget child})=>atlasGlassEnabled?AtlasGlassPanel(radius:28,dock:true,child:child):
+  DecoratedBox(decoration:BoxDecoration(color:AtlasDesign.surface,borderRadius:BorderRadius.circular(26),border:Border.all(color:AtlasDesign.outline),
+    boxShadow:const [BoxShadow(color:Color(0x16183657),blurRadius:20,offset:Offset(0,4))]),child:child);

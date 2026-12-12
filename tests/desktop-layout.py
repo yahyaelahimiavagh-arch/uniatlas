@@ -72,3 +72,10 @@ assert 'details.ua-my-panel{display:block;' in css
 assert '.ua-my-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}' in css
 assert '.ua-my-picker select{display:block;width:100%;max-width:100%;box-sizing:border-box}' in css
 print('Compact My UniAtlas: native collapse, full-width select, three-column metrics (static)')
+
+fg=(root/'public/assets/floating-glass.css').read_text(encoding='utf-8')
+assert 'data-ua-glass=full' in fg and 'blur(18px) saturate(1.5)' in fg and 'blur(22px) saturate(1.8)' in fg
+assert 'prefers-reduced-motion:reduce' in fg and 'prefers-reduced-transparency:reduce' in fg
+assert 'inset-inline-start:' in fg and all(f'data-nav={r}][aria-current]' in fg for r in ('metro','forms','home','topics','services'))
+assert "get('ua_glass')" in js and 'data-ua-glass=' not in html
+print('Glass candidate: scoped opt-in, five selected states, logical direction, fallback; static only')

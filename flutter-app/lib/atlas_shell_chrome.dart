@@ -4,6 +4,7 @@ import 'design.dart';
 import 'generated/design_tokens.dart';
 import 'strings.dart';
 import 'services_words.dart';
+import 'floating_glass.dart';
 
 class AtlasHeader extends StatefulWidget{
  const AtlasHeader({super.key,required this.locale,required this.onHome,required this.onSearch,required this.onAccount,required this.onSettings,required this.accountLabel,required this.settingsSelected});
@@ -53,7 +54,7 @@ class _AtlasHeaderState extends State<AtlasHeader> with SingleTickerProviderStat
    final markSize=tiny?33.0:compact?38.0:viewport>=700?50.0:45.0;
    final targetWord=(viewport*(compact ? .29 : .3315)).clamp(compact?83.0:98.0,compact?116.0:144.0).toDouble();
    final largeText=MediaQuery.textScalerOf(context).scale(1)>=1.4;
-   return Row(children:[
+   final row=Row(children:[
      Expanded(child:Semantics(button:true,label:'UniAtlas',child:InkWell(
        borderRadius:BorderRadius.circular(12),onTap:widget.onHome,child:Row(children:[
          Container(key:const ValueKey('atlas-brand-frame'),width:frameWidth,height:frameHeight,
@@ -79,6 +80,7 @@ class _AtlasHeaderState extends State<AtlasHeader> with SingleTickerProviderStat
      SizedBox(width:gap),
      _action(t(widget.locale,'settings'),Icons.settings_outlined,widget.onSettings,width:actionWidth,height:actionHeight,selected:widget.settingsSelected),
    ]);
+   return atlasGlassEnabled?AtlasGlassPanel(radius:22,child:row):row;
  });
 }
 
@@ -96,11 +98,9 @@ class AtlasDock extends StatelessWidget{
    return SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(10,4,10,8),
      child:Align(alignment:Alignment.bottomCenter,heightFactor:1,child:ConstrainedBox(
        constraints:const BoxConstraints(maxWidth:520),
-       child:DecoratedBox(decoration:BoxDecoration(color:AtlasDesign.surface,
-         borderRadius:BorderRadius.circular(26),border:Border.all(color:AtlasDesign.outline),
-         boxShadow:const [BoxShadow(color:Color(0x16183657),blurRadius:20,offset:Offset(0,4))]),
+       child:atlasDockSurface(
        child:Padding(padding:const EdgeInsets.all(6),child:Row(children:[
-         for(var i=0;i<5;i++) Expanded(flex:i==2?118:100,child:Padding(
+         for(var i=0;i<5;i++) Expanded(flex:atlasGlassEnabled?100:i==2?118:100,child:Padding(
            padding:const EdgeInsets.symmetric(horizontal:1.5),child:Semantics(
              button:true,selected:selectedIndex==i,label:labels[i],
              child:Material(color:Colors.transparent,child:InkWell(
@@ -109,7 +109,8 @@ class AtlasDock extends StatelessWidget{
                  constraints:const BoxConstraints(minHeight:SharedDesignTokens.dockHeight),
                  padding:const EdgeInsets.symmetric(horizontal:2,vertical:8),
                  decoration:BoxDecoration(
-                   color:selectedIndex==i?AtlasDesign.blue:i==2?const Color(0xffe5eeff):Colors.transparent,
+                   gradient:atlasGlassEnabled&&selectedIndex==i?atlasGlassGradient:null,
+                   color:atlasGlassEnabled?Colors.transparent:selectedIndex==i?AtlasDesign.blue:i==2?const Color(0xffe5eeff):Colors.transparent,
                    borderRadius:BorderRadius.circular(SharedDesignTokens.dockRadius)),
                  child:Column(mainAxisSize:MainAxisSize.min,mainAxisAlignment:MainAxisAlignment.center,children:[
                    Icon(icons[i],size:22,color:selectedIndex==i?Colors.white:i==2?AtlasDesign.blue:AtlasDesign.muted),

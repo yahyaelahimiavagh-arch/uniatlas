@@ -37,8 +37,8 @@ See the authoritative v3.0 [visual contract and zero-regression rule](master-pla
 | ID | Gate / task | Status | Evidence / next action |
 |---|---|---|---|
 | G1 | Original + Lite reference inventory, route/action baseline and shared tokens | ACTIVE | Obtain exact reference attachments; capture five-locale light/dark responsive visual baseline; map every existing route/action/state to F1 and S1–S6. |
-| G2 | Web Floating Glass shared shell and components | OPEN | Keep original header, animated logo, search/account/settings, persistent dock, desktop nav and all working routes; test safe area and keyboard. |
-| G3 | Flutter native visual parity | OPEN | Native implementation, bounded blur, shared tokens, retained state; no WebView or auth changes. |
+| G2 | Web Floating Glass shared shell and components | ACTIVE | Keep original header, animated logo, search/account/settings, persistent dock, desktop nav and all working routes; test safe area and keyboard. |
+| G3 | Flutter native visual parity | ACTIVE | Native implementation, bounded blur, shared tokens, retained state; no WebView or auth changes. |
 | G4 | Full screen/component parity | OPEN | Preserve all existing and new functionality, real content/maps/forms, official sources and all visual components; no demo substitutions. |
 | G5 | Full Glass / optional Lite, performance and accessibility | OPEN | Test rendering, five languages/RTL, reduced motion, physical devices and web payload budgets; no feature loss or unsupported performance claims. |
 | G6 | Regression, owner acceptance and release gates | OPEN | Both CI workflows plus physical/device/host and existing F0–F5/S1–S6 acceptance, owner approval. No merge/deploy/public auth activation. |
@@ -173,3 +173,5 @@ Read authoritative v3.0 handoff and Floating Glass contract in master-plan.md, t
 - 0.11.70+101: assistant_get/save web/native dispatch, strict request shape and existing auth/rate/CSRF/session checks, independent default-off release gate. Dart API + account operation wrappers. Web/native account export adds optional own assistant snapshot if schema exists, preserves old format when missing, excludes revisions. New parser/gate/export tests. Manifest includes private contract/store dependencies; native pilot files remain separate. CI pending; no production migration/merge/deploy.
 
 - 0.11.71+102: account assistant editor on native and web, five languages, actual checklist/source labels, explicit local save (native), cloud load/save and revision conflict handling; cloud actions remain gated OFF. Browser draft memory only, cleared on account/page exit. Native secure account scope, no implicit guest import. Added source-label projection regression. Main guest journey/feed still separate from account editor; actual sync UI tests and full account integration pending. CI pending; no merge/deploy.
+
+- 0.11.72+103: initial G2/G3 opt-in Floating Glass shell on real routes; web scoped CSS and logical moving selection, full/lite effects and fallback; Flutter bounded native glass surfaces and active gradient, preserves original header/dock handlers. No default visual change, no content/UI replacement. Native moving indicator, dark theme, full-screen styling, settings and physical/browser acceptance pending. G1 ACTIVE, G2/G3 ACTIVE (preview only). New static/widget tests; CI pending; no merge/deploy.
