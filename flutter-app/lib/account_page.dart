@@ -171,104 +171,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
       'ru':['Проверка безопасности','Пройдите проверку в браузере, вернитесь в приложение и продолжите.','Открыть браузер','Продолжить','Требуется проверка. Повторите вход примерно через минуту.'],
     }[widget.locale]!;
   Future<bool> _approveStepUp(String handle) async {
-    if(!mounted||!_foreground||!RegExp(r'^[a-f0-9]{64}
-    try {
-      if(await launchUrl(Uri.https('uniatlas.elahimiavagh.com','/student-account.html',
-        {'lang':widget.locale}),mode:LaunchMode.externalApplication)) {
-        return;
-      }
-    } catch (_) { /* Localized error. */ }
-    if(mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:Text(t(widget.locale,'linkError'))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final account=_account;
-    return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
-      body:SafeArea(child:ListView(padding:const EdgeInsets.all(24),children:[
-        if(account==null) const Icon(Icons.account_circle_outlined,size:64,color:AtlasDesign.blue),
-        const SizedBox(height:12),
-        if(_busy) ...[
-          const LinearProgressIndicator(),Text(w[6]),
-        ] else if(_error) ...[
-          Text(w[7]),
-          FilledButton(onPressed:()=>_run('restore'),child:Text(w[8])),
-          OutlinedButton(onPressed:()=>_run('logout'),child:Text(w[5])),
-        ] else if(account!=null) ...[
-          Card(child:Padding(padding:const EdgeInsets.all(14),child:Row(children:[
-            const CircleAvatar(radius:26,backgroundColor:Color(0xffe5eeff),child:Icon(Icons.person_outline,color:AtlasDesign.blue,size:28)),
-            const SizedBox(width:12),
-            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-              Text(account.displayName??account.email,style:Theme.of(context).textTheme.titleLarge),
-              Text(account.email),Text(w[9],style:Theme.of(context).textTheme.bodySmall),
-            ])),
-          ]))),
-          _privateDashboard(account),
-          for(final gpa in [true,false]) OutlinedButton.icon(
-            icon:Icon(gpa?Icons.school_outlined:Icons.calculate_outlined),
-            label:Text((gpa?gpaWords:gradeWords)[widget.locale]![1]),
-            onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
-              builder:(_)=>CalculatorPage(locale:widget.locale,isGpa:gpa)))),
-
-          OutlinedButton.icon(
-            icon:const Icon(Icons.person_outline),
-            label:Text(profilePageTitle(widget.locale)),
-            onPressed:() async {
-              await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>AccountProfilePage(locale:widget.locale,lifecycle:_life,account:account)));
-              if(mounted) { await _run('restore'); }
-            },
-          ),
-          OutlinedButton.icon(
-            icon:const Icon(Icons.devices),
-            label:Text(sessionPageTitle(widget.locale)),
-            onPressed:() async {
-              await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>AccountSessionsPage(locale:widget.locale,lifecycle:_life,accountId:account.id)));
-              if(mounted) { await _run('restore'); }
-            },
-          ),
-          OutlinedButton.icon(
-            icon:const Icon(Icons.shield_outlined),
-            label:Text(privacyPageTitle(widget.locale)),
-            onPressed:() async {
-              await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>AccountPrivacyPage(locale:widget.locale,lifecycle:_life,account:account)));
-              if(mounted) { await _run('restore'); }
-            },
-          ),
-          OutlinedButton.icon(
-            icon:const Icon(Icons.cloud_sync_outlined),
-            label:Text(syncPageTitle(widget.locale)),
-            onPressed:() async {
-              await Navigator.of(context).push(MaterialPageRoute<void>(
-                builder:(_)=>AccountSyncPage(locale:widget.locale,lifecycle:_life,account:account,openSaved:widget.openSaved,audience:widget.audience)));
-              if(mounted) { await _run('restore'); }
-            },
-          ),
-          if(_enabled) OutlinedButton(onPressed:_switch,child:Text(w[10])),
-          FilledButton(onPressed:()=>_run('logout'),child:Text(w[5])),
-        ] else ...[
-          Text(w[1],style:Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height:12),
-          if(_enabled)
-            FilledButton(onPressed:()=>_run('login'),child:Text(w[1]))
-          else
-            Text(w[2]),
-          const SizedBox(height:8),Text(_accessNote[widget.locale]!,style:Theme.of(context).textTheme.bodySmall),
-        ],
-        if(!_busy) ...[
-          const SizedBox(height:16),
-          OutlinedButton(onPressed:_open,child:Text(w[3])),
-          TextButton(onPressed:()=>Navigator.of(context).pop(),child:Text(w[4])),
-        ],
-      ]))));
-  }
-}
-).hasMatch(handle)) return false;
+    if(!mounted||!_foreground||!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)) return false;
     final labels=_verificationWords;
     final uri=Uri.https('uniatlas.elahimiavagh.com','/api/v1/student-native-stepup.php',{'lang':widget.locale}).replace(fragment:handle);
     var opened=false,opening=false;
@@ -310,7 +213,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
         if(_busy) ...[
           const LinearProgressIndicator(),Text(w[6]),
         ] else if(_error) ...[
-          Text(w[7]),
+          Text(_stepUp?_verificationWords[4]:w[7]),
           FilledButton(onPressed:()=>_run('restore'),child:Text(w[8])),
           OutlinedButton(onPressed:()=>_run('logout'),child:Text(w[5])),
         ] else if(account!=null) ...[
@@ -369,6 +272,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
           FilledButton(onPressed:()=>_run('logout'),child:Text(w[5])),
         ] else ...[
           Text(w[1],style:Theme.of(context).textTheme.titleLarge),
+          if(_stepUp) Text(_verificationWords[4]),
           const SizedBox(height:12),
           if(_enabled)
             FilledButton(onPressed:()=>_run('login'),child:Text(w[1]))

@@ -211,75 +211,7 @@ class NativeSessionApi {
   // the existing login rate limit also covers challenge, approval and exchange.
   // No receipt, cookie, provider credential or verifier is placed in a URL.
   Future<bool> stepUpApproved(String handle,NativeAuthProof proof) async {
-    if(!RegExp(r'^[a-f0-9]{64}
-    if(!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)||code.isEmpty||code.length>4096||
-        !RegExp(r'^[\x21-\x7e]+$').hasMatch(code)) {
-      throw const FormatException('Invalid exchange');
-    }
-    final data=await _post('exchange',fields:{
-      'handle':handle,'verifier':proof.verifier,'code':code,
-    });
-    final bearer=data['bearer'];
-    if(bearer is! String||!validNativeBearer(bearer)) {
-      throw const FormatException('Invalid issued session');
-    }
-    return bearer;
-  }
-
-  Future<NativeAccount> status(String bearer) async {
-    final data=await _post('status',bearer:bearer);
-    return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
-  }
-  Future<NativeAccount> updateName(String bearer,String name) async {
-    final data=await _post('profile_name',bearer:bearer,fields:{'display_name':name});
-    return NativeAccount.fromJson(data['account'] as Map<String,dynamic>);
-  }
-  Future<NativeAcademicProfile> academic(String bearer,{Map<String,String?>? profile}) async =>
-    NativeAcademicProfile.fromJson(await _post(profile==null?'academic_get':'academic_save',
-      bearer:bearer,fields:profile==null?const {}:{'profile':profile}));
-  Future<Map<String,dynamic>> exportAccount(String bearer) async {
-    final data=await _post('account_export',bearer:bearer);
-    final exported=data['export'];
-    if(exported is! Map<String,dynamic>||exported['format']!='uniatlas-account-export-v1') {
-      throw const FormatException('Invalid account export');
-    }
-    return exported;
-  }
-  Future<String?> avatar(String bearer,{bool remove=false}) async {
-    final data=await _post(remove?'avatar_remove':'avatar_get',bearer:bearer);
-    if(!data.containsKey('avatar_url')) {
-      throw const FormatException('Invalid avatar response');
-    }
-    final value=data['avatar_url'];
-    if(value==null) { return null; }
-    if(remove||value is! String||value.length>1024||value.contains('..')||
-       !RegExp(r'^https://lh[3-6]\.googleusercontent\.com/[A-Za-z0-9_./=+-]{1,950}$').hasMatch(value)) {
-      throw const FormatException('Invalid avatar response');
-    }
-    return value;
-  }
-  Future<NativeToolkitCopy> toolkit(String bearer) async =>
-    NativeToolkitCopy.fromJson(await _post('toolkit_get',bearer:bearer));
-  Future<NativeToolkitCopy> saveToolkit(String bearer,String? revision,ToolkitSnapshot? snapshot) async =>
-    NativeToolkitCopy.fromJson(await _post('toolkit_save',bearer:bearer,
-      fields:{'revision':revision,'snapshot':snapshot?.toJson()}));
-  Future<NativeSessionList> sessions(String bearer) async =>
-    NativeSessionList.fromJson(await _post('sessions_list',bearer:bearer));
-
-  Future<void> revokeSessions(String bearer,{required bool all}) async {
-    final data=await _post(all?'sessions_revoke_all':'sessions_revoke_others',bearer:bearer);
-    if(data['revoked']!=true||data['signed_out']!=all) {
-      throw const FormatException('Session revocation not confirmed');
-    }
-  }
-  Future<void> logout(String bearer) async {
-    final data=await _post('logout',bearer:bearer);
-    if(data['signed_out']!=true) {
-      throw const FormatException('Logout not confirmed');
-    }
-  }
-}
-).hasMatch(handle)) {
+    if(!RegExp(r'^[a-f0-9]{64}$').hasMatch(handle)) {
       throw const FormatException('Invalid handoff');
     }
     final data=await _post('stepup_status',fields:{
