@@ -21,6 +21,12 @@ def generate():
             raise ValueError("Incomplete journey translation")
     if any(set(w) != locales or any(not v.strip() for v in w.values()) for w in [journey["glossary"]["title"], *journey["glossary"]["terms"]]):
         raise ValueError("Incomplete glossary translation")
+    guides = journey["guides"]
+    if len({x["id"] for x in guides["records"]}) != len(guides["records"]):
+        raise ValueError("Duplicate journey guide")
+    for row in guides["records"]:
+        if any(set(row[k]) != locales for k in ("title","body")) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["reviewed_at"]) or not row["sources"] or any(not x["url"].startswith("https://") for x in row["sources"]):
+            raise ValueError("Invalid journey guide")
     ids = set()
     for section in journey["sections"]:
         for row in section["items"]:

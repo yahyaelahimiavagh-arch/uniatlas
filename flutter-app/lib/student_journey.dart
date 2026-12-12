@@ -153,6 +153,19 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
         Card(child:ExpansionTile(title:Text(localized((data['glossary'] as Map)['title'],widget.locale)),children:[
           for(final term in ((data['glossary'] as Map)['terms'] as List)) ListTile(title:Text(localized(term,'tr')),subtitle:Text(localized(term,widget.locale))),
         ])),
+        Text(localized((data['guides'] as Map)['title'],widget.locale),style:Theme.of(context).textTheme.titleLarge),
+        for(final guide in ((data['guides'] as Map)['records'] as List).cast<Map<String,dynamic>>()) Card(child:ExpansionTile(title:Text(localized(guide['title'],widget.locale)),children:[
+          Padding(padding:const EdgeInsets.all(12),child:Text(localized(guide['body'],widget.locale))),
+          Text("${localized((data['guides'] as Map)['review'],widget.locale)}: ${guide['reviewed_at']}"),
+          if(guide['phrase'] is String)...[
+            Padding(padding:const EdgeInsets.all(12),child:SelectableText(guide['phrase'] as String,textDirection:TextDirection.ltr)),
+            TextButton(onPressed:() async{
+              try{await Clipboard.setData(ClipboardData(text:guide['phrase'] as String));if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['guides'] as Map)['copied'],widget.locale))));}}
+              catch(_){if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['guides'] as Map)['copyFailed'],widget.locale))));}}
+            },child:Text(localized((data['guides'] as Map)['copy'],widget.locale))),
+          ],
+          for(final source in (guide['sources'] as List).cast<Map<String,dynamic>>()) ListTile(title:Text(source['name'] as String),trailing:const Icon(Icons.open_in_new),onTap:()=>_open(source['url'] as String)),
+        ])),
         for(final row in rows) Card(child:ExpansionTile(title:Text(localized(row['title'],widget.locale)),children:[
           if(row['notice']!=null) Padding(padding:const EdgeInsets.all(12),child:Text(localized(row['notice'],widget.locale))),
           if(journeyVisible(row,_housing).isNotEmpty) Text("${localized(data['progressLabel'],widget.locale)}: ${journeyVisible(row,_housing).where((x)=>_done.contains(x['id'])).length} / ${journeyVisible(row,_housing).length}"),
