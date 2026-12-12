@@ -138,6 +138,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
                     $body['avatar_url']=ua_student_avatar_read($db,$token,ua_student_auth_session_scope($db,$token,$pilot));
                 }
             }catch(Throwable $e){unset($body['avatar_available'],$body['avatar_url'],$body['toolkit_available']);}
+            if(UA_ASSISTANT_HTTP_READY){try{if(ua_assistant_schema_state($db)==='present')$body['assistant_available']=true;}catch(Throwable $e){/* Fail closed. */}}
             return [200,$body];
         }
         if(in_array($p['action'],['avatar_challenge','avatar_confirm','avatar_clear'],true)){

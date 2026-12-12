@@ -65,14 +65,14 @@
     "tools/ua-student-schema.php": "4dba4ae7f7d90667b0e43c67ebc41308658f9427e0035bd13655bba580907e8c",
     "src/student-google.php": "a8ebbc4938292a0a0e8760d808160fdf00f4109b8d311aec9159f9bd9b0219b8",
     "tools/ua-account-providers.php": "746e1d46b6a82b27f78cf05bd98d4adc10eb512404a2e50acee0502cf3e1a194",
-    "public/student-account.html": "48c93c69daed95d1819fc92834908c4051c663abeed378243c1842d7528687e7",
-    "public/assets/student-auth.js": "01e9c178fa679cf5912b994c49d7375eb59d89ff3afa123929068bdefeae10ab",
+    "public/student-account.html": "dcb5685fe6089686707d55ead1b81b05ba22371ba7065c97faa13f40871ff636",
+    "public/assets/student-auth.js": "fa0739f614189825dcec31a4ed55ff570a1b3d4a8917529f8d7769bd456c0554",
     "public/assets/student-auth.css": "86912d5334ec9c60d866e6a49c63196b4b631286ed13a76743b5003b6f860bc6",
     "public/api/v1/student-auth.php": "309b66e9f6c5ef68d49e97e1730bfaea769ed0352258e5a6755c6a4bb7c848ab",
     "src/student-google-identity.php": "49afd09746bea8ce93c0c90627ea6c0952e44387a11540170b99a978b4a93230",
     "src/student-sessions.php": "dd50488623fa04b6a21c04133ec78b3718a1a4b33e142c2960ba849465eed4d3",
     "src/student-auth-guard.php": "2270e2c1dded98c9ce2df5a5fc8a657e03d04c7868fef87960432dfcbab7b33b",
-    "src/student-auth-pilot.php": "12acd7f46739302ab33031f1a0ed844704be1025480493d57c7d398ef76af7d4",
+    "src/student-auth-pilot.php": "86feb7ed5708dc974a37d0b5583cee89d9303ca487841c8edd74ab7afed34a6e",
     "src/student-provider-budget.php": "87adf1d5b791bb31facb32285533ed040011df077bfac08dfeff5cd0e098034d",
     "src/student-academic-profile.php": "f0e41c13d0b93b5e2ed53a56d0ff3c76e0e85a0a23a20ca4f570ce5bcf632257",
     "src/student-academic-directory.php": "f09740f25784d47ce8656b7ab9dbf59390d07cdb4a15a1c5b20c3bfeecf52118",
@@ -117,6 +117,7 @@
     "public/assets/student-journey.json": "da28704ea8333e9ae60dba23b8017a8d43bc6b18ce7b092534c6aa5be31cdad6",
     "public/assets/transport-guide.json": "7d13c5930325cf8ad895d19ec0043f92c6e011de5d15b2ff85f1bbda8325c498",
     "src/student-assistant-contract.php": "242c91abb407cf188fe50c35c5ee5db088c6c188d199d8e87692c3712810a41c",
-    "src/student-assistant-store.php": "334f834c6d203a7759b3ec9bb2a983dbc391cd388144af67bdad12a2e98a613f"
+    "src/student-assistant-store.php": "334f834c6d203a7759b3ec9bb2a983dbc391cd388144af67bdad12a2e98a613f",
+    "public/assets/assistant-source-labels.json": "ceb63a892031164855b266e28b4db1fe7c553aeb962cfb4b20502fbd64fbf63f"
   }
 }

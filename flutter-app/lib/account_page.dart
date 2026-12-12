@@ -11,6 +11,7 @@ import 'account_sessions_page.dart';
 import 'account_profile_page.dart';
 import 'account_privacy_page.dart';
 import 'account_sync_page.dart';
+import 'account_assistant_page.dart';
 import 'toolkit.dart';
 import 'toolkit_page.dart';
 import 'toolkit_words.dart';
@@ -278,6 +279,10 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
               if(mounted) { await _run('restore'); }
             },
           ),
+          OutlinedButton.icon(icon:const Icon(Icons.checklist),label:Text(assistantPageTitle(widget.locale)),onPressed:() async{
+            await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AccountAssistantPage(locale:widget.locale,lifecycle:_life,account:account)));
+            if(mounted){await _run('restore');}
+          }),
           if(_enabled) OutlinedButton(onPressed:_switch,child:Text(w[10])),
           FilledButton(onPressed:()=>_run('logout'),child:Text(w[5])),
         ] else ...[
