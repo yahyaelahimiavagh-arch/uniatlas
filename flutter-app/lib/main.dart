@@ -7,6 +7,7 @@ import 'api.dart';
 import 'strings.dart';
 import 'design.dart';
 import 'generated/design_tokens.dart';
+import 'build_identity.dart';
 import 'preferences.dart';
 import 'discovery_page.dart';
 import 'home_layout.dart';
@@ -133,6 +134,7 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
         child:Column(children:[
           const BrandMark(size:76),const SizedBox(height:12),
           const Text('UniAtlas',style:TextStyle(fontSize:32,fontWeight:FontWeight.w800)),
+          Text(atlasBuildLabel,style:Theme.of(context).textTheme.bodySmall,textDirection:TextDirection.ltr),
           const SizedBox(height:4),Text(t(_language,'welcome'),textAlign:TextAlign.center),
           const SizedBox(height:16),
           Row(mainAxisAlignment:MainAxisAlignment.center,children:[
@@ -574,6 +576,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
     }
   }
   Widget _settings(String locale) => ListView(padding: const EdgeInsets.all(20), children: [
+    Text(atlasBuildLabel,style:Theme.of(context).textTheme.bodySmall,textDirection:TextDirection.ltr),
+    const SizedBox(height:12),
     Text(t(locale,'settings'), style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 20),
     Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[

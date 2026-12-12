@@ -16,6 +16,7 @@ import 'toolkit_page.dart';
 import 'toolkit_words.dart';
 import 'workspace_cards.dart';
 import 'design.dart';
+import 'build_identity.dart';
 
 const _words=<String,List<String>>{
   'tr':['Hesabım','Google ile giriş','Uygulama içi giriş henüz etkin değil. Mevcut web hesabınızı güvenli tarayıcıda açabilirsiniz.','Web hesabını aç','Misafir olarak devam et',"Çıkış yap","Oturum doğrulanıyor…","İşlem tamamlanamadı. Yeniden deneyin.","Yeniden dene","Oturum sunucuda doğrulandı.","Hesap değiştir","Mevcut oturum kapatılacak. Başka bir hesapla giriş yapmak istiyor musunuz?","İptal"],
@@ -208,6 +209,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
     final account=_account;
     return PopScope(canPop:!_busy,child:Scaffold(appBar:AppBar(title:Text(w[0])),
       body:SafeArea(child:ListView(padding:const EdgeInsets.all(24),children:[
+        Text(atlasBuildLabel,style:Theme.of(context).textTheme.bodySmall,textDirection:TextDirection.ltr),
         if(account==null) const Icon(Icons.account_circle_outlined,size:64,color:AtlasDesign.blue),
         const SizedBox(height:12),
         if(_busy) ...[
@@ -276,8 +278,11 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
           const SizedBox(height:12),
           if(_enabled)
             FilledButton(onPressed:()=>_run('login'),child:Text(w[1]))
-          else
+          else ...[
             Text(w[2]),
+            Text('OAuth SDK: ${_life.configured?"ON":"OFF"} · API: ${_enabled?"ON":"OFF"}',textDirection:TextDirection.ltr,style:Theme.of(context).textTheme.bodySmall),
+            OutlinedButton(onPressed:()=>_run('restore'),child:Text(w[8])),
+          ],
           const SizedBox(height:8),Text(_accessNote[widget.locale]!,style:Theme.of(context).textTheme.bodySmall),
         ],
         if(!_busy) ...[
