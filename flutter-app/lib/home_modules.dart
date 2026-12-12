@@ -176,8 +176,9 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
  }
 }
 class HomeModules extends StatefulWidget{
- const HomeModules({super.key,required this.api,required this.locale,required this.audience,required this.kind,required this.guides,required this.openGuide,required this.openRoute});
+ const HomeModules({super.key,required this.api,required this.locale,required this.audience,required this.kind,required this.guides,required this.openGuide,required this.openRoute,this.initialFeed});
  final AtlasApi api;
+ final Future<DiscoveryFeed>? initialFeed;
  final String locale,audience,kind;
  final List<Guide> guides;
  final void Function(Guide) openGuide;
@@ -196,7 +197,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
  List<String> get w=>discoveryWords[widget.locale]!;
  @override
  void initState(){
-   super.initState();WidgetsBinding.instance.addObserver(this);_load();
+   super.initState();WidgetsBinding.instance.addObserver(this);_load(initial:true);
    _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted&&TickerMode.valuesOf(context).enabled){setState((){});}});
  }
  @override
@@ -210,11 +211,11 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
    if(_failed||last==null||!homeFeedRecentlyLoaded(last,now)){_load();}
    else{setState((){});}
  }
- Future<void> _load() async{
+ Future<void> _load({bool initial=false}) async{
    final epoch=++_epoch;
    setState((){_loading=true;_failed=false;_missingEndpoint=false;_feed=null;});
    try{
-     final result=await widget.api.discovery(widget.kind,widget.locale,audience:widget.audience);
+     final result=await ((initial?widget.initialFeed:null)??widget.api.discovery(widget.kind,widget.locale,audience:widget.audience));
      if(mounted&&epoch==_epoch){setState((){_feed=result;_lastSuccess=DateTime.now();});}
    }catch(error){if(mounted&&epoch==_epoch){setState((){_failed=true;_missingEndpoint=error is DiscoveryEndpointUnavailable;});}}
    finally{if(mounted&&epoch==_epoch){setState(()=>_loading=false);}}

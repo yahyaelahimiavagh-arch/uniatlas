@@ -129,7 +129,7 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
     body:Builder(builder:(context)=>SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(24,20,24,28),children:[
       Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(
         borderRadius:BorderRadius.circular(24),gradient:const LinearGradient(
-          colors:[Color(0xffe5eeff),Color(0xfff3edff)],begin:Alignment.topStart,end:Alignment.bottomEnd)),
+          colors:[Color(0xffe5eeff),Color(0xfff3edff)],begin:AlignmentDirectional.topStart,end:AlignmentDirectional.bottomEnd)),
         child:Column(children:[
           const BrandMark(size:76),const SizedBox(height:12),
           const Text('UniAtlas',style:TextStyle(fontSize:32,fontWeight:FontWeight.w800)),
@@ -233,6 +233,8 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
   void initState(){super.initState();WidgetsBinding.instance.addObserver(this);
     // Start bounded layout request concurrently with the public data request.
     _layout=HomeLayout.fetch(widget.api.client,widget.api.host);
+    _data=_load();
+    _startHomeFeeds(_layout);
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmTopicPhotos(context);if(widget.incoming?.value?.cold==true){_consumeLink();}}});
   }
   @override
@@ -241,9 +243,28 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
   }
   String _query = '';
   late final TextEditingController _search = TextEditingController();
-  late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data = _load();
+  late Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _data;
   late Future<HomeLayout> _layout;
   bool _refreshing=false;
+  Map<String,Future<DiscoveryFeed>> _initialFeeds={};
+
+  // Start the above-the-fold feeds while the paginated guide list loads.
+  // Optional notices wait for the validated layout; never fetch a hidden
+  // module. The mounted module claims the same future exactly once.
+  void _startHomeFeeds(Future<HomeLayout> layout){
+    final epoch=_homeEpoch;
+    final facts=widget.api.discovery('facts',widget.prefs.locale,audience:widget.prefs.audience);
+    final notices=layout.then((value){
+      if(!mounted||epoch!=_homeEpoch||!value.sections.contains('notices')){
+        return null;
+      }
+      return widget.api.discovery('notices',widget.prefs.locale,audience:widget.prefs.audience);
+    });
+    // An omitted module must not produce an unhandled asynchronous error.
+    final noticeFeed=notices.then((value)=>value??(throw StateError('Notice module unavailable')));
+    facts.ignore();noticeFeed.ignore();
+    _initialFeeds={'facts':facts,'notices':noticeFeed};
+  }
 
   Future<({List<Category> categories, List<Guide> guides, DateTime? cachedAt})> _load() async {
     final values=await Future.wait<Object>([
@@ -261,7 +282,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
     _refreshing=true;
     final future = _load();
     final layout = HomeLayout.fetch(widget.api.client,widget.api.host);
-    setState(() { _data = future; _layout = layout; _homeEpoch++; });
+    setState(() { _data = future; _layout = layout; _homeEpoch++; _startHomeFeeds(layout); });
     try { await Future.wait<Object>([future,layout]); } catch (_) { /* FutureBuilder displays failure. */ }
     finally{_refreshing=false;}
   }
@@ -455,7 +476,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
 
   Widget _homeModule(String kind,String locale,List<Guide> guides)=>HomeModules(
     key:ValueKey('$kind:$locale:${widget.prefs.audience}:$_homeEpoch'),api:widget.api,locale:locale,audience:widget.prefs.audience,
-    kind:kind,guides:guides,openGuide:_open,openRoute:(route){
+    kind:kind,guides:guides,initialFeed:_initialFeeds[kind],openGuide:_open,openRoute:(route){
       if(route=='topics'){_selectTab(1);}else{_openResource(route=='metro');}
     });
   List<Widget> _homeChildren(String locale,List<Category> categories,List<Guide> guides,HomeLayout layout) => [
@@ -511,7 +532,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
     try{await widget.api.cache.clear();success=true;}catch(_){/* Localized failure. */}
     if(mounted){
       // Discard any in-memory result without repopulating the cleared cache.
-      setState(()=>_data=Future.error(StateError('Public content refresh required')));
+      setState((){_homeEpoch++;_initialFeeds={};_data=Future.error(StateError('Public content refresh required'));});
       _data.ignore();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(w[success?7:8])));
     }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
@@ -366,5 +367,34 @@ void main() {
     expect(find.descendant(of:body,matching:find.byType(Scrollable)),findsNothing);
     expect(find.text(longNotice),findsOneWidget);
     expect(tester.takeException(),isNull);
+  });
+
+  testWidgets('startup fetches visible discovery while guides are still loading and reuses the request',(tester) async {
+    final guides=Completer<http.Response>();
+    final kinds=<String>[];
+    final api=AtlasApi(MockClient((request) async {
+      if(request.url.path.endsWith('/articles.php'))return guides.future;
+      if(request.url.path=='/assets/native-home.json')return http.Response(jsonEncode({
+        'version':1,'sections':['hero','explore','notices','guides'],'guide_limit':5,
+      }),200);
+      final kind=request.url.queryParameters['kind'];
+      if(kind!=null)kinds.add(kind);
+      return homeFixture(request.url);
+    }),cache:PublicContentCache.testing());
+    await tester.pumpWidget(MaterialApp(builder:(context,child)=>MediaQuery(
+      data:MediaQuery.of(context).copyWith(disableAnimations:true),child:child!),
+      home:AtlasShell(api:api,prefs:AtlasPreferences('en','all'),saving:false,saveError:false,
+        onPreferences:(locale,audience) async{})));
+    for(var i=0;i<10;i++){await tester.pump(const Duration(milliseconds:20));}
+    expect(kinds.where((k)=>k=='facts').length,1);
+    expect(kinds.where((k)=>k=='notices').length,1);
+    expect(welcomeBanner('en'),findsNothing);
+    guides.complete(homeFixture(Uri.https('uniatlas.elahimiavagh.com','/api/v1/articles.php',{'lang':'en','audience':'all'})));
+    await tester.pumpAndSettle();
+    expect(welcomeBanner('en'),findsOneWidget);
+    expect(kinds.where((k)=>k=='facts').length,1);
+    expect(kinds.where((k)=>k=='notices').length,1);
+    expect(tester.takeException(),isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }
