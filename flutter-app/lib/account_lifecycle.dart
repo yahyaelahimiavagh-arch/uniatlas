@@ -34,6 +34,15 @@ final _productionGate=AccountOperationGate();
 class AccountDeletedCleanupFailed implements Exception{
  const AccountDeletedCleanupFailed();
 }
+// Stable, non-sensitive checkpoints for pilot support. Never retain the cause.
+enum NativeLoginStage { readiness, providerReset, challenge, stepUp, google, exchange, status, storage }
+class NativeLoginFailure extends StateError {
+  NativeLoginFailure(this.stage,{this.httpStatus}):super('Native login failed');
+  final NativeLoginStage stage;
+  final int? httpStatus;
+  String get diagnostic=>'${stage.name}${httpStatus==null?"":" · HTTP $httpStatus"}';
+}
+
 class AccountLifecycle {
   AccountLifecycle(this.api,this.store,{
     required this.configured,required this.requestCode,required this.signOutProvider,
@@ -81,40 +90,50 @@ class AccountLifecycle {
   Future<NativeAccount> signIn({Future<bool> Function(String)? approveStepUp,bool verifyFirst=false})=>
     _gate.run(()=>_signIn(approveStepUp:approveStepUp,verifyFirst:verifyFirst));
   Future<NativeAccount> _signIn({Future<bool> Function(String)? approveStepUp,bool verifyFirst=false}) async {
-    if(await store.read()!=null||!await loginEnabled()) {
-      throw StateError('Native login unavailable');
-    }
-    // Start from a signed-out provider state. If the SDK cannot clear its
-    // previous account, do not silently proceed with that account.
-    await cancelAccountReminders?.call();
-    await signOutProvider();
+    var stage=NativeLoginStage.readiness;
     String? bearer;
     try {
+      if(await store.read()!=null||!await loginEnabled()) {
+        throw StateError('Native login unavailable');
+      }
+      // Fail closed if the provider cannot clear its previous account.
+      stage=NativeLoginStage.providerReset;
+      await cancelAccountReminders?.call();
+      await signOutProvider();
+      stage=NativeLoginStage.challenge;
       final proof=NativeAuthProof.create();
       final handle=await api.challenge(proof);
       // Explicit second attempt uses a new handoff, not a replay of the
       // rejected exchange. Five shared guard calls maximum for this attempt.
       if(verifyFirst){
+        stage=NativeLoginStage.stepUp;
         if(approveStepUp==null||!await approveStepUp(handle)||
            !await api.stepUpApproved(handle,proof)){
           throw StateError('Verification not completed');
         }
       }
+      stage=NativeLoginStage.google;
       final code=await requestCode();
+      stage=NativeLoginStage.exchange;
       bearer=await api.exchange(handle,proof,code);
+      stage=NativeLoginStage.status;
       final account=await api.status(bearer);
+      stage=NativeLoginStage.storage;
       await store.write(bearer);
       if(await store.read()!=bearer) {
         throw StateError('Session storage verification failed');
       }
       return account;
-    } catch (_) {
+    } catch (error) {
       if(bearer!=null) {
         try { await api.logout(bearer); } catch (_) { /* Best effort revocation. */ }
         try { await store.clear(); } catch (_) { /* Revalidate residue on restore. */ }
       }
-      try { await signOutProvider(); } catch (_) { /* Never mask original failure. */ }
-      rethrow;
+      if(stage!=NativeLoginStage.readiness){
+        try { await signOutProvider(); } catch (_) { /* Never mask original failure. */ }
+      }
+      if(error is NativeStepUpRequired){rethrow;}
+      throw NativeLoginFailure(stage,httpStatus:error is NativeHttpFailure?error.status:null);
     }
   }
 

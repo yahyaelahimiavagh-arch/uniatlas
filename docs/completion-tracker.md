@@ -120,3 +120,5 @@ Install signed OAuth 84 from Downloads/UniAtlas (owner reported signing, install
 | S6 | Smart checklists, reminders, PDF, complementary guides and acceptance | OPEN |
 
 - 2026-12-12: 8be5a25 Release 48971311443 and Flutter 48971311429 success; OAuth artifact 16615821523, owner terminal integrity/signature confirmed. Device installation/login/performance pending. Student Life Assistant approved backlog documented in master-plan.md v3.0. No runtime or host change, merge or public activation.
+
+- 2026-12-12: owner screenshots confirm installed OAuth 0.11.53+84 · f0dbb3065724 and Google account picker opens; selecting account does not establish session, API OFF displayed after restore. F2.4 remains OPEN. Candidate 0.11.54+85 preserves a non-sensitive login stage and numeric HTTP status across automatic foreground restore, with exchange/provider regression fixtures. Does not change authorization, admission, CAPTCHA, server deployment or signing. Actual failure stage and physical retest pending; S1–S6 remain OPEN under v3.0 sequencing.

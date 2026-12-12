@@ -98,6 +98,12 @@ class NativeStepUpRequired implements Exception {
   const NativeStepUpRequired();
 }
 
+// Numeric status only: never expose response bodies, credentials or provider details.
+class NativeHttpFailure extends StateError {
+  NativeHttpFailure(this.status):super('Native session unavailable');
+  final int status;
+}
+
 class NativeSessionApi {
   const NativeSessionApi(this.client);
   final http.Client client;
@@ -126,7 +132,7 @@ class NativeSessionApi {
         throw const NativeToolkitConflict();
       }
       if(response.statusCode!=200&&!(action=='exchange'&&response.statusCode==403)) {
-        throw StateError('Native session unavailable');
+        throw NativeHttpFailure(response.statusCode);
       }
       final data=<int>[];
       while(true) {
@@ -145,11 +151,11 @@ class NativeSessionApi {
       }
       if(response.statusCode==403) {
         Object? decoded;
-        try { decoded=jsonDecode(utf8.decode(data)); } on FormatException { throw StateError('Native session unavailable'); }
+        try { decoded=jsonDecode(utf8.decode(data)); } on FormatException { throw NativeHttpFailure(403); }
         if(decoded is Map&&decoded['error']=='step_up_required') {
           throw const NativeStepUpRequired();
         }
-        throw StateError('Native session unavailable');
+        throw NativeHttpFailure(403);
       }
       return jsonDecode(utf8.decode(data)) as Map<String,dynamic>;
     } finally {

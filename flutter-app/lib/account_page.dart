@@ -53,6 +53,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
   bool _privateReadFailed=false;
   List<String> get tk=>toolkitWords[widget.locale]??toolkitWords['en']!;
   bool _busy=true,_enabled=false,_error=false,_stepUp=false;
+  NativeLoginFailure? _loginFailure;
   List<String> get w=>_words[widget.locale]!;
 
   @override
@@ -81,7 +82,8 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
   }
   Future<void> _run(String action) async {
     _needsRestore=false;
-    setState(() { _busy=true; _error=false; _account=null; _enabled=false; _privateSnapshot=null; _privateReadFailed=false; });
+    setState(() { _busy=true; _error=false; _account=null; _enabled=false; _privateSnapshot=null; _privateReadFailed=false;
+      if(action!='restore'){_loginFailure=null;} });
     try {
       NativeAccount? account;
       if(action=='login') {
@@ -105,14 +107,14 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
         }
       }
       if(mounted&&_foreground&&!_needsRestore) {
-        setState(() { _account=account; _enabled=enabled; if(account!=null){_stepUp=false;}
+        setState(() { _account=account; _enabled=enabled; if(account!=null){_stepUp=false;_loginFailure=null;}
           _privateSnapshot=snapshot; _privateReadFailed=privateReadFailed; });
       }
     } on NativeStepUpRequired {
       if(mounted){setState((){_stepUp=true;_error=true;});}
-    } catch (_) {
+    } catch (error) {
       if(mounted) {
-        setState(() { _error=true; });
+        setState(() { _error=true; if(error is NativeLoginFailure){_loginFailure=error;} });
       }
     } finally {
       if(mounted) {
@@ -286,6 +288,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
           const SizedBox(height:8),Text(_accessNote[widget.locale]!,style:Theme.of(context).textTheme.bodySmall),
         ],
         if(!_busy) ...[
+          if(_loginFailure!=null) Text('OAuth: ${_loginFailure!.diagnostic}',textDirection:TextDirection.ltr,style:Theme.of(context).textTheme.bodySmall),
           const SizedBox(height:16),
           OutlinedButton(onPressed:_open,child:Text(w[3])),
           TextButton(onPressed:()=>Navigator.of(context).pop(),child:Text(w[4])),

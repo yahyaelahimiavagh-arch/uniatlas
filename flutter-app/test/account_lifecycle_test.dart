@@ -27,6 +27,32 @@ void main() {
   final bearer='n1.${List.filled(64,'b').join()}.${List.filled(64,'c').join()}';
   final handle=List.filled(64,'a').join();
   const account={'id':'0123456789abcdef0123456789abcdef','email':'test@gmail.com','display_name':'Test'};
+  test('failed exchange exposes stage and HTTP status, never provider content',() async {
+    final store=MemoryStore();
+    final api=NativeSessionApi(MockClient((request) async {
+      final action=(jsonDecode(request.body) as Map)['action'];
+      if(action=='capabilities')return http.Response('{"version":"1","login_enabled":true}',200);
+      if(action=='challenge')return http.Response(jsonEncode({'handle':handle}),200);
+      return http.Response('{"error":"login_denied","private":"never-show"}',403);
+    }));
+    final life=AccountLifecycle(api,store,configured:true,
+      requestCode:() async=>'fixture-code',signOutProvider:() async{});
+    await expectLater(life.signIn(),throwsA(isA<NativeLoginFailure>()
+      .having((e)=>e.stage,'stage',NativeLoginStage.exchange)
+      .having((e)=>e.httpStatus,'status',403)
+      .having((e)=>e.diagnostic,'safe diagnostic','exchange · HTTP 403')));
+    expect(store.value,isNull);
+  });
+  test('provider failure exposes only the google checkpoint',() async {
+    final api=NativeSessionApi(MockClient((request) async {
+      final action=(jsonDecode(request.body) as Map)['action'];
+      return http.Response(jsonEncode(action=='capabilities'?{'version':'1','login_enabled':true}:{'handle':handle}),200);
+    }));
+    final life=AccountLifecycle(api,MemoryStore(),configured:true,
+      requestCode:() async=>throw StateError('private provider detail'),signOutProvider:() async{});
+    await expectLater(life.signIn(),throwsA(isA<NativeLoginFailure>()
+      .having((e)=>e.diagnostic,'safe diagnostic','google')));
+  });
   test('sign in restores server account and confirms logout',() async {
     final store=MemoryStore();
     final calls=<String>[];
