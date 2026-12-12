@@ -11,3 +11,11 @@ assert.equal(route('forms/unknown'),null);
 assert.equal(route('forms'), 'forms');
 assert.equal(account('?ua_account_entry=forms'),'forms');
 console.log('All 13 template deep links accepted; account entry scope unchanged.');
+
+const journey=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_STUDENT_JOURNEY=')).slice('const UA_STUDENT_JOURNEY='.length,-1));
+assert.equal(journey.version,1);
+assert.equal(journey.review_status,'navigation_only');
+assert.equal(journey.reviewed_at,null);
+assert.deepEqual(journey.sections.map(x=>x.id),['first-residence','residence-renewal','address-registration','post-residence']);
+for(const x of [journey,...journey.sections,...journey.sections.flatMap(x=>x.sources)])assert.deepEqual(Object.keys(x.title).sort(),['ar','en','fa','ru','tr']);
+console.log('Student journey shared schema verified; no reviewed requirements claimed.');

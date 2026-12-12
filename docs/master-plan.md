@@ -5,6 +5,9 @@ Version 3.0 · 2026-12-12 · completion + Student Life Assistant (planning revis
 
 Planning-only update; supersedes historical checkpoint/resume statements below. Existing F0–F5 release gates remain binding. Owner approved the following web and native expansion AFTER stabilization. Do not restart completed setup.
 
+### Owner sequencing update — 2026-12-12
+Owner explicitly defers additional APK installation/device tests until the consolidated candidate. Continue staged S1–S6 implementation while unresolved F0–F5 acceptance remains a release blocker. Do not claim OAuth fixed or activate public native rollout; no merge or production deploy before acceptance and approval.
+
 ### Resume first: current Android candidate
 - PR #169, branch dev/flutter-native-foundation, runtime 0.11.53+84 at 8be5a25cce33f0e24dfad8ac04fa56cd5d0dcd45. Release CI 48971311443 and Flutter CI 48971311429 both success; OAuth artifact 16615821523; source merge f0dbb3065724ee059b85e9d24e84a7bd75f7c204; CI APK SHA-256 e0f0a69e9174f740da1534708679b4b6a68d614233f5d15267982dbacf3b3851.
 - Owner reported APK integrity and original Android pilot signer verified. Latest instruction copies it to Downloads/UniAtlas/UniAtlas-OAuth-84.apk. Installed identity must read 0.11.53+84 · OAuth · f0dbb3065724, not Guest. Installation, real login and physical performance acceptance not yet reported. Preserve local data; do not issue ordinary Guest APK for OAuth.

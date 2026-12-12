@@ -10,6 +10,18 @@ def generate():
     if not match:
         raise ValueError("Missing form bundle")
     forms = json.loads(match.group(1))
+    journey_match = re.search(r"^const UA_STUDENT_JOURNEY=(.+);$", js, re.M)
+    if not journey_match:
+        raise ValueError("Missing student journey bundle")
+    journey = json.loads(journey_match.group(1))
+    locales = {"tr","en","fa","ar","ru"}
+    if journey["version"] != 1 or journey["scope"] != "istanbul" or journey["review_status"] != "navigation_only" or journey["reviewed_at"] is not None:
+        raise ValueError("Unsupported student journey")
+    if [s["id"] for s in journey["sections"]] != ["first-residence","residence-renewal","address-registration","post-residence"]:
+        raise ValueError("Invalid student journey sections")
+    for label in [journey[k] for k in ("title","note","open","source")] + [s["title"] for s in journey["sections"]] + [x["title"] for s in journey["sections"] for x in s["sources"]]:
+        if set(label) != locales or any(not isinstance(v,str) or not v.strip() for v in label.values()):
+            raise ValueError("Incomplete journey translation")
     metro = json.loads((ROOT / "public/assets/metro-data.json").read_text(encoding="utf-8"))
     if metro["schemaVersion"] != 2 or not forms["templates"]:
         raise ValueError("Unsupported resource schema")
@@ -34,7 +46,7 @@ def generate():
         raise ValueError("Invalid station coordinates")
     assets = ROOT / "flutter-app/assets"
     assets.mkdir(exist_ok=True)
-    for name, data in [("forms.json", forms), ("metro-data.json", metro), ("map-hotspots.json", hotspots), ("station-geo.json", geo)]:
+    for name, data in [("forms.json", forms), ("metro-data.json", metro), ("map-hotspots.json", hotspots), ("station-geo.json", geo), ("student-journey.json", journey)]:
         (assets / name).write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":

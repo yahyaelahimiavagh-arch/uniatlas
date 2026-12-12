@@ -112,7 +112,7 @@ Install signed OAuth 84 from Downloads/UniAtlas (owner reported signing, install
 
 | ID | Task | Status |
 |---|---|---|
-| S1 | Shared five-language content/API and Student Journey | OPEN |
+| S1 | Shared five-language content/API and Student Journey | ACTIVE |
 | S2 | First residence, renewal, address checklists and campus mobile service | OPEN |
 | S3 | Post-residence, banking/cards, Istanbulkart, newcomer essentials | OPEN |
 | S4 | Preferred Sources | OPEN |
@@ -122,3 +122,5 @@ Install signed OAuth 84 from Downloads/UniAtlas (owner reported signing, install
 - 2026-12-12: 8be5a25 Release 48971311443 and Flutter 48971311429 success; OAuth artifact 16615821523, owner terminal integrity/signature confirmed. Device installation/login/performance pending. Student Life Assistant approved backlog documented in master-plan.md v3.0. No runtime or host change, merge or public activation.
 
 - 2026-12-12: owner screenshots confirm installed OAuth 0.11.53+84 · f0dbb3065724 and Google account picker opens; selecting account does not establish session, API OFF displayed after restore. F2.4 remains OPEN. Candidate 0.11.54+85 preserves a non-sensitive login stage and numeric HTTP status across automatic foreground restore, with exchange/provider regression fixtures. Does not change authorization, admission, CAPTCHA, server deployment or signing. Actual failure stage and physical retest pending; S1–S6 remain OPEN under v3.0 sequencing.
+
+- Owner reported capabilities POST returned version 1, login_enabled true, sensitive_enabled false. 0.11.54+85 at 562992a: Release 49002093256 and Flutter 49002093196 success, OAuth artifact 16628642744. Owner deferred installing intermediate candidates until consolidated testing; actual OAuth failure stage remains unknown. S1 ACTIVE (staged parallel implementation, not gate acceptance): 0.11.55+86 shared versioned navigation-only bundle extracted from web source for offline native asset, four journey sections and five locales, official starting links and explicit unreviewed requirements notice. Web/native services entry, schema regression. No document requirements, progress persistence, sync, fresh API or published policy claims yet. New CI pending. No deployment or merge; F0–F5 remain release blockers.
