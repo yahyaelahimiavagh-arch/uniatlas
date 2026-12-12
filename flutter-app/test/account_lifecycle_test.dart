@@ -212,7 +212,7 @@ void main() {
       }
       if(action=='exchange'){
         exchanges++;
-        expect(body['code'],'fixture-'+exchanges.toString());
+        expect(body['code'],'fixture-$exchanges');
         expect(body['handle'],exchanges==1?handle:second);
         if(exchanges==1)return http.Response('{"error":"step_up_required"}',403);
         return http.Response(jsonEncode({'bearer':bearer}),200);
@@ -224,7 +224,7 @@ void main() {
       return http.Response(jsonEncode(action=='capabilities'?{'version':'1','login_enabled':true}:{'account':account}),200);
     }));
     final life=AccountLifecycle(api,store,configured:true,
-      requestCode:() async=>'fixture-'+(++google).toString(),signOutProvider:() async{});
+      requestCode:() async=>'fixture-${++google}',signOutProvider:() async{});
     await expectLater(life.signIn(),throwsA(isA<NativeStepUpRequired>()));
     expect((await life.signIn(verifyFirst:true,approveStepUp:(h) async {expect(h,second);calls.add('browser');return true;})).id,account['id']);
     expect(proofs[0],isNot(proofs[1]));
