@@ -15,11 +15,11 @@ class EmptySessionStore extends NativeSessionStore{
   Future<String?> read() async=>null;
 }
 class VerifiedCapabilityFixture extends NativeSessionApi{
-  VerifiedCapabilityFixture(super.client,this.enabled);
-  final bool enabled;
+  VerifiedCapabilityFixture(super.client,this.enabled,{this.unavailable=false});
+  final bool enabled,unavailable;
   int calls=0;
   @override
-  Future<bool> loginEnabled() async{calls++;return enabled;}
+  Future<bool> loginCapability() async{calls++;if(unavailable){throw NativeHttpFailure(503);}return enabled;}
 }
 
 void main() {
@@ -58,8 +58,24 @@ void main() {
     expect(find.text('Open web account'),findsOneWidget);
     expect(find.textContaining('Native sign-in is not enabled yet'),findsOneWidget);
     expect(find.text('Continue as guest'),findsOneWidget);
+    expect(find.text('OAuth SDK: ON · API: OFF'),findsOneWidget);
     expect(find.widgetWithText(FilledButton,'Sign in with Google'),findsNothing);
     expect(capabilityCalls,1);
+    expect(fixture.calls,1);
+    expect(providerCalls,0);
+  });
+  testWidgets('account screen distinguishes unavailable API from disabled capability',(tester) async{
+    final client=MockClient((_) async=>throw StateError('No transport in widget fixture'));
+    addTearDown(client.close);
+    final fixture=VerifiedCapabilityFixture(client,false,unavailable:true);
+    var providerCalls=0;
+    final life=AccountLifecycle(fixture,EmptySessionStore(),configured:true,
+      requestCode:() async{providerCalls++;throw StateError('Provider must not run');},
+      signOutProvider:() async{providerCalls++;},cancelAccountReminders:() async{});
+    await tester.pumpWidget(MaterialApp(home:AccountPage(locale:'en',lifecycle:life)));
+    await tester.pumpAndSettle();
+    expect(find.text('OAuth SDK: ON · API: UNAVAILABLE · HTTP 503'),findsOneWidget);
+    expect(find.widgetWithText(FilledButton,'Sign in with Google'),findsNothing);
     expect(fixture.calls,1);
     expect(providerCalls,0);
   });
