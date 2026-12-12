@@ -30,8 +30,23 @@ A gate can be active while individual rows have verified evidence.
 | F5.1 | Signed release, deployment/rollback and explicit approval | OPEN | All gates above; owner approval separately required. |
 | F5.2 | Actual rollout and smoke verification | OPEN | No production merge/deploy/gate activation at this checkpoint. |
 
+## Owner-approved Floating Glass visual gates — 2026-12-12
+
+See the authoritative v3.0 [visual contract and zero-regression rule](master-plan.md#owner-approved-visual-system--uniatlas-floating-glass-2026-12-12). Planning only; both full and Lite reference attachments identified by SHA-256 in master plan, not yet stored in repo. Latest S1–S6 evidence below remains unchanged. The owner explicitly requires no loss of existing features or original visual identity.
+
+| ID | Gate / task | Status | Evidence / next action |
+|---|---|---|---|
+| G1 | Original + Lite reference inventory, route/action baseline and shared tokens | OPEN | Obtain exact reference attachments; capture five-locale light/dark responsive visual baseline; map every existing route/action/state to F1 and S1–S6. |
+| G2 | Web Floating Glass shared shell and components | OPEN | Keep original header, animated logo, search/account/settings, persistent dock, desktop nav and all working routes; test safe area and keyboard. |
+| G3 | Flutter native visual parity | OPEN | Native implementation, bounded blur, shared tokens, retained state; no WebView or auth changes. |
+| G4 | Full screen/component parity | OPEN | Preserve all existing and new functionality, real content/maps/forms, official sources and all visual components; no demo substitutions. |
+| G5 | Full Glass / optional Lite, performance and accessibility | OPEN | Test rendering, five languages/RTL, reduced motion, physical devices and web payload budgets; no feature loss or unsupported performance claims. |
+| G6 | Regression, owner acceptance and release gates | OPEN | Both CI workflows plus physical/device/host and existing F0–F5/S1–S6 acceptance, owner approval. No merge/deploy/public auth activation. |
+
+Planning approval is not implementation or verification. G1 may start now; sequence bounded runtime changes with remaining F/S work after checking latest CI/head. Owner defers installation until consolidated candidate; preserve OAuth and physical acceptance as release blockers.
+
 ## Next concrete work
-Install signed OAuth 84 from Downloads/UniAtlas (owner reported signing, installation not confirmed); verify real allowed login, notice text, metro marker parity, onboarding, transitions and measured performance. Finish F0–F5 before S1–S6. Read authoritative v3.0 handoff in master-plan.md. Historical evidence rows are not current acceptance claims.
+Read authoritative v3.0 handoff and Floating Glass contract in master-plan.md, then inspect actual latest PR head and CI and resume missing S1–S6 work from the newest evidence log. Begin G1 inventory without restarting completed work. Owner defers installation until consolidated candidate; real signed OAuth login, notice/map/onboarding/transition and physical performance tests remain required before release. No public native activation, merge or deployment before F/S/G acceptance and approval. Historical evidence rows are not current acceptance claims.
 
 ## Evidence log
 - 2026-12-11: source checkpoint a696e3d; release 48812727494 success;
