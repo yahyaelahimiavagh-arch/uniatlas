@@ -48,3 +48,33 @@ nh_assert(ua_native_risk_decision($identity,$pilot,null,1)==='denied','missing r
 nh_assert(ua_native_risk_decision(null,$pilot,$risk,1)==='denied','unverified identity');
 nh_assert(UA_NATIVE_HANDOFF_READY===false,'release gate closed');
 echo "Native handoff persistence, replay and risk fixtures passed; issuance disabled\n";
+
+// Staged browser boundary: the app login gate stays closed.
+$server=['HTTP_HOST'=>UA_STUDENT_GOOGLE_HOST,'HTTPS'=>'on','REQUEST_METHOD'=>'POST',
+    'HTTP_ORIGIN'=>'https://'.UA_STUDENT_GOOGLE_HOST,'CONTENT_TYPE'=>'application/json; charset=utf-8'];
+nh_assert(ua_native_stepup_browser_transport($server),'canonical browser transport');
+foreach(['HTTP_ORIGIN'=>'https://evil.invalid','HTTP_HOST'=>'evil.invalid','HTTPS'=>'off',
+    'REQUEST_METHOD'=>'GET','CONTENT_TYPE'=>'text/plain','HTTP_AUTHORIZATION'=>'Bearer fixture'] as $k=>$v){
+    nh_assert(!ua_native_stepup_browser_transport(array_replace($server,[$k=>$v])),'reject browser transport '.$k);
+}
+$h=str_repeat('a',64);$fp=str_repeat('b',64);$d=$now+300;$s=['web_challenge'=>'preserve'];
+nh_assert(ua_native_stepup_browser_parse(json_encode(['action'=>'challenge','handle'=>$h]))!==null,'browser challenge envelope');
+$csrf=ua_native_stepup_browser_challenge($s,$h,$fp,$d,$now);
+nh_assert(is_string($csrf)&&$s['native_stepup_browser']['csrf']!==$csrf,'hashed browser csrf');
+$p=['action'=>'approve','handle'=>$h,'csrf'=>$csrf,'captcha'=>'fixture'];
+nh_assert(ua_native_stepup_browser_parse(json_encode($p))===$p,'browser approve envelope');
+nh_assert(ua_native_stepup_browser_parse(json_encode($p+['policy'=>$fp]))===null,'no client policy');
+nh_assert(ua_native_stepup_browser_parse(json_encode(array_replace($p,['captcha'=>'bad token'])))===null,'reject malformed captcha');
+nh_assert(ua_native_stepup_browser_take($s,$h,$fp,$csrf,$d,$now)&&$s===['web_challenge'=>'preserve'],'consume browser csrf only');
+nh_assert(!ua_native_stepup_browser_take($s,$h,$fp,$csrf,$d,$now),'browser csrf replay');
+foreach([['handle',str_repeat('c',64)],['policy',str_repeat('c',64)],['csrf',str_repeat('c',64)],['deadline',$d-1],['now',$now+121],['now',$now-1]] as [$k,$v]){
+    $csrf=ua_native_stepup_browser_challenge($s,$h,$fp,$d,$now);
+    $a=array_replace(['handle'=>$h,'policy'=>$fp,'csrf'=>$csrf,'deadline'=>$d,'now'=>$now],[$k=>$v]);
+    nh_assert(!ua_native_stepup_browser_take($s,$a['handle'],$a['policy'],$a['csrf'],$a['deadline'],$a['now']),'reject browser binding '.$k);
+    nh_assert(!isset($s['native_stepup_browser']),'failed browser proof consumed');
+}
+nh_assert(ua_native_stepup_browser_challenge($s,$h,$fp,$now+301,$now)===null,'invalid handoff deadline');
+$old=ua_native_stepup_browser_challenge($s,$h,$fp,$d,$now);
+$new=ua_native_stepup_browser_challenge($s,$h,$fp,$d,$now);
+nh_assert($old!==$new&&!ua_native_stepup_browser_take($s,$h,$fp,$old,$d,$now),'replaced csrf denied');
+echo "Staged browser transport and one-time CSRF fixtures passed\n";

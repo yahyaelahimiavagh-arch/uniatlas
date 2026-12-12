@@ -129,3 +129,55 @@ function ua_native_stepup_valid(string $receipt,string $handle,string $policy,in
     $mac=ua_native_stepup_mac($handle,$policy,$deadline,$approved,$key);
     return $mac!==null&&hash_equals($mac,$m[2]);
 }
+
+// Staged browser transport boundary. No route or provider is enabled here.
+// A caller must hold the private PHP session lock for challenge/take, commit
+// the consumed session before provider work, then call ua_native_stepup_issue
+// with fixed server ports. Never put receipt, CSRF, or CAPTCHA in a URL.
+function ua_native_stepup_browser_transport(array $server):bool{
+    return ua_student_pilot_transport($server)&&ua_student_guard_same_origin($server)
+        &&strtolower(trim(explode(';',(string)($server['CONTENT_TYPE']??''),2)[0]))==='application/json'
+        &&!isset($server['HTTP_AUTHORIZATION']);
+}
+function ua_native_stepup_browser_parse(string $raw):?array{
+    if(strlen($raw)>24576)return null;
+    try{$p=json_decode($raw,true,4,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
+    if(!is_array($p)||array_is_list($p))return null;
+    $action=$p['action']??null;
+    $expected=match($action){
+        'challenge'=>['action','handle'],
+        'approve'=>['action','captcha','csrf','handle'],
+        default=>null
+    };
+    $keys=array_keys($p);sort($keys);
+    if($expected===null||$keys!==$expected||!is_string($p['handle'])||!preg_match('/^[a-f0-9]{64}$/D',$p['handle']))return null;
+    if($action==='approve'&&(!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf'])
+        ||!is_string($p['captcha'])||strlen($p['captcha'])<1||strlen($p['captcha'])>16384
+        ||preg_match('/[\x00-\x20\x7f]/',$p['captcha'])))return null;
+    return $p;
+}
+// Deadline and fingerprint must come from the current server handoff/context,
+// not from the browser. A session has at most one pending browser challenge.
+function ua_native_stepup_browser_challenge(array &$session,string $handle,string $policy,int $deadline,int $now):?string{
+    if(!preg_match('/^[a-f0-9]{64}$/D',$handle)||!preg_match('/^[a-f0-9]{64}$/D',$policy)
+        ||$now<0||$deadline<$now||$deadline-$now>300)return null;
+    $csrf=bin2hex(random_bytes(32));
+    $session['native_stepup_browser']=['csrf'=>hash('sha256',$csrf),'handle'=>hash('sha256',$handle),
+        'policy'=>$policy,'expires'=>min($deadline,$now+120),'deadline'=>$deadline,'issued'=>$now];
+    return $csrf;
+}
+// Consume before provider work, including incorrect proof. No web login
+// challenge or browser account cookie is copied into the native flow.
+function ua_native_stepup_browser_take(array &$session,string $handle,string $policy,string $csrf,int $deadline,int $now):bool{
+    $c=$session['native_stepup_browser']??null;
+    unset($session['native_stepup_browser']);
+    if(!is_array($c)||count($c)!==6||!preg_match('/^[a-f0-9]{64}$/D',$handle)
+        ||!preg_match('/^[a-f0-9]{64}$/D',$policy)||!preg_match('/^[a-f0-9]{64}$/D',$csrf)
+        ||!is_int($c['issued']??null)||!is_int($c['expires']??null)||!is_int($c['deadline']??null)
+        ||$c['issued']<0||$now<$c['issued']||$now>$c['expires']||$deadline!==$c['deadline']
+        ||$deadline<$now||$deadline-$c['issued']>300||$c['expires']!==min($deadline,$c['issued']+120))return false;
+    foreach(['csrf'=>hash('sha256',$csrf),'handle'=>hash('sha256',$handle),'policy'=>$policy] as $k=>$v){
+        if(!is_string($c[$k]??null)||!hash_equals($c[$k],$v))return false;
+    }
+    return true;
+}
