@@ -160,8 +160,8 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
           if(guide['phrase'] is String)...[
             Padding(padding:const EdgeInsets.all(12),child:SelectableText(guide['phrase'] as String,textDirection:TextDirection.ltr)),
             TextButton(onPressed:() async{
-              try{await Clipboard.setData(ClipboardData(text:guide['phrase'] as String));if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['guides'] as Map)['copied'],widget.locale))));}}
-              catch(_){if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['guides'] as Map)['copyFailed'],widget.locale))));}}
+              try{await Clipboard.setData(ClipboardData(text:guide['phrase'] as String));if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['guides'] as Map)['copied'],widget.locale))));}}
+              catch(_){if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['guides'] as Map)['copyFailed'],widget.locale))));}}
             },child:Text(localized((data['guides'] as Map)['copy'],widget.locale))),
           ],
           for(final source in (guide['sources'] as List).cast<Map<String,dynamic>>()) ListTile(title:Text(source['name'] as String),trailing:const Icon(Icons.open_in_new),onTap:()=>_open(source['url'] as String)),
