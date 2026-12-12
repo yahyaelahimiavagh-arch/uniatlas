@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'resources.dart';
@@ -28,7 +29,7 @@ Map<String,dynamic> parseStudentJourney(String raw){
     }
     for(final src in (row['sources'] as List).cast<Map<String,dynamic>>()){
       final uri=safeResourceUrl(src['url'] as String);
-      if(!const {'e-ikamet.goc.gov.tr','randevu.goc.gov.tr','www.turkiye.gov.tr','bireysel.istanbulkart.istanbul','www.istinye.edu.tr','istanbul.goc.gov.tr'}.contains(uri.host)){
+      if(!const {'e-ikamet.goc.gov.tr','randevu.goc.gov.tr','www.turkiye.gov.tr','bireysel.istanbulkart.istanbul','www.istinye.edu.tr','istanbul.goc.gov.tr','www.istanbulkart.istanbul','www.ziraatbank.com.tr','dijital.gib.gov.tr','www.sgk.gov.tr','www.ptt.gov.tr'}.contains(uri.host)){
         throw const FormatException('Unknown journey source');
       }
     }
@@ -37,6 +38,12 @@ Map<String,dynamic> parseStudentJourney(String raw){
 }
 List<Map<String,dynamic>> journeyVisible(Map<String,dynamic> section,String housing)=>
   (section['items'] as List).cast<Map<String,dynamic>>().where((item)=>housing=='all'||item['housing']=='all'||item['housing']==housing).toList();
+
+Set<String> journeySavedIds(Object? raw,Map<String,dynamic> data){
+  if(raw is! List||raw.length>128){throw const FormatException('Invalid journey copy');}
+  final allowed=(data['sections'] as List).expand((s)=>(s['items'] as List).map((x)=>x['id'])).toSet();
+  return raw.whereType<String>().where(allowed.contains).toSet();
+}
 
 class StudentJourneyEntry extends StatelessWidget{
   const StudentJourneyEntry({super.key,required this.locale});
@@ -58,6 +65,29 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
   late Future<Map<String,dynamic>> _data=_load();
   String _housing='all';
   final _done=<String>{};
+  bool _saving=false;
+  static const _storageKey='uniatlas.journey.device.v1';
+  Future<void> _local(String action,Map<String,dynamic> data) async{
+    if(_saving){return;}
+    setState(()=>_saving=true);
+    final words=data['storage'] as Map;
+    var ok=false;
+    try{
+      final prefs=await SharedPreferences.getInstance();
+      await prefs.reload();
+      if(action=='save'){
+        if(!await prefs.setString(_storageKey,jsonEncode(_done.toList()))){throw StateError('Save failed');}
+      }else if(action=='load'){
+        final ids=journeySavedIds(jsonDecode(prefs.getString(_storageKey)??'[]'),data);
+        if(mounted){setState(()=>_done..clear()..addAll(ids));}
+      }else{
+        if(!await prefs.remove(_storageKey)){throw StateError('Reset failed');}
+        if(mounted){setState(_done.clear);}
+      }
+      ok=true;
+    }catch(_){/* Do not disclose storage content. */}
+    finally{if(mounted){setState(()=>_saving=false);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized(words[ok?'ok':'error'],widget.locale))));}}
+  }
   Future<Map<String,dynamic>> _load() async=>parseStudentJourney(await rootBundle.loadString('assets/student-journey.json'));
   Future<void> _open(String url) async{
     try{
@@ -76,6 +106,8 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
       return ListView(padding:const EdgeInsets.all(16),children:[
         Text(localized(data['title'],widget.locale),style:Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height:8),Text(localized(data['note'],widget.locale)),
+        const SizedBox(height:8),Text(localized((data['storage'] as Map)['note'],widget.locale)),
+        Wrap(spacing:8,children:[for(final action in ['save','load','reset']) OutlinedButton(onPressed:_saving?null:()=>_local(action,data),child:Text(localized((data['storage'] as Map)[action],widget.locale)))]),
         const SizedBox(height:12),
         DropdownButtonFormField<String>(initialValue:_housing,decoration:InputDecoration(labelText:localized(data['housingLabel'],widget.locale)),items:[
           for(final key in ['all','dorm','rental','other']) DropdownMenuItem(value:key,child:Text(localized((data['housing'] as Map)[key],widget.locale))),
@@ -84,7 +116,7 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
         for(final row in rows) Card(child:ExpansionTile(title:Text(localized(row['title'],widget.locale)),children:[
           if(row['notice']!=null) Padding(padding:const EdgeInsets.all(12),child:Text(localized(row['notice'],widget.locale))),
           if(journeyVisible(row,_housing).isNotEmpty) Text("${localized(data['progressLabel'],widget.locale)}: ${journeyVisible(row,_housing).where((x)=>_done.contains(x['id'])).length} / ${journeyVisible(row,_housing).length}"),
-          for(final item in journeyVisible(row,_housing)) CheckboxListTile(value:_done.contains(item['id']),title:Text(localized(item['title'],widget.locale)),onChanged:(value)=>setState((){if(value==true){_done.add(item['id'] as String);}else{_done.remove(item['id']);}})),
+          for(final item in journeyVisible(row,_housing)) CheckboxListTile(value:_done.contains(item['id']),title:Text(localized(item['title'],widget.locale)),onChanged:_saving?null:(value)=>setState((){if(value==true){_done.add(item['id'] as String);}else{_done.remove(item['id']);}})),
           for(final src in (row['sources'] as List).cast<Map<String,dynamic>>())
             ListTile(title:Text(localized(src['title'],widget.locale)),trailing:const Icon(Icons.open_in_new),onTap:()=>_open(src['url'] as String)),
         ])),

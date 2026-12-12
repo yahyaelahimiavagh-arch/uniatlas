@@ -13,6 +13,9 @@ void main(){
     final first=(data['sections'] as List).first as Map<String,dynamic>;
     expect(journeyVisible(first,'dorm').every((x)=>['all','dorm'].contains(x['housing'])),isTrue);
     expect(journeyVisible(first,'rental').any((x)=>x['housing']=='rental'),isTrue);
+    final id=((first['items'] as List).first as Map)['id'] as String;
+    expect(journeySavedIds([id,id,'unknown',42],data),{id});
+    expect(()=>journeySavedIds({},data),throwsFormatException);
     data['version']=2;
     expect(()=>parseStudentJourney(jsonEncode(data)),throwsFormatException);
   });
