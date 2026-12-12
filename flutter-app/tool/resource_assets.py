@@ -10,10 +10,7 @@ def generate():
     if not match:
         raise ValueError("Missing form bundle")
     forms = json.loads(match.group(1))
-    journey_match = re.search(r"^const UA_STUDENT_JOURNEY=(.+);$", js, re.M)
-    if not journey_match:
-        raise ValueError("Missing student journey bundle")
-    journey = json.loads(journey_match.group(1))
+    journey = json.loads((ROOT / "public/assets/student-journey.json").read_text(encoding="utf-8"))
     locales = {"tr","en","fa","ar","ru"}
     if journey["version"] != 1 or journey["scope"] != "istanbul" or journey["review_status"] != "preparation_only" or journey["reviewed_at"] is not None:
         raise ValueError("Unsupported student journey")
@@ -22,6 +19,8 @@ def generate():
     for label in [journey[k] for k in ("title","note","open","source")] + [s["title"] for s in journey["sections"]] + [x["title"] for s in journey["sections"] for x in s["sources"]]:
         if set(label) != locales or any(not isinstance(v,str) or not v.strip() for v in label.values()):
             raise ValueError("Incomplete journey translation")
+    if any(set(w) != locales or any(not v.strip() for v in w.values()) for w in [journey["glossary"]["title"], *journey["glossary"]["terms"]]):
+        raise ValueError("Incomplete glossary translation")
     ids = set()
     for section in journey["sections"]:
         for row in section["items"]:
@@ -39,10 +38,7 @@ def generate():
             raise ValueError("Invalid preferred source")
     if any(set(w) != locales for w in preferred["words"].values()):
         raise ValueError("Incomplete preferred source translation")
-    transport_match = re.search(r"^const UA_TRANSPORT_GUIDE=(.+);$", js, re.M)
-    if not transport_match:
-        raise ValueError("Missing transport guide")
-    transport = json.loads(transport_match.group(1))
+    transport = json.loads((ROOT / "public/assets/transport-guide.json").read_text(encoding="utf-8"))
     if transport["version"] != 1 or transport["scope"] != "istanbul" or any(set(w) != locales for w in transport["words"].values()):
         raise ValueError("Invalid transport guide")
     for row in transport["transit"]:

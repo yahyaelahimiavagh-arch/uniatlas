@@ -12,7 +12,7 @@ assert.equal(route('forms'), 'forms');
 assert.equal(account('?ua_account_entry=forms'),'forms');
 console.log('All 13 template deep links accepted; account entry scope unchanged.');
 
-const journey=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_STUDENT_JOURNEY=')).slice('const UA_STUDENT_JOURNEY='.length,-1));
+const journey=JSON.parse(readFileSync(new URL('../public/assets/student-journey.json',import.meta.url),'utf8'));
 assert.equal(journey.version,1);
 assert.equal(journey.review_status,'preparation_only');
 assert.equal(journey.reviewed_at,null);
@@ -30,6 +30,8 @@ const order=new Function(line('preferredMatch')+';'+line('preferredOrder')+';ret
 assert.ok(preferred.records.some(x=>x.category==='university'));
 assert.deepEqual(order([{id:'normal',priority:'normal',url:'https://goc.gov.tr/news'},{id:'bad',priority:'important',url:'https://goc.gov.tr.evil.example/'},{id:'urgent',priority:'urgent',url:'https://osym.gov.tr/'}],{ids:['goc'],only:true},preferred.records).map(x=>x.id),['urgent','normal']);
 
-const transport=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_TRANSPORT_GUIDE=')).slice('const UA_TRANSPORT_GUIDE='.length,-1));
+const transport=JSON.parse(readFileSync(new URL('../public/assets/transport-guide.json',import.meta.url),'utf8'));
 assert.equal(transport.transit.length,5);assert.equal(transport.providers.length,3);assert.ok(transport.providers.every(x=>x.rate===null));
 const scooter=new Function(line('scooterEstimate')+';return scooterEstimate;')();assert.equal(scooter('5,25','2.50','10','1'),3125);assert.throws(()=>scooter('0','-1','10','0'));assert.throws(()=>scooter('0','1','1441','0'));
+
+assert.equal(journey.glossary.terms.length,13);for(const term of journey.glossary.terms)assert.deepEqual(Object.keys(term).sort(),['ar','en','fa','ru','tr']);assert.ok(!s.includes('const UA_STUDENT_JOURNEY=')&&!s.includes('const UA_TRANSPORT_GUIDE='));

@@ -113,6 +113,9 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
           for(final key in ['all','dorm','rental','other']) DropdownMenuItem(value:key,child:Text(localized((data['housing'] as Map)[key],widget.locale))),
         ],onChanged:(value){if(value!=null){setState(()=>_housing=value);}}),
         const SizedBox(height:12),
+        Card(child:ExpansionTile(title:Text(localized((data['glossary'] as Map)['title'],widget.locale)),children:[
+          for(final term in ((data['glossary'] as Map)['terms'] as List)) ListTile(title:Text(localized(term,'tr')),subtitle:Text(localized(term,widget.locale))),
+        ])),
         for(final row in rows) Card(child:ExpansionTile(title:Text(localized(row['title'],widget.locale)),children:[
           if(row['notice']!=null) Padding(padding:const EdgeInsets.all(12),child:Text(localized(row['notice'],widget.locale))),
           if(journeyVisible(row,_housing).isNotEmpty) Text("${localized(data['progressLabel'],widget.locale)}: ${journeyVisible(row,_housing).where((x)=>_done.contains(x['id'])).length} / ${journeyVisible(row,_housing).length}"),
