@@ -54,6 +54,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
   List<String> get tk=>toolkitWords[widget.locale]??toolkitWords['en']!;
   bool _busy=true,_enabled=false,_error=false,_stepUp=false;
   NativeLoginFailure? _loginFailure;
+  String _capabilityState='UNKNOWN';
   List<String> get w=>_words[widget.locale]!;
 
   @override
@@ -83,7 +84,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
   Future<void> _run(String action) async {
     _needsRestore=false;
     setState(() { _busy=true; _error=false; _account=null; _enabled=false; _privateSnapshot=null; _privateReadFailed=false;
-      if(action!='restore'){_loginFailure=null;} });
+      _capabilityState='UNKNOWN';if(action!='restore'){_loginFailure=null;} });
     try {
       NativeAccount? account;
       if(action=='login') {
@@ -95,7 +96,12 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
       } else {
         account=await _life.restore();
       }
-      final enabled=await _life.loginEnabled();
+      bool enabled=false;
+      String capabilityState='SDK OFF';
+      if(_life.configured){
+        try{enabled=await _life.loginCapability();capabilityState=enabled?'ON':'OFF';}
+        catch(error){capabilityState=error is NativeHttpFailure?'UNAVAILABLE · HTTP ${error.status}':'UNAVAILABLE';}
+      }
       ToolkitSnapshot? snapshot;
       bool privateReadFailed=false;
       if(account!=null){
@@ -107,7 +113,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
         }
       }
       if(mounted&&_foreground&&!_needsRestore) {
-        setState(() { _account=account; _enabled=enabled; if(account!=null){_stepUp=false;_loginFailure=null;}
+        setState(() { _account=account; _enabled=enabled; _capabilityState=capabilityState; if(account!=null){_stepUp=false;_loginFailure=null;}
           _privateSnapshot=snapshot; _privateReadFailed=privateReadFailed; });
       }
     } on NativeStepUpRequired {
@@ -282,7 +288,7 @@ class _AccountPageState extends State<AccountPage> with WidgetsBindingObserver {
             FilledButton(onPressed:()=>_run('login'),child:Text(w[1]))
           else ...[
             Text(w[2]),
-            Text('OAuth SDK: ${_life.configured?"ON":"OFF"} · API: ${_enabled?"ON":"OFF"}',textDirection:TextDirection.ltr,style:Theme.of(context).textTheme.bodySmall),
+            Text('OAuth SDK: ${_life.configured?"ON":"OFF"} · API: $_capabilityState',textDirection:TextDirection.ltr,style:Theme.of(context).textTheme.bodySmall),
             OutlinedButton(onPressed:()=>_run('restore'),child:Text(w[8])),
           ],
           const SizedBox(height:8),Text(_accessNote[widget.locale]!,style:Theme.of(context).textTheme.bodySmall),

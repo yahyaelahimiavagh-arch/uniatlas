@@ -28,6 +28,11 @@ void main() {
     expect(await closed.loginEnabled(),false);
     final missing=NativeSessionApi(MockClient((_) async=>http.Response('',404)));
     expect(await missing.loginEnabled(),false);
+    await expectLater(missing.loginCapability(),throwsA(isA<NativeHttpFailure>().having((e)=>e.status,'status',404)));
+    expect(await closed.loginCapability(),false);
+    final malformed=NativeSessionApi(MockClient((_) async=>http.Response('{"version":"1","login_enabled":"true"}',200)));
+    await expectLater(malformed.loginCapability(),throwsFormatException);
+    expect(await malformed.loginEnabled(),false);
     final expired=NativeSessionApi(MockClient((_) async=>http.Response('',401)));
     await expectLater(expired.status(bearer),throwsA(isA<NativeSessionInvalid>()));
     await expectLater(expired.status('browser-cookie'),throwsFormatException);

@@ -163,13 +163,16 @@ class NativeSessionApi {
     }
   }
 
-  Future<bool> loginEnabled() async {
-    try {
-      final data=await _post('capabilities');
-      return data['version']=='1'&&data['login_enabled']==true;
-    } catch (_) {
-      return false;
+  // Strict probe for diagnostics; the compatibility helper stays fail-closed.
+  Future<bool> loginCapability() async {
+    final data=await _post('capabilities');
+    if(data['version']!='1'||data['login_enabled'] is! bool){
+      throw const FormatException('Invalid native capability');
     }
+    return data['login_enabled'] as bool;
+  }
+  Future<bool> loginEnabled() async {
+    try{return await loginCapability();}catch(_){return false;}
   }
   Future<bool> sensitiveEnabled() async {
     try{

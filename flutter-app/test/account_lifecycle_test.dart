@@ -134,6 +134,13 @@ void main() {
     await life.verifyAccount(account['id']!);
     expect(calls.length,4);
   });
+  test('unavailable capability reports HTTP status before provider action',() async {
+    var providerCalls=0;
+    final life=AccountLifecycle(NativeSessionApi(MockClient((_) async=>http.Response('{"private":"not shown"}',503))),MemoryStore(),configured:true,requestCode:() async{providerCalls++;return 'fixture';},signOutProvider:() async{providerCalls++;});
+    await expectLater(life.signIn(),throwsA(isA<NativeLoginFailure>().having((e)=>e.diagnostic,'diagnostic','readiness · HTTP 503')));
+    await expectLater(life.switchAccount(),throwsA(isA<NativeLoginFailure>().having((e)=>e.diagnostic,'diagnostic','readiness · HTTP 503')));
+    expect(providerCalls,0);
+  });
   test('disabled capability prevents Google gesture',() async {
     var calls=0;
     final life=AccountLifecycle(NativeSessionApi(MockClient((_) async {

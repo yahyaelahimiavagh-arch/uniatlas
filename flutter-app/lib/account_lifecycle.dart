@@ -71,6 +71,11 @@ class AccountLifecycle {
   }
 
   Future<bool> loginEnabled() async=>configured&&await api.loginEnabled();
+  Future<bool> loginCapability() async=>configured&&await api.loginCapability();
+  Future<void> _requireLoginCapability() async{
+    try{if(!await loginCapability()){throw StateError('Native login unavailable');}}
+    catch(error){throw NativeLoginFailure(NativeLoginStage.readiness,httpStatus:error is NativeHttpFailure?error.status:null);}
+  }
 
   Future<NativeAccount?> restore()=>_gate.run(_restore);
   Future<NativeAccount?> _restore() async {
@@ -93,9 +98,8 @@ class AccountLifecycle {
     var stage=NativeLoginStage.readiness;
     String? bearer;
     try {
-      if(await store.read()!=null||!await loginEnabled()) {
-        throw StateError('Native login unavailable');
-      }
+      if(await store.read()!=null){throw StateError('Native login unavailable');}
+      await _requireLoginCapability();
       // Fail closed if the provider cannot clear its previous account.
       stage=NativeLoginStage.providerReset;
       await cancelAccountReminders?.call();
@@ -132,7 +136,7 @@ class AccountLifecycle {
       if(stage!=NativeLoginStage.readiness){
         try { await signOutProvider(); } catch (_) { /* Never mask original failure. */ }
       }
-      if(error is NativeStepUpRequired){rethrow;}
+      if(error is NativeStepUpRequired||error is NativeLoginFailure){rethrow;}
       throw NativeLoginFailure(stage,httpStatus:error is NativeHttpFailure?error.status:null);
     }
   }
@@ -253,9 +257,7 @@ class AccountLifecycle {
   // Switch only after confirmed server revocation; if the new sign-in is
   // cancelled, the user remains a guest. Never keep two local account tokens.
   Future<NativeAccount> switchAccount({Future<bool> Function(String)? approveStepUp,bool verifyFirst=false})=>_gate.run(() async {
-    if(!await loginEnabled()) {
-      throw StateError('Native login unavailable');
-    }
+    await _requireLoginCapability();
     await _signOut();
     return _signIn(approveStepUp:approveStepUp,verifyFirst:verifyFirst);
   });
