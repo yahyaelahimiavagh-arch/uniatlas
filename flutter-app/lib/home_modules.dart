@@ -62,12 +62,13 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
    if(_paused||_reduce||!_foreground||!_visible||_touch||widget.slides.length<2){return;}
    _timer=Timer(Duration(milliseconds:widget.alert?8000:5500),(){
      if(!mounted){return;}
-     if(_visible&&ModalRoute.of(context)?.isCurrent==true&&_controller.hasClients){_go(_index+1);}else{_schedule();}
+     if(_visible&&ModalRoute.of(context)?.isCurrent==true&&(widget.alert||_controller.hasClients)){_go(_index+1);}else{_schedule();}
    });
  }
  void _go(int i){
-   if(!_controller.hasClients||widget.slides.isEmpty){return;}
+   if(widget.slides.isEmpty||(!widget.alert&&!_controller.hasClients)){return;}
    final next=(i%widget.slides.length+widget.slides.length)%widget.slides.length;
+   if(widget.alert){setState(()=>_index=next);_schedule();return;}
    if(_reduce){_controller.jumpToPage(next);}
    else{_controller.animateToPage(next,duration:const Duration(milliseconds:350),curve:Curves.easeInOut);}
  }
@@ -77,19 +78,54 @@ class _HomeCarouselState extends State<HomeCarousel> with WidgetsBindingObserver
      minimumSize:const Size(40,36),padding:EdgeInsets.zero,
      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10),side:BorderSide(color:widget.alert?const Color(0x6affffff):AtlasDesign.outline))),
  );
+ Widget _alertContent(){
+   final slide=widget.slides[_index];
+   final rtl=Directionality.of(context)==TextDirection.rtl;
+   return GestureDetector(
+     onHorizontalDragStart:(_){_touch=true;_schedule();},
+     onHorizontalDragCancel:(){_touch=false;_schedule();},
+     onHorizontalDragEnd:(details){
+       _touch=false;
+       final speed=details.primaryVelocity??0;
+       if(speed.abs()>100){_go((speed<0)!=rtl?_index+1:_index-1);}
+       _schedule();
+     },
+     child:AnimatedSize(
+       duration:_reduce?Duration.zero:const Duration(milliseconds:220),
+       curve:Curves.easeInOut,alignment:Alignment.topCenter,
+       child:Material(
+         key:const ValueKey('updates-carousel'),
+         color:Colors.transparent,
+         child:InkWell(onTap:slide.open,borderRadius:BorderRadius.circular(12),
+           child:Padding(padding:const EdgeInsets.all(10),child:Column(
+             crossAxisAlignment:CrossAxisAlignment.start,
+             children:[
+               Text('● ${widget.heading}',style:const TextStyle(color:Colors.white70,fontSize:12,fontWeight:FontWeight.w600)),
+               const SizedBox(height:6),
+               Text(slide.title,style:const TextStyle(color:Colors.white,fontSize:19,fontWeight:FontWeight.w800,height:1.25)),
+               if(slide.meta.isNotEmpty) Padding(padding:const EdgeInsets.only(top:8),child:Text(slide.meta,style:const TextStyle(color:Colors.white70,fontSize:11))),
+               const SizedBox(height:8),
+               Text('${slide.cta} ↗',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w700)),
+             ],
+           )),
+         ),
+       ),
+     ),
+   );
+ }
  @override
  Widget build(BuildContext context){
    if(widget.slides.isEmpty){return const SizedBox.shrink();}
    final scale=MediaQuery.textScalerOf(context).scale(1);
    final width=MediaQuery.sizeOf(context).width;
-   final height=widget.alert?136.0:widget.edgeToEdge?(width*(width<=390?10/16:8.7/16)).clamp(width<=390?240.0:width>=700?290.0:245.0,365.0).toDouble():285.0;
+   final height=widget.edgeToEdge?(width*(width<=390?10/16:8.7/16)).clamp(width<=390?240.0:width>=700?290.0:245.0,365.0).toDouble():285.0;
    final rtl=Directionality.of(context)==TextDirection.rtl;
    return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
      if(!widget.edgeToEdge&&!widget.alert)...[
        Text(widget.heading,style:Theme.of(context).textTheme.titleLarge),
        const SizedBox(height:8),
      ],
-     SizedBox(key:ValueKey(widget.edgeToEdge?'editorial-banner':'updates-carousel'),
+     if(widget.alert) _alertContent() else SizedBox(key:ValueKey(widget.edgeToEdge?'editorial-banner':'updates-carousel'),
        height:height*scale.clamp(1,2).toDouble(),child:Listener(
        onPointerDown:(_){_touch=true;_schedule();},
        onPointerUp:(_){_touch=false;_schedule();},

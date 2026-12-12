@@ -107,7 +107,7 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
     WidgetsBinding.instance.addPostFrameCallback((_){
       if(!mounted||widget.focusEpoch!=epoch||_highlight!=focus){return;}
       if(points.isEmpty){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(stationToolWords[widget.locale]![5])));return;}
-      final point=points.first,scale=5.0;
+      final point=points.first,scale=(2300/image.width).clamp(1.0,16.0).toDouble();
       final x=(viewport.width-image.width)/2+point.x/map.width*image.width;
       final y=(viewport.height-image.height)/2+point.y/map.height*image.height;
       final matrix=Matrix4.identity();
@@ -155,13 +155,19 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
                   child:SizedBox(width:size.width,height:size.height,child:GestureDetector(
                     behavior:HitTestBehavior.opaque,onTapUp:(details){
                       final scale=_controller.value.getMaxScaleOnAxis();
-                      if(scale<2){return;}
                       final x=details.localPosition.dx*map.width/size.width,y=details.localPosition.dy*map.height/size.height;
-                      final radius=20*map.width/size.width/scale;
-                      _choose(map.filtered(ids).where((p)=>(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)<=radius*radius).toList());
+                      final radius=13*map.width/size.width/scale;
+                      final groups=mapPointGroups(map.filtered(ids),size.width*scale);
+                      MapPointGroup? nearest;
+                      var best=radius*radius;
+                      for(final g in groups){
+                        final dx=g.anchor.x-x,dy=g.anchor.y-y,d=dx*dx+dy*dy;
+                        if(d<=best){nearest=g;best=d;}
+                      }
+                      if(nearest!=null){_choose(nearest.points);}
                     },child:Stack(fit:StackFit.expand,children:[
                       Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0],filterQuality:FilterQuality.medium),
-                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids,_highlight))),
+                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids,_highlight,_controller,widget.transit))),
                     ])),
                   ),
                 )))),
@@ -275,23 +281,42 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
 }
 
 class _Markers extends CustomPainter {
-  const _Markers(this.map,this.lines,this.highlight);
+  _Markers(this.map,this.lines,this.highlight,this.controller,Map<String,dynamic> transit)
+    :colors={
+      for(final line in transit['lines'] as List)
+        line['id'] as String:Color(0xff000000|int.parse((line['color'] as String).substring(1),radix:16)),
+    },super(repaint:controller);
   final StationRef? highlight;
   final PinnedMap map;
   final Set<String> lines;
+  final TransformationController controller;
+  final Map<String,Color> colors;
   @override
   void paint(Canvas canvas,Size size) {
-    final paint=Paint()..color=const Color(0xFF2462AD)..style=PaintingStyle.stroke..strokeWidth=0.6;
-    for(final p in map.points) {
-      if(lines.contains(p.line)) {
-        final center=Offset(p.x/map.width*size.width,p.y/map.height*size.height);
-        canvas.drawCircle(center,1.8,paint);
-        if(highlight?.line==p.line&&highlight?.station==p.station){
-          canvas.drawCircle(center,3.5,Paint()..color=const Color(0xfff59e0b)..style=PaintingStyle.stroke..strokeWidth=1.1);
-        }
+    final scale=controller.value.getMaxScaleOnAxis();
+    if(!scale.isFinite||scale<=0)return;
+    final groups=mapPointGroups(map.filtered(lines),size.width*scale);
+    for(final group in groups) {
+      final p=group.anchor;
+      final center=Offset(p.x/map.width*size.width,p.y/map.height*size.height);
+      final multiple=group.points.length>1;
+      final radius=(multiple?11.0:10.0)/scale;
+      final color=colors[p.line]??const Color(0xff2462ad);
+      canvas.drawCircle(center,radius+1/scale,Paint()..color=Colors.white);
+      canvas.drawCircle(center,radius,Paint()..color=multiple?Colors.white:const Color(0x58ffffff));
+      canvas.drawCircle(center,radius-1/scale,Paint()..color=color..style=PaintingStyle.stroke..strokeWidth=2/scale);
+      if(multiple){
+        final label=TextPainter(text:TextSpan(text:group.points.length.toString(),
+          style:TextStyle(color:const Color(0xff17283c),fontSize:10/scale,fontWeight:FontWeight.w700)),
+          textDirection:TextDirection.ltr)..layout();
+        label.paint(canvas,center-Offset(label.width/2,label.height/2));
+        label.dispose();
+      }
+      if(group.points.any((p)=>highlight?.line==p.line&&highlight?.station==p.station)){
+        canvas.drawCircle(center,radius+3/scale,Paint()..color=const Color(0x552462ad)..style=PaintingStyle.stroke..strokeWidth=4/scale);
       }
     }
   }
   @override
-  bool shouldRepaint(covariant _Markers oldDelegate)=>oldDelegate.lines!=lines||oldDelegate.map!=map||oldDelegate.highlight!=highlight;
+  bool shouldRepaint(covariant _Markers oldDelegate)=>oldDelegate.lines!=lines||oldDelegate.map!=map||oldDelegate.highlight!=highlight||oldDelegate.controller!=controller;
 }

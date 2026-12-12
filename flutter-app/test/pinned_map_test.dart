@@ -63,4 +63,13 @@ void main() {
   test('wrong map source is rejected',() {
     expect(()=>PinnedMap.fromJson({...raw,'source':'https://example.org'},transit),throwsFormatException);
   });
+
+  test('web-equivalent hotspot grouping changes with zoom and hides at fit',(){
+    const points=[MapPoint('M2','A',100,100),MapPoint('T1','B',130,100),MapPoint('M2','C',160,100)];
+    expect(mapPointGroups(points,1449),isEmpty);
+    final low=mapPointGroups(points,1450);
+    expect(low.map((g)=>g.points.length),[2,1]);
+    expect(low.first.anchor,points.first);
+    expect(mapPointGroups(points,4000).map((g)=>g.points.length),[1,1,1]);
+  });
 }

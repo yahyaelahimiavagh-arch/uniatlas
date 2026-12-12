@@ -107,3 +107,24 @@ class PinnedMap {
     return result;
   }
 }
+
+ // Same ordered first-point clustering as public/assets/official-map.js.
+ class MapPointGroup {
+   MapPointGroup(this.anchor):points=[anchor];
+   final MapPoint anchor;
+   final List<MapPoint> points;
+ }
+ List<MapPointGroup> mapPointGroups(List<MapPoint> points,double stageWidth){
+   if(!stageWidth.isFinite||stageWidth<1450)return [];
+   final radius=(16*5315/stageWidth).clamp(0.0,42.0).toDouble();
+   final groups=<MapPointGroup>[];
+   for(final p in points){
+     MapPointGroup? near;
+     for(final group in groups){
+       final dx=group.anchor.x-p.x,dy=group.anchor.y-p.y;
+       if(dx*dx+dy*dy<=radius*radius){near=group;break;}
+     }
+     if(near==null){groups.add(MapPointGroup(p));}else{near.points.add(p);}
+   }
+   return groups;
+ }
