@@ -71,16 +71,18 @@ function ua_native_login_flow(array $p,array $context,array $ports):array{
         return [200,['handle'=>$handle,'expires_in'=>300]];
     }
     if($p['action']!=='exchange')return [400,['error'=>'invalid_request']];
-    $deadline=$ports['consume']($p['handle'],$p['verifier'],$fingerprint,$now);
+    $consumed=$ports['consume']($p['handle'],$p['verifier'],$fingerprint,$now);
+    $deadline=is_array($consumed)?($consumed['deadline']??null):$consumed;
     if(!is_int($deadline)||$deadline<$now)return [403,['error'=>'login_denied']];
     $peer=$ports['peer']($now);
     if(!is_int($peer)||$peer<1||$peer>=15)return [429,['error'=>'try_later']];
     // Staged approval validator is supplied only by trusted server wiring.
-    // Current HTTP parser and ports do not accept step-up receipts.
-    $receipt=$p['stepup_receipt']??null;
+    // The HTTP parser never accepts client receipts. Fixed server ports use only the consumed record.
+    $receipt=is_array($consumed)?($consumed['receipt']??null):($p['stepup_receipt']??null);
+    $hasReceipt=$receipt!==null||array_key_exists('stepup_receipt',$p);
     $approved=static fn(int $at):bool=>is_string($receipt)&&isset($ports['stepup'])
         &&$ports['stepup']($receipt,$p['handle'],$fingerprint,$deadline,$at)===true;
-    if(array_key_exists('stepup_receipt',$p)&&!$approved($now))
+    if($hasReceipt&&!$approved($now))
         return [403,['error'=>'step_up_required']];
     if((($context['risk']['require_stepup']??null)!==false||$peer>=10)&&!$approved($now))
         return [403,['error'=>'step_up_required']];
@@ -91,7 +93,7 @@ function ua_native_login_flow(array $p,array $context,array $ports):array{
     if($decision==='denied')return [403,['error'=>'login_denied']];
     // Revalidate receipt after the provider call, including identity-specific
     // forced step-up. Approval cannot override a denial or the peer cap.
-    if(($decision==='step_up_required'||array_key_exists('stepup_receipt',$p))&&!$approved($verifiedAt))
+    if(($decision==='step_up_required'||$hasReceipt)&&!$approved($verifiedAt))
         return [403,['error'=>'step_up_required']];
     $issued=$ports['admit']($identity,$context,$deadline);
     if(!is_array($issued))return [403,['error'=>'login_denied']];
@@ -114,10 +116,10 @@ function ua_native_login_http(string $root,array $server,array $p):array{
                 }),
             'consume'=>static fn(string $handle,string $verifier,string $fingerprint,int $now)=>
                 ua_native_handoff_transaction($root,static function(array &$s)use($handle,$verifier,$fingerprint,$now){
-                    $issued=$s[hash('sha256',$handle)]['issued_at']??null;
-                    if(!ua_native_handoff_take($s,$handle,$verifier,$fingerprint,$now)||!is_int($issued))return false;
-                    return $issued+300;
+                    return ua_native_login_consume($s,$handle,$verifier,$fingerprint,$now);
                 }),
+            'stepup'=>static fn(string $receipt,string $h,string $fp,int $deadline,int $now)=>
+                ua_native_stepup_valid($receipt,$h,$fp,$deadline,$now,$key),
             'peer'=>static fn(int $now)=>ua_student_smart_peer_attempt($root,$server,$key,$now),
             'verify'=>static fn(string $code,int $now)=>ua_student_native_exchange($root,$code,$now,$context['native'],$context['oauth']),
             'context'=>static fn()=>ua_native_login_context($root),
@@ -190,9 +192,11 @@ function ua_native_stepup_browser_flow(array $p,array $context,string $siteKey,a
         ||$ports['deadline']($h,$fp,$at)!==$deadline
         ||!ua_native_stepup_valid($receipt,$h,$fp,$deadline,$at,$context['pilot']['rate_key']))
         return [403,['error'=>'step_up_denied']];
-    // Internal staged result only. The future app transport must use a
-    // proof-bound exchange, not a receipt-bearing redirect or URL.
-    return [200,['stepup_receipt'=>$receipt]];
+    // Publish inside the handoff transaction; only a status boolean leaves
+    // the browser adapter. No receipt-bearing redirect or response.
+    if(!isset($ports['publish'])||$ports['publish']($h,$fp,$receipt,$at)!==true)
+        return [403,['error'=>'step_up_denied']];
+    return [200,['approved'=>true]];
 }
 function ua_native_stepup_browser_http(string $root,array $server,string $raw):array{
     if(!UA_NATIVE_HANDOFF_READY)return [503,['error'=>'login_disabled']];
@@ -214,6 +218,8 @@ function ua_native_stepup_browser_http(string $root,array $server,string $raw):a
                     &&hash_equals(ua_native_login_fingerprint($context),$fp)
                     &&ua_student_google_config($root)['captcha']===$captcha;
             },
+            'publish'=>static fn(string $h,string $fp,string $receipt,int $at)=>
+                ua_native_handoff_transaction($root,static fn(array &$s)=>ua_native_stepup_publish($s,$h,$fp,$receipt,time(),$key)),
             'budget'=>static fn(int $now)=>ua_student_provider_budget_charge($root,$now),
             'verify'=>static fn(string $token)=>ua_student_captcha_verify($captcha,$token),
             'session'=>static function(callable $mutate)use($root,&$sessionId):mixed{

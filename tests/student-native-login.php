@@ -117,12 +117,13 @@ $browserNow=1700000000;$browserDeadline=$browserNow+300;
 $browserHandle=str_repeat('a',64);$browserKey=str_repeat('b',64);
 $browserContext=['pilot'=>['rate_key'=>$browserKey],'native'=>[],'risk'=>[],'oauth'=>[]];
 $browserFp=ua_native_login_fingerprint($browserContext);
-$browserSession=[];$browserEvents=[];$browserAllowed=true;$browserBudget=true;$browserVerified=true;$browserReplace=false;$browserPolicy=true;
+$browserPublished=null;$browserSession=[];$browserEvents=[];$browserAllowed=true;$browserBudget=true;$browserVerified=true;$browserReplace=false;$browserPolicy=true;
 $browserFlowPorts=[
     'now'=>static fn()=>$browserNow,
     'guard'=>static function(int $n)use(&$browserEvents,&$browserAllowed){$browserEvents[]='guard';return $browserAllowed;},
     'deadline'=>static fn(string $h,string $f,int $n)=>$h===$browserHandle&&$f===$browserFp&&$n<=$browserDeadline?$browserDeadline:null,
     'policy'=>static function(string $f)use(&$browserPolicy,$browserFp){return $browserPolicy&&$f===$browserFp;},
+    'publish'=>static function(string $h,string $fp,string $r,int $at)use(&$browserPublished,&$browserEvents){$browserEvents[]='publish';$browserPublished=$r;return true;},
     'budget'=>static function(int $n)use(&$browserBudget,&$browserEvents){$browserEvents[]='budget';return $browserBudget;},
     'verify'=>static function(string $token)use(&$browserVerified,&$browserEvents,&$browserReplace,&$browserSession){
         $browserEvents[]='verify';if($browserReplace)unset($browserSession['native_stepup_generation']);return $browserVerified;
@@ -135,8 +136,8 @@ $browserAllowed=false;nl_assert($browserChallenge()[0]===429&&$browserEvents===[
 $browserAllowed=true;$browserEvents=[];
 [$status,$body]=$browserChallenge();nl_assert($status===200&&isset($body['csrf'])&&$body['site_key']==='site-fixture','browser challenge response');
 $browserEvents=[];$csrf=$body['csrf'];[$status,$body]=$browserApprove($csrf);
-nl_assert($status===200&&ua_native_stepup_valid($body['stepup_receipt'],$browserHandle,$browserFp,$browserDeadline,$browserNow,$browserKey),'browser receipt verified');
-nl_assert($browserEvents===['guard','session','budget','verify','session'],'one charge; consume before provider; finalize after');
+nl_assert($status===200&&$body===['approved'=>true]&&is_string($browserPublished)&&ua_native_stepup_valid($browserPublished,$browserHandle,$browserFp,$browserDeadline,$browserNow,$browserKey),'browser receipt verified');
+nl_assert($browserEvents===['guard','session','budget','verify','session','publish'],'one charge; consume before provider; finalize and publish after');
 nl_assert($browserApprove($csrf)[0]===403,'browser approval replay');
 $csrf=$browserChallenge()[1]['csrf'];$browserBudget=false;$browserEvents=[];
 nl_assert($browserApprove($csrf)[0]===403&&!in_array('verify',$browserEvents,true),'browser budget before provider');$browserBudget=true;
@@ -147,3 +148,14 @@ nl_assert($browserApprove($csrf)[0]===403,'superseded in-flight receipt denied')
 $browserPolicy=false;nl_assert($browserChallenge()[0]===403,'changed policy denies challenge');$browserPolicy=true;
 nl_assert(ua_native_stepup_browser_http('',[],'{}')===[503,['error'=>'login_disabled']],'browser HTTP release gate remains closed');
 echo "Staged browser approval orchestration fixtures passed\n";
+
+// End-to-end server-side receipt path does not accept a receipt from the app.
+$now=1760001000;$peer=10;$h=$new();
+$fp=ua_native_login_fingerprint($context);
+$r='s1.'.$now.'.'.ua_native_stepup_mac($h,$fp,$now+300,$now,$key);
+nl_assert(ua_native_stepup_publish($state,$h,$fp,$r,$now,$key),'server publishes bound approval');
+$serverPorts=array_replace($stagedPorts,['consume'=>static function(string $h,string $v,string $f,int $n)use(&$state){return ua_native_login_consume($state,$h,$v,$f,$n);}]);
+$serverRequest=['action'=>'exchange','handle'=>$h,'verifier'=>$verifier,'code'=>'fixture'];
+nl_assert(ua_native_login_flow($serverRequest,$context,$serverPorts)[0]===200,'server receipt plus app proof and Google code');
+nl_assert(ua_native_login_flow($serverRequest,$context,$serverPorts)[0]===403,'server receipt consumed once');
+echo "Staged server-side approval exchange fixtures passed\n";

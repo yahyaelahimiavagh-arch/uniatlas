@@ -14,10 +14,11 @@ function ua_native_handoff_state(array $state,int $now):?array{
     $live=[];
     foreach($state as $id=>$entry){
         if(!is_string($id)||!preg_match('/^[a-f0-9]{64}$/D',$id)||!is_array($entry)
-            ||count($entry)!==3||!is_int($entry['issued_at']??null)
+            ||!in_array(count($entry),[3,4],true)||!is_int($entry['issued_at']??null)
             ||$entry['issued_at']<0||$entry['issued_at']>$now
             ||!is_string($entry['proof']??null)||!preg_match('/^[A-Za-z0-9_-]{43}$/D',$entry['proof'])
             ||!is_string($entry['policy']??null)||!preg_match('/^[a-f0-9]{64}$/D',$entry['policy']))return null;
+        if(count($entry)===4&&(!is_string($entry['approval']??null)||!preg_match('/^s1\.[1-9][0-9]{0,10}\.[a-f0-9]{64}$/D',$entry['approval'])))return null;
         if($entry['issued_at']>=$now-300)$live[$id]=$entry;
     }
     return $live;
@@ -180,4 +181,30 @@ function ua_native_stepup_browser_take(array &$session,string $handle,string $po
         if(!is_string($c[$k]??null)||!hash_equals($c[$k],$v))return false;
     }
     return true;
+}
+
+// Keep the receipt server-side, inside the same locked handoff record. Browser
+// never receives it; app can check status only by presenting its S256 verifier.
+// Publish, status and consume must run inside ua_native_handoff_transaction.
+function ua_native_stepup_publish(array &$state,string $handle,string $policy,string $receipt,int $now,string $key):bool{
+    $deadline=ua_native_stepup_deadline($state,$handle,$policy,$now);
+    if($deadline===null||!ua_native_stepup_valid($receipt,$handle,$policy,$deadline,$now,$key))return false;
+    $id=hash('sha256',$handle);
+    $previous=$state[$id]['approval']??null;
+    if(is_string($previous)&&ua_native_stepup_valid($previous,$handle,$policy,$deadline,$now,$key))return false;
+    $state[$id]['approval']=$receipt;
+    return true;
+}
+function ua_native_stepup_status(array $state,string $handle,string $verifier,string $policy,int $now,string $key):?bool{
+    $deadline=ua_native_stepup_deadline($state,$handle,$policy,$now);
+    if($deadline===null)return null;
+    $entry=$state[hash('sha256',$handle)];
+    $receipt=$entry['approval']??null;
+    if(!ua_student_native_take($entry,$verifier,$now))return null;
+    return is_string($receipt)&&ua_native_stepup_valid($receipt,$handle,$policy,$deadline,$now,$key);
+}
+function ua_native_login_consume(array &$state,string $handle,string $verifier,string $policy,int $now):?array{
+    $entry=$state[hash('sha256',$handle)]??null;
+    if(!ua_native_handoff_take($state,$handle,$verifier,$policy,$now)||!is_array($entry))return null;
+    return ['deadline'=>$entry['issued_at']+300,'receipt'=>$entry['approval']??null];
 }

@@ -78,3 +78,18 @@ $old=ua_native_stepup_browser_challenge($s,$h,$fp,$d,$now);
 $new=ua_native_stepup_browser_challenge($s,$h,$fp,$d,$now);
 nh_assert($old!==$new&&!ua_native_stepup_browser_take($s,$h,$fp,$old,$d,$now),'replaced csrf denied');
 echo "Staged browser transport and one-time CSRF fixtures passed\n";
+
+// Server-side approval transport shares the original handoff lock and lifetime.
+$state=[];$key=str_repeat('e',64);$handle=ua_native_handoff_create($state,$proof,$policy,$now);
+$deadline=$now+300;$receipt='s1.'.$now.'.'.ua_native_stepup_mac($handle,$policy,$deadline,$now,$key);
+nh_assert(ua_native_stepup_status($state,$handle,$verifier,$policy,$now,$key)===false,'pending approval status');
+nh_assert(ua_native_stepup_publish($state,$handle,$policy,$receipt,$now,$key),'publish approval');
+nh_assert(ua_native_stepup_status($state,$handle,$verifier,$policy,$now,$key)===true,'proof-bound approved status');
+nh_assert(ua_native_stepup_status($state,$handle,str_repeat('c',43),$policy,$now,$key)===null,'status wrong verifier');
+nh_assert(ua_native_stepup_status($state,$handle,$verifier,str_repeat('f',64),$now,$key)===null,'status wrong policy');
+nh_assert(!ua_native_stepup_publish($state,$handle,$policy,$receipt,$now,$key),'no overwrite of valid approval');
+nh_assert(ua_native_stepup_status($state,$handle,$verifier,$policy,$now+121,$key)===false,'expired approval status');
+nh_assert(ua_native_login_consume($state,$handle,$verifier,$policy,$now)===['deadline'=>$deadline,'receipt'=>$receipt],'consume proof and approval together');
+nh_assert(ua_native_login_consume($state,$handle,$verifier,$policy,$now)===null,'approval cannot replay');
+nh_assert(!ua_native_stepup_publish($state,$handle,$policy,$receipt,$now,$key),'no approval after consume');
+echo "Server-side native approval transport fixtures passed\n";
