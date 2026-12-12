@@ -234,7 +234,12 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
     if(!ua_student_native_transport($server,$cookies))return [403,['error'=>'request_denied']];
     $p=ua_student_native_request($raw);
     if($p===null)return [400,['error'=>'invalid_request']];
-    if($p['action']==='capabilities')return [200,['version'=>'1','login_enabled'=>false,'sensitive_enabled'=>false]];
+    if($p['action']==='capabilities'){
+        // Capabilities cannot advertise login until the independent release
+        // gate and private context both pass. Sensitive actions remain separate.
+        $ready=UA_NATIVE_HANDOFF_READY&&ua_native_login_context($root)!==null;
+        return [200,['version'=>'1','login_enabled'=>$ready,'sensitive_enabled'=>false]];
+    }
     if(in_array($p['action'],['challenge','exchange','stepup_status'],true))return ua_native_login_http($root,$server,$p);
     if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true)&&(!UA_NATIVE_HANDOFF_READY||!UA_NATIVE_SENSITIVE_READY))return [503,['error'=>'sensitive_disabled']];
     try{
@@ -251,13 +256,14 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
             ua_student_native_session_revoke($db,$token);
             return [200,['signed_out'=>true]];
         }
-        $native=ua_student_native_load($root);
-        if($native===null)return [503,['error'=>'unavailable']];
-        // Production remains pilot-only. Public staging does not change this loader.
-        $resolved=ua_native_session_scope($db,$token,['pilot'=>$pilot]);
+        $context=ua_native_login_context($root);
+        if(!UA_NATIVE_HANDOFF_READY||$context===null||$context['pilot']!==$pilot)return [503,['error'=>'unavailable']];
+        // All admitted native accounts use the same private rollout context
+        // and singleton authenticated scope. Logout remains available above.
+        $resolved=ua_native_session_scope($db,$token,$context);
         if($resolved===null)return [401,['error'=>'invalid_session']];
         $account=$resolved['account'];$scope=$resolved['scope'];
-        $recheck=static fn()=>ua_student_pilot_load($root)===$pilot&&ua_student_native_load($root)===$native;
+        $recheck=static fn()=>UA_NATIVE_HANDOFF_READY&&ua_native_login_context($root)===$context;
         if(!$recheck())return [503,['error'=>'unavailable']];
         if(in_array($p['action'],['profile_name','academic_get','academic_save'],true)){
             $result=ua_student_native_profile($db,$token,$scope,$p,$recheck);

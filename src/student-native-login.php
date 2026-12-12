@@ -12,17 +12,30 @@ function ua_native_login_context(string $root):?array{
         if($pilot===null||$native===null||$risk===null)return null;
         $oauth=ua_student_oauth_settings(ua_student_private_json($root.'/google-oauth.json'));
         if(in_array($oauth['client_id'],$native['authorized_clients'],true))return null;
-        return ['pilot'=>$pilot,'native'=>$native,'risk'=>$risk,'oauth'=>$oauth];
+        $base=['pilot'=>$pilot,'native'=>$native,'risk'=>$risk,'oauth'=>$oauth];
+        // Missing explicit native rollout preserves the allowlisted pilot.
+        // An existing malformed/unreadable rollout fails closed.
+        $path=$root.'/student-native-public-settings.json';
+        clearstatcache(true,$path);
+        if(!file_exists($path)&&!is_link($path))return $base;
+        return ua_native_context_rollout($base,ua_student_private_json($path));
     }catch(Throwable $e){return null;}
 }
 // Staged server-only rollout projection. A separate explicit native approval
 // is mandatory; web public enrollment alone must never expand native access.
-// Not loaded by HTTP until a later reviewed activation change.
+// Used by the private context loader; the independent release gate stays false.
 function ua_native_public_context(array $context,array $rollout):?array{
     if($rollout!==['enabled'=>true]||array_key_exists('native_public',$context))return null;
     $web=$context['pilot']['public']??null;
     if(!is_array($web)||($policy=ua_student_public_settings($web))===null)return null;
     return $context+['native_public'=>$policy];
+}
+// Explicit disabled mode is equivalent to the allowlisted pilot; all other
+// malformed settings fail closed. No client input participates.
+function ua_native_context_rollout(array $base,array $settings):?array{
+    if(array_key_exists('native_public',$base))return null;
+    if($settings===['enabled'=>false])return $base;
+    return ua_native_public_context($base,$settings);
 }
 function ua_native_context_public_policy(array $context):?array{
     $policy=$context['native_public']??null;
@@ -103,7 +116,15 @@ function ua_native_login_flow(array $p,array $context,array $ports):array{
     // forced step-up. Approval cannot override a denial or the peer cap.
     if(($decision==='step_up_required'||$hasReceipt)&&!$approved($verifiedAt))
         return [403,['error'=>'step_up_required']];
-    $issued=$ports['admit']($identity,$context,$deadline);
+    // Final persistence must not outlive the verified receipt. Pass the
+    // tighter deadline through the transaction recheck, not just the initial check.
+    $admitDeadline=$deadline;
+    if($hasReceipt){
+        if(!is_string($receipt)||!preg_match('/^s1\.([1-9][0-9]{0,10})\.[a-f0-9]{64}$/D',$receipt,$m))
+            return [403,['error'=>'step_up_required']];
+        $admitDeadline=min($deadline,(int)$m[1]+120);
+    }
+    $issued=$ports['admit']($identity,$context,$admitDeadline);
     if(!is_array($issued))return [403,['error'=>'login_denied']];
     return [200,$issued];
 }
@@ -137,7 +158,7 @@ function ua_native_login_http(string $root,array $server,array $p):array{
                 $recheck=static fn()=>UA_NATIVE_HANDOFF_READY&&time()<=$deadline&&ua_native_login_context($root)===$expected;
                 if(!$recheck())return null;
                 $db=ua_student_db($root);
-                // The HTTP context loader still returns pilot-only context.
+                // Context is server-derived and rechecked before persistence.
                 $session=ua_native_context_admit($db,$identity,$expected,$recheck);
                 if($session===null)return null;
                 try{

@@ -182,3 +182,20 @@ nl_assert(ua_native_login_consume($state,$h,$verifier,$fp,$now)!==null,'status d
 nl_assert(ua_native_login_flow($statusRequest,$context,$statusPorts)[0]===403,'consumed handoff status denied');
 nl_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],json_encode($statusRequest))===[503,['error'=>'login_disabled']],'status route remains gated');
 echo "Staged proof-bound native status contract passed\n";
+
+// Private rollout selection must not be implicit in the public web policy.
+nl_assert(ua_native_context_rollout($context,['enabled'=>false])===$context,'explicit native pilot mode');
+nl_assert(ua_native_context_rollout($context,['enabled'=>true])===$publicContext,'explicit native public mode');
+nl_assert(ua_native_context_rollout($context,['enabled'=>'true'])===null,'invalid rollout fails closed');
+nl_assert(ua_native_context_rollout($withoutWeb,['enabled'=>true])===null,'public needs web policy');
+nl_assert(ua_native_context_rollout($publicContext,['enabled'=>false])===null,'reject already projected base');
+// Admission must recheck the earliest of the receipt and handoff deadlines.
+$peer=10;$h=$new();$fp=ua_native_login_fingerprint($context);
+$receipt='s1.'.$now.'.'.ua_native_stepup_mac($h,$fp,$now+300,$now,$key);
+nl_assert(ua_native_stepup_publish($state,$h,$fp,$receipt,$now,$key),'publish for deadline check');
+$seenDeadline=null;
+$deadlinePorts=array_replace($serverPorts,['admit'=>static function(array $i,array $c,int $d)use(&$seenDeadline){$seenDeadline=$d;return ['bearer'=>'fixture','expires_in'=>604800];}]);
+nl_assert(ua_native_login_flow(['action'=>'exchange','handle'=>$h,'verifier'=>$verifier,'code'=>'fixture'],$context,$deadlinePorts)[0]===200,'approved exchange with bounded admission');
+nl_assert($seenDeadline===$now+120,'admission cannot outlive approval');
+nl_assert(ua_student_native_session_dispatch('/not-a-private-root',$server,[],json_encode(['action'=>'capabilities']))===[200,['version'=>'1','login_enabled'=>false,'sensitive_enabled'=>false]],'release capabilities remain closed');
+echo "Private rollout and bounded admission fixtures passed\n";
