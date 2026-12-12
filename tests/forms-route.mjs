@@ -14,8 +14,11 @@ console.log('All 13 template deep links accepted; account entry scope unchanged.
 
 const journey=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_STUDENT_JOURNEY=')).slice('const UA_STUDENT_JOURNEY='.length,-1));
 assert.equal(journey.version,1);
-assert.equal(journey.review_status,'navigation_only');
+assert.equal(journey.review_status,'preparation_only');
 assert.equal(journey.reviewed_at,null);
 assert.deepEqual(journey.sections.map(x=>x.id),['first-residence','residence-renewal','address-registration','post-residence']);
 for(const x of [journey,...journey.sections,...journey.sections.flatMap(x=>x.sources)])assert.deepEqual(Object.keys(x.title).sort(),['ar','en','fa','ru','tr']);
 console.log('Student journey shared schema verified; no reviewed requirements claimed.');
+
+const visible=new Function(line('journeyVisible')+';return journeyVisible;')();
+const items=journey.sections.flatMap(s=>s.items);assert.equal(new Set(items.map(x=>x.id)).size,items.length);assert.ok(visible(journey.sections[0],'dorm').every(x=>['all','dorm'].includes(x.housing)));assert.ok(visible(journey.sections[0],'rental').some(x=>x.housing==='rental'));assert.ok(journey.sections[1].items.some(x=>x.id==='renewal-uets'));assert.ok(!journey.sections[0].items.some(x=>x.id==='renewal-uets'));

@@ -10,6 +10,9 @@ void main(){
     for(final row in data['sections'] as List){
       expect((row['title'] as Map).keys.toSet(),{'tr','en','fa','ar','ru'});
     }
+    final first=(data['sections'] as List).first as Map<String,dynamic>;
+    expect(journeyVisible(first,'dorm').every((x)=>['all','dorm'].contains(x['housing'])),isTrue);
+    expect(journeyVisible(first,'rental').any((x)=>x['housing']=='rental'),isTrue);
     data['version']=2;
     expect(()=>parseStudentJourney(jsonEncode(data)),throwsFormatException);
   });
