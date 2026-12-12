@@ -2,6 +2,20 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 
+class AtlasEffectsPreferences{
+  static const key='uniatlas.effects.v1';
+  static const modes=['classic','full','lite'];
+  static Future<String> load(String fallback) async{
+    final p=await SharedPreferences.getInstance();
+    final value=p.getString(key);
+    return modes.contains(value)?value!:modes.contains(fallback)?fallback:'classic';
+  }
+  static Future<bool> save(String mode) async{
+    if(!modes.contains(mode)){return false;}
+    return (await SharedPreferences.getInstance()).setString(key,mode);
+  }
+}
+
 class AtlasPreferences {
   const AtlasPreferences(this.locale, this.audience);
   final String locale, audience;

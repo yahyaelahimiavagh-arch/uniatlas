@@ -59,3 +59,28 @@
   background:var(--fg-solid);backdrop-filter:none!important;-webkit-backdrop-filter:none!important
  }
 }
+
+/* G4: surface-only styling on existing modules. Never blur lists/maps per item. */
+:root[data-ua-glass] .ua-my-panel,
+:root[data-ua-glass] .ua-app-about,
+:root[data-ua-glass] .settings-panel{
+ border-radius:22px;border:1px solid var(--outline);box-shadow:var(--fg-shadow),inset 0 1px 0 #ffffff40
+}
+:root[data-ua-glass] .ua-tool-tile,
+:root[data-ua-glass] .ua-form-tile,
+:root[data-ua-glass] .ua-university-card,
+:root[data-ua-glass] .featured-service,
+:root[data-ua-glass] .shortcut,
+:root[data-ua-glass] .topic{border-radius:18px}
+:root[data-ua-glass] .ua-important{
+ background:linear-gradient(135deg,#a51635,#b43c20);border-inline-start:4px solid #ff9971;
+ border-radius:18px;box-shadow:0 10px 25px -15px #b32437b3
+}
+:root[data-ua-glass] .ua-opportunity-card{border-radius:18px}
+:root[data-ua-glass] .ua-my-panel:focus-within{outline-offset:2px}
+:root[data-ua-glass=full] .ua-my-panel,:root[data-ua-glass=full] .ua-app-about,:root[data-ua-glass=full] .settings-panel{
+ background:color-mix(in srgb,var(--surface) 94%,var(--fg-bg2))
+}
+:root[data-ua-glass=lite] .ua-my-panel,:root[data-ua-glass=lite] .ua-app-about,:root[data-ua-glass=lite] .settings-panel{
+ box-shadow:0 3px 12px #182b4612
+}

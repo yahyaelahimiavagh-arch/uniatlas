@@ -79,3 +79,8 @@ assert 'prefers-reduced-motion:reduce' in fg and 'prefers-reduced-transparency:r
 assert 'inset-inline-start:' in fg and all(f'data-nav={r}][aria-current]' in fg for r in ('metro','forms','home','topics','services'))
 assert "get('ua_glass')" in js and 'data-ua-glass=' not in html
 print('Glass candidate: scoped opt-in, five selected states, logical direction, fallback; static only')
+
+assert p.ids.count('ua-glass-mode')==1
+assert 'ua-glass-effects-v1' in js and 'UA_GLASS_MODES' in js
+assert '.ua-important{' in fg and 'border-inline-start:4px' in fg
+print('Glass visual preference and surface extensions: static only')

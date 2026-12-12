@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'api.dart';
 import 'strings.dart';
 import 'design.dart';
+import 'floating_glass.dart';
 import 'generated/design_tokens.dart';
 import 'build_identity.dart';
 import 'preferences.dart';
@@ -72,6 +73,8 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
     _incoming.value=(route:route,cold:!_loaded||_prefs==null);
   }
   String _language = 'tr';
+  String _glassMode=atlasGlassPreview;
+  bool _effectsSaving=false;
   bool _loaded = false, _saving = false, _languageChosen = false, _saveError = false;
 
   @override
@@ -84,13 +87,26 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
 
   Future<void> _restore() async {
     AtlasPreferences? prefs;
+    var effects=atlasGlassPreview;
     try { prefs = await AtlasPreferences.load(); } catch (_) { /* Start as guest. */ }
+    try { effects=await AtlasEffectsPreferences.load(atlasGlassPreview); } catch (_) { /* Keep safe fallback. */ }
     if (!mounted) return;
     setState(() {
       _prefs = prefs;
+      _glassMode=effects;
       _language = prefs?.locale ?? 'tr';
       _loaded = true;
     });
+  }
+
+  Future<bool> _saveEffects(String mode) async{
+    if(_effectsSaving){return false;}
+    _effectsSaving=true;
+    try{
+      final saved=await AtlasEffectsPreferences.save(mode);
+      if(saved&&mounted){setState(()=>_glassMode=mode);}
+      return saved;
+    }catch(_){return false;}finally{_effectsSaving=false;}
   }
 
   Future<void> _save(String locale, String audience) async {
@@ -167,7 +183,7 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
   );
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => AtlasGlassScope(mode:_glassMode,child:MaterialApp(
     title: 'UniAtlas',
     debugShowCheckedModeBanner: false,
     locale: Locale(_language),
@@ -183,15 +199,15 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
         : AtlasShell(
             key: ValueKey('${_prefs!.locale}:${_prefs!.audience}'),
             api: _api, prefs: _prefs!, saving: _saving, saveError: _saveError,
-            onPreferences: _save,incoming:_incoming,preloadMap:widget.api==null,
+            onPreferences: _save,onEffects:_saveEffects,incoming:_incoming,preloadMap:widget.api==null,
           ),
-  );
+  ));
 }
 
 class AtlasShell extends StatefulWidget {
   const AtlasShell({super.key, required this.api, required this.prefs,
     required this.saving, required this.saveError, required this.onPreferences,
-    this.resourceLoader=loadResource,this.inlineMapBuilder,this.incoming,this.preloadMap=false});
+    this.onEffects,this.resourceLoader=loadResource,this.inlineMapBuilder,this.incoming,this.preloadMap=false});
   final bool preloadMap;
   final ValueNotifier<IncomingPublicLink?>? incoming;
   final Future<Map<String,dynamic>> Function(String) resourceLoader;
@@ -200,6 +216,7 @@ class AtlasShell extends StatefulWidget {
   final AtlasPreferences prefs;
   final bool saving, saveError;
   final Future<void> Function(String, String) onPreferences;
+  final Future<bool> Function(String)? onEffects;
   @override
   State<AtlasShell> createState() => _AtlasShellState();
 }
@@ -600,6 +617,13 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
         decoration:InputDecoration(labelText:t(locale,'audience'),prefixIcon:const Icon(Icons.school_outlined)),
         items:[for(final audience in audiences) DropdownMenuItem(value:audience,child:Text(t(locale,audience=='all'?'everyone':audience),overflow:TextOverflow.ellipsis))],
         onChanged:widget.saving?null:(value){if(value!=null&&value!=widget.prefs.audience){widget.onPreferences(locale,value);}}),
+    ]))),
+    if(widget.onEffects!=null) Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      DropdownButtonFormField<String>(key:ValueKey('effects-${AtlasGlassScope.of(context)}'),initialValue:AtlasEffectsPreferences.modes.contains(AtlasGlassScope.of(context))?AtlasGlassScope.of(context):'classic',isExpanded:true,
+        decoration:InputDecoration(labelText:atlasEffectsWords[locale]![0]),
+        items:[for(var i=0;i<3;i++) DropdownMenuItem(value:AtlasEffectsPreferences.modes[i],child:Text(atlasEffectsWords[locale]![i+1]))],
+        onChanged:(mode) async{if(mode==null){return;}final saved=await widget.onEffects!(mode);if(!saved&&mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(t(locale,'saveError'))));}}),
+      Text(atlasEffectsWords[locale]![4]),
     ]))),
     if (widget.saving) const LinearProgressIndicator(),
     if (widget.saveError) Text(t(locale,'saveError')),

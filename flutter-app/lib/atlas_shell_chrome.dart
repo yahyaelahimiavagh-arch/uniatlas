@@ -80,7 +80,7 @@ class _AtlasHeaderState extends State<AtlasHeader> with SingleTickerProviderStat
      SizedBox(width:gap),
      _action(t(widget.locale,'settings'),Icons.settings_outlined,widget.onSettings,width:actionWidth,height:actionHeight,selected:widget.settingsSelected),
    ]);
-   return atlasGlassEnabled?AtlasGlassPanel(radius:22,child:row):row;
+   return atlasGlassActive(context)?AtlasGlassPanel(radius:22,child:row):row;
  });
 }
 
@@ -95,12 +95,14 @@ class AtlasDock extends StatelessWidget{
    final labels=[w[0],w[1],t(locale,'home'),t(locale,'topics'),w[4]];
    const icons=[Icons.train_outlined,Icons.description_outlined,Icons.home,Icons.grid_view_outlined,Icons.account_balance_outlined];
    final reduce=MediaQuery.disableAnimationsOf(context)||MediaQuery.accessibleNavigationOf(context);
+   final glass=atlasGlassActive(context);
    return SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(10,4,10,8),
      child:Align(alignment:Alignment.bottomCenter,heightFactor:1,child:ConstrainedBox(
        constraints:const BoxConstraints(maxWidth:520),
-       child:atlasDockSurface(
-       child:Padding(padding:const EdgeInsets.all(6),child:Row(children:[
-         for(var i=0;i<5;i++) Expanded(flex:atlasGlassEnabled?100:i==2?118:100,child:Padding(
+       child:atlasDockSurface(context,
+       child:Padding(padding:const EdgeInsets.all(6),child:LayoutBuilder(builder:(context,box){
+         final row=Row(children:[
+         for(var i=0;i<5;i++) Expanded(flex:glass?100:i==2?118:100,child:Padding(
            padding:const EdgeInsets.symmetric(horizontal:1.5),child:Semantics(
              button:true,selected:selectedIndex==i,label:labels[i],
              child:Material(color:Colors.transparent,child:InkWell(
@@ -109,8 +111,7 @@ class AtlasDock extends StatelessWidget{
                  constraints:const BoxConstraints(minHeight:SharedDesignTokens.dockHeight),
                  padding:const EdgeInsets.symmetric(horizontal:2,vertical:8),
                  decoration:BoxDecoration(
-                   gradient:atlasGlassEnabled&&selectedIndex==i?atlasGlassGradient:null,
-                   color:atlasGlassEnabled?Colors.transparent:selectedIndex==i?AtlasDesign.blue:i==2?const Color(0xffe5eeff):Colors.transparent,
+                   color:glass?Colors.transparent:selectedIndex==i?AtlasDesign.blue:i==2?const Color(0xffe5eeff):Colors.transparent,
                    borderRadius:BorderRadius.circular(SharedDesignTokens.dockRadius)),
                  child:Column(mainAxisSize:MainAxisSize.min,mainAxisAlignment:MainAxisAlignment.center,children:[
                    Icon(icons[i],size:22,color:selectedIndex==i?Colors.white:i==2?AtlasDesign.blue:AtlasDesign.muted),
@@ -122,7 +123,16 @@ class AtlasDock extends StatelessWidget{
              )),
            ),
          )),
-       ]))),
+       ]);
+       if(!glass){return row;}
+       return Stack(children:[
+         AnimatedPositionedDirectional(key:const ValueKey('atlas-glass-indicator'),duration:reduce?Duration.zero:const Duration(milliseconds:280),curve:Curves.easeOutCubic,
+           start:box.maxWidth*(selectedIndex<0?2:selectedIndex)/5+1.5,width:box.maxWidth/5-3,top:0,bottom:0,
+           child:IgnorePointer(child:AnimatedOpacity(opacity:selectedIndex<0?0:1,duration:reduce?Duration.zero:const Duration(milliseconds:160),
+             child:DecoratedBox(decoration:BoxDecoration(gradient:atlasGlassGradient,borderRadius:BorderRadius.circular(22))))),
+         ),row,
+       ]);
+       }))),
      )),
    ));
  }
