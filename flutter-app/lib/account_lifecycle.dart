@@ -2,6 +2,8 @@ import 'native_auth.dart';
 import 'native_session.dart';
 import 'toolkit.dart';
 import 'account_toolkit_store.dart';
+import 'account_assistant_store.dart';
+import 'assistant_snapshot.dart';
 import 'local_reminders.dart';
 import 'google_native_provider.dart';
 import 'recent_history.dart';
@@ -192,6 +194,7 @@ class AccountLifecycle {
           () async{await cancelAccountReminders?.call();},
           ()=>RecentStore.purgeDeletedAccount(expectedId),
           ()=>AccountToolkitStore.purgeDeletedAccount(expectedId),
+          ()=>AccountAssistantStore.purgeDeletedAccount(expectedId),
           () async{await store.clear();if(await store.read()!=null){throw StateError('Session cleanup failed');}},
           signOutProvider,
         ]){try{await cleanup();}catch(_){failed=true;}}
@@ -221,6 +224,9 @@ class AccountLifecycle {
   AccountToolkitStore privateToolkit(String expectedId)=>AccountToolkitStore(
     accountId:expectedId,authorize:(action)=>_profileOperation(expectedId,(_)=>action()),
     cancelChanged:(key) async{await cancelDateReminder?.call(expectedId,key);});
+  // No guest fallback or implicit import. Each read/write revalidates the expected account.
+  AccountAssistantStore privateAssistant(String expectedId,AssistantCatalog catalog)=>AccountAssistantStore(
+    accountId:expectedId,catalog:catalog,authorize:(action)=>_profileOperation(expectedId,(_)=>action()));
   Future<NativeToolkitCopy> toolkit(String expectedId)=>
     _profileOperation(expectedId,(bearer)=>api.toolkit(bearer));
   Future<NativeToolkitCopy> saveToolkit(String expectedId,String? revision,ToolkitSnapshot? snapshot)=>
