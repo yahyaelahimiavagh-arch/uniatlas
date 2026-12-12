@@ -35,3 +35,5 @@ assert.equal(transport.transit.length,5);assert.equal(transport.providers.length
 const scooter=new Function(line('scooterEstimate')+';return scooterEstimate;')();assert.equal(scooter('5,25','2.50','10','1'),3125);assert.throws(()=>scooter('0','-1','10','0'));assert.throws(()=>scooter('0','1','1441','0'));
 
 assert.equal(journey.glossary.terms.length,13);for(const term of journey.glossary.terms)assert.deepEqual(Object.keys(term).sort(),['ar','en','fa','ru','tr']);assert.ok(!s.includes('const UA_STUDENT_JOURNEY=')&&!s.includes('const UA_TRANSPORT_GUIDE='));
+
+const printLines=new Function(line('journeyVisible')+';'+line('journeyPrintLines')+';return journeyPrintLines;')();const draft=printLines(journey,'en','dorm',new Set([items[0].id])).join('\n');assert.ok(draft.includes('[x] '));assert.ok(!draft.toLowerCase().includes('notarized lease'));assert.equal(journey.reminders.types.length,3);

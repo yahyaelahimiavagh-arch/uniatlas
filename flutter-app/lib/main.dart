@@ -324,13 +324,13 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
     _invalidateWorkspace();
   }
 
-  Future<void> _openToolkit([int section=0]) async {
+  Future<void> _openToolkit([int section=0,String? dateTitle]) async {
     final store=await _workspace();
     if(!mounted){return;}
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder:(_)=>ToolkitPage(locale:widget.prefs.locale,audience:widget.prefs.audience,
         store:store,privateWorkspace:store is! UnavailableToolkitStore&&store is AccountToolkitStore,
-        openSaved:(path)=>_openSaved(path,store:store),initialSection:section)));
+        openSaved:(path)=>_openSaved(path,store:store),initialSection:section,initialDateTitle:dateTitle)));
     _invalidateWorkspace();
   }
   Future<void> _openReminders() async {
@@ -509,7 +509,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
     HomeToolkit(key:ValueKey('home-tools:$locale:${widget.prefs.audience}:$_workspaceEpoch'),locale:locale,
       audience:widget.prefs.audience,resolve:_workspace,openToolkit:_openToolkit,
       openCalculator:(gpa)=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>CalculatorPage(locale:locale,isGpa:gpa)))),
-    OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3)),
+    OfficialServicesPanel(locale:locale,home:true,openAll:()=>_selectTab(3),openDate:(title)=>_openToolkit(2,title),openReminders:_openReminders),
           if(currentHomeGuides(guides,widget.prefs.audience,DateTime.now()).isNotEmpty) ...[
             Text(latestWords[locale]!,style:Theme.of(context).textTheme.titleLarge),
             BalancedGrid(gap:8,children:[
@@ -701,7 +701,7 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
           child:!_visited.contains(i)?const SizedBox.shrink():switch(i){
             0||1=>_publicTab(locale,i),
             2=>_settings(locale),
-            3=>OfficialServicesPanel(locale:locale),
+            3=>OfficialServicesPanel(locale:locale,openDate:(title)=>_openToolkit(2,title),openReminders:_openReminders),
             4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true,resourceLoader:widget.resourceLoader,inlineMapBuilder:widget.inlineMapBuilder),
             _=>const SizedBox.shrink(),
           })),

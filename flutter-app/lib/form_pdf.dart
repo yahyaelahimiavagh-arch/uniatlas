@@ -38,7 +38,7 @@ String formPdfFilename(String id) => RegExp(r'^[a-z-]{1,40}$').hasMatch(id)
 /// Render using Flutter's local text shaping/font fallback. No font or content
 /// download, server submission, or temporary file is needed for PDF generation.
 /// The resulting A4 pages are raster images; the editor retains selectable text.
-Future<Uint8List> buildFormPdf(String draft) async {
+Future<Uint8List> buildFormPdf(String draft,{bool rtl=false}) async {
   if(draft.trim().isEmpty || draft.length>60000) {
     throw const FormatException('Invalid form length');
   }
@@ -50,7 +50,7 @@ Future<Uint8List> buildFormPdf(String draft) async {
   final painter=TextPainter(
     text:TextSpan(text:draft,style:const TextStyle(
       color:ui.Color(0xff17283c),fontSize:11,height:1.4)),
-    textDirection:ui.TextDirection.ltr,
+    textDirection:rtl?ui.TextDirection.rtl:ui.TextDirection.ltr,
   )..layout(maxWidth:contentWidth);
   try {
     final cuts=pageCuts(painter.computeLineMetrics().map(

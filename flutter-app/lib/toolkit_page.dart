@@ -13,7 +13,8 @@ import 'workspace_cards.dart';
 String toolkitTitle(String locale)=>(toolkitWords[locale]??toolkitWords['en']!)[0];
 
 class ToolkitPage extends StatefulWidget {
-  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0,this.store,this.privateWorkspace=false,this.cancelGuestDate});
+  const ToolkitPage({super.key,required this.locale,required this.audience,required this.openSaved,this.initialSection=0,this.store,this.privateWorkspace=false,this.cancelGuestDate,this.initialDateTitle});
+  final String? initialDateTitle;
   final Future<void> Function(String id)? cancelGuestDate;
   final ToolkitStore? store;
   final bool privateWorkspace;
@@ -33,6 +34,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
   bool _busy=true,_failed=false;
   late int _section=widget.initialSection.clamp(0,3).toInt();
   String? _day;
+  bool _initialTitleApplied=false;
   String _savedQuery='',_savedKind='';
   List<String> get w=>toolkitWords[widget.locale]??toolkitWords['en']!;
   @override
@@ -69,6 +71,7 @@ class _ToolkitPageState extends State<ToolkitPage> with WidgetsBindingObserver {
       final data=await _store.read();
       if(mounted&&epoch==_epoch){setState((){
         _data=data;
+        if(!_initialTitleApplied){_initialTitleApplied=true;if(widget.initialDateTitle!=null){_title.text=widget.initialDateTitle!;}}
         for(var i=0;i<7;i++){_budget[i].text=data.budget[i]==0?'':ToolkitSnapshot.amount(data.budget[i]);}
       });}
     }catch(_){if(mounted&&epoch==_epoch){setState((){_data=null;_failed=true;if(_privateScope){_hidePrivateData();}});}}

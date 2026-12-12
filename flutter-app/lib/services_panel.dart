@@ -18,10 +18,12 @@ Future<void> openOfficialService(BuildContext context,OfficialService service,St
 }
 
 class OfficialServicesPanel extends StatefulWidget{
- const OfficialServicesPanel({super.key,required this.locale,this.home=false,this.openAll});
+ const OfficialServicesPanel({super.key,required this.locale,this.home=false,this.openAll,this.openDate,this.openReminders});
  final String locale;
  final bool home;
  final VoidCallback? openAll;
+ final Future<void> Function(String)? openDate;
+ final Future<void> Function()? openReminders;
  @override
  State<OfficialServicesPanel> createState()=>_OfficialServicesPanelState();
 }
@@ -66,7 +68,7 @@ class _OfficialServicesPanelState extends State<OfficialServicesPanel>{
            border:OutlineInputBorder(borderRadius:BorderRadius.circular(14)))),
          const SizedBox(height:12),
        ],
-       StudentJourneyEntry(locale:widget.locale),
+       StudentJourneyEntry(locale:widget.locale,openDate:widget.openDate,openReminders:widget.openReminders),
        PreferredSourcesEntry(locale:widget.locale),
        TransportGuideEntry(locale:widget.locale),
        const SizedBox(height:12),

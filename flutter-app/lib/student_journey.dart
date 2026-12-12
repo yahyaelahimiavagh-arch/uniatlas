@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+import 'form_pdf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -45,19 +48,36 @@ Set<String> journeySavedIds(Object? raw,Map<String,dynamic> data){
   return raw.whereType<String>().where(allowed.contains).toSet();
 }
 
+String journeyPrintDraft(Map<String,dynamic> data,String locale,String housing,Set<String> done){
+  final ex=data['export'] as Map;
+  return [
+    localized(ex['title'],locale),localized(data['note'],locale),localized(ex['note'],locale),
+    "${localized(data['housingLabel'],locale)}: ${localized((data['housing'] as Map)[housing],locale)}",'',
+    for(final row in (data['sections'] as List).cast<Map<String,dynamic>>()) ...[
+      localized(row['title'],locale),
+      for(final item in journeyVisible(row,housing)) "${done.contains(item['id'])?'[x]':'[ ]'} ${localized(item['title'],locale)}",
+      '',
+    ],
+  ].join('\n');
+}
+
 class StudentJourneyEntry extends StatelessWidget{
-  const StudentJourneyEntry({super.key,required this.locale});
+  const StudentJourneyEntry({super.key,required this.locale,this.openDate,this.openReminders});
   final String locale;
+  final Future<void> Function(String)? openDate;
+  final Future<void> Function()? openReminders;
   @override
   Widget build(BuildContext context)=>OutlinedButton.icon(
     icon:const Icon(Icons.school_outlined),
     label:Text(journeyEntryWords[locale]??journeyEntryWords['en']!),
-    onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>StudentJourneyPage(locale:locale))),
+    onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>StudentJourneyPage(locale:locale,openDate:openDate,openReminders:openReminders))),
   );
 }
 class StudentJourneyPage extends StatefulWidget{
-  const StudentJourneyPage({super.key,required this.locale});
+  const StudentJourneyPage({super.key,required this.locale,this.openDate,this.openReminders});
   final String locale;
+  final Future<void> Function(String)? openDate;
+  final Future<void> Function()? openReminders;
   @override
   State<StudentJourneyPage> createState()=>_StudentJourneyPageState();
 }
@@ -65,7 +85,17 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
   late Future<Map<String,dynamic>> _data=_load();
   String _housing='all';
   final _done=<String>{};
-  bool _saving=false;
+  bool _saving=false,_printing=false;
+  Future<void> _print(Map<String,dynamic> data) async{
+    if(_printing){return;}
+    final draft=journeyPrintDraft(data,widget.locale,_housing,_done);
+    setState(()=>_printing=true);
+    try{
+      final bytes=await buildFormPdf(draft,rtl:['fa','ar'].contains(widget.locale));
+      if(mounted){await Printing.layoutPdf(name:'UniAtlas-checklist.pdf',format:PdfPageFormat.a4,dynamicLayout:false,onLayout:(_) async=>bytes);}
+    }catch(_){if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(localized((data['export'] as Map)['error'],widget.locale))));}}
+    finally{if(mounted){setState(()=>_printing=false);}}
+  }
   static const _storageKey='uniatlas.journey.device.v1';
   Future<void> _local(String action,Map<String,dynamic> data) async{
     if(_saving){return;}
@@ -113,6 +143,13 @@ class _StudentJourneyPageState extends State<StudentJourneyPage>{
           for(final key in ['all','dorm','rental','other']) DropdownMenuItem(value:key,child:Text(localized((data['housing'] as Map)[key],widget.locale))),
         ],onChanged:(value){if(value!=null){setState(()=>_housing=value);}}),
         const SizedBox(height:12),
+        OutlinedButton.icon(onPressed:_printing?null:()=>_print(data),icon:const Icon(Icons.print_outlined),label:Text(localized((data['export'] as Map)['print'],widget.locale))),
+        Text(localized((data['export'] as Map)['note'],widget.locale)),
+        if(widget.openDate!=null) Card(child:ExpansionTile(title:Text(localized((data['reminders'] as Map)['title'],widget.locale)),children:[
+          Padding(padding:const EdgeInsets.all(12),child:Text(localized((data['reminders'] as Map)['note'],widget.locale))),
+          for(final title in ((data['reminders'] as Map)['types'] as List)) ListTile(title:Text(localized(title,widget.locale)),leading:const Icon(Icons.event_outlined),onTap:()=>widget.openDate!(localized(title,widget.locale))),
+          if(widget.openReminders!=null) TextButton(onPressed:()=>widget.openReminders!(),child:Text(localized((data['reminders'] as Map)['open'],widget.locale))),
+        ])),
         Card(child:ExpansionTile(title:Text(localized((data['glossary'] as Map)['title'],widget.locale)),children:[
           for(final term in ((data['glossary'] as Map)['terms'] as List)) ListTile(title:Text(localized(term,'tr')),subtitle:Text(localized(term,widget.locale))),
         ])),

@@ -16,6 +16,11 @@ void main(){
     final id=((first['items'] as List).first as Map)['id'] as String;
     expect(journeySavedIds([id,id,'unknown',42],data),{id});
     expect(()=>journeySavedIds({},data),throwsFormatException);
+    final draft=journeyPrintDraft(data,'en','dorm',{id});
+    expect(draft,contains('[x] '));
+    expect(draft,contains('Dormitory'));
+    expect(draft, isNot(contains('Notarized lease')));
+    expect((data['reminders']['types'] as List).length,3);
     data['version']=2;
     expect(()=>parseStudentJourney(jsonEncode(data)),throwsFormatException);
   });
