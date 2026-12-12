@@ -227,6 +227,10 @@ class AccountLifecycle {
   // No guest fallback or implicit import. Each read/write revalidates the expected account.
   AccountAssistantStore privateAssistant(String expectedId,AssistantCatalog catalog)=>AccountAssistantStore(
     accountId:expectedId,catalog:catalog,authorize:(action)=>_profileOperation(expectedId,(_)=>action()));
+  Future<NativeAssistantCopy> assistant(String expectedId,AssistantCatalog catalog)=>
+    _profileOperation(expectedId,(bearer)=>api.assistant(bearer,catalog));
+  Future<NativeAssistantCopy> saveAssistant(String expectedId,AssistantCatalog catalog,String? revision,AssistantSnapshot snapshot)=>
+    _profileOperation(expectedId,(bearer)=>api.saveAssistant(bearer,catalog,revision,snapshot));
   Future<NativeToolkitCopy> toolkit(String expectedId)=>
     _profileOperation(expectedId,(bearer)=>api.toolkit(bearer));
   Future<NativeToolkitCopy> saveToolkit(String expectedId,String? revision,ToolkitSnapshot? snapshot)=>

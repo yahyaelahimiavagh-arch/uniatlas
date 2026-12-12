@@ -1,9 +1,12 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/student-assistant-contract.php';
-require_once __DIR__.'/student-native-session.php';
+require_once __DIR__.'/student-sessions.php';
 
-// Staged repository only: no HTTP dispatch, no production migration entrypoint.
+// Separate release gate; cannot be enabled by request or client preferences.
+const UA_ASSISTANT_HTTP_READY=false;
+
+// Staged repository: HTTP dispatch gated OFF; no production migration entrypoint.
 // Catalog is server controlled; CI checks equality with current content IDs.
 function ua_assistant_catalog():array {
     return ['items'=>['address-appointment','address-card','address-dorm-proof','address-other-proof','address-passport','address-rental-proof','address-student','address-utility-proof','first-residence-dorm-proof','first-residence-fee','first-residence-fingerprint','first-residence-insurance','first-residence-online-application','first-residence-other-proof','first-residence-passport','first-residence-photos','first-residence-rental-proof','first-residence-signed-form','first-residence-student-status','first-residence-university-extra','first-residence-utility-proof','post-address','post-bank','post-card','post-edevlet','post-health','post-istanbulkart','post-ptt','post-sim','post-tax','renewal-address','renewal-card','renewal-uets','residence-renewal-dorm-proof','residence-renewal-fee','residence-renewal-fingerprint','residence-renewal-insurance','residence-renewal-online-application','residence-renewal-other-proof','residence-renewal-passport','residence-renewal-photos','residence-renewal-rental-proof','residence-renewal-signed-form','residence-renewal-student-status','residence-renewal-university-extra','residence-renewal-utility-proof'],'sources'=>['edevlet','goc','gsb','ibb','istanbulkart','metro','osym','uni-29-mayis','uni-acibadem','uni-adiguzel','uni-altinbas','uni-arel','uni-atlas','uni-aydin','uni-bahcesehir','uni-beykoz','uni-bezmialem','uni-bogazici','uni-dogus','uni-esenyurt','uni-fenerbahce','uni-fsm','uni-galata','uni-galatasaray','uni-gedik','uni-gelisim','uni-halic','uni-ibn-haldun','uni-isik','uni-issb','uni-istanbul','uni-istanbul-medeniyet','uni-istinye','uni-istun','uni-itu','uni-izu','uni-kadir-has','uni-kent','uni-maltepe','uni-medipol','uni-mef','uni-msgsu','uni-msu','uni-nisantasi','uni-okan','uni-ozyegin','uni-piri-reis','uni-sbu','uni-sisli','uni-tibu','uni-ticaret','uni-tju','uni-topkapi','uni-uskudar','uni-yeditepe','uni-yeni-yuzyil','uni-ytu','yok']];
@@ -92,4 +95,18 @@ function ua_assistant_access(PDO $db,string $token,array $emails,bool $native,ar
         if(!$recheck()){$db->rollBack();return null;}
         $db->commit();return $current;
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();return null;}
+}
+
+function ua_assistant_export_projection(PDO $db,string $id):array {
+    $state=ua_assistant_schema_state($db);
+    if($state==='missing')return [];
+    if($state!=='present')throw new RuntimeException('assistant_export_schema_mismatch');
+    return ['student_assistant'=>ua_assistant_row($db,$id)['snapshot']];
+}
+function ua_assistant_http_result(PDO $db,string $token,array $emails,bool $native,array $request,callable $recheck):array {
+    if(!UA_ASSISTANT_HTTP_READY||ua_assistant_schema_state($db)!=='present')return [503,['error'=>'unavailable']];
+    $result=ua_assistant_access($db,$token,$emails,$native,$request,$recheck);
+    if($result===null)return [403,['error'=>'request_denied']];
+    if(($result['conflict']??false)===true)return [409,['error'=>'revision_conflict']];
+    return [200,$result];
 }

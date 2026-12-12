@@ -10,3 +10,6 @@ Server-controlled catalog and separate InnoDB table are implemented in src/stude
 
 ## Native local cache (100)
 Separate secure account-specific cache keyed only by validated server account ID. AccountLifecycle.privateAssistant uses the existing serialized authenticated operation boundary for every read/replace/clear. Writes and local clear compare the expected snapshot and verify readback; malformed cache fails closed. Confirmed server account deletion also purges this local cache. Guest data and the old toolkit are not imported or modified. Tests cover isolation, stale snapshot, unavailable account and malformed data. No UI writes to this cache or network sync yet; cloud revision integration, export controls and browser account separation remain open.
+
+## HTTP + export (101)
+Web and native actions assistant_get/save wired through their existing authenticated transport/CSRF and bearer domains; independent UA_ASSISTANT_HTTP_READY=false deliberately prevents rollout until migration, UI and security acceptance. Native Dart transport and lifecycle wrappers added. Existing account export includes optional student_assistant only if schema exists; old schema retains exact export shape. No revision/secrets in export. Added parser, closed gate, export parity and peer isolation fixtures. No production migration or user-facing sync controls yet.

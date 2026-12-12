@@ -322,6 +322,7 @@ $ac=ua_assistant_catalog();
 $as=['version'=>1,'completed'=>[$ac['items'][0]],'preferred'=>[$ac['sources'][0]],'preferred_only'=>true];
 $ae=['version'=>1,'completed'=>[],'preferred'=>[],'preferred_only'=>false];
 $ag=['action'=>'assistant_get'];
+ss_assert(ua_assistant_http_result($db,$session['token'],[$fixture['email']],false,$ag,$ok)===[503,['error'=>'unavailable']],'assistant release gate stays closed');
 $aw=['action'=>'assistant_save','revision'=>null,'snapshot'=>$as];
 $allowed=[$fixture['email'],$peer['email']];
 ss_assert(ua_assistant_access($db,$session['token'],$allowed,false,$ag,$ok)===['revision'=>null,'snapshot'=>null],'assistant initial empty');
@@ -363,6 +364,7 @@ $lastCopy=ua_student_toolkit_write($db,$session['token'],[$fixture['email']],$cl
 ss_assert($lastCopy['snapshot']===$tk,'copy saved for account delete cascade');
 require_once dirname(__DIR__).'/src/student-account-export.php';
 $export=ua_student_account_export($db,$session['token'],[$fixture['email'],$peer['email']]);
+ss_assert($export['student_assistant']===$as,'assistant export includes own snapshot');
 ss_assert($export['format']==='uniatlas-account-export-v1'&&$export['account']['email']===$fixture['email'],'own account export');
 ss_assert($export['linked_identities'][0]['subject']===$fixture['subject'],'own linked identity export');
 ss_assert($export['academic_profile']['degree_level']==='bachelor'&&$export['cloud_toolkit']===$tk&&$export['avatar_url']===$photo,'optional personal data exported');
@@ -375,7 +377,7 @@ ss_assert(is_array($privacyNative),'native privacy fixture');
 $privacyToken=$privacyNative['token'];$privacyPilot=['emails'=>[$fixture['email']]];$privacyAllow=static fn()=>true;
 $nativeExport=ua_student_native_export($db,$privacyToken,$privacyPilot,$privacyAllow);
 ss_assert(is_array($nativeExport)&&$nativeExport['format']===$export['format'],'native export format');
-foreach(['account','linked_identities','academic_profile','academic_schema','cloud_toolkit','avatar_url','extras_schema'] as $field)
+foreach(['account','linked_identities','academic_profile','academic_schema','cloud_toolkit','avatar_url','extras_schema','student_assistant'] as $field)
     ss_assert($nativeExport[$field]===$export[$field],'native export same web field '.$field);
 ss_assert($nativeExport['sessions'][0]['current']===true,'native current session');
 $privacyJson=json_encode($nativeExport,JSON_THROW_ON_ERROR);
@@ -403,7 +405,7 @@ ua_student_native_session_revoke($db,$privacyToken);
 ss_assert(ua_student_native_export($db,$privacyToken,$privacyPilot,$privacyAllow)===null,'revoked native export denied');
 ss_assert(ua_student_native_avatar($db,$privacyToken,$privacyPilot,false,$privacyAllow)===null,'revoked avatar denied');
 $peerExport=ua_student_account_export($db,$peerSession['token'],[$peer['email'],$fixture['email']]);
-ss_assert($peerExport['account']['email']===$peer['email']&&$peerExport['cloud_toolkit']===null&&$peerExport['avatar_url']===null,'peer export isolated');
+ss_assert($peerExport['account']['email']===$peer['email']&&$peerExport['cloud_toolkit']===null&&$peerExport['avatar_url']===null&&$peerExport['student_assistant']===null,'peer export isolated');
 
 ss_assert(ua_student_academic_read($db,$peerSession['token'],[$peer['email'],$fixture['email']])===$blank,'no cross-account read');
 ss_assert(ua_student_academic_write($db,$peerSession['token'],[$peer['email']],$valid)!==null,'peer own profile');

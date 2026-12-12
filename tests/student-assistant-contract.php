@@ -33,3 +33,14 @@ assistant_check(ua_assistant_revision_matches(null,null),'initial revision');
 assistant_check(ua_assistant_revision_matches($a,$a),'matching revision');
 assistant_check(!ua_assistant_revision_matches($a,$b)&&!ua_assistant_revision_matches(null,$a)&&!ua_assistant_revision_matches('bad','bad'),'conflict');
 echo "Assistant snapshot contract fixtures passed.\n";
+
+require_once __DIR__.'/../src/student-auth-pilot.php';
+require_once __DIR__.'/../src/student-native-session.php';
+$csrf=str_repeat('a',64);
+$save=['action'=>'assistant_save','revision'=>null,'snapshot'=>$empty];
+assistant_check(ua_student_pilot_parse(json_encode($save+['csrf'=>$csrf]))!==null,'web assistant save parser');
+assistant_check(ua_student_pilot_parse(json_encode($save))===null,'web CSRF required');
+assistant_check(ua_student_native_request(json_encode($save))!==null,'native assistant parser');
+assistant_check(ua_student_native_request(json_encode($save+['csrf'=>$csrf]))===null,'native rejects browser CSRF');
+assistant_check(ua_student_native_request(json_encode($save+['account_id'=>'other']))===null,'native rejects account selection');
+assistant_check(ua_student_pilot_parse(json_encode(array_replace($save,['snapshot'=>null])+['csrf'=>$csrf]))===null,'web rejects ambiguous reset');

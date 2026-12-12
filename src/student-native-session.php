@@ -7,6 +7,7 @@ require_once __DIR__.'/student-native-login.php';
 require_once __DIR__.'/student-native-privacy.php';
 require_once __DIR__.'/student-native-sensitive.php';
 require_once __DIR__.'/student-native-toolkit.php';
+require_once __DIR__.'/student-assistant-store.php';
 
 // Domain-separated mobile bearer envelope. Only issue after a verified native
 // admission and completed risk/step-up. Browser cookies alone cannot authorize it.
@@ -193,7 +194,9 @@ function ua_student_native_request(string $raw):?array{
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;$keys=array_keys($p);sort($keys);
-    if($action!=='toolkit_save'&&strlen($raw)>8192)return null;
+    if(!in_array($action,['toolkit_save','assistant_save'],true)&&strlen($raw)>8192)return null;
+    if($action==='assistant_get'&&$keys===['action'])return $p;
+    if($action==='assistant_save'&&strlen($raw)<=24576&&$keys===['action','revision','snapshot']&&ua_assistant_revision_valid($p['revision'])&&ua_assistant_snapshot($p['snapshot'])!==null)return $p;
     if(in_array($action,['capabilities','status','logout','sessions_list','sessions_revoke_others','sessions_revoke_all','academic_get','account_export','avatar_get','avatar_remove','toolkit_get'],true)&&$keys===['action'])return $p;
     if($action==='toolkit_save'&&$keys===['action','revision','snapshot']
         &&($p['revision']===null||(is_string($p['revision'])&&preg_match('/^[a-f0-9]{32}$/D',$p['revision'])))
@@ -271,6 +274,9 @@ function ua_student_native_session_dispatch(string $root,array $server,array $co
         }
         if(in_array($p['action'],['sensitive_challenge','sensitive_confirm'],true))
             return ua_native_sensitive_http($root,$server,$p,$db,$token,$account,$pilot);
+        if(in_array($p['action'],['assistant_get','assistant_save'],true)){
+            return ua_assistant_http_result($db,$token,$scope['emails'],true,$p,$recheck);
+        }
         if(in_array($p['action'],['toolkit_get','toolkit_save'],true)){
             $result=ua_student_native_toolkit($db,$token,$scope,$p,$recheck);
             if($result===null)return [403,['error'=>'request_denied']];

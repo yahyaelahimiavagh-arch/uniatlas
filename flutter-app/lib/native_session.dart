@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'toolkit.dart';
+import 'assistant_snapshot.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'native_auth.dart';
@@ -76,6 +77,21 @@ class NativeSessionInvalid implements Exception {
 
 /// Separate HTTPS contract; no browser Origin, cookie or credentials in URL.
 /// The server capability gate is closed until restricted pilot approval.
+class NativeAssistantConflict implements Exception {
+  const NativeAssistantConflict();
+}
+class NativeAssistantCopy {
+  NativeAssistantCopy.parse(Map<String,dynamic> raw,AssistantCatalog catalog)
+    :revision=raw['revision'] as String?,
+     snapshot=raw['snapshot']==null?null:catalog.parse(raw['snapshot']){
+    if(raw.length!=2||!raw.containsKey('revision')||!raw.containsKey('snapshot')||
+       !AssistantSnapshot.validRevision(revision)||(revision==null)!=(snapshot==null)){
+      throw const FormatException('Invalid assistant cloud copy');
+    }
+  }
+  final String? revision;
+  final AssistantSnapshot? snapshot;
+}
 class NativeToolkitConflict implements Exception {
   const NativeToolkitConflict();
 }
@@ -128,6 +144,7 @@ class NativeSessionApi {
       if(response.statusCode==401) {
         throw const NativeSessionInvalid();
       }
+      if(response.statusCode==409&&action=='assistant_save'){throw const NativeAssistantConflict();}
       if(response.statusCode==409&&action=='toolkit_save') {
         throw const NativeToolkitConflict();
       }
@@ -279,6 +296,13 @@ class NativeSessionApi {
       throw const FormatException('Invalid avatar response');
     }
     return value;
+  }
+  Future<NativeAssistantCopy> assistant(String bearer,AssistantCatalog catalog) async=>
+    NativeAssistantCopy.parse(await _post('assistant_get',bearer:bearer),catalog);
+  Future<NativeAssistantCopy> saveAssistant(String bearer,AssistantCatalog catalog,String? revision,AssistantSnapshot snapshot) async{
+    if(!AssistantSnapshot.validRevision(revision)){throw const FormatException('Invalid assistant revision');}
+    final normalized=catalog.parse(snapshot.toJson());
+    return NativeAssistantCopy.parse(await _post('assistant_save',bearer:bearer,fields:{'revision':revision,'snapshot':normalized.toJson()}),catalog);
   }
   Future<NativeToolkitCopy> toolkit(String bearer) async =>
     NativeToolkitCopy.fromJson(await _post('toolkit_get',bearer:bearer));

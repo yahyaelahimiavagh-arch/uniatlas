@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/student-academic-profile.php';
+require_once __DIR__.'/student-assistant-store.php';
 
 // Native export mirrors the web v1 data projection without accepting a browser
 // credential or exposing internal revisions, session hashes, or provider tokens.
@@ -40,6 +41,7 @@ function ua_student_native_export(PDO $db,string $token,array $pilot,callable $r
         $result=['format'=>'uniatlas-account-export-v1','exported_at'=>gmdate('Y-m-d\TH:i:s\Z'),'account'=>$account,'linked_identities'=>$identities,
             'academic_profile'=>$academic,'academic_schema'=>$academicState,'cloud_toolkit'=>$snapshot,'avatar_url'=>$avatar,'extras_schema'=>$extrasState,
             'sessions'=>$sessions,'sessions_truncated'=>count($rows)>100];
+        $result+=ua_assistant_export_projection($db,$id);
         if(strlen(json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR))>65536)throw new RuntimeException('export_size_limit');
         $db->commit();
         $current=ua_student_native_session_account($db,$token);
