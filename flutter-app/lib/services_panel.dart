@@ -8,6 +8,7 @@ import 'design.dart';
 import 'generated/design_tokens.dart';
 import 'balanced_grid.dart';
 import 'student_journey.dart';
+import 'preferred_sources_page.dart';
 
 Future<void> openOfficialService(BuildContext context,OfficialService service,String locale) async{
  try{if(await launchUrl(safeResourceUrl(service.url.toString()),mode:LaunchMode.externalApplication)){return;}}
@@ -65,6 +66,7 @@ class _OfficialServicesPanelState extends State<OfficialServicesPanel>{
          const SizedBox(height:12),
        ],
        StudentJourneyEntry(locale:widget.locale),
+       PreferredSourcesEntry(locale:widget.locale),
        const SizedBox(height:12),
        _grid(widget.home?featured:all.where((s)=>serviceMatches(s,_query))),
        if(widget.home&&documents.isNotEmpty) ...[

@@ -17,7 +17,8 @@ void main(){
    expect(domain,'itu.edu.tr');
    final prefs=NoticePreferences(universityOnly:true);
    expect(currentNotices(feed('2026-12-11',rows),prefs,now,domain:domain).map((i)=>i.id),['one','urgent']);
-   expect(currentNotices(feed('2026-12-11',rows),prefs,now),isEmpty);
+   expect(currentNotices(feed('2026-12-11',rows),prefs,now).map((i)=>i.id),['urgent']);
+   expect(currentNotices(feed('2026-12-11',rows),const NoticePreferences(priorities:[]),now).map((i)=>i.id),['urgent']);
    expect(currentNotices(feed('2026-12-10',rows),prefs,now,domain:domain).map((i)=>i.id),['one']);
    expect(currentNotices(feed('2026-12-08',rows),prefs,now,domain:domain),isEmpty);
    expect(currentNotices(feed('2026-12-11',[],stale:true),prefs,now),isEmpty);

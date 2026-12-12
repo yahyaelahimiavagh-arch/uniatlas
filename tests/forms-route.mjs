@@ -24,3 +24,8 @@ const visible=new Function(line('journeyVisible')+';return journeyVisible;')();
 const items=journey.sections.flatMap(s=>s.items);assert.equal(new Set(items.map(x=>x.id)).size,items.length);assert.ok(visible(journey.sections[0],'dorm').every(x=>['all','dorm'].includes(x.housing)));assert.ok(visible(journey.sections[0],'rental').some(x=>x.housing==='rental'));assert.ok(journey.sections[1].items.some(x=>x.id==='renewal-uets'));assert.ok(!journey.sections[0].items.some(x=>x.id==='renewal-uets'));
 
 const savedIds=new Function(line('journeySavedIds')+';return journeySavedIds;')();assert.deepEqual(savedIds([items[0].id,items[0].id,'unknown',42],journey),[items[0].id]);assert.throws(()=>savedIds({},journey));assert.ok(journey.sections[3].items.some(x=>x.id==='post-bank'));
+
+const preferred=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_PREFERRED_SOURCES=')).slice('const UA_PREFERRED_SOURCES='.length,-1));
+const order=new Function(line('preferredMatch')+';'+line('preferredOrder')+';return preferredOrder;')();
+assert.ok(preferred.records.some(x=>x.category==='university'));
+assert.deepEqual(order([{id:'normal',priority:'normal',url:'https://goc.gov.tr/news'},{id:'bad',priority:'important',url:'https://goc.gov.tr.evil.example/'},{id:'urgent',priority:'urgent',url:'https://osym.gov.tr/'}],{ids:['goc'],only:true},preferred.records).map(x=>x.id),['urgent','normal']);

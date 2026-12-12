@@ -6,6 +6,7 @@ import 'editorial_photos.dart';
 import 'home_discovery.dart';
 import 'home_words.dart';
 import 'notice_center.dart';
+import 'preferred_sources.dart';
 import 'official_services.dart';
 import 'services_panel.dart';
 import 'strings.dart';
@@ -190,6 +191,8 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
  @override
  bool get wantKeepAlive=>true;
  DiscoveryFeed? _feed;
+ PreferredSources _preferred=const PreferredSources();
+ Future<void> _readPreferred() async{if(widget.kind!='notices'){return;}try{final p=await PreferredSources.read();if(mounted){setState(()=>_preferred=p);}}catch(_){/* Preserve valid feed. */}}
  bool _loading=true,_failed=false,_missingEndpoint=false;
  int _epoch=0;
  Timer? _clock;
@@ -198,10 +201,11 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
  @override
  void initState(){
    super.initState();WidgetsBinding.instance.addObserver(this);_load(initial:true);
+   if(widget.kind=='notices'){PreferredSources.changes.addListener(_readPreferred);_readPreferred();}
    _clock=Timer.periodic(const Duration(minutes:1),(_){if(mounted&&TickerMode.valuesOf(context).enabled){setState((){});}});
  }
  @override
- void dispose(){_epoch++;_clock?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
+ void dispose(){PreferredSources.changes.removeListener(_readPreferred);_epoch++;_clock?.cancel();WidgetsBinding.instance.removeObserver(this);super.dispose();}
  @override
  void didChangeAppLifecycleState(AppLifecycleState state){
    if(state!=AppLifecycleState.resumed||!mounted||_loading){return;}
@@ -279,7 +283,7 @@ class _HomeModulesState extends State<HomeModules> with WidgetsBindingObserver, 
      return Column(children:[HomeCarousel(locale:locale,heading:facts?w[0]:'UniAtlas · Istanbul',slides:deck,edgeToEdge:true),if(_loading||_failed) _status(w[15],partial:_failed&&facts)]);
    }
    if(kind=='notices'){
-     final notices=feed==null?<DiscoveryItem>[]:currentNotices(feed,const NoticePreferences(),now);
+     final notices=feed==null?<DiscoveryItem>[]:_preferred.order(currentNotices(feed,const NoticePreferences(),now));
      if(notices.isEmpty){return _noticePanel(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
        Text('● ${w[1]}',style:const TextStyle(color:Colors.white,fontSize:12,fontWeight:FontWeight.w700)),
        const SizedBox(height:5),

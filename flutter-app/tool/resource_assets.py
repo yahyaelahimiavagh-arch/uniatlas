@@ -28,6 +28,17 @@ def generate():
             if row["id"] in ids or not re.fullmatch(r"[a-z0-9-]{1,80}", row["id"]) or row["housing"] not in journey["housing"] or set(row["title"]) != locales:
                 raise ValueError("Invalid journey item")
             ids.add(row["id"])
+    preferred_match = re.search(r"^const UA_PREFERRED_SOURCES=(.+);$", js, re.M)
+    if not preferred_match:
+        raise ValueError("Missing preferred sources")
+    preferred = json.loads(preferred_match.group(1))
+    if preferred["version"] != 1 or len({x["id"] for x in preferred["records"]}) != len(preferred["records"]):
+        raise ValueError("Invalid preferred sources")
+    for row in preferred["records"]:
+        if not re.fullmatch(r"[a-z0-9-]{1,80}", row["id"]) or row["category"] not in {"official","university"} or not row["url"].startswith("https://") or not re.fullmatch(r"[a-z0-9.-]+", row["domain"]):
+            raise ValueError("Invalid preferred source")
+    if any(set(w) != locales for w in preferred["words"].values()):
+        raise ValueError("Incomplete preferred source translation")
     metro = json.loads((ROOT / "public/assets/metro-data.json").read_text(encoding="utf-8"))
     if metro["schemaVersion"] != 2 or not forms["templates"]:
         raise ValueError("Unsupported resource schema")
@@ -52,7 +63,7 @@ def generate():
         raise ValueError("Invalid station coordinates")
     assets = ROOT / "flutter-app/assets"
     assets.mkdir(exist_ok=True)
-    for name, data in [("forms.json", forms), ("metro-data.json", metro), ("map-hotspots.json", hotspots), ("station-geo.json", geo), ("student-journey.json", journey)]:
+    for name, data in [("forms.json", forms), ("metro-data.json", metro), ("map-hotspots.json", hotspots), ("station-geo.json", geo), ("student-journey.json", journey), ("preferred-sources.json", preferred)]:
         (assets / name).write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ import 'notice_subscription_words.dart';
 import 'discovery_page.dart';
 import 'my_uniatlas.dart';
 import 'notice_center.dart';
+import 'preferred_sources.dart';
+import 'preferred_sources_page.dart';
 import 'strings.dart';
 import 'reminder_page.dart';
 
@@ -26,6 +28,7 @@ class NoticeCenterPage extends StatefulWidget{
 }
 class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBindingObserver{
  NoticePreferences _prefs=const NoticePreferences();
+ PreferredSources _preferred=const PreferredSources();
  NoticeSubscriptions _subscriptions=const NoticeSubscriptions();
  List<DiscoveryItem> _directory=[];
  Timer? _refreshTimer;
@@ -53,6 +56,8 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
    try{
      final prefs=await NoticePreferences.read();
      final subscriptions=await NoticeSubscriptions.read();
+     PreferredSources preferred=const PreferredSources();
+     try{preferred=await PreferredSources.read();}catch(_){/* Keep all valid notices visible. */}
      final feed=await widget.api.discovery('notices',widget.locale,audience:widget.audience);
      String? domain,name;
      var records=<DiscoveryItem>[];
@@ -67,7 +72,7 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
          domain=universityNoticeDomain(university);name=university?.title;
        }
      }catch(_){/* Unknown domain must not broaden filter. */}
-     if(mounted){setState((){_prefs=prefs;_subscriptions=subscriptions;_directory=records;_feed=feed;_domain=domain;_university=name;});}
+     if(mounted){setState((){_prefs=prefs;_preferred=preferred;_subscriptions=subscriptions;_directory=records;_feed=feed;_domain=domain;_university=name;});}
    }catch(_){if(mounted){setState(()=>_failed=true);}}
    finally{if(mounted){setState(()=>_busy=false);}}
  }
@@ -100,7 +105,7 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
  @override
  Widget build(BuildContext context){
    final locale=widget.locale,feed=_feed;
-   final shown=feed==null?<DiscoveryItem>[]:_subscriptions.filter(currentNotices(feed,_prefs,DateTime.now(),domain:_domain),_directory);
+   final shown=feed==null?<DiscoveryItem>[]:_preferred.order(_subscriptions.filter(currentNotices(feed,_prefs,DateTime.now(),domain:_domain),_directory));
    return Scaffold(appBar:AppBar(title:Text(w[0])),
      body:SafeArea(child:RefreshIndicator(onRefresh:() async{if(!_busy){await _load();}},
        child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.all(16),children:[
@@ -108,6 +113,7 @@ class _NoticeCenterPageState extends State<NoticeCenterPage> with WidgetsBinding
            trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.of(context).push(
              MaterialPageRoute<void>(builder:(_)=>ReminderPage(locale:locale))))),
          Text(w[1],style:Theme.of(context).textTheme.titleLarge),Text(w[4]),
+         OutlinedButton(onPressed:_busy?null:() async{await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PreferredSourcesPage(locale:locale)));if(mounted&&!_busy){await _load();}},child:Text(preferredTitles[locale]??preferredTitles['en']!)),
          SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(w[2]),
            subtitle:Text(_university??w[3]),value:_prefs.universityOnly,
            onChanged:_busy?null:(value)=>_change(NoticePreferences(universityOnly:value,priorities:_prefs.priorities))),

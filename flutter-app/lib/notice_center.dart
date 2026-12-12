@@ -53,8 +53,6 @@ List<DiscoveryItem> currentNotices(DiscoveryFeed feed,NoticePreferences prefs,Da
  return feed.items.where((row){
    final until=row.until;
    return until!=null&&ToolkitSnapshot.validDate(until)&&until.compareTo(today)>=0&&
-     prefs.priorities.contains(row.status)&&
-     (row.status!='urgent'||checked==today)&&
-     (!prefs.universityOnly||noticeMatchesUniversity(row,domain));
+     (row.status=='urgent'?checked==today:(prefs.priorities.contains(row.status)&&(!prefs.universityOnly||noticeMatchesUniversity(row,domain))));
  }).toList();
 }

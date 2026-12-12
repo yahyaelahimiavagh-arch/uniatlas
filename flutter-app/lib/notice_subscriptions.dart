@@ -50,7 +50,7 @@ class NoticeSubscriptions{
  Set<String> domains(List<DiscoveryItem> directory)=>directory.where((u)=>ids.contains(u.id))
    .map(universityNoticeDomain).whereType<String>().toSet();
  List<DiscoveryItem> filter(List<DiscoveryItem> items,List<DiscoveryItem> directory)=>items.where((item)=>
-   (!followedOnly||domains(directory).any((domain)=>noticeMatchesUniversity(item,domain)))&&(!unreadOnly||!isRead(item))).toList();
+   item.status=='urgent'||((!followedOnly||domains(directory).any((domain)=>noticeMatchesUniversity(item,domain)))&&(!unreadOnly||!isRead(item)))).toList();
 }
 
 // No notification payloads or stale copies are retained. Date validation
