@@ -8,6 +8,9 @@ preg_match('/^const UA_PREFERRED_SOURCES=(.+);$/m',file_get_contents($root.'/pub
 $directory=json_decode($m[1],true,512,JSON_THROW_ON_ERROR);
 $items=[];foreach($journey['sections'] as $section)foreach($section['items'] as $item)$items[]=$item['id'];
 $sources=array_column($directory['records'],'id');
+require_once __DIR__.'/../src/student-assistant-store.php';
+sort($items,SORT_STRING);sort($sources,SORT_STRING);
+assistant_check(ua_assistant_catalog()===['items'=>$items,'sources'=>$sources],'server catalog matches public content');
 $empty=['version'=>1,'completed'=>[],'preferred'=>[],'preferred_only'=>false];
 assistant_check(ua_assistant_normalize($empty,$items,$sources)===$empty,'empty');
 $valid=array_replace($empty,['completed'=>[$items[1],$items[0]],'preferred'=>[$sources[1],$sources[0]],'preferred_only'=>true]);
