@@ -41,6 +41,7 @@ import 'recent_panel.dart';
 import 'atlas_shell_chrome.dart';
 import 'topic_cards.dart';
 import 'resources.dart';
+import 'pinned_map.dart';
 import 'atlas_footer.dart';
 import 'public_routes.dart';
 
@@ -182,7 +183,7 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
         : AtlasShell(
             key: ValueKey('${_prefs!.locale}:${_prefs!.audience}'),
             api: _api, prefs: _prefs!, saving: _saving, saveError: _saveError,
-            onPreferences: _save,incoming:_incoming,
+            onPreferences: _save,incoming:_incoming,preloadMap:widget.api==null,
           ),
   );
 }
@@ -190,7 +191,8 @@ class _UniAtlasAppState extends State<UniAtlasApp> {
 class AtlasShell extends StatefulWidget {
   const AtlasShell({super.key, required this.api, required this.prefs,
     required this.saving, required this.saveError, required this.onPreferences,
-    this.resourceLoader=loadResource,this.inlineMapBuilder,this.incoming});
+    this.resourceLoader=loadResource,this.inlineMapBuilder,this.incoming,this.preloadMap=false});
+  final bool preloadMap;
   final ValueNotifier<IncomingPublicLink?>? incoming;
   final Future<Map<String,dynamic>> Function(String) resourceLoader;
   final Widget Function(Map<String,dynamic>,String,String)? inlineMapBuilder;
@@ -204,7 +206,7 @@ class AtlasShell extends StatefulWidget {
 
 class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int _tab = 0;
-  late final AnimationController _tabMotion=AnimationController(vsync:this,duration:const Duration(milliseconds:210),value:1);
+  late final AnimationController _tabMotion=AnimationController(vsync:this,duration:const Duration(milliseconds:280),value:1);
   bool _openingLink=false;
   Future<void> _consumeLink() async{
     final pending=widget.incoming?.value;
@@ -237,6 +239,14 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
     _layout=HomeLayout.fetch(widget.api.client,widget.api.host);
     _data=_load();
     _startHomeFeeds(_layout);
+    // Warm the verified map only in the actual app, after the initial public
+    // requests complete. No disk copy; opening Metro joins the same download.
+    if(widget.preloadMap){
+      _data.then<void>((_) async {
+        if(!mounted){return;}
+        await PinnedMap.preload(widget.api.client,widget.resourceLoader);
+      }).ignore();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_){if(mounted){warmTopicPhotos(context);if(widget.incoming?.value?.cold==true){_consumeLink();}}});
   }
   @override
@@ -685,16 +695,16 @@ class _AtlasShellState extends State<AtlasShell> with WidgetsBindingObserver, Si
         selectedIndex:const [2,3,-1,4,0,1][_tab],onSelected:_dock),
       body:SafeArea(child:Column(children:[
         _incomingBanner(),
-        Expanded(child:FadeTransition(opacity:_tabMotion.drive(Tween<double>(begin:.88,end:1)),child:SlideTransition(
-          position:_tabMotion.drive(Tween<Offset>(begin:const Offset(0,.012),end:Offset.zero)),child:IndexedStack(index:_tab,children:[
-        for(var i=0;i<6;i++) TickerMode(enabled:i==_tab,child:
-          !_visited.contains(i)?const SizedBox.shrink():switch(i){
+        Expanded(child:FadeTransition(opacity:_tabMotion.drive(CurveTween(curve:Curves.easeOutCubic)).drive(Tween<double>(begin:.25,end:1)),child:SlideTransition(
+          position:_tabMotion.drive(CurveTween(curve:Curves.easeOutCubic)).drive(Tween<Offset>(begin:const Offset(0,.035),end:Offset.zero)),child:IndexedStack(index:_tab,children:[
+        for(var i=0;i<6;i++) TickerMode(enabled:i==_tab,child:RepaintBoundary(
+          child:!_visited.contains(i)?const SizedBox.shrink():switch(i){
             0||1=>_publicTab(locale,i),
             2=>_settings(locale),
             3=>OfficialServicesPanel(locale:locale),
             4||5=>ResourcesPage(locale:locale,transit:i==4,embedded:true,resourceLoader:widget.resourceLoader,inlineMapBuilder:widget.inlineMapBuilder),
             _=>const SizedBox.shrink(),
-          }),
+          })),
       ])))),
       ])),
     ));

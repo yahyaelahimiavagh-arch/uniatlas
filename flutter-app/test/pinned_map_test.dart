@@ -72,4 +72,18 @@ void main() {
     expect(low.first.anchor,points.first);
     expect(mapPointGroups(points,4000).map((g)=>g.points.length),[1,1,1]);
   });
+
+  test('preloading uses the same verified session bytes as the map screen',() async {
+    final bytes=utf8.encode('preload fixture');
+    final pinned={...raw,'sha256':sha256.convert(bytes).toString()};
+    var calls=0;
+    final client=MockClient((request) async{
+      calls++;
+      return http.Response.bytes(bytes,200);
+    });
+    await PinnedMap.preload(client,(name) async=>name=='metro-data'?transit:pinned);
+    final map=PinnedMap.fromJson(pinned,transit);
+    expect(await map.sessionImage(client),bytes);
+    expect(calls,1);
+  });
 }

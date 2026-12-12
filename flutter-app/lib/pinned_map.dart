@@ -15,6 +15,12 @@ class PinnedMap {
   static Future<Uint8List>? _pending;
   static String? _pendingDigest;
 
+  static Future<void> preload(http.Client client,Future<Map<String,dynamic>> Function(String) load) async {
+    final transit=await load('metro-data');
+    final map=PinnedMap.fromJson(await load('map-hotspots'),transit);
+    await map.sessionImage(client);
+  }
+
   // Only one verified reference in memory. Respect server no-store on disk.
   Future<Uint8List> sessionImage(http.Client client,{bool refresh=false}) async {
     if(!refresh&&_sessionDigest==digest&&_sessionBytes!=null){return _sessionBytes!;}

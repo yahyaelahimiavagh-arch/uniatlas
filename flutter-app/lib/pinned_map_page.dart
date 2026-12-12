@@ -166,8 +166,8 @@ class _PinnedMapPageState extends State<PinnedMapPage> with AutomaticKeepAliveCl
                       }
                       if(nearest!=null){_choose(nearest.points);}
                     },child:Stack(fit:StackFit.expand,children:[
-                      Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0],filterQuality:FilterQuality.medium),
-                      IgnorePointer(child:CustomPaint(painter:_Markers(map,ids,_highlight,_controller,widget.transit))),
+                      RepaintBoundary(child:Image.memory(bytes,fit:BoxFit.fill,semanticLabel:w[0],filterQuality:FilterQuality.low)),
+                      IgnorePointer(child:RepaintBoundary(child:CustomPaint(painter:_Markers(map,ids,_highlight,_controller,widget.transit)))),
                     ])),
                   ),
                 )))),
