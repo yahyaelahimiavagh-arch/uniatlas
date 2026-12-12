@@ -21,6 +21,10 @@ jobs:
           php tests/student-accounts.php
           php tests/student-google.php
           php tests/student-google-identity.php
+          php tests/student-native-auth.php
+          php tests/student-native-session.php
+          php tests/student-native-handoff.php
+          php tests/student-native-login.php
           php tests/student-sessions.php
           php tests/student-auth-guard.php
           php tests/student-auth-pilot.php
@@ -36,6 +40,7 @@ jobs:
           php tests/native-extras.php
           php tests/russian-live-menu.php
           php tests/notice-priority.php
+          php tests/discovery-api.php
           php tests/opportunities.php
           php tests/calendar.php
           php tests/ai-connect.php
@@ -43,7 +48,6 @@ jobs:
           php tests/feedback-plus.php
           php tests/webhook-bootstrap.php
           php tests/public-guides.php
-          php tests/discovery-api.php
           php tests/seo-date-boundaries.php
           php tools/ua-indexnow.php --self-test
           php tools/ua-seo-freshness.php > /tmp/ua-seo-freshness.json

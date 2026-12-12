@@ -1,0 +1,7 @@
+const noticeSubscriptionWords=<String,List<String>>{
+ 'tr':['Takip edilen üniversiteler','Üniversite takip et','Yalnızca takip ettiklerim','Yalnızca okunmamışlar','Okunmadı','Okundu','Takipten çıkar','Takipler bu cihazda saklanır. Anlık bildirim gönderilmez.','Güncel üniversite listesi kullanılamıyor.','Duyuru artık güncel değil. Yenileyin.','Takip listesi boş.'],
+ 'en':['Followed universities','Follow university','Only followed universities','Unread only','Unread','Read','Unfollow','Follows stay on this device. No push delivery.','Current university directory unavailable.','Notice is no longer current. Refresh.','No followed universities.'],
+ 'fa':['دانشگاه‌های دنبال‌شده','دنبال‌کردن دانشگاه','فقط دانشگاه‌های دنبال‌شده','فقط خوانده‌نشده‌ها','خوانده‌نشده','خوانده‌شده','لغو دنبال‌کردن','اشتراک‌ها فقط روی دستگاه ذخیره می‌شوند؛ اعلان Push ارسال نمی‌شود.','فهرست به‌روز دانشگاه‌ها در دسترس نیست.','اطلاعیه دیگر به‌روز نیست؛ تازه‌سازی کن.','هنوز دانشگاهی دنبال نشده است.'],
+ 'ar':['الجامعات المتابَعة','متابعة جامعة','الجامعات المتابَعة فقط','غير المقروءة فقط','غير مقروء','مقروء','إلغاء المتابعة','تُحفظ المتابعات على الجهاز فقط. لا إرسال لإشعارات الدفع.','دليل الجامعات الحالي غير متاح.','الإعلان لم يعد حديثاً. حدّث الصفحة.','لا توجد جامعات متابَعة.'],
+ 'ru':['Отслеживаемые вузы','Следить за вузом','Только отслеживаемые вузы','Только непрочитанные','Не прочитано','Прочитано','Отписаться','Подписки хранятся на устройстве. Push-уведомлений нет.','Актуальный список вузов недоступен.','Объявление больше не актуально. Обновите.','Нет отслеживаемых вузов.'],
+};

@@ -11,3 +11,25 @@ assert.equal(route('forms/unknown'),null);
 assert.equal(route('forms'), 'forms');
 assert.equal(account('?ua_account_entry=forms'),'forms');
 console.log('All 13 template deep links accepted; account entry scope unchanged.');
+
+const journey=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_STUDENT_JOURNEY=')).slice('const UA_STUDENT_JOURNEY='.length,-1));
+assert.equal(journey.version,1);
+assert.equal(journey.review_status,'preparation_only');
+assert.equal(journey.reviewed_at,null);
+assert.deepEqual(journey.sections.map(x=>x.id),['first-residence','residence-renewal','address-registration','post-residence']);
+for(const x of [journey,...journey.sections,...journey.sections.flatMap(x=>x.sources)])assert.deepEqual(Object.keys(x.title).sort(),['ar','en','fa','ru','tr']);
+console.log('Student journey shared schema verified; no reviewed requirements claimed.');
+
+const visible=new Function(line('journeyVisible')+';return journeyVisible;')();
+const items=journey.sections.flatMap(s=>s.items);assert.equal(new Set(items.map(x=>x.id)).size,items.length);assert.ok(visible(journey.sections[0],'dorm').every(x=>['all','dorm'].includes(x.housing)));assert.ok(visible(journey.sections[0],'rental').some(x=>x.housing==='rental'));assert.ok(journey.sections[1].items.some(x=>x.id==='renewal-uets'));assert.ok(!journey.sections[0].items.some(x=>x.id==='renewal-uets'));
+
+const savedIds=new Function(line('journeySavedIds')+';return journeySavedIds;')();assert.deepEqual(savedIds([items[0].id,items[0].id,'unknown',42],journey),[items[0].id]);assert.throws(()=>savedIds({},journey));assert.ok(journey.sections[3].items.some(x=>x.id==='post-bank'));
+
+const preferred=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_PREFERRED_SOURCES=')).slice('const UA_PREFERRED_SOURCES='.length,-1));
+const order=new Function(line('preferredMatch')+';'+line('preferredOrder')+';return preferredOrder;')();
+assert.ok(preferred.records.some(x=>x.category==='university'));
+assert.deepEqual(order([{id:'normal',priority:'normal',url:'https://goc.gov.tr/news'},{id:'bad',priority:'important',url:'https://goc.gov.tr.evil.example/'},{id:'urgent',priority:'urgent',url:'https://osym.gov.tr/'}],{ids:['goc'],only:true},preferred.records).map(x=>x.id),['urgent','normal']);
+
+const transport=JSON.parse(s.split('\n').find(l=>l.startsWith('const UA_TRANSPORT_GUIDE=')).slice('const UA_TRANSPORT_GUIDE='.length,-1));
+assert.equal(transport.transit.length,5);assert.equal(transport.providers.length,3);assert.ok(transport.providers.every(x=>x.rate===null));
+const scooter=new Function(line('scooterEstimate')+';return scooterEstimate;')();assert.equal(scooter('5,25','2.50','10','1'),3125);assert.throws(()=>scooter('0','-1','10','0'));assert.throws(()=>scooter('0','1','1441','0'));
