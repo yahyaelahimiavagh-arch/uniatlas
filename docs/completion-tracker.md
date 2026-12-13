@@ -7,9 +7,9 @@ See [Master Plan N1–N4](master-plan.md#notice-source-control--simplified-n1n4-
 
 | ID | Gate | Status | Evidence / next action |
 |---|---|---|---|
-| N1 | Existing admin pending notices list | OPEN | Show title, source, date and status; reuse existing discovery. |
-| N2 | Single and bulk approval | OPEN | Add Onayla and Tümünü onayla; skip invalid, expired and duplicate entries; retain existing admin protections. |
-| N3 | Existing shared notice bank | OPEN | Approved notices follow existing web/native/Telegram publication routes; no duplicate sends. |
+| N1 | Existing admin pending notices list | ACTIVE | Implemented private reviewed-bundle import and queue display; raw scheduled discovery-to-ready batch handoff remains open. |
+| N2 | Single and bulk approval | ACTIVE | Implemented session/CSRF-protected single/bulk actions, locked atomic queue writes and stale-view protection; CI and host acceptance pending. |
+| N3 | Existing shared notice bank | OPEN | Approved batch export implemented; existing editorial merge, generation and release still required; no live publication. |
 | N4 | Focused tests | OPEN | Verify individual and bulk approval and existing channel behavior. No runtime changes or deployment yet. |
 
 ## Existing execution gates

@@ -9,6 +9,7 @@ $root=dirname(__DIR__,2).'/uniatlas_private';if(!is_dir($root))$root=dirname(__D
 $authPath=$root.'/studio-auth.json';
 require_once __DIR__.'/bot-cover.php';
 require_once $root.'/src/production-routing.php';
+require_once $root.'/src/notice-review.php';
 function e(mixed $value): string{return htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function go(): never{header('Location: admin.php',true,303);exit;}
 function throttle(string $root): bool {
@@ -110,6 +111,31 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
 }
 
 
+
+function studioRenderNoticeReview(string $root): void {
+    ?><section class="panel" id="notice-review"><h2>Önemli Duyurular · Onay</h2>
+    <?php if(isset($_SESSION['notice_review_feedback'])):?><p role="status"><?=e($_SESSION['notice_review_feedback'])?></p><?php unset($_SESSION['notice_review_feedback']);endif;?>
+    <p>Prepared official notices only. Approval saves the editorial decision; publication uses the existing release process.</p>
+    <form method="post" action="admin.php" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>">
+    <label>Reviewed notice JSON<input type="file" name="notice_batch" accept=".json,application/json" required></label>
+    <button name="action" value="notice_review_import">Import reviewed notices</button></form>
+    <?php try{$s=uaReviewRead($root);$today=uaReviewToday();$published=uaReviewPublished(__DIR__.'/assets/app.js');$fresh=uaReviewFresh($s['checked'],$today);$version=uaReviewVersion($s);}catch(Throwable $ex){echo '<p class="error">Notice queue unavailable.</p></section>';return;}
+    $pending=0;$approved=0;foreach($s['rows'] as $row){$x=$row['item'];if(!$fresh||!uaReviewValid($x,$s['checked'],$today)||uaReviewDuplicate($x,$published))continue;if($row['approved']===true)$approved++;else $pending++;}
+    ?><p><?=e($pending)?> Bekliyor · <?=e($approved)?> Onaylandı</p>
+    <?php if(!$fresh&&$s['rows']):?><p class="error">Stale queue. Import a freshly reviewed batch.</p><?php endif;?>
+    <?php if(!$s['rows']):?><p>No prepared notices yet. Discovery links require editorial dates and translations before import.</p><?php endif;?>
+    <?php foreach($s['rows'] as $row):$x=$row['item'];$eligible=$fresh&&uaReviewValid($x,$s['checked'],$today)&&!uaReviewDuplicate($x,$published);?>
+    <article style="border-top:1px solid #ccd5df;padding:12px 0"><p dir="auto"><b><?=e($x['translations']['tr'])?></b><br><?=e($x['source'])?> · <?=e($x['published'])?> · <?=e($x['until'])?> · <a href="<?=e($x['url'])?>" target="_blank" rel="noopener noreferrer">Resmî kaynak</a></p>
+    <details><summary>Translations</summary><?php foreach(['en','fa','ar','ru'] as $l):?><p dir="auto"><?=e($l)?>: <?=e($x['translations'][$l])?></p><?php endforeach;?></details>
+    <?php if(!$eligible):?><p>Skipped: stale, expired or already published.</p><?php elseif($row['approved']===true):?><p>Onaylandı</p><?php else:?>
+    <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="notice_version" value="<?=e($version)?>"><input type="hidden" name="notice_id" value="<?=e($x['id'])?>"><button name="action" value="notice_review_one">Onayla</button></form>
+    <?php endif;?></article><?php endforeach;?>
+    <?php if($pending):?><form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="notice_version" value="<?=e($version)?>"><button name="action" value="notice_review_all">Tümünü Onayla</button></form><?php endif;?>
+    <?php if($approved):?><form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><button name="action" value="notice_review_export">Download approved notices</button></form><?php endif;?>
+    </section><?php
+}
+
 function studioSaveNotices(string $root,array $post): void {
     $f=uaManagedFactConfig($root);if(!$f)throw new InvalidArgumentException('Test group not configured.');
     $thread=filter_var($post['notice_thread']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>2147483647]]);
@@ -175,6 +201,33 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         if(!throttle($root)||!is_string($p)||strlen($p)>128||!password_verify($p,$auth['hash']))$_SESSION['cover_feedback']='Password confirmation failed or temporarily limited.';
         else{try{uaCoverStudioSave($root,['version'=>1,'font_style'=>$_POST['cover_font']??null,'modes'=>$_POST['cover_modes']??null]);$_SESSION['cover_feedback']='Cover settings saved. No Telegram message was sent.';}catch(Throwable $ex){$_SESSION['cover_feedback']='Cover settings rejected or could not be saved.';}}
         header('Location: admin.php#cover-studio',true,303);exit;
+    }
+    if(in_array($action,['notice_review_import','notice_review_one','notice_review_all','notice_review_export'],true)){
+        if(!isset($_SESSION['owner'])){http_response_code(403);exit('Sign in required');}
+        $_SESSION['seen']=$now;
+        try{
+            $today=uaReviewToday();$published=uaReviewPublished(__DIR__.'/assets/app.js');
+            if($action==='notice_review_import'){
+                $f=$_FILES['notice_batch']??null;
+                if(!is_array($f)||($f['error']??null)!==UPLOAD_ERR_OK||!is_string($f['tmp_name']??null)||!is_uploaded_file($f['tmp_name']))throw new InvalidArgumentException('Choose a reviewed JSON file.');
+                $raw=file_get_contents($f['tmp_name'],false,null,0,1048577);
+                if(!is_string($raw)||strlen($raw)>1048576)throw new InvalidArgumentException('File too large.');
+                $b=json_decode($raw,true,64,JSON_THROW_ON_ERROR);if(!is_array($b))throw new InvalidArgumentException('Invalid notice bundle.');
+                $n=uaReviewImport($root,$b,$published,$today);$_SESSION['notice_review_feedback']='Imported: '.$n['added'].'; skipped: '.$n['skipped'].'.';
+            }elseif($action==='notice_review_export'){
+                $b=uaReviewExport(uaReviewRead($root),$published,$today);
+                header('Content-Type: application/json; charset=utf-8');header('Content-Disposition: attachment; filename="approved-notice-candidates.json"');
+                echo json_encode($b,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT)."\n";exit;
+            }else{
+                $id=$action==='notice_review_one'?($_POST['notice_id']??null):null;
+                if($action==='notice_review_one'&&(!is_string($id)||!preg_match('/^[a-z0-9-]{1,100}$/D',$id)))throw new InvalidArgumentException('Invalid notice.');
+                $v=$_POST['notice_version']??null;if(!is_string($v)||!preg_match('/^[a-f0-9]{64}$/D',$v))throw new InvalidArgumentException('Refresh the review list.');
+                $n=uaReviewApprove($root,$id,$v,$published,$today);
+                $_SESSION['notice_review_feedback']='Approved: '.$n['approved'].'; skipped: '.$n['skipped'].'. Release not yet published.';
+            }
+        }catch(InvalidArgumentException $ex){$_SESSION['notice_review_feedback']=$ex->getMessage();}
+        catch(Throwable $ex){$_SESSION['notice_review_feedback']='Notice review operation failed.';error_log('UniAtlas notice review failed');}
+        header('Location: admin.php#notice-review',true,303);exit;
     }
     if($action==='save_notice_settings'){
         if(!isset($_SESSION['owner'])){http_response_code(403);exit('Sign in required');}
@@ -320,7 +373,7 @@ button{color:#0b315d;background:var(--ua-metal);border:1px solid #d6eeff;box-sha
 input:focus,select:focus,textarea:focus,.studio-nav a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #1769df;outline-offset:2px}button:active,.studio-nav a:active{transform:scale(.97)}@media(hover:hover){button:hover,.studio-nav a:hover{box-shadow:0 6px 18px #236db833}}@media(prefers-reduced-motion:reduce){button,.studio-nav a{transition:none}button:active,.studio-nav a:active{transform:none}}
 /* Matte blue Studio */ :root{--ua-ink:#17283c;--ua-muted:#536579;--ua-line:#d4dce6;--ua-metal:#dbe8f8}body{background:#f4f6f9}.mark{background:#2462ad;color:white;box-shadow:none;border:0}.hero{background:#214b80;border:0;box-shadow:none}.panel,.stat,details{background:#fff;box-shadow:0 3px 12px #203b5810}.studio-nav a,button{background:#dbe8f8;color:#214b80;box-shadow:none;border:1px solid #d4dce6}.editor-actions button:last-child{background:#214b80;color:white}input,select,textarea{border-radius:13px}.studio-nav a:hover,button:hover{box-shadow:none}</style></head><body><main><header><div class="brand"><span class="mark">U✦</span><div><b>UniAtlas Studio</b><small>Content management · Istanbul</small></div></div><?php if($logged):?><form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><button name="action" value="logout">Sign out</button></form><?php endif;?></header>
 <?php if(!$logged):?><section class="panel login"><h1>Welcome to Studio</h1><p>Private administrator access.</p><?php if($error):?><p class="error" role="alert"><?=e($error)?></p><?php endif;?><form method="post"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><label for="password">Access password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128"><button name="action" value="login">Sign in</button></form></section>
-<?php else:?><section class="hero"><small style="color:#b8e8de">M03 · ARTICLE STUDIO</small><h1>Knowledge base overview</h1><p>Live database · Editorial workspace</p></section><nav class="studio-nav" aria-label="Studio navigation"><a href="#content-import">Import</a><a href="#editor">Articles</a><a href="#review">Review</a><a href="#studio-sources">Sources</a><a href="#map-reference">Map</a><a href="#telegram-bot">Telegram Bot</a><a href="#telegram-notices">Notices</a><a href="#cover-studio">Cover Studio</a><a href="#production-routing">Public launch</a></nav><?php studioRenderProduction($root);studioRenderBot($root);studioRenderNotices($root);studioRenderCovers($root);?><section class="panel" id="map-reference"><h2>Official map reference</h2><p>Upload the original high-resolution JPG, PNG or WebP (up to 15 MiB). The original bytes are preserved. A new image is view-only until its station coordinates are verified; the approved 5315 × 3366 July 2026 JPEG enables the current manually mapped station points.</p><?php if(isset($_SESSION['map_notice'])):?><p role="status"><?=e($_SESSION['map_notice'])?></p><?php unset($_SESSION['map_notice']);endif;?><p>Status: <?php try{require_once $root.'/src/map-media.php';[$mapInfo,$mapBytes]=uaMapRead($root);unset($mapBytes);echo e(strtoupper($mapInfo['ext']).' · '.$mapInfo['width'].' × '.$mapInfo['height'].' · '.($mapInfo['pinned']?'Mapped hotspots enabled (audit pending)':'View-only; coordinates pending'));}catch(Throwable $ex){echo 'Reference not installed';}?></p><form method="post" enctype="multipart/form-data" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="file" name="map_reference" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required><button name="action" value="upload_map_reference">Install original map</button></form><small>PHP upload limit: <?=e(ini_get('upload_max_filesize'))?> · request limit: <?=e(ini_get('post_max_size'))?></small></section><?php if($dbError):?><p class="panel error">Database unavailable. No fallback data is shown.</p><?php else:?><section class="grid"><?php foreach(['categories'=>'Categories','category_translations'=>'Translations','sources'=>'Sources','articles'=>'Articles','published'=>'Published status'] as $k=>$title):?><div class="stat"><small><?=e($title)?></small><strong><?=e($stats[$k])?></strong></div><?php endforeach;?></section><?php if(isset($_SESSION['studio_notice'])):?><p class="panel" role="status"><?=e($_SESSION['studio_notice'])?></p><?php unset($_SESSION['studio_notice']);endif;?>
+<?php else:?><section class="hero"><small style="color:#b8e8de">M03 · ARTICLE STUDIO</small><h1>Knowledge base overview</h1><p>Live database · Editorial workspace</p></section><nav class="studio-nav" aria-label="Studio navigation"><a href="#content-import">Import</a><a href="#editor">Articles</a><a href="#review">Review</a><a href="#studio-sources">Sources</a><a href="#map-reference">Map</a><a href="#telegram-bot">Telegram Bot</a><a href="#notice-review">Notice approval</a><a href="#telegram-notices">Notices</a><a href="#cover-studio">Cover Studio</a><a href="#production-routing">Public launch</a></nav><?php studioRenderProduction($root);studioRenderBot($root);studioRenderNoticeReview($root);studioRenderNotices($root);studioRenderCovers($root);?><section class="panel" id="map-reference"><h2>Official map reference</h2><p>Upload the original high-resolution JPG, PNG or WebP (up to 15 MiB). The original bytes are preserved. A new image is view-only until its station coordinates are verified; the approved 5315 × 3366 July 2026 JPEG enables the current manually mapped station points.</p><?php if(isset($_SESSION['map_notice'])):?><p role="status"><?=e($_SESSION['map_notice'])?></p><?php unset($_SESSION['map_notice']);endif;?><p>Status: <?php try{require_once $root.'/src/map-media.php';[$mapInfo,$mapBytes]=uaMapRead($root);unset($mapBytes);echo e(strtoupper($mapInfo['ext']).' · '.$mapInfo['width'].' × '.$mapInfo['height'].' · '.($mapInfo['pinned']?'Mapped hotspots enabled (audit pending)':'View-only; coordinates pending'));}catch(Throwable $ex){echo 'Reference not installed';}?></p><form method="post" enctype="multipart/form-data" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="file" name="map_reference" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required><button name="action" value="upload_map_reference">Install original map</button></form><small>PHP upload limit: <?=e(ini_get('upload_max_filesize'))?> · request limit: <?=e(ini_get('post_max_size'))?></small></section><?php if($dbError):?><p class="panel error">Database unavailable. No fallback data is shown.</p><?php else:?><section class="grid"><?php foreach(['categories'=>'Categories','category_translations'=>'Translations','sources'=>'Sources','articles'=>'Articles','published'=>'Published status'] as $k=>$title):?><div class="stat"><small><?=e($title)?></small><strong><?=e($stats[$k])?></strong></div><?php endforeach;?></section><?php if(isset($_SESSION['studio_notice'])):?><p class="panel" role="status"><?=e($_SESSION['studio_notice'])?></p><?php unset($_SESSION['studio_notice']);endif;?>
 <section class="panel" id="content-import"><h2>Curated content import</h2><p>Göç Randevu · Official directory link + four-language address and appointments guide. Existing articles are not overwritten. The article enters review; no public article or group message is published automatically.</p><form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><button name="action" value="import_goc_bundle">Import Göç Randevu</button></form><h3>Student guides · 28 drafts</h3><p>Four-language drafts only; existing slugs are preserved. Check every source and translation before publication.</p><form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><label>Confirm Studio password<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label><button name="action" value="import_student_guides">Import 28 guides into review</button></form></section>
 <?php try{require $root.'/src/studio-editor.php';studioRenderEditor($db,$categories);}catch(Throwable $ex){echo '<p class="panel error">Editor unavailable.</p>';}?>
 <?php try{require $root.'/src/studio-review.php';studioRenderReview($db);}catch(Throwable $ex){echo '<p class="panel error">Review workspace unavailable.</p>';}?>
