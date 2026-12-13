@@ -82,7 +82,7 @@ print('Glass candidate: scoped opt-in, five selected states, logical direction, 
 
 assert p.ids.count('ua-glass-mode')==1
 assert 'ua-glass-effects-v1' in js and 'UA_GLASS_MODES' in js
-assert '.ua-important{' in fg and 'border-inline-start:4px' in fg
+assert '#ua-important' in fg and 'border-inline-start:4px' in css
 print('Glass visual preference and surface extensions: static only')
 
 # Architecture A first web slice: retain every legacy route; dedicated real journey route.
@@ -121,5 +121,8 @@ print('Architecture A real device-only progress, compact facts and scoped scroll
 assert p.ids.count('ua-dock-optics')==1
 assert html.count('<feDisplacementMap ')==3 and html.count('<feColorMatrix ')==3
 assert 'data-ua-optics' in js and "get('ua_optics')==='1'" in js
-assert 'backdrop-filter:url(#ua-dock-optics)' in fg and 'prefers-reduced-transparency:no-preference' in fg
+assert 'backdrop-filter:url(#ua-dock-optics)' in fg and '@media not (prefers-reduced-transparency:reduce)' in fg
 print('A4 bounded optical filter and accessibility fallback wiring: browser rendering not verified')
+
+assert '--fg-dir:-1' in fg and 'translateX(calc(100% * var(--fg-index) * var(--fg-dir)))' in fg
+assert 'transition:transform .48s' in fg

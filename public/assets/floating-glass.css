@@ -22,12 +22,13 @@
 :root[data-ua-glass] .ua-app-header .ua-app-settings[aria-current=page]{background:var(--fg-grad);color:#fff}
 :root[data-ua-glass] .ua-app-header .ua-app-settings:focus-visible,:root[data-ua-glass] .dock button:focus-visible{outline:2px solid var(--fg-link);outline-offset:2px}
 :root[data-ua-glass] .dock{
- --fg-index:0;width:min(94%,520px);padding:6px;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));
+ --fg-index:0;--fg-dir:1;width:min(94%,520px);padding:6px;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));
  border-radius:28px;border:1px solid var(--fg-edge);background:var(--fg-solid);box-shadow:0 24px 50px -16px #0006,inset 0 1px 0 #ffffff4d
 }
 :root[data-ua-glass] .dock button{color:var(--fg-muted);border-radius:22px;min-height:59px}
 :root[data-ua-glass] .dock button[data-nav=home]{background:transparent;color:var(--fg-ink)}
 :root[data-ua-glass] .dock button[aria-current]{background:rgba(255,255,255,.15)!important;color:var(--fg-ink)!important}
+:root[dir=rtl][data-ua-glass] .dock{--fg-dir:-1}
 @supports selector(:has(*)){
  :root[data-ua-glass] .dock:has([data-nav=home][aria-current]){--fg-index:0}
  :root[data-ua-glass] .dock:has([data-nav=journey][aria-current]){--fg-index:1}
@@ -36,9 +37,9 @@
  :root[data-ua-glass] .dock:has([data-nav=tools][aria-current]){--fg-index:4}
  :root[data-ua-glass] .dock::before{
   content:"";position:absolute;z-index:0;pointer-events:none;inset-block:6px;
-  inset-inline-start:calc(6px + (100% - 12px)*var(--fg-index)/5);width:calc((100% - 12px)/5);
+  inset-inline-start:6px;width:calc((100% - 12px)/5);transform:translateX(calc(100% * var(--fg-index) * var(--fg-dir)));
   border-radius:22px;background:linear-gradient(145deg,#ffffff35,#ffffff08);opacity:0;border:1px solid var(--fg-edge);box-sizing:border-box;box-shadow:inset 0 1px 2px #ffffff80,0 5px 16px -7px #0005;
-  transition:inset-inline-start .28s var(--fg-expo),opacity .15s
+  transition:transform .48s var(--fg-expo),opacity .15s
  }
  :root[data-ua-glass] .dock:has(button[aria-current])::before{opacity:1}
  :root[data-ua-glass] .dock:has(button[aria-current]) button[aria-current]{background:transparent!important;box-shadow:none}
@@ -72,10 +73,6 @@
 :root[data-ua-glass] .featured-service,
 :root[data-ua-glass] .shortcut,
 :root[data-ua-glass] .topic{border-radius:18px}
-:root[data-ua-glass] .ua-important{
- background:linear-gradient(135deg,#a51635,#b43c20);border-inline-start:4px solid #ff9971;
- border-radius:18px;box-shadow:0 10px 25px -15px #b32437b3
-}
 :root[data-ua-glass] .ua-opportunity-card{border-radius:18px}
 :root[data-ua-glass] .ua-my-panel:focus-within{outline-offset:2px}
 :root[data-ua-glass=full] .ua-my-panel,:root[data-ua-glass=full] .ua-app-about,:root[data-ua-glass=full] .settings-panel{
@@ -101,10 +98,10 @@
 /* A4 browser trial: use the compositor's actual backdrop, not a synthetic canvas. Opt-in until browser acceptance. */
 .ua-optical-defs{position:absolute;pointer-events:none}
 @supports (backdrop-filter:url(#ua-dock-optics)){
- @media(prefers-reduced-transparency:no-preference){
- :root[data-ua-glass=full][data-ua-optics] .dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent}
- :root[data-ua-glass=full][data-ua-optics] .dock::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--fg-bg) 48%,transparent);backdrop-filter:blur(12px) saturate(1.2)}
- :root[data-ua-glass=full][data-ua-optics] .dock::before{z-index:1;backdrop-filter:url(#ua-dock-optics);background:linear-gradient(145deg,#ffffff35,#ffffff08)}
+ @media not (prefers-reduced-transparency:reduce){
+ :root[data-ua-glass=full][data-ua-optics] .dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent;isolation:auto}
+ :root[data-ua-glass=full][data-ua-optics] .dock::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--fg-bg) 35%,transparent);backdrop-filter:blur(8px) saturate(1.2)}
+ :root[data-ua-glass=full][data-ua-optics] .dock::before{z-index:1;backdrop-filter:url(#ua-dock-optics);background:linear-gradient(145deg,#ffffff28,#ffffff04)}
  :root[data-ua-glass=full][data-ua-optics] .dock button{z-index:2}
  }
 }
