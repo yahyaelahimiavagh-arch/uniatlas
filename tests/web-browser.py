@@ -27,6 +27,17 @@ with sync_playwright() as pw:
             expect(page.locator('#page-'+(view or name))).to_be_visible()
         active('home')
         expect(page.locator('#home-journey-entry progress')).to_be_visible()
+        # The visible fact must determine the track height, not the longest hidden slide.
+        track=page.locator('#ua-featured .ua-feature-track')
+        expect(track).to_be_visible()
+        page.wait_for_function("""()=>{const t=document.querySelector('#ua-featured .ua-feature-track');return t?.children.length&&Math.abs(t.clientHeight-t.children[0].offsetHeight)<=2}""")
+        assert page.locator('#ua-featured').bounding_box()['height']<320
+        controls=page.locator('#ua-featured .ua-feature-controls')
+        assert controls.bounding_box()['height']<=50
+        page.locator('#ua-featured .ua-feature-arrow').last.click()
+        page.wait_for_function("""()=>document.querySelector('.ua-fact-counter')?.textContent.startsWith('2 /')""")
+        page.wait_for_timeout(400)
+        page.wait_for_function("""()=>{const t=document.querySelector('#ua-featured .ua-feature-track');return t?.children[1]&&Math.abs(t.clientHeight-t.children[1].offsetHeight)<=2}""")
         before=dock.evaluate("(el)=>getComputedStyle(el,'::before').transform")
         for dest in ('journey','guide','transport','tools'):
             dock.locator('[data-nav='+dest+']').click()
@@ -38,6 +49,17 @@ with sync_playwright() as pw:
         x=dock.evaluate("(el)=>new DOMMatrix(getComputedStyle(el,'::before').transform).m41")
         assert x<0 if lang=='fa' else x>0,(lang,x)
         page.screenshot(path=str(out/(lang+'-tools-full.png')))
+        # Controlled stripes behind the real dock; isolate the filter by toggling only its backdrop-filter.
+        if lang=='en':
+            probe=page.add_style_tag(content="body::after{content:'';position:fixed;z-index:4;bottom:0;left:0;right:0;height:100px;pointer-events:none;background:repeating-linear-gradient(90deg,#fff 0 4px,#142d58 4px 8px,#e84c56 8px 12px)}")
+            page.wait_for_timeout(200)
+            computed=dock.evaluate("(el)=>getComputedStyle(el,'::before').backdropFilter")
+            print('Optical filter computed:',computed)
+            dock.screenshot(path=str(out/'optics-probe-on.png'))
+            off=page.add_style_tag(content=":root[data-ua-glass=full][data-ua-optics] .dock::before{backdrop-filter:none!important}")
+            dock.screenshot(path=str(out/'optics-probe-off.png'))
+            off.evaluate("(el)=>el.remove()")
+            probe.evaluate("(el)=>el.remove()")
         page.evaluate("location.hash='#forms'")
         active('tools','forms')
         page.evaluate("location.hash='#notices'")
