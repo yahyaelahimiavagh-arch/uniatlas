@@ -231,3 +231,17 @@ const sections=reader.guideParagraphs(card,cardParts.notes);
 assert.equal(sections.filter(s=>s.title).length,4);
 assert.equal(sections.map(s=>s.text).join(' '),card.body.replace('\n\n',' '));
 console.log('Guide text, step boundaries and revision fallbacks passed');
+
+const nextAction=new Function(['searchNorm','tkDays','nextAction'].map(name=>{
+  const start=js.indexOf('function '+name+'(');
+  return js.slice(start,js.indexOf('\nfunction ',start+1));
+}).join('\n')+'\nreturn nextAction')();
+const today='2026-05-01';
+assert.equal(nextAction(null,today),null);
+for(const [title,date,expected] of [
+  ['آزمون ریاضی','2026-05-08','exam'],['اختبار','2026-05-01','exam'],
+  ['Sınav','2026-05-09',null],['تمدید اقامت','2026-05-31','residence'],
+  ['الإقامة','2026-05-16','residence'],['ВНЖ','2026-06-01',null],
+  ['Final payment','2026-05-07','dates'],['Exam','2026-04-30',null],
+  ['Residence permit exam','2026-05-02','dates'],['Vize','2026-05-02','dates']
+])assert.equal(nextAction({title,date},today),expected,title);
