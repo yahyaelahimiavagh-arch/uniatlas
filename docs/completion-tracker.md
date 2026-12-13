@@ -1,4 +1,18 @@
-# UniAtlas v3.0 — Completion tracker
+# UniAtlas v3.1 — Completion tracker
+Updated 2026-12-13 · Architecture A / v6 final reference · runtime 0.11.73+104.
+Authoritative sequence: [Master Plan v3.1](master-plan.md). Latest verified source 9c54e7eb02f6820eae018de065cd0159d5418ed2; Release 49016660576 and Flutter 49016645976 both completed success. PR #169 open/unmerged. Prior F/S/G evidence below remains valid at its stated checkpoint, not acceptance.
+
+| ID | Gate | Status | Evidence / next action |
+|---|---|---|---|
+| A1 | v6 reference and baseline | ACTIVE | Exact 132493-byte attachment SHA-256 6180770d428fe357a199cd97953a5083da948b45f414c418f98db0d337a30b12 recovered; static home/dock inspected; plan updated, full route-action inventory pending. |
+| A2 | Web persistent Architecture A shell | OPEN | Extend existing hash routes, retain deep links and all controls; no Flutter edit. |
+| A3 | Web exact v6 Home and full real feature coverage | OPEN | Urgent notices first, carousel next, notices, journey/university/calendar/quick, other real modules retained. |
+| A4 | Web optical lens, themes, performance and approval | OPEN | Existing gradient preview must be replaced by one colorless lens; real DOM optical limitation noted; no visual/performance acceptance yet. |
+| A5 | Flutter native parity | BLOCKED | Mandatory owner web approval after A2–A4. Existing native work retained. |
+| A6 | Final regression and acceptance | OPEN | F0–F5/S1–S6/G1–G6, physical OAuth/device/host and explicit final approval; no merge/deploy. |
+
+## Historical v3.0 tracker and evidence (retained)
+
 Updated 2026-12-12. Runtime candidate 0.11.53+84; both CI workflows passed, signed APK reported, physical acceptance pending.
 Last CI-verified runtime source checkpoint 8be5a25cce33f0e24dfad8ac04fa56cd5d0dcd45.
 Authoritative order: [master plan](master-plan.md). Record evidence, not estimates.
