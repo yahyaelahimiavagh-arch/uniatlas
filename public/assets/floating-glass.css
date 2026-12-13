@@ -95,3 +95,5 @@
 :root[data-ua-glass] .dock button[data-nav=home][aria-current]{color:var(--fg-ink)!important;box-shadow:none}
 @supports selector(:has(*)){:root[data-ua-glass] .dock:has(button[aria-current]) button[aria-current]{background:transparent!important}}
 @media(prefers-reduced-transparency:reduce){:root[data-ua-glass] .dock::before{background:var(--fg-solid);box-shadow:none}}
+
+:root[data-ua-glass] #ua-important{background:transparent;border:0;box-shadow:none}

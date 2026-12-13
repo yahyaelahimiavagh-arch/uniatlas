@@ -45,3 +45,7 @@ assert.ok(journey.sections.slice(0,2).every(s=>s.sources.some(x=>x.id==='gib-res
 for(const r of ['home','journey','guide','transport','tools','topics','services','metro','forms','universities','settings','toolkit/check','article/test','university/test'])assert.equal(route(r),r);
 const parent=new Function(line('architectureParent')+';return architectureParent;')();
 for(const [r,p] of Object.entries({home:'home',journey:'journey',guide:'guide',transport:'transport',tools:'tools',topics:'guide',services:'guide',metro:'transport',forms:'tools','forms/rent':'tools','toolkit/check':'tools','article/test':'guide','university/test':'guide',settings:''}))assert.equal(parent(r),p);
+
+assert.equal(route('notices'),'notices');assert.equal(parent('notices'),'guide');
+const level=new Function(line('noticeLevel')+';return noticeLevel;')();
+assert.deepEqual([{priority:'normal'},{priority:'important',notice_level:2},{priority:'important'},{priority:'urgent'},{priority:'normal',notice_level:4}].map(level),[1,2,3,4,1]);

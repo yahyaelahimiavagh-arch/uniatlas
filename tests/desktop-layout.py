@@ -100,3 +100,13 @@ assert 'renderArchitectureHub(page,epoch)' in js and 'architectureParent(r)' in 
 assert 'ua-icon-outline' in fg and 'ua-icon-filled' in fg
 assert 'background:linear-gradient(145deg,#ffffff35,#ffffff08)' in fg
 print('Architecture A five destinations and neutral fallback: static checks only')
+
+# Architecture A: urgent messages are outside the fact carousel and always first.
+order=['home-urgent','ua-featured','ua-important','home-journey-entry','home-my-uniatlas','home-calendar','home-shortcuts','home-opportunity']
+assert all(p.ids.count(k)==1 for k in order)
+assert [html.index('id="'+k+'"') for k in order]==sorted(html.index('id="'+k+'"') for k in order)
+assert p.ids.count('page-notices')==1
+assert "high=list.filter(x=>x.level===4)" in js and "other.slice(0,2)" in js
+assert all(f'.sev-{i}' in css for i in range(1,5))
+assert 'renderHomeNotices(locale,aud);featuredCleanup=mountFeatured' in js
+print('Architecture A urgent placement, real notice center and four severity styles: static checks')

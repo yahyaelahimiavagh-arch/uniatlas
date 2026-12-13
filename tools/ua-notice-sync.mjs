@@ -29,6 +29,7 @@ for(const x of bundle.items){
   if(!locales.every(l=>typeof x.translations?.[l]==='string'&&x.translations[l].trim()&&Buffer.byteLength(x.translations[l])<=1800))fail('Missing/invalid reviewed translation: '+x.id);
   const priority=x.priority??'normal';
   if(!['urgent','important','normal'].includes(priority))fail('Invalid priority: '+x.id);
+  if(x.notice_level!==undefined&&!(priority==='important'&&[2,3].includes(x.notice_level)))fail('Invalid reviewed presentation level: '+x.id);
   if(priority==='urgent'&&(x.urgent_approved!==true||x.urgent_approved_on!==bundle.checked))fail('Urgent approval date must match reviewed snapshot: '+x.id);
   if(x.ru_review!=='approved'||typeof x.ru_review_method!=='string'||!x.ru_review_method.trim()||!date(x.ru_review_date)||x.ru_review_date>today)fail('Russian translation review missing: '+x.id);
   ids.add(x.id);urls.add(key);
