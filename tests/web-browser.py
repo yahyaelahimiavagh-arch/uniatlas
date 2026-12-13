@@ -58,6 +58,21 @@ with sync_playwright() as pw:
         for dest in ('journey','guide','transport','tools'):
             dock.locator('[data-nav='+dest+']').click()
             active(dest)
+            if dest=='journey':
+                expect(page.locator('#architecture-student-journey [data-journey-section]').first).to_be_visible()
+                assert page.locator('#architecture-student-journey [data-journey-section]').count()>=4
+            if dest=='guide':
+                expect(page.locator('#page-guide [data-guide-filter]')).to_have_count(4)
+                expect(page.locator('#page-guide input[type=search]')).to_be_visible()
+                page.locator('#page-guide [data-guide-filter="3"]').click()
+                expect(page.locator('#page-guide [data-guide-filter="3"]')).to_have_attribute('aria-pressed','true')
+            if dest=='tools':
+                expect(page.locator('#page-tools section h2')).to_have_count(4)
+                expect(page.locator('#page-tools input[type=search]')).to_be_visible()
+                page.locator('#page-tools input[type=search]').fill('GPA')
+                expect(page.locator('#page-tools .featured-service').first).to_be_visible()
+                page.locator('#page-tools input[type=search]').fill('')
+                expect(page.locator('#page-tools section h2')).to_have_count(4)
             if dest=='transport':
                 expect(page.locator('#page-transport .ua-map-first')).to_be_visible()
                 expect(page.locator('#page-transport .tx-search')).to_be_visible()

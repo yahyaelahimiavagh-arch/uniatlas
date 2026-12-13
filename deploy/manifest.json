@@ -6,7 +6,7 @@
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
     "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-    "public/index.html": "90c25aa2c7bd8f2782a96092a03018cfbee4e3a61973dad8babe6729ec6edceb",
+    "public/index.html": "fa6f91d6a06b62064d458bd38a42f2bfb1d739faba32c576f57c09574df6a8e7",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "308a9e279d8748229f872139e4b3499064cd352c1546cb9456c0ef62f5bcc446",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -14,7 +14,7 @@
     "public/assets/metro-data.json": "17e5c410fb0f6c74497ad235146a0c39ca25843b6f8ee286aafe37316f163607",
     "public/assets/metro.js": "c178751d7a5a4a84dc5d006512958c22c3dd86e0fc87157cf89d281dceb45aa4",
     "public/assets/pages.css": "0fa9335d367253b5815a1589cf6cdb9a7fad9a1a8e0665cf63e10e31a469ef16",
-    "public/assets/app.js": "fb03ceabca1eb43445bc8ded18795d0afeca7517e0fb21ad120ba26eeb9261f9",
+    "public/assets/app.js": "8ba111389f70644167c88fcaef5b3b656ac8b261f5981d7db1170e8ba636ae87",
     "public/assets/map-hotspots.json": "a26e837988d8349cb867cf8e7178a5b0de05bafbb93182de7d851129a011f34f",
     "public/map-reference.php": "742292d97bac2225cfa644f2e2cb4acc8e85dc99aca689343448cb6b3625b118",
     "public/assets/official-map.js": "66f34ab27eb3e3d79d01ba045d67d66ec87722d8c7a00c6669514ec01a282cf4",
@@ -119,6 +119,7 @@
     "src/student-assistant-contract.php": "242c91abb407cf188fe50c35c5ee5db088c6c188d199d8e87692c3712810a41c",
     "src/student-assistant-store.php": "334f834c6d203a7759b3ec9bb2a983dbc391cd388144af67bdad12a2e98a613f",
     "public/assets/assistant-source-labels.json": "ceb63a892031164855b266e28b4db1fe7c553aeb962cfb4b20502fbd64fbf63f",
-    "public/assets/floating-glass.css": "d5e6cad61be895f0c175d8a96852cf5b1a3f43e0a281dd80e26b1e0d5d90745a"
+    "public/assets/floating-glass.css": "d5e6cad61be895f0c175d8a96852cf5b1a3f43e0a281dd80e26b1e0d5d90745a",
+    "public/assets/architecture-pages.js": "1625f87a17a3fd5235b94e1578f46a18a87e5c11788779c2d4dedb378501ab55"
   }
 }
