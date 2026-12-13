@@ -27,6 +27,8 @@ with sync_playwright() as pw:
             expect(dock.locator('[aria-current] .ua-icon-outline')).to_be_hidden()
             expect(page.locator('#page-'+(view or name))).to_be_visible()
         active('home')
+        # Empty fact input must not silently substitute unrelated navigation cards.
+        page.evaluate("""()=>{const h=document.createElement('section');const cleanup=mountFeatured(h,[],'en');if(h.querySelector('button')||!h.textContent.includes('verified'))throw Error('incorrect empty fact state');cleanup()}""")
         page.locator('#ua-header-notices').click()
         active('guide','notices')
         expect(page.locator('#ua-header-notices')).to_have_attribute('aria-current','page')

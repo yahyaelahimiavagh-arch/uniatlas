@@ -56,3 +56,5 @@ const scrollKey=new Function(line('scrollKey')+';return scrollKey;')();assert.eq
 
 const weekend=new Function(line('weekendRange')+';return weekendRange;')();assert.deepEqual(weekend('2026-12-11'),['2026-12-12','2026-12-13']);assert.deepEqual(weekend('2026-12-12'),['2026-12-12','2026-12-13']);assert.deepEqual(weekend('2026-12-13'),['2026-12-13','2026-12-13']);assert.deepEqual(weekend('2026-12-28'),['2027-01-02','2027-01-03']);
 assert.deepEqual(order([{priority:'urgent',url:'https://osym.gov.tr/'},{priority:'normal',url:'https://goc.gov.tr/'}],{ids:[],only:true},preferred.records).map(x=>x.priority),['urgent']);
+
+const factsOnly=new Function('sourceFacts','UA_DISCOVERY_WORDS','discoveryShort','discoveryChecked','discoverySource',line('discoverySlides')+';return discoverySlides;')(()=>[],{en:Array(20).fill('label')},s=>s,()=>'',()=> 'official');assert.deepEqual(factsOnly([],'en','all'),[]);assert.deepEqual(factsOnly([{slug:'test',summary:'A verified student guide with enough text for the card.'}],'en','all').map(x=>x.type),['fact']);
