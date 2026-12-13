@@ -58,7 +58,7 @@ function accountBackTarget(search,page){const entry=accountEntry(search);return 
 function accountBackHref(lang){return 'student-account.html?lang='+encodeURIComponent(lang)}
 function navigateBack(fallback){const dest=accountBackTarget(location.search,route());if(dest==='account'){location.assign(accountBackHref(language));return}go(dest||fallback)}
 function go(page){page=validAppRoute(page)||'home';uaLaunchRoute=null;const hash='#'+page,entry=accountEntry(location.search);if(entry&&!accountEntryContains(entry,page)){const u=new URL(location.href);u.searchParams.delete('ua_account_entry');u.hash=hash;location.assign(u.pathname+u.search+u.hash);return}if(location.hash!==hash)location.hash=hash;else renderRoute();}
-function validAppRoute(raw){if(typeof raw!=='string')return null;if(raw==='topic/universities')return 'universities';return /^(home|tools|topics|campus-guides|metro|forms|settings|services|universities|forms\/category\/(?:residence|housing|uni|work|docs)|forms\/(?:rent|handover|deposit|repair|general|makeup|freeze|grade|exemption|registration|internship|internship-exempt|refund)|toolkit\/(?:check|budget|dates|saved)|university\/[a-z0-9-]{1,60}|topic\/[a-z0-9-]{1,40}|article\/[a-z0-9-]{1,100})$/.test(raw)?raw:null}
+function validAppRoute(raw){if(typeof raw!=='string')return null;if(raw==='topic/universities')return 'universities';return /^(home|tools|topics|today|campus-guides|metro|forms|settings|services|universities|forms\/category\/(?:residence|housing|uni|work|docs)|forms\/(?:rent|handover|deposit|repair|general|makeup|freeze|grade|exemption|registration|internship|internship-exempt|refund)|toolkit\/(?:check|budget|dates|saved)|university\/[a-z0-9-]{1,60}|topic\/[a-z0-9-]{1,40}|article\/[a-z0-9-]{1,100})$/.test(raw)?raw:null}
 let uaLaunchRoute=null;
 function resolveLaunchRoute(search,hash){const explicit=validAppRoute(new URLSearchParams(search).get('ua_route'));if(explicit)return explicit;const start=new URLSearchParams(search).get('tgWebAppStartParam');if(start&&/^ua_(home|topics|universities|forms|metro)$/.test(start))return validAppRoute(start.slice(3));const fragment=new URLSearchParams(String(hash||'').replace(/^#/,''));const fs=fragment.get('tgWebAppStartParam');if(fs&&/^ua_(home|topics|universities|forms|metro)$/.test(fs))return validAppRoute(fs.slice(3));const raw=String(hash||'').replace(/^#/,'');const normal=validAppRoute(raw);if(normal)return normal;const legacy=raw.match(/^([^?&]+)[?&]tgWebApp[A-Za-z]+=/);return legacy?validAppRoute(legacy[1]):null}
 function initLaunchRoute(){const dest=resolveLaunchRoute(location.search,location.hash);if(!dest)return;uaLaunchRoute=dest;try{const params=new URLSearchParams(location.search);params.delete('ua_route');params.delete('tgWebAppStartParam');const q=params.toString();history.replaceState(history.state,'',location.pathname+(q?'?'+q:'')+'#'+dest);uaLaunchRoute=null}catch{}}
@@ -95,13 +95,20 @@ function studentLink(path,label,icon){
   a.append(make('span',label));
   return a;
 }
+const compactLabels={
+  fa:['امروز دنبال چی می‌گردی؟','امروز','تقویم و فرصت‌ها','انتخاب مرحله'],
+  en:['What do you need today?','Today','Calendar & opportunities','Choose stage'],
+  tr:['Bugün ne arıyorsun?','Bugün','Takvim ve fırsatlar','Aşama seç'],
+  ar:['ماذا تبحث عنه اليوم؟','اليوم','التقويم والفرص','اختر المرحلة'],
+  ru:['Что ищем сегодня?','Сегодня','Календарь и возможности','Выбрать этап']
+};
 function studentHome(){
   const t=studentCopy[language], u=ui[language];
   const nav=el('student-nav');
   nav.setAttribute('aria-label',({fa:'ناوبری',ar:'التنقل',tr:'Gezinme',en:'Navigation',ru:'Навигация'})[language]);
   nav.replaceChildren(studentLink('home',u[0],'home'),studentLink('topics',t[4],'topics'),
     studentLink('tools',t[5],'tools'),studentLink('account',t[6],'account'));
-  el('student-title').textContent=t[0];
+  el('student-title').textContent=compactLabels[language][0];
   el('student-all').textContent=t[13];
   stagePicker();
 }
@@ -123,7 +130,7 @@ try{studyStage=readStage(localStorage.getItem(stageKey))}catch{stageStored=false
 function stagePicker(){
   const w=stageText[language],select=el('study-stage');
   el('stage-label').textContent=w[0];
-  select.replaceChildren(...studentStages.map((id,i)=>new Option(w[i+1],id)));
+  select.replaceChildren(...studentStages.map((id,i)=>new Option(i?w[i+1]:compactLabels[language][3],id)));
   select.value=studyStage;
   select.onchange=()=>{
     studyStage=readStage(select.value);
@@ -259,7 +266,7 @@ function renderStudentPath(){
   el('home-shortcuts').replaceChildren(...order.map(key=>studentLink(...shortcuts[key])));
   const more=[studentLink('metro',u[6],'metro')];
   if(!order.includes('status')||audience!=='local')more.push(studentLink('services',UA_SHELL_WORDS[language].services,'portal'));
-  more.push(studentLink('tools',t[5],'tools'));
+  more.push(studentLink('today',compactLabels[language][1],'dates'));
   el('student-more').replaceChildren(...more);
   const row=el('student-activity');
   row.replaceChildren();
@@ -284,7 +291,7 @@ function renderStudentPath(){
 function studentRoute(page){
   document.querySelector('dialog.pin-editor[open]')?.close();
   const active=['metro','forms','toolkit','services','tools'].includes(page)?'tools':
-    page==='home'?'home':page==='settings'?'':'topics';
+    page==='home'||page==='today'?'home':page==='settings'?'':'topics';
   for(const a of el('student-nav').children){
     if(a.dataset.path===active)a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
@@ -298,14 +305,14 @@ function studentRoute(page){
   el('ua-search-toggle').setAttribute('aria-expanded',String(home));
 }
 function studentTools(){
-  const host=el('page-tools'),u=ui[language];
+  const host=el('tools-heading'),u=ui[language];
   heading(host,studentCopy[language][5]);
   const links=make('div',undefined,'student-more');
   links.append(studentLink('metro',u[6],'metro'),studentLink('forms',u[7],'forms'),
     studentLink('services',UA_SHELL_WORDS[language].services,'portal'));
-  const tools=make('section');
-  host.append(links,tools);
-  renderHomeToolkit(tools);
+  host.append(links);
+  renderHomeToolkit();
+  renderMyUniAtlas();
 }
 
 function uaDesktopLocale(){
@@ -571,8 +578,11 @@ async function readFeed(name,locale,versions){
 }
 async function renderFeatured(epoch){const host=el("ua-featured"),alerts=el("ua-important"),locale=language,aud=audience,id=++featuredRequest,t=UA_DISCOVERY_WORDS[locale];featuredCleanup?.();alertCleanup?.();alertCleanup=null;
 function emptyAlert(){alerts.hidden=true;alerts.replaceChildren()}
+if(route()==='home'){
 const dated=officialNoticeDeck(locale,aud);
 if(dated.length)alertCleanup=mountFeatured(alerts,dated,locale,true);else emptyAlert();
+return;
+}
 renderOfficialCalendar(locale,aud);
 renderLatest([],locale,aud);
 host.replaceChildren();
@@ -828,7 +838,8 @@ if(key==="dates"){host.append(make("p",t[24],"muted"));const form=make("form",un
 if(key==="saved"){host.append(make("p",t[32],"muted"));const list=make("div",undefined,"ua-tool-list");function draw(){list.replaceChildren();if(!tkState.saved.length)list.append(make("p",t[29],"muted"));for(const x of tkState.saved){const isUni=x.path.startsWith("university/"),name=isUni?(UA_UNIVERSITIES.records.find(r=>r.id===x.path.split("/")[1])?.name||x.title):x.title,row=make("div",undefined,"ua-tool-row"),body=make("div",undefined,"ua-tool-record");body.append(make("small",t[isUni?31:30]),action(name+" ›",()=>go(x.path),"ua-tool-open"));row.append(body,action(t[19],()=>{tkState.saved=tkState.saved.filter(v=>v.path!==x.path);tkPersist();draw()},"ua-tool-remove"));list.append(row)}}host.append(list);draw()}
 }
 
-function renderRoute(){discoveryObserver?.disconnect();toggleSearch(false,false);featuredCleanup?.();alertCleanup?.();featuredCleanup=null;alertCleanup=null;featuredRequest++;const r=route(),epoch=++routeEpoch;if(location.hash==='#topic/universities')try{history.replaceState(null,'','#universities')}catch{}const page=r==='campus-guides'||r.startsWith('topic/')||r.startsWith('article/')||r.startsWith('university/')?'detail':r.startsWith('toolkit/')?'toolkit':r.startsWith('forms/')?'forms':r;document.querySelectorAll('.view').forEach(n=>{n.hidden=n.id!=='page-'+page});shellRoute(r,page);window.scrollTo(0,0);if(page==='home'){renderMyUniAtlas();load();renderFeatured(epoch)}else if(page==='tools'){studentTools()}else if(page==='topics'){load()}else if(page==='toolkit'){tkPage(r.split('/')[1])}else if(page==='universities'){universityPage()}else if(page==='detail'){const [type,id]=r.split('/');type==='campus-guides'?topicPage('universities',epoch):type==='topic'?topicPage(id,epoch):type==='university'?universityProfile(id):articlePage(id,epoch)}else if(page==='forms')formsPage(r.startsWith('forms/')?r.slice(6):'');else if(page==='metro'){heading(el('page-metro'),ui[language][6]);if(window.UAMetro)window.UAMetro.render(el('page-metro'),language,()=>epoch===routeEpoch);else el('page-metro').append(make('p',copy[language][10]))}try{window.UANative?.route(page,language,audience,p=>{chooseLanguage(p.language);saveAudience(p.audience)});if(tg?.initData&&tg.BackButton){page==='home'?tg.BackButton.hide():tg.BackButton.show()}}catch{}}
+function renderRoute(){discoveryObserver?.disconnect();toggleSearch(false,false);featuredCleanup?.();alertCleanup?.();featuredCleanup=null;alertCleanup=null;featuredRequest++;const r=route(),epoch=++routeEpoch;if(location.hash==='#topic/universities')try{history.replaceState(null,'','#universities')}catch{}const page=r==='campus-guides'||r.startsWith('topic/')||r.startsWith('article/')||r.startsWith('university/')?'detail':r.startsWith('toolkit/')?'toolkit':r.startsWith('forms/')?'forms':r;document.querySelectorAll('.view').forEach(n=>{n.hidden=n.id!=='page-'+page});shellRoute(r,page);window.scrollTo(0,0);if(page==='home'){renderStudentPath();renderFeatured(epoch)}
+else if(page==='today'){heading(el('today-heading'),compactLabels[language][2]);renderFeatured(epoch)}else if(page==='tools'){studentTools()}else if(page==='topics'){load()}else if(page==='toolkit'){tkPage(r.split('/')[1])}else if(page==='universities'){universityPage()}else if(page==='detail'){const [type,id]=r.split('/');type==='campus-guides'?topicPage('universities',epoch):type==='topic'?topicPage(id,epoch):type==='university'?universityProfile(id):articlePage(id,epoch)}else if(page==='forms')formsPage(r.startsWith('forms/')?r.slice(6):'');else if(page==='metro'){heading(el('page-metro'),ui[language][6]);if(window.UAMetro)window.UAMetro.render(el('page-metro'),language,()=>epoch===routeEpoch);else el('page-metro').append(make('p',copy[language][10]))}try{window.UANative?.route(page,language,audience,p=>{chooseLanguage(p.language);saveAudience(p.audience)});if(tg?.initData&&tg.BackButton){page==='home'?tg.BackButton.hide():tg.BackButton.show()}}catch{}}
 
 try{tg?.BackButton?.onClick(()=>navigateBack(route().startsWith('article/')?'topics':route().startsWith('topic/')?'topics':'home'))}catch{}
 function clearLaunchLanguage(){try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch{}}

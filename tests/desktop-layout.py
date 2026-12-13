@@ -28,7 +28,13 @@ assert "studentLink('toolkit/check'" in js and 'topic/residence' in js
 assert "el('student-hero').append(panel)" in js and 'panel.hidden=!home' in js
 assert 'alerts.hidden=true;alerts.replaceChildren()' in js
 assert '@media(max-width:1023px)' in css and '#student-nav{position:fixed' in css
-assert 'grid-template-columns:repeat(6,minmax(0,1fr))' in css
+home=html.split('id="page-home"',1)[1].split('id="page-today"',1)[0]
+for key in ['student-title','home-shortcuts','student-start','student-activity','student-more']:
+    assert f'id="{key}"' in home
+for key in ['home-calendar','home-universities','home-toolkit','home-latest','ua-community-home']:
+    assert f'id="{key}"' not in home
+assert "studentLink('today'," in js and "page==='today'" in js
+assert 'grid-template-columns:1.4fr 1fr' in css
 assert 'grid-template-columns:repeat(3,minmax(0,1fr))' in css
 assert "!tg?.initData&&(!tg?.platform||tg.platform==='unknown')" in js
 assert "el('ua-desktop-language').addEventListener('change',()=>chooseLanguage(el('ua-desktop-language').value))" in js
