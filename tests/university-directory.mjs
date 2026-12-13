@@ -189,3 +189,24 @@ assert.ok(compactRender.indexOf('body.append(field)')<compactRender.indexOf('myU
 assert.ok(compactRender.includes('universityLinkStatus(item.status,language)'));
 assert.ok(compactRender.includes('privacy.href="privacy.html"'));
 assert.ok(!compactRender.includes('fetch(')&&!compactRender.includes('password'));
+
+const stageCode=js.slice(js.indexOf('const studentStages='),js.indexOf('let studyStage='));
+const ordering=js.slice(js.indexOf('function stageOrder('),js.indexOf('function renderStudentPath('));
+const stages=new Function(stageCode+ordering+';return {studentStages,stageText,readStage,stageOrder}')();
+for(const value of [null,'unknown','__proto__',false])assert.equal(stages.readStage(value),'default');
+for(const stage of stages.studentStages){
+  assert.equal(stages.readStage(stage),stage);
+  const shortcuts=stages.stageOrder(stage);
+  assert.equal(shortcuts.length,6);
+  assert.equal(new Set(shortcuts).size,6);
+}
+for(const lang of ['tr','en','fa','ar','ru']){
+  assert.equal(stages.stageText[lang].length,13);
+  assert.ok(stages.stageText[lang].every(s=>s.trim()));
+}
+const aliases=js.slice(js.indexOf('const topicAliases='),js.indexOf('function toggleSearch('));
+const matches=new Function(aliases+';return (term,id)=>searchMatches(term,[topicAliases[id]])')();
+for(const [term,id] of [['sigorta','health'],['كيمليك','residence'],['стажировка','career'],['استانبول‌کارت','transport'],['إقامة','residence']]){
+  assert.ok(matches(term,id),term);
+}
+console.log('Student paths, localized labels, fallback and multilingual topic lookup passed');

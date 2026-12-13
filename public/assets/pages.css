@@ -304,3 +304,25 @@ details.ua-my-panel{display:block;padding:12px}
   #home .ua-header-actions .ua-search-toggle{min-width:44px}
   #home .ua-search-toggle:after{display:none}
 }
+
+/* Optional study stage and returning student activity */
+.stage-picker{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:14px 0 0}
+.stage-picker label{font-size:15px;font-weight:650}
+#study-stage{font:inherit;font-size:14px;max-width:100%;min-height:44px;min-width:0;flex:0 1 auto;border-radius:12px;padding:6px 10px;color:var(--ink);background:var(--surface);border:1px solid var(--outline)}
+#stage-info{color:var(--muted);font-size:12px}
+#student-start .student-link{margin:10px 0;overflow-wrap:anywhere}
+#student-start .student-link span{min-width:0;flex:1}
+#student-start progress{width:min(64%,230px);height:8px;accent-color:#087362;vertical-align:middle;margin-inline-end:10px}
+#student-start bdi{font-size:12px;direction:ltr;white-space:nowrap}
+#student-activity{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#student-activity .student-link{max-width:100%;min-width:0;justify-content:start;background:var(--surface);border:1px solid var(--outline);padding:9px 12px;font-size:13px}
+#student-activity span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#student-activity svg{color:#2367be;width:18px}
+#student-activity time{flex:none;color:var(--ink);font-weight:700}
+@media(max-width:600px){
+  #study-stage{flex:1;width:0}
+  #stage-info{flex-basis:100%}
+  #student-activity a:first-child:has(time){width:100%}
+  #student-activity time{margin-inline-start:auto}
+  #student-activity .student-link{flex:auto}
+}
