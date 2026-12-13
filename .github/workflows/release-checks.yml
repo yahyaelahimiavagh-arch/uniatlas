@@ -69,6 +69,7 @@ jobs:
         run: |
           node --version
           node --check public/assets/app.js
+          node --input-type=module --check < public/assets/notice-live.js
           node --input-type=module --check < public/assets/architecture-pages.js
           node tests/forms-route.mjs
           node --check public/assets/ai-connect.js
