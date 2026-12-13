@@ -1,4 +1,34 @@
 # UniAtlas — Master plan
+Version 3.1 · 2026-12-13 · Architecture A & Liquid Glass Finalization (planning revision, not a runtime release)
+
+## AUTHORITATIVE HANDOFF — v3.1 (2026-12-13)
+Owner-approved final reference: `UniAtlas-Architecture-A-Prototype-v6.html`, 132493 bytes, SHA-256 `6180770d428fe357a199cd97953a5083da948b45f414c418f98db0d337a30b12`. Exact attachment recovered and inspected; no screenshot or visual acceptance yet. This supersedes conflicting navigation, ordering, gradient active indicator and parallel web/native sequencing in v3.0 and older sections. All earlier F0–F5 and S1–S6 scope/acceptance requirements remain binding; older evidence is retained, not reset.
+
+### Verified starting checkpoint
+PR #169 open/unmerged, head `9c54e7eb02f6820eae018de065cd0159d5418ed2`, branch `dev/flutter-native-foundation`, 0.11.73+104. Release checks 49016660576 and Flutter native checks 49016645976 completed success. Previous Glass full/Lite/classic preference, logical dock indicator and real-route surface styling already exist. Do not repeat bootstrap or earlier implementation. Physical OAuth session, signed account integration, source verification and device/host acceptance remain unresolved; do not enable native public login, sensitive gates or assistant migration.
+
+### Architecture A and production contract
+Persistent shared Header and one floating glass Footer across internal navigation. Five primary destinations in visual order: Home, My Journey, Guide, Transport, Tools. Group existing destinations under these parents without deleting canonical URLs, deep links, history/back, real forms, API, public web SEO, logo/brand, existing account scope, onboarding, Telegram/Mini App or any S1–S6 behavior. Existing search/account/settings/notice/source links stay reachable. My Journey includes actual student journey, residence/address/post-residence, relevant student progress/reminders; Guide includes articles/topics, sources, notices, calendar, opportunities, universities and official services; Transport includes actual metro/map/GPS, hours, Istanbulkart and scooter guidance/calculator; Tools includes actual forms, calculators, toolkit, saved/history and utility workflows. Retain alternate legitimate entry points and existing account/guest isolation. Exact parent mapping to be audited against the route-action matrix; no dummy routes or dataset substitution.
+
+Home order from inspected v6: all eligible urgent notices first (absolute priority and never suppressed by preferred-source/read filters), then swipeable Did You Know carousel (first normal module; pause, controls, RTL, reduced motion), important-notice section with four severity colors yellow through red and full notice-center link; My Journey, My University, official calendar, quick access; opportunity/next deadline, weekend, recommended services, university directory, latest guides, recent history and community as supported by real data. Preserve additional real modules, including toolkit, saved and other approved functionality, rather than drop them; any materially different layout requires review. No generic welcome block, stars, decorative emoji or stereotypical AI shapes. Real dated sources and existing loading/error/offline/empty states must remain.
+
+Full Glass: a single moving transparent/colorless lens, no colored/gradient selected pill. Refraction and chromatic dispersion limited to lens edges; inactive outline and active filled icon. Keep one persistent dock instance, logical RTL positions, animation interruption and reduced-motion support. v6 Canvas samples a synthetic dock gradient rather than live DOM pixels; this is a known prototype limitation, not verified live refraction. Prefer bounded existing optical renderer where compatible, fall back to accessible non-refractive translucent lens on unsupported/reduced effects, never claim CSS blur alone is optical refraction. No full-page screenshot/readback loop, no per-card blur explosion, no unnecessary RAF when idle. Maintain light/dark palette separately from Full Glass, Glass Lite and Classic effects; all combinations and original user theme/preferences preserved. Preserve all five locales TR/EN/FA/AR/RU and RTL. Keep header/footer, page state and scroll where appropriate; avoid unnecessary requests/rebuilds and measure FPS/memory/payload against existing budgets (no raised budgets to hide regression).
+
+### Strict execution and acceptance order
+| ID | Scope | Exit evidence |
+|---|---|---|
+| A1 | Pin v6, plan/tracker, baseline exact head, audit real web route/action/state and assets | Reference hash and route/action matrix, no duplicate completed work |
+| A2 | Web persistent five-destination shell, real grouped routes and accessible filled/outline icons | Canonical URLs/deep links, back, keyboard, focus, RTL, state retention |
+| A3 | Web home order, urgent priority, four severity colors, real data and all remaining views | Exact v6 layout checked with live/fixture data; all existing modules/actions available |
+| A4 | Web single optical lens, light/dark/full/lite/classic, responsive and performance | Screenshot/interaction comparison, fallback/reduced motion, measured budgets, release regression and owner web approval |
+| A5 | Only AFTER A2–A4 web completion and owner approval: Flutter Native equivalent, no WebView | Shared tokens and data, native state/navigation/rendering, physical performance and complete parity |
+| A6 | Consolidated F0–F5, S1–S6 and G1–G6/A acceptance | Both CI, physical/host OAuth and feature evidence, owner final approval before any merge/deploy |
+
+All changes remain on PR #169 only. No merge, deploy, release gate activation, signing or dependency/purchase changes without approval. Web-first is mandatory; no Flutter runtime edits until explicit web approval. CI success alone does not establish visual or device acceptance. Preserve historical roadmap below.
+
+---
+
+## Historical Master plan v3.0 (superseded where conflicting)
 Version 3.0 · 2026-12-12 · completion + Student Life Assistant (planning revision, not runtime release)
 
 ## AUTHORITATIVE HANDOFF — v3.0 (2026-12-12)
