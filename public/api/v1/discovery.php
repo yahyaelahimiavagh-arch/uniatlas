@@ -8,6 +8,16 @@ function uaDiscoveryBundle(string $js,string $name): array {
     if(!is_array($out))throw new RuntimeException('invalid_bundle');
     return $out;
 }
+// Locale and feed identifiers are limited to the published bundles.
+function uaDiscoveryFeed(string $js,string $name,string $locale): array {
+    $version=uaDiscoveryBundle($js,strtoupper($name).'_VERSIONS')[$locale]??null;
+    if(!is_string($version)||!in_array($name,['facts','opportunity'],true)||!in_array($locale,['tr','en','fa','ar','ru'],true))throw new RuntimeException('invalid_feed');
+    $raw=file_get_contents(dirname(__DIR__,2)."/assets/$name-$locale.json");
+    if($raw===false||substr(hash('sha256',$raw),0,12)!==$version)throw new RuntimeException('feed_mismatch');
+    $rows=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+    if(!is_array($rows)||!array_is_list($rows))throw new RuntimeException('invalid_feed');
+    return $rows;
+}
 function uaDiscoveryDate(mixed $s): bool {
     if(!is_string($s)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$s))return false;
     [$y,$m,$d]=array_map('intval',explode('-',$s));return checkdate($m,$d,$y);
@@ -80,7 +90,7 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
         return $result;
     }
     if($kind==='facts'||$kind==='calendar'){
-        $rows=uaDiscoveryBundle($js,$kind==='facts'?'UA_SOURCE_FACTS':'UA_STUDENT_CALENDAR');
+        $rows=$kind==='facts'?uaDiscoveryFeed($js,'facts',$locale):uaDiscoveryBundle($js,'UA_STUDENT_CALENDAR');
         $seen=[];
         foreach($rows as $row){
             if(!is_array($row)||!uaDiscoveryAudience($row,$locale,$audience)||isset($seen[$row['id']])||
@@ -111,7 +121,7 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
         if(!uaDiscoveryDate($checked)||$checked>$day||strtotime($day.'T00:00:00Z')-strtotime($checked.'T00:00:00Z')>172800)return $result;
         $result['stale']=false;$rows=$bundle['items']??[];
     }else{
-        $rows=uaDiscoveryBundle($js,'UA_STUDENT_OPPORTUNITIES');
+        $rows=uaDiscoveryFeed($js,'opportunity',$locale);
         // Extract only the existing explicit static provider URL allowlist. Fail
         // closed if the web selector changes format; CI checks real parity.
         if(!preg_match('/^function dailyOpportunity\([^\r\n]+?sourceUrl\(u\)\|\|(\[[^\r\n]+?\])\.includes\(u\)/m',$js,$m))throw new RuntimeException('missing_provider_allowlist');
