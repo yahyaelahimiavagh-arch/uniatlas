@@ -254,3 +254,5 @@ details.ua-my-panel{display:block;padding:12px}
 .ua-home-journey-card{display:grid;gap:8px;border:1px solid var(--outline);border-radius:20px;background:var(--surface);color:var(--ink);padding:14px;box-shadow:var(--shadow)}.ua-home-journey-card h2{margin:0}.ua-home-journey-card p{margin:0}.ua-journey-progress-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.ua-journey-progress-row b{font-size:24px;color:var(--blue);direction:ltr}.ua-home-journey-card progress{width:100%;height:8px;accent-color:var(--blue);border:0;border-radius:8px;overflow:hidden}.ua-home-journey-card .ua-section-link{justify-self:start}.ua-home-journey-card small{overflow-wrap:anywhere}#page-journey [data-journey-section]{scroll-margin-block-start:90px}
 
 #page-notices .shortcut[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+
+@media(max-width:440px){.ua-header-actions{gap:3px}.ua-header-actions .ua-app-settings{width:34px;height:36px;flex:none}.ua-app-brandtext #ua-header-tagline{display:none}}@media(max-width:350px){.ua-header-actions .ua-app-settings{width:30px}.ua-header-actions svg{width:18px}}

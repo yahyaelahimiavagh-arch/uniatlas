@@ -27,7 +27,20 @@ with sync_playwright() as pw:
             expect(dock.locator('[aria-current] .ua-icon-outline')).to_be_hidden()
             expect(page.locator('#page-'+(view or name))).to_be_visible()
         active('home')
+        page.locator('#ua-header-notices').click()
+        active('guide','notices')
+        expect(page.locator('#ua-header-notices')).to_have_attribute('aria-current','page')
+        dock.locator('[data-nav=home]').click()
+        active('home')
+        expect(page.locator('#ua-header-notices')).not_to_have_attribute('aria-current','page')
+        page.locator('#ua-header-theme').click()
+        expect(page.locator('html')).to_have_attribute('data-theme','dark')
+        page.locator('#ua-header-theme').click()
+        expect(page.locator('html')).to_have_attribute('data-theme','light')
+        page.locator('#ua-header-theme').click()
         expect(page.locator('#home-journey-entry progress')).to_be_visible()
+        assert page.locator('.ua-header-actions').bounding_box()['x']>=0
+        assert page.locator('.ua-header-actions').bounding_box()['x']+page.locator('.ua-header-actions').bounding_box()['width']<=391
         # The visible fact must determine the track height, not the longest hidden slide.
         track=page.locator('#ua-featured .ua-feature-track')
         expect(track).to_be_visible()
