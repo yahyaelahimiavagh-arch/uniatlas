@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My UniAtlas</title>
 <link rel="stylesheet" href="assets/student-auth.css?v=86912d5334ec">
-<script defer src="assets/student-auth.js?v=01e9c178fa67"></script>
+<script defer src="assets/student-auth.js?v=fa0739f61418"></script>
 </head>
 <body>
 <main class="ua-account-shell ua-dashboard-shell ua-account-checking" id="account-shell">
@@ -100,6 +100,13 @@
         </div>
       </section>
       </div>
+      <section id="assistant-sync" class="ua-security" hidden aria-labelledby="assistant-title">
+        <h2 id="assistant-title"></h2><p id="assistant-note"></p>
+        <button type="button" id="assistant-load" class="ua-secondary"></button>
+        <div id="assistant-editor" hidden></div>
+        <button type="button" id="assistant-save" class="ua-secondary" hidden></button>
+        <p id="assistant-message" role="status"></p>
+      </section>
       <section id="toolkit-sync" class="ua-security" hidden aria-labelledby="sync-title">
         <h2 id="sync-title"></h2><p id="sync-note"></p>
         <button type="button" id="sync-load" class="ua-secondary"></button>

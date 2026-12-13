@@ -313,3 +313,8 @@ for(const mode of ['public_open','public_closed']){
  assert.equal(e.nodes.get('pilot-label').hidden,mode==='public_open');
  assert.ok(!e.nodes.get('consent-note').textContent.includes('Only approved test'));
 }
+
+const assistantLabels=JSON.parse(fs.readFileSync(new URL('../public/assets/assistant-source-labels.json',import.meta.url),'utf8'));
+const appSource=fs.readFileSync(new URL('../public/assets/app.js',import.meta.url),'utf8');
+const canonicalSources=JSON.parse(appSource.split('\n').find(l=>l.startsWith('const UA_PREFERRED_SOURCES=')).slice('const UA_PREFERRED_SOURCES='.length,-1));
+assert.deepEqual(assistantLabels.records,canonicalSources.records.map(x=>({id:x.id,name:x.name})));assert.match(html,/id="assistant-sync"[^>]*hidden/);

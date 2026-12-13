@@ -1,0 +1,43 @@
+{
+  "checked": "2026-12-13",
+  "items": [
+    {
+      "id": "iu-tpv-phd-scholarship-2026",
+      "source": "İstanbul Üniversitesi SKS",
+      "url": "https://sks.istanbul.edu.tr/tr/duyuru/tpv-2026-2027-egitim-ogretim-yili-doktora-bursu-basvurulari-76004C0038003100470031004E005300340045006E0039007900700046006200610041004F003200370077003200",
+      "published": "2026-12-11",
+      "until": "2026-12-27",
+      "audience": "local",
+      "priority": "important",
+      "translations": {
+        "tr": "TPV doktora bursu: İstanbul'daki devlet üniversitelerinde (GTÜ dahil) tez aşamasındaki uygun T.C. vatandaşları için aylık 14.000 TL; son başvuru 27 Aralık. Ayrıntılı şartlar resmî ilanda.",
+        "en": "TPV doctoral scholarship: eligible Turkish citizens at the thesis stage at Istanbul public universities (including GTU) may apply for TL 14,000 per month by 27 December. See official eligibility conditions.",
+        "fa": "بورسیه دکتری TPV: شهروندان واجد شرایط ترکیه در مرحله پایان‌نامه دانشگاه‌های دولتی استانبول (شامل GTÜ) تا ۲۷ دسامبر برای کمک‌هزینه ماهانه ۱۴٬۰۰۰ لیر درخواست دهند. شرایط کامل در اطلاعیه رسمی.",
+        "ar": "منحة الدكتوراه TPV: يمكن للمواطنين الأتراك المؤهلين في مرحلة الأطروحة بالجامعات الحكومية في إسطنبول (بما فيها GTÜ) التقدم لمنحة شهرية قدرها 14,000 ليرة حتى 27 ديسمبر. الشروط في الإعلان الرسمي.",
+        "ru": "Стипендия TPV для докторантов: граждане Турции, отвечающие условиям и работающие над диссертацией в государственных вузах Стамбула (включая GTÜ), могут подать заявку до 27 декабря. Выплата — 14 000 лир в месяц. Условия в официальном объявлении."
+      },
+      "ru_review": "approved",
+      "ru_review_method": "assistant-source-translation-review",
+      "ru_review_date": "2026-12-13"
+    },
+    {
+      "id": "osym-eus-2026-preferences",
+      "source": "ÖSYM",
+      "url": "https://www.osym.gov.tr/2026-eus-tercihlerin-alinmasi",
+      "published": "2026-12-11",
+      "until": "2026-12-17",
+      "audience": "all",
+      "priority": "important",
+      "translations": {
+        "tr": "2026-EUS eczacılık uzmanlık sınavı tercihleri 17 Aralık saat 23.59'a kadar ÖSYM AİS üzerinden yapılabilir. Adaylar resmî kılavuzu incelemeli.",
+        "en": "2026-EUS pharmacy specialization exam preferences can be submitted via ÖSYM AİS until 23:59 on 17 December. Candidates should consult the official guide.",
+        "fa": "انتخاب رشته آزمون تخصص داروسازی 2026-EUS تا ساعت ۲۳:۵۹ روز ۱۷ دسامبر از طریق ÖSYM AİS امکان‌پذیر است. داوطلبان دفترچه رسمی را بررسی کنند.",
+        "ar": "يمكن تقديم رغبات اختبار تخصص الصيدلة 2026-EUS عبر ÖSYM AİS حتى الساعة 23:59 يوم 17 ديسمبر. ينبغي مراجعة الدليل الرسمي.",
+        "ru": "Выбор специальности по итогам экзамена 2026-EUS по фармации доступен через ÖSYM AİS до 23:59 17 декабря. Кандидатам следует ознакомиться с официальным руководством."
+      },
+      "ru_review": "approved",
+      "ru_review_method": "assistant-source-translation-review",
+      "ru_review_date": "2026-12-13"
+    }
+  ]
+}

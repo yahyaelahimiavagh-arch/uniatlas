@@ -1,0 +1,15 @@
+const discoveryWords=<String,List<String>>{
+'tr':['Biliyor muydunuz?','Önemli bilgiler','Bugünün öğrenci fırsatı','Son kontrol','Rehberi oku','Henüz doğrulanmış önemli bilgi yayımlanmadı.','Henüz yayımlanmış fırsat yok.','Önceki','Sonraki','Otomatik geçişi durdur','Otomatik geçişi başlat','Keşfet','İstanbul ulaşım haritası','Öğrenci form ve belgeleri','Kaynak','İçerik şu anda alınamadı.','Resmî kaynağı aç','Yayın tarihi','Kaynakların son tarandığı gün','Yeni uygun duyuru yok.'],
+'en':['Did you know?','Important updates','Today\'s student opportunity','Last checked','Read guide','No verified important update published yet.','No published opportunity yet.','Previous','Next','Pause autoplay','Start autoplay','Explore','Istanbul transport map','Student forms & documents','Source','Content is currently unavailable.','Open official source','Published','Sources last checked','No new relevant notice.'],
+'fa':['آیا می‌دانستید؟','اطلاعیه‌های مهم','فرصت دانشجویی امروز','آخرین بررسی','ادامه مطلب','هنوز مطلب مهم تأییدشده‌ای منتشر نشده است.','هنوز فرصت تأییدشده‌ای منتشر نشده است.','قبلی','بعدی','توقف حرکت خودکار','شروع حرکت خودکار','کشف استانبول','نقشه حمل‌ونقل استانبول','فرم‌ها و مدارک دانشجویی','منبع','دریافت محتوا فعلاً ممکن نیست.','مشاهده منبع رسمی','تاریخ انتشار','آخرین بررسی منابع','اطلاعیه مرتبط تازه‌ای موجود نیست.'],
+'ar':['هل تعلم؟','معلومات مهمة','فرصة الطالب اليوم','آخر مراجعة','اقرأ الدليل','لم تُنشر معلومات مهمة موثقة بعد.','لم تُنشر فرصة موثقة بعد.','السابق','التالي','إيقاف التشغيل التلقائي','بدء التشغيل التلقائي','استكشف','خريطة مواصلات إسطنبول','نماذج ووثائق الطلاب','المصدر','المحتوى غير متاح حالياً.','افتح المصدر الرسمي','تاريخ النشر','آخر فحص للمصادر','لا توجد إعلانات جديدة ذات صلة.'],
+'ru':['Знаете ли вы?','Важные новости','Возможность дня для студентов','Последняя проверка','Читать руководство','Проверенных важных новостей пока нет.','Пока нет опубликованных возможностей.','Назад','Далее','Приостановить автопрокрутку','Запустить автопрокрутку','Исследуйте город','Транспортная карта Стамбула','Студенческие бланки и документы','Источник','Контент сейчас недоступен.','Открыть официальный источник','Опубликовано','Последняя проверка источников','Новых подходящих объявлений нет.'],
+};
+const calendarWords=<String,List<String>>{
+'tr':['Takvim ve son tarihler','Başvuru','Sınav','Etkinlik','Bugün','gün kaldı','Devam ediyor','Doğrulanmış tarih yok'],
+'en':['Calendar & deadlines','Deadline','Exam','Event','Today','days left','Ongoing','No verified dates'],
+'fa':['تقویم و مهلت‌های رسمی','مهلت ثبت‌نام','آزمون','رویداد','امروز','روز مانده','در حال برگزاری','تاریخ تأییدشده‌ای موجود نیست'],
+'ar':['التقويم والمواعيد','آخر موعد','اختبار','فعالية','اليوم','أيام متبقية','مستمر','لا توجد مواعيد موثقة'],
+'ru':['Календарь и сроки','Крайний срок','Экзамен','Событие','Сегодня','дн. осталось','Идёт сейчас','Нет проверенных дат'],
+};
+const latestWords=<String,String>{'tr':"Son yayımlanan rehberler",'en':"Latest published guides",'fa':"تازه‌ترین راهنماها",'ar':"أحدث الأدلة المنشورة",'ru':"Последние опубликованные руководства"};

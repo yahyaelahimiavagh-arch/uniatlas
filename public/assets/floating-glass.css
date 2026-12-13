@@ -1,0 +1,100 @@
+
+:root[data-ua-glass]{
+--fg-bg:#f3f5fb;--fg-bg2:#e7ecf8;--fg-ink:#0d1226;--fg-muted:#4b5573;
+--fg-glass:rgba(255,255,255,.62);--fg-solid:#f8faff;--fg-edge:rgba(255,255,255,.95);
+--fg-shadow:0 22px 50px -20px rgba(38,50,120,.30);--fg-grad:linear-gradient(135deg,#7a3dff,#2f6bff);
+--fg-link:#2547cf;--fg-expo:cubic-bezier(.16,1,.3,1)
+}
+:root[data-ua-glass][data-theme=dark]{
+--fg-bg:#05070b;--fg-bg2:#0a1020;--fg-ink:#f1f4fc;--fg-muted:#9ba6c2;
+--fg-glass:rgba(255,255,255,.055);--fg-solid:#111725;--fg-edge:rgba(255,255,255,.14);
+--fg-shadow:0 26px 60px -22px rgba(0,0,0,.7);--fg-link:#9bbcff
+}
+:root[data-ua-glass] .ua-app-header{
+position:sticky;top:max(6px,env(safe-area-inset-top),var(--ua-safe-top,0px));z-index:8;
+padding:8px;gap:6px;border:1px solid var(--fg-edge);border-radius:22px;
+background:var(--fg-solid);box-shadow:var(--fg-shadow),inset 0 1px 0 #ffffff40
+}
+:root[data-ua-glass] .ua-header-search,:root[data-ua-glass] .ua-desktop-nav:not([hidden]){
+background:var(--fg-solid);border:1px solid var(--fg-edge);border-radius:22px;box-shadow:var(--fg-shadow)
+}
+:root[data-ua-glass] .ua-app-header .ua-app-settings{background:var(--fg-solid);color:var(--fg-ink)}
+:root[data-ua-glass] .ua-app-header .ua-app-settings[aria-current=page]{background:var(--fg-grad);color:#fff}
+:root[data-ua-glass] .ua-app-header .ua-app-settings:focus-visible,:root[data-ua-glass] .dock button:focus-visible{outline:2px solid var(--fg-link);outline-offset:2px}
+:root[data-ua-glass] .dock{
+--fg-index:0;--fg-dir:1;width:min(94%,520px);padding:6px;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));
+border-radius:28px;border:1px solid var(--fg-edge);background:var(--fg-solid);box-shadow:0 24px 50px -16px #0006,inset 0 1px 0 #ffffff4d
+}
+:root[data-ua-glass] .dock button{color:var(--fg-muted);border-radius:22px;min-height:59px}
+:root[data-ua-glass] .dock button[data-nav=home]{background:transparent;color:var(--fg-ink)}
+:root[data-ua-glass] .dock button[aria-current]{background:rgba(255,255,255,.15)!important;color:var(--fg-ink)!important}
+:root[dir=rtl][data-ua-glass] .dock{--fg-dir:-1}
+@supports selector(:has(*)){
+:root[data-ua-glass] .dock:has([data-nav=home][aria-current]){--fg-index:0}
+:root[data-ua-glass] .dock:has([data-nav=journey][aria-current]){--fg-index:1}
+:root[data-ua-glass] .dock:has([data-nav=guide][aria-current]){--fg-index:2}
+:root[data-ua-glass] .dock:has([data-nav=transport][aria-current]){--fg-index:3}
+:root[data-ua-glass] .dock:has([data-nav=tools][aria-current]){--fg-index:4}
+:root[data-ua-glass] .dock::before{
+content:"";position:absolute;z-index:0;pointer-events:none;inset-block:6px;
+inset-inline-start:6px;width:calc((100% - 12px)/5);transform:translateX(calc(100% * var(--fg-index) * var(--fg-dir)));
+border-radius:22px;background:linear-gradient(145deg,#ffffff35,#ffffff08);opacity:0;border:1px solid var(--fg-edge);box-sizing:border-box;box-shadow:inset 0 1px 2px #ffffff80,0 5px 16px -7px #0005;
+transition:transform .48s var(--fg-expo),opacity .15s
+}
+:root[data-ua-glass] .dock:has(button[aria-current])::before{opacity:1}
+:root[data-ua-glass] .dock:has(button[aria-current]) button[aria-current]{background:transparent!important;box-shadow:none}
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+:root[data-ua-glass=full] .ua-app-header,:root[data-ua-glass=full] .ua-header-search{
+background:var(--fg-glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)
+}
+:root[data-ua-glass=full] .dock{
+background:color-mix(in srgb,var(--fg-bg) 76%,transparent);
+backdrop-filter:blur(22px) saturate(1.8)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important
+}
+}
+@media(max-width:390px){:root[data-ua-glass] .ua-app-header{padding:4px;gap:4px}}
+@media(prefers-reduced-motion:reduce){:root[data-ua-glass] .dock::before,:root[data-ua-glass] .dock button{transition:none}}
+@media(prefers-reduced-transparency:reduce){
+:root[data-ua-glass] .ua-app-header,:root[data-ua-glass] .ua-header-search,:root[data-ua-glass] .dock{
+background:var(--fg-solid);backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+}
+:root[data-ua-glass] .ua-my-panel,
+:root[data-ua-glass] .ua-app-about,
+:root[data-ua-glass] .settings-panel{
+border-radius:22px;border:1px solid var(--outline);box-shadow:var(--fg-shadow),inset 0 1px 0 #ffffff40
+}
+:root[data-ua-glass] .ua-tool-tile,
+:root[data-ua-glass] .ua-form-tile,
+:root[data-ua-glass] .ua-university-card,
+:root[data-ua-glass] .featured-service,
+:root[data-ua-glass] .shortcut,
+:root[data-ua-glass] .topic{border-radius:18px}
+:root[data-ua-glass] .ua-opportunity-card{border-radius:18px}
+:root[data-ua-glass] .ua-my-panel:focus-within{outline-offset:2px}
+:root[data-ua-glass=full] .ua-my-panel,:root[data-ua-glass=full] .ua-app-about,:root[data-ua-glass=full] .settings-panel{
+background:color-mix(in srgb,var(--surface) 94%,var(--fg-bg2))
+}
+:root[data-ua-glass=lite] .ua-my-panel,:root[data-ua-glass=lite] .ua-app-about,:root[data-ua-glass=lite] .settings-panel{
+box-shadow:0 3px 12px #182b4612
+}
+:root .dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+:root .dock button[data-nav=home]:not([aria-current]){background:transparent;color:var(--muted)}
+.dock .ua-icon-filled,.ua-desktop-nav .ua-icon-filled{display:none;fill:currentColor;stroke:none}
+.dock button[aria-current] .ua-icon-filled,.ua-desktop-nav a[aria-current] .ua-icon-filled{display:block}
+.dock button[aria-current] .ua-icon-outline,.ua-desktop-nav a[aria-current] .ua-icon-outline{display:none}
+:root .dock button[data-nav=home] .ua-icon-outline{fill:none;stroke:currentColor}
+:root[data-ua-glass] .dock button[data-nav=home][aria-current]{color:var(--fg-ink)!important;box-shadow:none}
+@supports selector(:has(*)){:root[data-ua-glass] .dock:has(button[aria-current]) button[aria-current]{background:transparent!important}}
+@media(prefers-reduced-transparency:reduce){:root[data-ua-glass] .dock::before{background:var(--fg-solid);box-shadow:none}}
+:root[data-ua-glass] #ua-important{background:transparent;border:0;box-shadow:none}
+.ua-optical-defs{position:absolute;pointer-events:none}
+@supports (backdrop-filter:url(#ua-dock-optics)){
+@media not (prefers-reduced-transparency:reduce){
+:root[data-ua-glass=full][data-ua-optics] .dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent;isolation:auto}
+:root[data-ua-glass=full][data-ua-optics] .dock::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--fg-bg) 26%,transparent);backdrop-filter:blur(3px) saturate(1.1)}
+:root[data-ua-glass=full][data-ua-optics] .dock::before{z-index:1;backdrop-filter:url(#ua-dock-optics);background:linear-gradient(145deg,#ffffff28,#ffffff04)}
+:root[data-ua-glass=full][data-ua-optics] .dock button{z-index:2}
+}
+}

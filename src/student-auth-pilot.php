@@ -50,11 +50,19 @@ function ua_student_pilot_transport(array $server):bool{
     return ($server['HTTP_HOST']??null)===UA_STUDENT_GOOGLE_HOST
         &&in_array($server['HTTPS']??null,['on','1'],true);
 }
+require_once __DIR__.'/student-assistant-store.php';
 function ua_student_pilot_parse(string $raw):?array{
     if(strlen($raw)>24576)return null;
     try{$p=json_decode($raw,true,8,JSON_THROW_ON_ERROR);}catch(Throwable $e){return null;}
     if(!is_array($p)||array_is_list($p))return null;
     $action=$p['action']??null;
+    if(in_array($action,['assistant_get','assistant_save'],true)){
+        $fields=$action==='assistant_get'?['action','csrf']:['action','csrf','revision','snapshot'];
+        $keys=array_keys($p);sort($keys);sort($fields);
+        if($keys!==$fields||!is_string($p['csrf'])||!preg_match('/^[a-f0-9]{64}$/D',$p['csrf']))return null;
+        if($action==='assistant_save'&&(!ua_assistant_revision_valid($p['revision'])||ua_assistant_snapshot($p['snapshot'])===null))return null;
+        return $p;
+    }
     if(in_array($action,['adaptive_login','smart_login','adaptive_stepup'],true))return ua_student_adaptive_envelope($p)?$p:null;
     if(!in_array($action,['challenge','login','logout','status','profile_name','academic_get','academic_save','account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge','delete_confirm','toolkit_get','toolkit_save','avatar_challenge','avatar_confirm','avatar_clear'],true))return null;
     $fields=match($action){'login'=>['action','csrf','credential','captcha'],'profile_name'=>['action','csrf','display_name'],'academic_get'=>['action','csrf'],'academic_save'=>['action','csrf','profile'],'account_export','sessions_list','sessions_revoke_others','sessions_revoke_all','delete_challenge'=>['action','csrf'],'delete_confirm'=>['action','csrf','credential'],'toolkit_get'=>['action','csrf'],'toolkit_save'=>['action','csrf','revision','snapshot'],'avatar_challenge','avatar_clear'=>['action','csrf'],'avatar_confirm'=>['action','csrf','credential'],default=>['action']};
@@ -130,6 +138,7 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
                     $body['avatar_url']=ua_student_avatar_read($db,$token,ua_student_auth_session_scope($db,$token,$pilot));
                 }
             }catch(Throwable $e){unset($body['avatar_available'],$body['avatar_url'],$body['toolkit_available']);}
+            if(UA_ASSISTANT_HTTP_READY){try{if(ua_assistant_schema_state($db)==='present')$body['assistant_available']=true;}catch(Throwable $e){/* Fail closed. */}}
             return [200,$body];
         }
         if(in_array($p['action'],['avatar_challenge','avatar_confirm','avatar_clear'],true)){
@@ -159,6 +168,16 @@ function ua_student_pilot_dispatch(string $root,array $server,array $cookies,str
             if($identity===null||$current===null||time()>$challenge['issued']+180)return [403,['error'=>'request_denied']];
             if(!ua_student_avatar_change($db,$token,ua_student_auth_session_scope($db,$token,$current),$identity,$challenge['account']))return [403,['error'=>'request_denied']];
             return [200,['avatar_url'=>$identity['picture']]];
+        }
+        if(in_array($p['action'],['assistant_get','assistant_save'],true)){
+            $expected=ua_student_profile_csrf($token);
+            if($expected===null||!hash_equals($expected,$p['csrf']))return [403,['error'=>'request_denied']];
+            if(!ua_student_guard_allow($root,$server,$pilot['rate_key'],time(),'account'))return [429,['error'=>'try_later']];
+            $db=ua_student_db($root);
+            $scope=ua_student_auth_session_scope($db,$token,$pilot);
+            if($scope===[])return [403,['error'=>'request_denied']];
+            $request=$p;unset($request['csrf']);
+            return ua_assistant_http_result($db,$token,$scope,false,$request,static fn()=>ua_student_pilot_load($root)===$pilot);
         }
         if(in_array($p['action'],['toolkit_get','toolkit_save'],true)){
             $expected=ua_student_profile_csrf($token);

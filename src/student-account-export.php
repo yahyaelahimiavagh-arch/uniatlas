@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/student-academic-profile.php';
+require_once __DIR__.'/student-assistant-store.php';
 require_once __DIR__.'/student-sessions.php';
 
 // Read-only snapshot of the acting account, never a client-selected account.
@@ -37,6 +38,7 @@ function ua_student_account_export(PDO $db,string $token,array $emails):?array{
         $result=['format'=>'uniatlas-account-export-v1','exported_at'=>gmdate('Y-m-d\TH:i:s\Z'),'account'=>$account,'linked_identities'=>$identities,
             'academic_profile'=>$academic,'academic_schema'=>$academicState,'cloud_toolkit'=>$snapshot,'avatar_url'=>$avatar,'extras_schema'=>$extrasState,
             'sessions'=>$sessions,'sessions_truncated'=>count($rows)>100];
+        $result+=ua_assistant_export_projection($db,$id);
         if(strlen(json_encode($result,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR))>65536)throw new RuntimeException('export_size_limit');
         $db->commit();
         // Recheck live session after snapshot, including deletion/revocation during the export.

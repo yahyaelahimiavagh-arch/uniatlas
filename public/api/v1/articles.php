@@ -24,4 +24,4 @@ try{
 }catch(Throwable $e){error_log('UniAtlas article DB unavailable; using curated public content');}
 if($slug!==''&&!$public){http_response_code(404);echo '{"error":"article_not_found"}';exit;}
 if($slug==='')foreach($public as &$item)unset($item['body']);unset($item);
-echo json_encode(['version'=>'1','language'=>$language,'data_source'=>$sourceType,'page'=>$page,'has_more'=>$more,'items'=>$public],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+echo json_encode(['version'=>'1','language'=>$language,'audience'=>$audience,'offline_copy'=>1,'data_source'=>$sourceType,'page'=>$page,'has_more'=>$more,'items'=>$public],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);

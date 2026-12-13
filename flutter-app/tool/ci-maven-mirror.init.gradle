@@ -1,0 +1,30 @@
+// CI-only: Google Cloud's documented Maven Central mirror.
+// Keep the real Gradle Plugin Portal (it contains plugins absent from Central).
+// https://docs.cloud.google.com/docs/buildpacks/java
+// https://blog.gradle.org/maven-central-mirror
+def addCentralMirror = { repositories ->
+    if (repositories.findByName('UniAtlasCentralMirror') == null) {
+        repositories.maven {
+            name = 'UniAtlasCentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    // Runs for the main Android build and the included Flutter SDK Gradle build.
+    // Prepend Central mirror before portal redirects, while preserving portal
+    // and Android Google repository access and existing settings declarations.
+    def repositories = settings.pluginManagement.repositories
+    if (repositories.isEmpty()) {
+        addCentralMirror(repositories)
+        repositories.google()
+        repositories.gradlePluginPortal()
+    } else {
+        addCentralMirror(repositories)
+    }
+    addCentralMirror(settings.buildscript.repositories)
+}
+gradle.beforeProject { project ->
+    addCentralMirror(project.buildscript.repositories)
+}

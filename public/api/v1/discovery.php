@@ -124,7 +124,7 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
             $priority=$row['priority']??'normal';
             if(!is_string($priority)||!isset($rank[$priority])||!uaDiscoveryOfficial($row['url']??null)||!uaDiscoveryDate($row['published']??null)||$row['published']>$checked||$row['published']>$day||$row['until']<$row['published'])continue;
             if($priority==='urgent'&&(($row['urgent_approved']??false)!==true||($row['urgent_approved_on']??null)!==$day||$checked!==$day))continue;
-            $extra=['priority'=>$priority,'published'=>$row['published'],'checked'=>$checked];
+            $extra=['priority'=>$priority,'published'=>$row['published'],'checked'=>$row['checked']??$checked];
         }else{
             if(!uaDiscoveryDate($row['checked']??null)||$row['checked']>$day||$row['until']<$row['checked']||!uaDiscoveryHttps($row['url']??null)||(!uaDiscoveryOfficial($row['url'])&&!in_array($row['url'],$allowed,true)))continue;
             $type=$row['opportunity_type']??null;
@@ -151,6 +151,11 @@ if(!defined('UA_DISCOVERY_TEST')){
         $js=file_get_contents(dirname(__DIR__,2).'/assets/app.js');
         if($js===false)throw new RuntimeException('unavailable');
         $day=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('Y-m-d');
+        if(($_GET['kind']??'universities')==='notices'){
+            $root=dirname(__DIR__,4).'/uniatlas_private';if(!is_dir($root))$root=dirname(__DIR__,3);
+            require_once $root.'/src/notice-review.php';$bundle=uaReviewEffective($root,dirname(__DIR__,2).'/assets/app.js',$day);
+            if(is_string($bundle['checked']))$js=preg_replace_callback('/^const UA_OFFICIAL_NOTICES=(.+);$/m',static fn()=> 'const UA_OFFICIAL_NOTICES='.json_encode($bundle,JSON_THROW_ON_ERROR).';',$js,1);
+        }
         echo json_encode(uaDiscoveryProject($js,$_GET['kind']??'universities',$_GET['lang']??'tr',$_GET['audience']??'all',$day),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     }catch(InvalidArgumentException $e){http_response_code(400);echo '{"error":"invalid_filter"}';}
     catch(Throwable $e){http_response_code(503);echo '{"error":"discovery_unavailable"}';}

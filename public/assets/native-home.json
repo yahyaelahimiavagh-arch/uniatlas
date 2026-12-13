@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "sections": [
+    "hero",
+    "explore",
+    "notices",
+    "opportunities",
+    "universities",
+    "guides"
+  ],
+  "guide_limit": 5
+}
