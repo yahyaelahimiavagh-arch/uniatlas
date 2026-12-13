@@ -2,15 +2,15 @@
 Updated 2026-12-13 · Architecture A / v6 final reference · runtime 0.11.73+104.
 Authoritative sequence: [Master Plan v3.1](master-plan.md). Latest verified source 09a27d531260603bfdae5f75c2f454595064b9ee; Release 49108502854, Flutter 49108502826 and Web browser 49108502815 all completed success. Owner applied seven public files to Hostinger, verified SHA-256 and reported incomplete UI. See [live v6 review](v6-live-review.md); web acceptance not granted. PR #169 open/unmerged. Prior F/S/G evidence below remains valid at its stated checkpoint, not acceptance.
 
-## Notice Source Control — planned (owner-approved 2026-12-13)
-See [Master Plan N1–N4](master-plan.md#notice-source-control--n1n4-owner-approved-2026-12-13). Additive backlog; current restoration/native parity priorities unchanged. No runtime changes, deploy, merge, scheduler activation or automatic publication approval.
+## Notice Source Control — simple approval queue (owner-approved 2026-12-13)
+See [Master Plan N1–N4](master-plan.md#notice-source-control--simplified-n1n4-owner-approved-2026-12-13). Reuse current admin and source pipeline; no standalone dashboard, new scheduler or automatic approval. Current restoration/native parity priorities unchanged.
 
 | ID | Gate | Status | Evidence / next action |
 |---|---|---|---|
-| N1 | Admin source inventory, registry and diagnostics | OPEN | Audit existing Studio, notice bank and read-only discovery; secure manual checks and source controls. |
-| N2 | Candidate deduplication, provenance, review and expiry | OPEN | Preserve freshness guard; manual approval by default, five locales; distinct official and editorial dates. |
-| N3 | Shared published bank and channel routing | OPEN | Web, Flutter and Telegram parity; bounded scheduler, no duplicate delivery, existing production routing preserved. |
-| N4 | Security, integration and owner acceptance | OPEN | Test actual source/scheduler, freshness, urgent override, review and delivery; no acceptance claimed. |
+| N1 | Existing admin pending notices list | OPEN | Show title, source, date and status; reuse existing discovery. |
+| N2 | Single and bulk approval | OPEN | Add Onayla and Tümünü onayla; skip invalid, expired and duplicate entries; retain existing admin protections. |
+| N3 | Existing shared notice bank | OPEN | Approved notices follow existing web/native/Telegram publication routes; no duplicate sends. |
+| N4 | Focused tests | OPEN | Verify individual and bulk approval and existing channel behavior. No runtime changes or deployment yet. |
 
 ## Existing execution gates
 
