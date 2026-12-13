@@ -58,6 +58,11 @@ with sync_playwright() as pw:
         for dest in ('journey','guide','transport','tools'):
             dock.locator('[data-nav='+dest+']').click()
             active(dest)
+            if dest=='transport':
+                expect(page.locator('#page-transport .ua-map-first')).to_be_visible()
+                expect(page.locator('#page-transport .tx-search')).to_be_visible()
+                expect(page.locator('#page-transport .ua-category-grid button').first).to_be_visible()
+                page.screenshot(path=str(out/(lang+'-transport-full.png')))
         page.wait_for_timeout(650)
         after=dock.evaluate("(el)=>getComputedStyle(el,'::before').transform")
         assert before!=after,(lang,before,after)
