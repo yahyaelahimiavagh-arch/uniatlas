@@ -5,7 +5,7 @@ Authoritative sequence: [Master Plan v3.1](master-plan.md). Latest verified sour
 | ID | Gate | Status | Evidence / next action |
 |---|---|---|---|
 | A1 | v6 reference and baseline | ACTIVE | Exact 132493-byte attachment SHA-256 6180770d428fe357a199cd97953a5083da948b45f414c418f98db0d337a30b12 recovered; static home/dock inspected; plan updated, full route-action inventory pending. |
-| A2 | Web persistent Architecture A shell | OPEN | Extend existing hash routes, retain deep links and all controls; no Flutter edit. |
+| A2 | Web persistent Architecture A shell | ACTIVE | First web slice: route-parent projection, dedicated real Journey hash route/home entry using existing cached journey JSON/renderer, retained ready view, legacy services and routes preserved. Static checks added; CI and browser acceptance pending. Five-destination dock and other grouped pages remain open; no Flutter edit. |
 | A3 | Web exact v6 Home and full real feature coverage | OPEN | Urgent notices first, carousel next, notices, journey/university/calendar/quick, other real modules retained. |
 | A4 | Web optical lens, themes, performance and approval | OPEN | Existing gradient preview must be replaced by one colorless lens; real DOM optical limitation noted; no visual/performance acceptance yet. |
 | A5 | Flutter native parity | BLOCKED | Mandatory owner web approval after A2–A4. Existing native work retained. |

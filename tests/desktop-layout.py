@@ -84,3 +84,12 @@ assert p.ids.count('ua-glass-mode')==1
 assert 'ua-glass-effects-v1' in js and 'UA_GLASS_MODES' in js
 assert '.ua-important{' in fg and 'border-inline-start:4px' in fg
 print('Glass visual preference and surface extensions: static only')
+
+# Architecture A first web slice: retain every legacy route; dedicated real journey route.
+assert p.ids.count('page-journey') == p.ids.count('home-journey-entry') == 1
+assert 'function architectureParent(r)' in js and 'dataset.uaArchitectureParent=architectureParent(r)' in js
+assert 'function renderJourneyPage(epoch)' in js and "else if(page==='journey'){renderJourneyPage(epoch)}" in js
+assert "studentToolData('assets/student-journey.json?v=da28704ea833')" in js
+assert "host.dataset.locale===locale&&host.dataset.ready==='1'" in js
+assert "panel.id='architecture-student-journey'" in js
+print('Architecture A initial journey route: static wiring, source reuse and retained view; browser acceptance pending')
