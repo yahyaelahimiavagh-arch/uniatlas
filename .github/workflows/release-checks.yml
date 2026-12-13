@@ -43,6 +43,7 @@ jobs:
           php tests/feedback-plus.php
           php tests/webhook-bootstrap.php
           php tests/public-guides.php
+          php tests/discovery-api.php
           php tests/seo-date-boundaries.php
           php tools/ua-indexnow.php --self-test
           php tools/ua-seo-freshness.php > /tmp/ua-seo-freshness.json

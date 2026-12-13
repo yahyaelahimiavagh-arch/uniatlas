@@ -1,17 +1,14 @@
 #!/usr/bin/env node
-import {readFileSync,writeFileSync,renameSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname,resolve} from 'node:path';
-import {createHash} from 'node:crypto';
+import {syncFeed} from './ua-local-feed.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const source=resolve(root,'data/student-facts.json');
-const target=resolve(root,'public/assets/app.js');
-const manifest=resolve(root,'deploy/manifest.json');
 const locales=['tr','en','fa','ar','ru'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const fail=msg=>{throw new Error(msg)};
-const sha=s=>createHash('sha256').update(s).digest('hex');
 const validUrl=s=>{
   if(typeof s!=='string'||!/^https:\/\/(?:[a-z0-9-]+\.)*(?:gov\.tr|edu\.tr|ibb\.istanbul|metro\.istanbul|istanbulkart\.istanbul)(?:\/|$)/i.test(s))return false;
   try{const u=new URL(s);return !u.username&&!u.password&&!u.port&&u.protocol==='https:'}catch{return false}
@@ -29,20 +26,5 @@ for(const x of bundle){
   if(x.ru_review!=='approved'||typeof x.ru_review_method!=='string'||!x.ru_review_method.trim()||!date(x.ru_review_date)||x.ru_review_date>today)fail('Russian translation review missing: '+x.id);
   ids.add(x.id);
 }
-const old=readFileSync(target,'utf8'),pattern=/^const UA_SOURCE_FACTS=(.+);$/gm;
-if([...old.matchAll(pattern)].length!==1)fail('Expected one embedded feed');
-const next=old.replace(pattern,()=> 'const UA_SOURCE_FACTS='+JSON.stringify(bundle)+';');
-const m=JSON.parse(readFileSync(manifest,'utf8'));
-if(!m.files||typeof m.files['public/assets/app.js']!=='string')fail('Missing manifest entry');
-const args=process.argv.slice(2);
-if(args.length!==1||!['--check','--write'].includes(args[0]))fail('Use --check or --write');
-if(args[0]==='--check'){
-  if(next!==old||m.files['public/assets/app.js']!==sha(old))fail('Generated feed or manifest out of sync; run --write');
-}else{
-  m.files['public/assets/app.js']=sha(next);
-  // Repository-only generation; never contacts Telegram or writes production/private configuration.
-  for(const [path,content] of [[target,next],[manifest,JSON.stringify(m,null,2)+'\n']]){
-    const temp=path+'.facts-sync.tmp';writeFileSync(temp,content,{flag:'wx'});renameSync(temp,path);
-  }
-}
+syncFeed(root,'facts',bundle,locales);
 console.log('Facts bundle validated: '+bundle.length+' items; editorial review remains required.');

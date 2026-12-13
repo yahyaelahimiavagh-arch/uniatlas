@@ -11,3 +11,18 @@ assert.equal(route('forms/unknown'),null);
 assert.equal(route('forms'), 'forms');
 assert.equal(account('?ua_account_entry=forms'),'forms');
 console.log('All 13 template deep links accepted; account entry scope unchanged.');
+
+for(const category of Object.keys(forms.categories)){
+  const path='forms/category/'+category;
+  assert.equal(route(path),path);
+  assert.equal(account('?ua_account_entry='+path),null);
+  assert.ok([...forms.templates,...forms.official].some(x=>x.cat===category));
+}
+for(const path of ['forms/category','forms/category/invalid','forms/category/work/extra']){
+  assert.equal(route(path),null);
+}
+console.log('Category deep links validated against form data');
+for(const key of ['check','journey','check-general','check-first-residence','check-residence-renewal','check-address-registration','check-post-residence','check-info']){
+  assert.equal(route('toolkit/'+key),'toolkit/'+key);
+}
+assert.equal(route('toolkit/check-unknown'),null);

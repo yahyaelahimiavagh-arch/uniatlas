@@ -22,3 +22,20 @@ n.locate(p=>{got=p.coords.latitude===42},()=>assert.fail('native location'));ass
 ctx.Telegram.WebApp.LocationManager.getLocation=cb=>cb(null);
 n.locate(()=>assert.fail('denied'),()=>{got='denied'});assert.equal(got,'denied');
 console.log('Native Mini App capability, privacy and fallback checks passed');
+
+// Browser and Telegram use the same local preferences and calendar format.
+const appSource=readFileSync('public/assets/app.js','utf8');
+const pins=appSource.slice(appSource.indexOf('function validPins('),appSource.indexOf('function editPins('));
+const ics=appSource.slice(appSource.indexOf('function calendarText('),appSource.indexOf('function exportDate('));
+const {validPins,calendarText}=new Function(pins+ics+';return {validPins,calendarText}')();
+assert.deepEqual(validPins(['a','a','toString','b','c','d'],{a:1,b:1,c:1,d:1}),['a','b','c']);
+assert.deepEqual(validPins('bad data',{a:1}),[]);
+const event={id:'demo-1',title:'الف,ب;ج\nEND:VEVENT '+ '🎓'.repeat(30),date:'2027-01-19'};
+const calendar=calendarText(event,'2027-01-18',new Date('2026-12-01T12:00:00Z'));
+assert.ok(calendar.includes('TRIGGER:-P1D\r\n'));
+assert.ok(calendar.includes('DTSTART;VALUE=DATE:20270119\r\n'));
+assert.ok(calendar.includes('SUMMARY:الف\\,ب\\;ج END:VEVENT'));
+assert.equal(calendar.split('\r\n').filter(line=>line==='END:VEVENT').length,1);
+assert.ok(calendar.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
+assert.ok(!calendarText(event,event.date).includes('VALARM'));
+console.log('Shortcut limits and multilingual calendar export passed');
