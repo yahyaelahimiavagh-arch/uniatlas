@@ -6,7 +6,7 @@
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
     "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-    "public/index.html": "cc109b44da3c3d4cd50f4c98a503b59629e60b40a75cc4b460155a233f112489",
+    "public/index.html": "2016cc640783f81ceac10b0e459b1d9c00b03ed1e5e0417a1123f507a2dba900",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "c1d9d1abdcab53bcac752aac81085554663a24ea8420a796ef9d665dd8148783",
     "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -119,6 +119,6 @@
     "src/student-assistant-contract.php": "242c91abb407cf188fe50c35c5ee5db088c6c188d199d8e87692c3712810a41c",
     "src/student-assistant-store.php": "334f834c6d203a7759b3ec9bb2a983dbc391cd388144af67bdad12a2e98a613f",
     "public/assets/assistant-source-labels.json": "ceb63a892031164855b266e28b4db1fe7c553aeb962cfb4b20502fbd64fbf63f",
-    "public/assets/floating-glass.css": "ec5b0ef77c17c4183fa6ed8f50a2d847cabefb4a5c845aa7f496e5c3d5623a36"
+    "public/assets/floating-glass.css": "022aef755bb0691b2df98848f1ed993c033c6fd84c37c1c57d1b0d008141603f"
   }
 }

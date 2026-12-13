@@ -1,7 +1,8 @@
 """Local real Chromium shell smoke. No real account, external page calls or deployment."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-import os
+import base64
+import json
 
 out=Path('browser-artifacts')
 out.mkdir(exist_ok=True)
@@ -55,9 +56,32 @@ with sync_playwright() as pw:
             page.wait_for_timeout(200)
             computed=dock.evaluate("(el)=>getComputedStyle(el,'::before').backdropFilter")
             print('Optical filter computed:',computed)
-            dock.screenshot(path=str(out/'optics-probe-on.png'))
+            on_png=dock.screenshot(path=str(out/'optics-probe-on.png'))
             off=page.add_style_tag(content=":root[data-ua-glass=full][data-ua-optics] .dock::before{backdrop-filter:none!important}")
-            dock.screenshot(path=str(out/'optics-probe-off.png'))
+            off_png=dock.screenshot(path=str(out/'optics-probe-off.png'))
+            # Decode only local screenshots in a browser canvas; no third-party image dependency.
+            encoded=[base64.b64encode(v).decode('ascii') for v in (on_png,off_png)]
+            stats=page.evaluate("""async (images)=>{
+                const decoded=await Promise.all(images.map(async s=>{
+                    const img=new Image();img.src='data:image/png;base64,'+s;await img.decode();
+                    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+                    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+                    return {w:c.width,h:c.height,p:ctx.getImageData(0,0,c.width,c.height).data};
+                }));
+                const [a,b]=decoded;if(a.w!==b.w||a.h!==b.h)throw Error('probe size mismatch');
+                let changed=0,outside=0,peak=0,total=0;
+                for(let i=0;i<a.p.length;i+=4){
+                    const d=Math.max(...[0,1,2].map(j=>Math.abs(a.p[i+j]-b.p[i+j])));
+                    if(d>1){changed++;if((i/4)%a.w<a.w*.70)outside++;}
+                    peak=Math.max(peak,d);total+=d;
+                }
+                return {width:a.w,height:a.h,changed,outside,peak,mean:total/(a.w*a.h)};
+            }""",encoded)
+            (out/'optics-probe-metrics.json').write_text(json.dumps(stats,indent=2))
+            print('Optics probe:',stats)
+            assert 'ua-dock-optics' in computed,computed
+            assert stats['changed']>50 and stats['peak']>=10,stats
+            assert stats['outside']<=10,stats
             off.evaluate("(el)=>el.remove()")
             probe.evaluate("(el)=>el.remove()")
         page.evaluate("location.hash='#forms'")
@@ -80,5 +104,33 @@ with sync_playwright() as pw:
             page.screenshot(path=str(out/(lang+'-'+mode+'.png')))
         assert not errors, errors
         context.close()
+    # Extend basic route coverage to all other locales and desktop navigation.
+    for lang in ('tr','ar','ru'):
+        context=browser.new_context(viewport={'width':390,'height':844})
+        context.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') or route.request.url.startswith('data:') else route.abort())
+        context.add_init_script("localStorage.setItem('locale','"+lang+"');localStorage.setItem('ua-locale-confirmed-v1','1');localStorage.setItem('ua-audience-v1','all')")
+        page=context.new_page()
+        page.goto(base+'/?ua_glass=lite#home',wait_until='domcontentloaded')
+        expect(page.locator('html')).to_have_attribute('dir','rtl' if lang=='ar' else 'ltr')
+        expect(page.locator('html')).to_have_attribute('lang',lang)
+        expect(page.locator('.dock [data-nav=home]')).to_have_attribute('aria-current','true')
+        page.locator('.dock [data-nav=guide]').click()
+        expect(page.locator('#page-guide')).to_be_visible()
+        page.screenshot(path=str(out/(lang+'-guide-lite.png')))
+        context.close()
+    context=browser.new_context(viewport={'width':1366,'height':900})
+    context.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') or route.request.url.startswith('data:') else route.abort())
+    context.add_init_script("localStorage.setItem('locale','en');localStorage.setItem('ua-locale-confirmed-v1','1');localStorage.setItem('ua-audience-v1','all')")
+    page=context.new_page()
+    page.goto(base+'/?ua_glass=full#home',wait_until='domcontentloaded')
+    nav=page.locator('.ua-desktop-nav')
+    expect(nav).to_be_visible()
+    expect(page.locator('.dock')).to_be_hidden()
+    for dest in ('journey','guide','transport','tools','home'):
+        nav.locator('[data-ua-desktop-route='+dest+']').click()
+        expect(page.locator('#page-'+dest)).to_be_visible()
+        expect(nav.locator('[data-ua-desktop-route='+dest+']')).to_have_attribute('aria-current','page')
+    page.screenshot(path=str(out/'desktop-home.png'))
+    context.close()
     browser.close()
 print('Chromium navigation, RTL, modes, reduced motion and screenshot checks passed; pixel refraction and device FPS require review.')
