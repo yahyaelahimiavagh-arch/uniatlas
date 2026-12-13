@@ -1,18 +1,29 @@
-/* Optional enhancement: all existing hero/search layout remains intact. */
-#home.student-home #page-home #student-hero.ua-video-hero,
-.student-home #page-home #student-hero.ua-video-hero {
-  isolation:isolate; border-radius:20px; padding:18px 16px; min-height:150px;
-  background:#183b39; color:white;
+/* UniAtlas Istanbul Hero V2 */
+.student-home #page-home #student-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:340px;padding:38px 20px;margin:0 0 16px;gap:12px;border-radius:28px;background:#704727;color:white;overflow:visible;box-sizing:border-box}
+#student-hero .istanbul-art{position:absolute;inset:0;width:100%;height:100%;z-index:-2;border-radius:inherit;pointer-events:none}
+.student-home #page-home #student-hero::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(20,15,10,.12),rgba(20,15,10,.25) 45%,rgba(13,20,29,.65) 100%);pointer-events:none}
+.student-home #page-home #student-hero #student-title{color:#fff;font-size:clamp(30px,7vw,52px);font-weight:800;line-height:1.15;max-width:19ch;margin:0 auto;text-align:center;align-self:center;text-wrap:balance;text-shadow:0 2px 12px #0008}
+#student-hero #student-subtitle{color:#fff5e8;font-size:clamp(14px,3.8vw,19px);font-weight:400;line-height:1.5;margin:0 0 8px;text-align:center;text-shadow:0 1px 5px #0008}
+.student-home #page-home #student-hero #ua-header-search{width:min(100%,540px);max-width:540px;margin:8px auto 0;padding:4px 14px;align-self:center;border:1.5px solid #ffffff80;border-radius:28px;background:#ffffff20;backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%);box-shadow:inset 0 1px 0 #ffffff30;box-sizing:border-box}
+.student-home #student-hero .ua-search-field{min-height:48px}
+.student-home #student-hero .ua-search-field>svg{color:white}
+.student-home #page-home #student-hero #search{background:transparent;color:white;border:0;font-size:16px}
+.student-home #page-home #student-hero #search::placeholder{color:#ffffffe0;opacity:1;font-size:16px}
+.student-home #student-hero .ua-search-field button{background:#ffffff20;color:white}
+.student-home #student-hero #ua-header-search:focus-within{outline:2px solid #ffffffaa}
+#student-hero #quick-results:not([hidden]){background:var(--surface);color:var(--ink);border-radius:16px;padding:8px;margin-top:8px}
+.student-home #page-home .home-quick{background:#152334;padding:18px 14px;border-radius:24px}
+.student-home #page-home .home-quick #quick-title,.student-home #page-home .home-quick #student-all,.student-home #page-home .home-quick #pin-edit{color:#f4f8ff}
+.student-home #home #page-home #home-shortcuts{background:transparent;border:0;border-radius:0;gap:10px;overflow:visible}
+.student-home #home #page-home #home-shortcuts a{background:#22374a;color:#f2f7ff;border:1px solid #ffffff12;border-radius:17px;padding:14px 4px}
+.student-home #home #page-home #home-shortcuts a svg{background:#344e64;color:white;border-radius:14px;width:44px;height:44px}
+.student-home #home #page-home #home-shortcuts a:is(:hover,:focus-visible){background:#38536b}
+@media(max-width:1023px){
+.student-home #home:has(#page-home:not([hidden]))>.ua-app-header{margin:0;padding:14px;border-radius:28px 28px 0 0;background:#704727}
+.student-home #home:has(#page-home:not([hidden])) .ua-app-wordmark path{fill:white}
+.student-home #home:has(#page-home:not([hidden])) #ua-desktop-language,.student-home #home:has(#page-home:not([hidden])) #ua-app-settings{color:white;background:#ffffff14;border-color:#ffffff55}
+.student-home #home:has(#page-home:not([hidden])) #ua-desktop-language option{color:#172634;background:#fff}
+.student-home #page-home #student-hero{border-radius:0 0 28px 28px;min-height:280px;padding:28px 18px 34px;margin-top:0}
 }
-#student-hero .ua-hero-media {position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;background:#183b39 url('bosphorus-hero.webp') center 52%/cover no-repeat;}
-#student-hero .ua-hero-media video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%;opacity:0;}
-#student-hero .ua-hero-media video.ua-playing {opacity:1;}
-#student-hero .ua-hero-media::after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,24,27,.85),rgba(5,24,27,.33));}
-[dir=rtl] #student-hero .ua-hero-media::after {transform:scaleX(-1);}
-.student-home #student-hero.ua-video-hero #student-title {color:#fff;text-shadow:0 1px 5px #102b30;}
-.student-home #student-hero.ua-video-hero .bosphorus {visibility:hidden;}
-#student-hero .ua-hero-motion {position:absolute;inset-block-start:8px;inset-inline-end:8px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff85;background:#112d30cc;color:#fff;display:grid;place-items:center;cursor:pointer;font:700 18px/1 system-ui;}
-#student-hero .ua-hero-motion[hidden]{display:none;}
-#student-hero .ua-hero-motion:focus-visible {outline:2px solid white;outline-offset:2px;}
-@media(min-width:1024px){.student-home #page-home #student-hero.ua-video-hero{padding:24px;min-height:180px;}}
-@media(prefers-reduced-motion:reduce){#student-hero .ua-hero-media video{display:none;}}
+@media(min-width:1024px){.student-home #page-home #student-hero{min-height:390px;padding:48px}}
+@media(max-width:360px){.student-home #page-home #student-hero #student-title{font-size:27px}}
