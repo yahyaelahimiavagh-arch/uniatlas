@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "128e1a2a71577b3b4af6ac701161ac32ab8f53142544817b554fbcdb80984e3e",
+        "public/index.html": "8add79418ae0d1e6eeeb4f93ff3d32f33b90a4905796a7e429bfe0daefd350c5",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "163526cf224c04007dfaea1f9c79e2578431851ea960b0a2835bdd773f480983",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -128,6 +128,10 @@
         "public/assets/vazirmatn-license.txt": "e6f4ce7b6c830d5a25a4f8ac777c267cd7d3c180bc2a7150ca57cbb9b280c4b7",
         "public/assets/student-journey.json": "da28704ea8333e9ae60dba23b8017a8d43bc6b18ce7b092534c6aa5be31cdad6",
         "public/assets/student-journey-legacy.js": "20834cfa4dade35585ba371ed6ae0257abb350cde45f3ef615f354e22aeba6fc",
-        "public/assets/profile-nav.js": "d5106a9b77f8c2c510128db5f956bba3226754ced62f55ea32460b7d60025209"
+        "public/assets/profile-nav.js": "d5106a9b77f8c2c510128db5f956bba3226754ced62f55ea32460b7d60025209",
+        "public/assets/bosphorus-hero.css": "cda6808c7cfff90bf9b0d3e1ba5649a0026cd810658c249fbca4f609d8adea8e",
+        "public/assets/bosphorus-hero.js": "4ba747af4fa4af1920827cda5756aea7c7cf1b55b2f4974de33c018f0282c46a",
+        "public/assets/bosphorus-hero.mp4": "44ccfc280b3c281c06ca7b41427a1b8d4f6d91edfaa67b8b29e6c40789dc635e",
+        "public/assets/bosphorus-hero.webp": "9843b58687df564e4cc9b0d9b4f85f4d1e229535cda9bb47c0be2d2a8d57bb48"
     }
 }

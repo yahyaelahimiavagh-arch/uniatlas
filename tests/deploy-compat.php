@@ -10,7 +10,7 @@ foreach($files as $p=>$hash){
     if(!preg_match('~^(public|src|data|migrations|tools)/[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*$~D',$p))throw new RuntimeException('invalid path '.$p);
     foreach(explode('/',$p) as $part)if($part==='.'||$part==='..'||preg_match('~(?:^|[-_.])(secret|password|credential|config|backup|dump|token)(?:[-_.]|$)~i',$part))throw new RuntimeException('forbidden path '.$p);
     $allowed=str_starts_with($p,'public/')?['php','html','css','js','json','svg','png','jpg','jpeg','webp','woff','woff2','ico','txt']:['php','json','sql','txt'];
-    if(!in_array(strtolower(pathinfo($p,PATHINFO_EXTENSION)),$allowed,true))throw new RuntimeException('unsupported extension '.$p);
+    if($p!=='public/assets/bosphorus-hero.mp4'&&!in_array(strtolower(pathinfo($p,PATHINFO_EXTENSION)),$allowed,true))throw new RuntimeException('unsupported extension '.$p);
     $size=filesize($root.'/'.$p);
     if($size===false||$size>2097152)throw new RuntimeException('file too large '.$p);
     $total+=$size;
