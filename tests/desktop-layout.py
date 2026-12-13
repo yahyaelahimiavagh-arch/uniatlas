@@ -71,3 +71,13 @@ assert 'details.ua-my-panel{display:block;' in css
 assert '.ua-my-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}' in css
 assert '.ua-my-picker select{display:block;width:100%;max-width:100%;box-sizing:border-box}' in css
 print('Compact My UniAtlas: native collapse, full-width select, three-column metrics (static)')
+
+# Each guide category has one illustration, shared with its detail header.
+import json
+catalog=json.loads((root/'data/catalog.json').read_text(encoding='utf-8'))
+for item in catalog:
+    assert html.count('<symbol id="art-'+item['id']+'"') == 1, item['id']
+account=(root/'public/student-account.html').read_text(encoding='utf-8')
+nav=account.split('<nav id="profile-nav">',1)[1].split('</nav>',1)[0]
+assert re.findall(r'<a href="([^"]+)"',nav)==['./#home','./#topics','./?focus=search','./#tools','#account-shell']
+assert nav.count('aria-current="page"')==1 and 'assets/profile-nav.js?v=' in account
