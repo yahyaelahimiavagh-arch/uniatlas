@@ -9,7 +9,7 @@ const edits={
   ["target.append(tkBookmark('article/'+slug,a.title));","target.append(tkBookmark('article/'+slug,a.title));window.UANative?.article(target,slug,a.title,language);"],
   ["shellRoute(r,page);window.scrollTo(0,0);","shellRoute(r,page);window.scrollTo(0,0);"],
   ["try{if(tg?.initData&&tg.BackButton){page==='home'?tg.BackButton.hide():tg.BackButton.show()}}catch{}}","try{window.UANative?.route(page,language,audience,p=>{chooseLanguage(p.language);saveAudience(p.audience)});if(tg?.initData&&tg.BackButton){page==='home'?tg.BackButton.hide():tg.BackButton.show()}}catch{}}"],
-  ["b.addEventListener('click',()=>go(b.dataset.nav))","b.addEventListener('click',()=>{window.UANative?.haptic();go(b.dataset.nav)})"]
+  ["a.dataset.path=path;", "a.dataset.path=path;\n  a.addEventListener('click',()=>window.UANative?.haptic());"]
  ],
  'public/assets/metro.js':[
   ["if(!navigator.geolocation){nearResult.textContent=t.gpsError;return}navigator.geolocation.getCurrentPosition(pos=>","const locate=window.UANative?.locate||((ok,fail,opts)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,fail,opts):fail());locate(pos=>"]

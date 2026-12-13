@@ -8,39 +8,32 @@ js=(root/'public/assets/app.js').read_text(encoding='utf-8')
 css=(root/'public/assets/pages.css').read_text(encoding='utf-8')
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__();self.routes={};self.seo={};self.ids=[];self.nav=False;self.dock=False;self.feed(html)
+        super().__init__()
+        self.ids=[]
+        self.feed(html)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if 'id' in a:self.ids.append(a['id'])
-        if tag=='nav' and a.get('class')=='ua-desktop-nav':
-            self.nav=True;assert 'hidden' in a
-        if tag=='nav' and a.get('class')=='dock':self.dock=True
-        if tag=='a' and 'data-ua-desktop-route' in a:self.routes[a['data-ua-desktop-route']]=a['href']
-        if tag=='a' and 'data-ua-desktop-seo' in a:self.seo[a['data-ua-desktop-seo']]=a['href']
+        if a.get('id')=='student-nav':assert tag=='nav'
 p=Page()
-assert p.nav and p.dock
-expected={'home','topics','universities','services','metro','forms','toolkit/check','settings'}
-assert set(p.routes)==expected and all(v=='#'+k for k,v in p.routes.items())
-assert p.seo=={'guides':'seo.php?lang=tr&page=guides','telegram':'seo.php?lang=tr&page=telegram'}
-for id in ['page-home','ua-featured','ua-important','home-opportunity','home-calendar','home-universities','home-toolkit','search','language']:
+for id in ['student-nav','student-hero','student-start','student-all','page-tools',
+           'page-home','ua-featured','ua-important','home-opportunity','home-calendar',
+           'home-universities','home-toolkit','search','language','ua-desktop-language']:
     assert p.ids.count(id)==1,id
-assert ".ua-desktop-nav{display:none}" in css and ".ua-home-newsrail{display:contents}" in css
-assert "@media(min-width:1024px)" in css and ".ua-desktop-browser .dock{display:none}" in css
+nav=js[js.index('nav.replaceChildren(studentLink'):js.index("el('student-title')")]
+assert re.findall(r"studentLink\('([^']+)'",nav)==['home','topics','tools','account']
+assert 'language-welcome' not in html and 'firstLanguage()' not in js
+assert 'home|tools|topics' in js and "page==='tools'){studentTools()" in js
+assert "studentLink('toolkit/check'" in js and 'topic/residence' in js
+assert "el('student-hero').append(panel)" in js and 'panel.hidden=!home' in js
+assert 'alerts.hidden=true;alerts.replaceChildren()' in js
+assert '@media(max-width:1023px)' in css and '#student-nav{position:fixed' in css
+assert 'grid-template-columns:repeat(6,minmax(0,1fr))' in css
+assert 'grid-template-columns:repeat(3,minmax(0,1fr))' in css
 assert "!tg?.initData&&(!tg?.platform||tg.platform==='unknown')" in js
-assert "function shellLocale(){uaDesktopLocale();" in js
-assert "function shellRoute(r,page){uaDesktopRoute(r,page);" in js
-assert "nav.hidden=!browser" in js
-assert "data-ua-desktop-seo" in js and "seo.php?lang='+language+'&page='+p" in js
-assert "function validAppRoute(" in js and "toolkit" in js
-print('Desktop shell static acceptance: routes, mobile fallback, locale wiring, Telegram guard')
-
-assert p.ids.count('ua-desktop-language')==1
-assert '.ua-home-main{display:contents}' in css
-assert 'grid-row:1 / 3;align-self:start' in css
-assert 'grid-column:1;grid-row:2;display:grid' in css
 assert "el('ua-desktop-language').addEventListener('change',()=>chooseLanguage(el('ua-desktop-language').value))" in js
-assert html.index('class="ua-home-newsrail"') < html.index('class="ua-home-main"') < html.index('id="home-shortcuts"')
-print('Desktop refinement: independent columns and locale selector wired')
+assert html.index('id="student-hero"') < html.index('id="home-shortcuts"') < html.index('id="ua-featured"')
+print('Responsive student navigation, inline search and shortcuts (static)')
 
 # University card regression: shared featured-service flex layout caused RTL title collapse.
 profile=js[js.index('function universityProfile('):js.index('const UA_TK=')]
@@ -62,7 +55,7 @@ assert 'UA_UNI_DIRECTORY_STATE' in js and 'ua-uni-directory-reset' in js
 print('Alpha.70 directory controls and adaptive layout: static checks only')
 
 assert p.ids.count('home-my-uniatlas')==1
-assert html.index('id="home-my-uniatlas"')<html.index('id="home-shortcuts"')
+assert html.index('id="home-my-uniatlas"')>html.index('id="home-shortcuts"')
 assert '.ua-my-panel{display:grid;' in css
 assert '.ua-my-links,.ua-my-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in css
 assert 'myProfileChoice(x)' in js and 'renderMyUniAtlas()' in js
