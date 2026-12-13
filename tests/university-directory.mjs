@@ -210,3 +210,24 @@ for(const [term,id] of [['sigorta','health'],['كيمليك','residence'],['ст
   assert.ok(matches(term,id),term);
 }
 console.log('Student paths, localized labels, fallback and multilingual topic lookup passed');
+
+// Readers should never turn conditions, unknown revisions or other articles into tasks.
+const readerCode=js.slice(js.indexOf('const guidePlans='),js.indexOf('function guideBody('));
+const reader=new Function('language',readerCode+';return {guidePlans,guideParts,guideParagraphs}')('fa');
+for(const [slug,[count,actions]] of Object.entries(reader.guidePlans)){
+  const sentences=Array.from({length:count},(_,i)=>'Sentence '+i+'.');
+  const body=sentences.join(' ')+'\n\nReview the source.';
+  const {steps,notes}=reader.guideParts({slug,revision:1,body});
+  assert.equal(steps.length,actions);
+  assert.deepEqual(steps,sentences.slice(0,actions));
+  assert.equal([...steps,...notes].join(' '),body.replace('\n\n',' '));
+  assert.equal(reader.guideParts({slug,revision:2,body}).steps.length,0);
+  assert.equal(reader.guideParts({slug,revision:1,body:'Unexpected text.'}).steps.length,0);
+}
+const card={slug:'student-istanbulkart-online',revision:1,body:'Intro.\n\nOne. Two. Three. Four. Five. Six.'};
+const cardParts=reader.guideParts(card);
+assert.equal(cardParts.steps.length,0);
+const sections=reader.guideParagraphs(card,cardParts.notes);
+assert.equal(sections.filter(s=>s.title).length,4);
+assert.equal(sections.map(s=>s.text).join(' '),card.body.replace('\n\n',' '));
+console.log('Guide text, step boundaries and revision fallbacks passed');

@@ -43,7 +43,7 @@ function article(target,slug,title,locale){
  const w=text(locale);
  const labels={fa:['اشتراک در استوری','اشتراک پیام بومی'],en:['Share to Story','Share native message'],tr:['Hikâyede paylaş','Yerel mesajı paylaş'],ar:['شارك في القصة','شارك رسالة أصلية'],ru:['Поделиться в истории','Поделиться сообщением']}[locale]||['Share to Story','Share native message'];
  const fallback=()=>{const link=shareUrl(url,title);if(supports('openTelegramLink','6.1')){try{web().openTelegramLink(link);return}catch{}}root.open(link,'_blank','noopener,noreferrer')};
- target.append(button('↗ '+w[4],fallback));
+ target.append(button(w[4],fallback));
  if(supports('shareMessage','8.0')){
    const b=button(labels[1],async()=>{
      b.disabled=true;
