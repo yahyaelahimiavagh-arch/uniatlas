@@ -59,12 +59,12 @@ function uaReviewImport(string $root,array $bundle,array $published,string $toda
     if(!uaReviewFresh($checked,$today)||!is_array($items)||!array_is_list($items)||count($items)>100||!$items)throw new InvalidArgumentException('Expected a fresh reviewed notice bundle (checked + items).');
     return uaReviewChange($root,static function(array $s)use($checked,$items,$published,$today): array {
         if(($s['checked']??'')>$checked)throw new InvalidArgumentException('An older batch cannot replace a newer batch.');
-        $rows=$s['checked']===$checked?$s['rows']:[];
+        $rows=[];foreach($s['rows'] as $row){$date=$row['checked']??$s['checked'];if(uaReviewFresh($date,$today)&&uaReviewValid($row['item'],$date,$today)){$row['checked']=$date;$rows[]=$row;}}
         $seen=$published;foreach($rows as $row){$x=$row['item'];$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;}
         $added=0;$skipped=0;
         foreach($items as $x){
             if(!uaReviewValid($x,$checked,$today)||uaReviewDuplicate($x,$seen)||count($rows)>=100){$skipped++;continue;}
-            $rows[]=['item'=>$x,'approved'=>false];$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;$added++;
+            $rows[]=['item'=>$x,'approved'=>false,'checked'=>$checked];$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;$added++;
         }
         if($added===0&&$s['checked']!==$checked)throw new InvalidArgumentException('No eligible new notices; existing queue retained.');
         return [['checked'=>$checked,'rows'=>$rows],['added'=>$added,'skipped'=>$skipped]];
@@ -79,7 +79,7 @@ function uaReviewApprove(string $root,?string $id,string $version,array $publish
         foreach($s['rows'] as $row){$x=$row['item'];if($row['approved']===true){$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;}}
         foreach($s['rows'] as &$row){
             $x=$row['item'];if($id!==null&&$x['id']!==$id)continue;
-            if($row['approved']===true||!uaReviewValid($x,$s['checked'],$today)||uaReviewDuplicate($x,$seen)){$skipped++;continue;}
+            if($row['approved']===true||!(uaReviewFresh($row['checked']??$s['checked'],$today)&&uaReviewValid($x,$row['checked']??$s['checked'],$today))||uaReviewDuplicate($x,$seen)){$skipped++;continue;}
             $row['approved']=true;$approved++;$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;
         }unset($row);
         return [$s,['approved'=>$approved,'skipped'=>$skipped]];
@@ -88,7 +88,20 @@ function uaReviewApprove(string $root,?string $id,string $version,array $publish
 function uaReviewExport(array $s,array $published,string $today): array {
     if(!uaReviewFresh($s['checked'],$today))throw new InvalidArgumentException('Queue is stale.');
     $items=[];$seen=$published;
-    foreach($s['rows'] as $row){$x=$row['item'];if($row['approved']!==true||!uaReviewValid($x,$s['checked'],$today)||uaReviewDuplicate($x,$seen))continue;$items[]=$x;$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;}
+    foreach($s['rows'] as $row){$x=$row['item'];if($row['approved']!==true||!(uaReviewFresh($row['checked']??$s['checked'],$today)&&uaReviewValid($x,$row['checked']??$s['checked'],$today))||uaReviewDuplicate($x,$seen))continue;$items[]=$x;$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;}
     if(!$items)throw new InvalidArgumentException('No eligible approved notices.');
     return ['checked'=>$s['checked'],'items'=>$items];
+}
+
+function uaReviewRemote(): array {
+    $url='https://raw.githubusercontent.com/yahyaelahimiavagh-arch/uniatlas/dev/flutter-native-foundation/data/notice-inbox.json';
+    $body='';$ch=curl_init($url);if($ch===false)throw new RuntimeException('Refresh unavailable');
+    try {
+        curl_setopt_array($ch,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>8,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Accept: application/json','Cache-Control: no-cache'],CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body): int{if(strlen($body)+strlen($chunk)>1048576)return 0;$body.=$chunk;return strlen($chunk);}]);
+        if(curl_exec($ch)!==true||curl_getinfo($ch,CURLINFO_RESPONSE_CODE)!==200)throw new RuntimeException('Notice source unavailable');
+    }finally{curl_close($ch);}
+    $b=json_decode($body,true,64,JSON_THROW_ON_ERROR);if(!is_array($b))throw new RuntimeException('Invalid notice source');return $b;
+}
+function uaReviewRefresh(string $root,string $app,string $today): array {
+    $b=uaReviewRemote();return uaReviewImport($root,$b,uaReviewPublished($app),$today);
 }

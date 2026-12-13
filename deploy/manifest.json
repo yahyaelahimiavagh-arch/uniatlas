@@ -5,7 +5,7 @@
     "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
     "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
-    "public/admin.php": "8abb774d984ae896acf4feec60fad4f01082e61d707b96d2a98dbe026c7d4a43",
+    "public/admin.php": "08c865fbdd718d12fcd3c9f46fdca230b18ad7f6b3dd15537da4b9c8eaba21eb",
     "public/index.html": "fa6f91d6a06b62064d458bd38a42f2bfb1d739faba32c576f57c09574df6a8e7",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "308a9e279d8748229f872139e4b3499064cd352c1546cb9456c0ef62f5bcc446",
@@ -121,6 +121,6 @@
     "public/assets/assistant-source-labels.json": "ceb63a892031164855b266e28b4db1fe7c553aeb962cfb4b20502fbd64fbf63f",
     "public/assets/floating-glass.css": "d5e6cad61be895f0c175d8a96852cf5b1a3f43e0a281dd80e26b1e0d5d90745a",
     "public/assets/architecture-pages.js": "1625f87a17a3fd5235b94e1578f46a18a87e5c11788779c2d4dedb378501ab55",
-    "src/notice-review.php": "e0020defffdff6cc870f1e668753cc43b9eaa15ec3e4457ca7e8a58614dda68e"
+    "src/notice-review.php": "1706b27167e21a0267fd056845804f7c23eb6e24279be4dc325437fa7e5e1818"
   }
 }
