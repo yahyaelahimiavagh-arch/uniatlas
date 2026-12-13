@@ -1,0 +1,18 @@
+/* Optional enhancement: all existing hero/search layout remains intact. */
+#home.student-home #page-home #student-hero.ua-video-hero,
+.student-home #page-home #student-hero.ua-video-hero {
+  isolation:isolate; border-radius:20px; padding:18px 16px; min-height:150px;
+  background:#183b39; color:white;
+}
+#student-hero .ua-hero-media {position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;background:#183b39 url('bosphorus-hero.webp') center 52%/cover no-repeat;}
+#student-hero .ua-hero-media video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%;opacity:0;}
+#student-hero .ua-hero-media video.ua-playing {opacity:1;}
+#student-hero .ua-hero-media::after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,24,27,.85),rgba(5,24,27,.33));}
+[dir=rtl] #student-hero .ua-hero-media::after {transform:scaleX(-1);}
+.student-home #student-hero.ua-video-hero #student-title {color:#fff;text-shadow:0 1px 5px #102b30;}
+.student-home #student-hero.ua-video-hero .bosphorus {visibility:hidden;}
+#student-hero .ua-hero-motion {position:absolute;inset-block-start:8px;inset-inline-end:8px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff85;background:#112d30cc;color:#fff;display:grid;place-items:center;cursor:pointer;font:700 18px/1 system-ui;}
+#student-hero .ua-hero-motion[hidden]{display:none;}
+#student-hero .ua-hero-motion:focus-visible {outline:2px solid white;outline-offset:2px;}
+@media(min-width:1024px){.student-home #page-home #student-hero.ua-video-hero{padding:24px;min-height:180px;}}
+@media(prefers-reduced-motion:reduce){#student-hero .ua-hero-media video{display:none;}}
