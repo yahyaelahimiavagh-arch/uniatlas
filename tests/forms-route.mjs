@@ -41,3 +41,7 @@ const printLines=new Function(line('journeyVisible')+';'+line('journeyPrintLines
 assert.equal(journey.guides.records.length,8);assert.ok(journey.guides.records.find(x=>x.id==='work-exemption').sources.some(x=>x.url==='https://calismaizni.csgb.gov.tr/'));for(const g of journey.guides.records){assert.deepEqual(Object.keys(g.body).sort(),['ar','en','fa','ru','tr']);assert.ok(g.sources.every(s=>s.url.startsWith('https://')))}
 
 assert.ok(journey.sections.slice(0,2).every(s=>s.sources.some(x=>x.id==='gib-residence-payment')));assert.ok(!journey.sections[0].sources.some(x=>x.id==='ptt-uets'));assert.ok(journey.sections[1].sources.some(x=>x.id==='ptt-uets'));
+
+for(const r of ['home','journey','guide','transport','tools','topics','services','metro','forms','universities','settings','toolkit/check','article/test','university/test'])assert.equal(route(r),r);
+const parent=new Function(line('architectureParent')+';return architectureParent;')();
+for(const [r,p] of Object.entries({home:'home',journey:'journey',guide:'guide',transport:'transport',tools:'tools',topics:'guide',services:'guide',metro:'transport',forms:'tools','forms/rent':'tools','toolkit/check':'tools','article/test':'guide','university/test':'guide',settings:''}))assert.equal(parent(r),p);

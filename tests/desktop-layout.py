@@ -19,7 +19,7 @@ class Page(HTMLParser):
         if tag=='a' and 'data-ua-desktop-seo' in a:self.seo[a['data-ua-desktop-seo']]=a['href']
 p=Page()
 assert p.nav and p.dock
-expected={'home','topics','universities','services','metro','forms','toolkit/check','settings'}
+expected={'home','journey','guide','transport','tools','settings'}
 assert set(p.routes)==expected and all(v=='#'+k for k,v in p.routes.items())
 assert p.seo=={'guides':'seo.php?lang=tr&page=guides','telegram':'seo.php?lang=tr&page=telegram'}
 for id in ['page-home','ua-featured','ua-important','home-opportunity','home-calendar','home-universities','home-toolkit','search','language']:
@@ -76,7 +76,7 @@ print('Compact My UniAtlas: native collapse, full-width select, three-column met
 fg=(root/'public/assets/floating-glass.css').read_text(encoding='utf-8')
 assert 'data-ua-glass=full' in fg and 'blur(18px) saturate(1.5)' in fg and 'blur(22px) saturate(1.8)' in fg
 assert 'prefers-reduced-motion:reduce' in fg and 'prefers-reduced-transparency:reduce' in fg
-assert 'inset-inline-start:' in fg and all(f'data-nav={r}][aria-current]' in fg for r in ('metro','forms','home','topics','services'))
+assert 'inset-inline-start:' in fg and all(f'data-nav={r}][aria-current]' in fg for r in ('home','journey','guide','transport','tools'))
 assert "get('ua_glass')" in js and 'data-ua-glass=' not in html
 print('Glass candidate: scoped opt-in, five selected states, logical direction, fallback; static only')
 
@@ -93,3 +93,10 @@ assert "studentToolData('assets/student-journey.json?v=da28704ea833')" in js
 assert "host.dataset.locale===locale&&host.dataset.ready==='1'" in js
 assert "panel.id='architecture-student-journey'" in js
 print('Architecture A initial journey route: static wiring, source reuse and retained view; browser acceptance pending')
+
+assert re.findall(r'data-nav="([^"]+)"', html[html.index('<nav class="dock"'):]) == ['home','journey','guide','transport','tools']
+assert all(p.ids.count('page-'+r)==1 for r in ('journey','guide','transport','tools'))
+assert 'renderArchitectureHub(page,epoch)' in js and 'architectureParent(r)' in js
+assert 'ua-icon-outline' in fg and 'ua-icon-filled' in fg
+assert 'background:linear-gradient(145deg,#ffffff35,#ffffff08)' in fg
+print('Architecture A five destinations and neutral fallback: static checks only')

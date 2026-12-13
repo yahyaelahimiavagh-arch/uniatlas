@@ -1,11 +1,11 @@
 # UniAtlas v3.1 — Completion tracker
 Updated 2026-12-13 · Architecture A / v6 final reference · runtime 0.11.73+104.
-Authoritative sequence: [Master Plan v3.1](master-plan.md). Latest verified source 9c54e7eb02f6820eae018de065cd0159d5418ed2; Release 49016660576 and Flutter 49016645976 both completed success. PR #169 open/unmerged. Prior F/S/G evidence below remains valid at its stated checkpoint, not acceptance.
+Authoritative sequence: [Master Plan v3.1](master-plan.md). Latest verified source c3498fff3b4b30e420600ba3459c56e38d35e2ef; Release 49094353784 and Flutter 49094353793 both completed success. PR #169 open/unmerged. Prior F/S/G evidence below remains valid at its stated checkpoint, not acceptance.
 
 | ID | Gate | Status | Evidence / next action |
 |---|---|---|---|
 | A1 | v6 reference and baseline | ACTIVE | Exact 132493-byte attachment SHA-256 6180770d428fe357a199cd97953a5083da948b45f414c418f98db0d337a30b12 recovered; static home/dock inspected; plan updated, full route-action inventory pending. |
-| A2 | Web persistent Architecture A shell | ACTIVE | First web slice: route-parent projection, dedicated real Journey hash route/home entry using existing cached journey JSON/renderer, retained ready view, legacy services and routes preserved. Static checks added; CI and browser acceptance pending. Five-destination dock and other grouped pages remain open; no Flutter edit. |
+| A2 | Web persistent Architecture A shell | ACTIVE | First web slice: route-parent projection, dedicated real Journey hash route/home entry using existing cached journey JSON/renderer, retained ready view, legacy services and routes preserved. Static checks added; CI and browser acceptance pending. Second web slice adds Guide, Transport and Tools hubs with existing real route/action targets, dedicated cached transport renderer, five-destination mobile and desktop primary navigation, legacy URL parent mapping, distinct outline/filled glyphs and neutral CSS lens fallback. Static/route regressions added. Account pages and external calculators remain separate by existing contract. New CI and browser/RTL/device acceptance pending; scroll/state and notice-center routing still open. No Flutter edit. |
 | A3 | Web exact v6 Home and full real feature coverage | OPEN | Urgent notices first, carousel next, notices, journey/university/calendar/quick, other real modules retained. |
 | A4 | Web optical lens, themes, performance and approval | OPEN | Existing gradient preview must be replaced by one colorless lens; real DOM optical limitation noted; no visual/performance acceptance yet. |
 | A5 | Flutter native parity | BLOCKED | Mandatory owner web approval after A2–A4. Existing native work retained. |
