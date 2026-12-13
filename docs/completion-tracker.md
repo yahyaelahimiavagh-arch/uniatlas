@@ -9,7 +9,7 @@ See [Master Plan N1–N4](master-plan.md#notice-source-control--simplified-n1n4-
 |---|---|---|---|
 | N1 | Existing admin pending notices list | ACTIVE | Prepared GitHub inbox, authenticated Yenile and 15-minute session refresh implemented; two source-reviewed seed records. Existing scheduled editorial task write access still unverified. |
 | N2 | Single and bulk approval | ACTIVE | Implemented session/CSRF-protected single/bulk actions, locked atomic queue writes and stale-view protection; CI and host acceptance pending. |
-| N3 | Existing shared notice bank | OPEN | Approved batch export implemented; existing editorial merge, generation and release still required; no live publication. |
+| N3 | Existing shared notice bank | OPEN | Data-only live publication and shared web/API/Telegram reads implemented; CI and host acceptance pending. Existing Telegram scheduler unchanged. No live deployment. |
 | N4 | Focused tests | OPEN | Verify individual and bulk approval and existing channel behavior. No runtime changes or deployment yet. |
 
 ## Existing execution gates

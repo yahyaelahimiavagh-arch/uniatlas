@@ -23,6 +23,7 @@ require_once $privateRoot.'/src/catalog.php';
 require_once __DIR__.'/guide-feed.php';
 require_once __DIR__.'/bot-cover.php';
 require_once $privateRoot.'/src/production-routing.php';
+require_once $privateRoot.'/src/notice-review.php';
 require_once $privateRoot.'/src/native-telegram.php';
 require_once $privateRoot.'/src/native-extras.php';
 require_once $privateRoot.'/src/feedback-plus.php';
@@ -563,7 +564,7 @@ function uaNoticeDate($s): bool {
 function uaNoticeItems(string $locale,string $audience,string $day): array {
     $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
     if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_OFFICIAL_NOTICES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Notice feed unavailable');
-    $d=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
+    $d=uaReviewEffective($GLOBALS['privateRoot'],__DIR__.'/assets/app.js',$day);
     if(!is_array($d)||!uaNoticeDate($d['checked']??null)||!is_array($d['items']??null)||!uaNoticeDate($day))throw new RuntimeException('Invalid notice feed');
     if($d['checked']>$day||strtotime($day.'T00:00:00Z')-strtotime($d['checked'].'T00:00:00Z')>172800)return [];
     $items=[];$seen=[];

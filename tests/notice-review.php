@@ -16,5 +16,14 @@ try{
     $r=uaReviewImport($root,['checked'=>$today,'items'=>[$a,$b]],[],$today);ck($r['added']===0&&count(uaReviewExport(uaReviewRead($root),[],$today)['items'])===2);
     try{uaReviewExport($s,[],'2026-12-16');throw new RuntimeException('Stale queue exported');}catch(InvalidArgumentException $e){}
     $bad=item('unsafe');$bad['url']='https://www.osym.gov.tr.evil.example/test';ck(!uaReviewValid($bad,$today,$today));
+    $app=$root.'/app.js';file_put_contents($app,'const UA_OFFICIAL_NOTICES={"checked":"2026-12-13","items":[]};'."\n");
+    $r=uaReviewPublish($root,$app,$today);ck($r['published']===2);
+    ck(uaReviewPublish($root,$app,$today)['published']===0);
+    $live=uaReviewLive($root);ck(count($live['items'])===2);
+    ck(count(uaReviewEffective($root,$app,$today)['items'])===2);
+    $old=item('old');$old['published']='2026-12-10';
+    $base=['checked'=>'2026-12-10','items'=>[$old]];
+    ck(count(uaReviewMerge($base,$live,$today)['items'])===2);
+    ck(count(uaReviewMerge($base,$live,'2026-12-16')['items'])===0);
     echo "Notice review tests passed\n";
 }finally{foreach(glob($root.'/*') as $p)unlink($p);rmdir($root);}

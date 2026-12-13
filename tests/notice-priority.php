@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../src/ai-connect.php';
+require_once __DIR__.'/../src/notice-review.php';
 // Run only via CLI; load actual notice functions in a disposable fixture with no webhook boot or network.
 if(PHP_SAPI!=='cli')exit(1);
 function expect($ok,string $name): void {if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}

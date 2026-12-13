@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Private editorial queue; approval does not bypass the existing release process.
+// Private editorial queue and data-only live notice publication.
 function uaReviewDate(mixed $v): bool {
     if(!is_string($v)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$v))return false;
     [$y,$m,$d]=array_map('intval',explode('-',$v));return checkdate($m,$d,$y);
@@ -44,12 +44,13 @@ function uaReviewChange(string $root,callable $fn): mixed {
         return $result;
     } finally {flock($lock,LOCK_UN);fclose($lock);}
 }
-function uaReviewPublished(string $app): array {
+function uaReviewPublished(string $app,?string $root=null): array {
     $raw=file_get_contents($app,false,null,0,8000001);
     if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_OFFICIAL_NOTICES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Published feed unavailable');
     $b=json_decode($m[1][0],true,64,JSON_THROW_ON_ERROR);
     if(!is_array($b['items']??null))throw new RuntimeException('Published feed unavailable');
     $seen=[];
+    if($root!==null)$b['items']=array_merge($b['items'],uaReviewLive($root)['items']);
     foreach($b['items'] as $x){if(!is_string($x['id']??null)||!is_string($x['url']??null))throw new RuntimeException('Invalid published feed');$seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;}
     return $seen;
 }
@@ -103,5 +104,54 @@ function uaReviewRemote(): array {
     $b=json_decode($body,true,64,JSON_THROW_ON_ERROR);if(!is_array($b))throw new RuntimeException('Invalid notice source');return $b;
 }
 function uaReviewRefresh(string $root,string $app,string $today): array {
-    $b=uaReviewRemote();return uaReviewImport($root,$b,uaReviewPublished($app),$today);
+    $b=uaReviewRemote();return uaReviewImport($root,$b,uaReviewPublished($app,$root),$today);
+}
+
+function uaReviewBase(string $app): array {
+    $raw=file_get_contents($app,false,null,0,8000001);
+    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_OFFICIAL_NOTICES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Notice feed unavailable');
+    $b=json_decode($m[1][0],true,64,JSON_THROW_ON_ERROR);if(!is_array($b)||!uaReviewDate($b['checked']??null)||!is_array($b['items']??null))throw new RuntimeException('Invalid notice feed');return $b;
+}
+function uaReviewLive(string $root): array {
+    $path=$root.'/official-notices-live.json';if(!file_exists($path))return ['checked'=>null,'items'=>[]];
+    $raw=file_get_contents($path,false,null,0,1048577);if(!is_string($raw)||strlen($raw)>1048576)throw new RuntimeException('Live notice feed unavailable');
+    $b=json_decode($raw,true,64,JSON_THROW_ON_ERROR);if(!is_array($b)||!uaReviewDate($b['checked']??null)||!is_array($b['items']??null)||count($b['items'])>100)throw new RuntimeException('Invalid live feed');return $b;
+}
+// A newer approval must not renew older evidence.
+function uaReviewMerge(array $base,array $live,string $today): array {
+    $checked=null;$seen=[];$items=[];$candidates=[];
+    foreach([$live,$base] as $bundle){
+        if(!uaReviewDate($bundle['checked']??null))continue;
+        if($bundle['checked']<=$today&&($checked===null||$bundle['checked']>$checked))$checked=$bundle['checked'];
+        foreach($bundle['items'] as $x){
+            if(!is_array($x))continue;$d=$x['checked']??$bundle['checked'];
+            if(!uaReviewFresh($d,$today)||!uaReviewValid($x,$d,$today))continue;
+            $x['checked']=$d;$candidates[]=$x;
+        }
+    }
+    usort($candidates,static fn($a,$b)=>strcmp($b['checked'],$a['checked']));
+    foreach($candidates as $x){
+        if(uaReviewDuplicate($x,$seen))continue;
+        $seen['id:'.$x['id']]=true;$seen['url:'.uaReviewUrlKey($x['url'])]=true;$items[]=$x;
+    }
+    return ['checked'=>$checked??($base['checked']??null),'items'=>$items];
+}
+function uaReviewEffective(string $root,string $app,string $today): array {
+    $base=uaReviewBase($app);
+    try{$live=uaReviewLive($root);return $live['checked']===null?$base:uaReviewMerge($base,$live,$today);}catch(Throwable $e){error_log('UniAtlas live notice read failed');return $base;}
+}
+function uaReviewPublish(string $root,string $app,string $today): array {
+    $lock=fopen($root.'/notice-publish.lock','c');if(!$lock)throw new RuntimeException('Publication unavailable');
+    try{
+        if(!flock($lock,LOCK_EX))throw new RuntimeException('Publication unavailable');
+        $s=uaReviewRead($root);$live=uaReviewLive($root);$new=['checked'=>$s['checked'],'items'=>[]];$prior=uaReviewPublished($app,$root);
+        foreach($s['rows'] as $row){$x=$row['item'];$d=$row['checked']??$s['checked'];if($row['approved']!==true||!uaReviewFresh($d,$today)||!uaReviewValid($x,$d,$today)||uaReviewDuplicate($x,$prior))continue;$x['checked']=$d;$new['items'][]=$x;$prior['id:'.$x['id']]=true;$prior['url:'.uaReviewUrlKey($x['url'])]=true;}
+        if(!$new['items'])return ['published'=>0];
+        $merged=uaReviewMerge($live,$new,$today);if(count($merged['items'])>100)throw new RuntimeException('Live feed capacity exceeded');
+        $raw=json_encode($merged,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)."\n";
+        $tmp=tempnam($root,'ua-live-');if($tmp===false)throw new RuntimeException('Publication unavailable');
+        try{if(!chmod($tmp,0600)||file_put_contents($tmp,$raw)!==strlen($raw)||!rename($tmp,$root.'/official-notices-live.json'))throw new RuntimeException('Publication failed');}
+        finally{if(is_file($tmp))@unlink($tmp);}
+        return ['published'=>count($new['items'])];
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
 }

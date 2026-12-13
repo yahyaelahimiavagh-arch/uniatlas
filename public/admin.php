@@ -95,7 +95,7 @@ function uaNoticeDate($s): bool {
 function uaNoticeItems(string $locale,string $audience,string $day): array {
     $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
     if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_OFFICIAL_NOTICES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Notice feed unavailable');
-    $d=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
+    $d=uaReviewEffective($GLOBALS['root'],__DIR__.'/assets/app.js',$day);
     if(!is_array($d)||!uaNoticeDate($d['checked']??null)||!is_array($d['items']??null)||!uaNoticeDate($day))throw new RuntimeException('Invalid notice feed');
     if($d['checked']>$day||strtotime($day.'T00:00:00Z')-strtotime($d['checked'].'T00:00:00Z')>172800)return [];
     $items=[];$seen=[];
@@ -115,21 +115,21 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
 function studioRenderNoticeReview(string $root): void {
     ?><section class="panel" id="notice-review"><h2>Önemli Duyurular · Onay</h2>
     <?php if(isset($_SESSION['notice_review_feedback'])):?><p role="status"><?=e($_SESSION['notice_review_feedback'])?></p><?php unset($_SESSION['notice_review_feedback']);endif;?>
-    <p>Resmî kaynaklardan hazırlanan duyurular. Onaylanan duyurular mevcut yayın sürecine alınır.</p>
+    <p>Resmî kaynaklardan hazırlanan duyurular. Onaylanan duyurular ortak canlı akışta yayımlanır.</p>
     <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><button name="action" value="notice_review_refresh">Yenile</button></form>
-    <?php try{$s=uaReviewRead($root);$today=uaReviewToday();$published=uaReviewPublished(__DIR__.'/assets/app.js');$fresh=uaReviewFresh($s['checked'],$today);$version=uaReviewVersion($s);}catch(Throwable $ex){echo '<p class="error">Notice queue unavailable.</p></section>';return;}
-    $pending=0;$approved=0;foreach($s['rows'] as $row){$x=$row['item'];if(!$fresh||!(uaReviewFresh($row['checked']??$s['checked'],$today)&&uaReviewValid($x,$row['checked']??$s['checked'],$today))||uaReviewDuplicate($x,$published))continue;if($row['approved']===true)$approved++;else $pending++;}
+    <?php try{$s=uaReviewRead($root);$today=uaReviewToday();$published=uaReviewPublished(__DIR__.'/assets/app.js',$root);$fresh=uaReviewFresh($s['checked'],$today);$version=uaReviewVersion($s);}catch(Throwable $ex){echo '<p class="error">Notice queue unavailable.</p></section>';return;}
+    $pending=0;$approved=0;foreach($s['rows'] as $row){$x=$row['item'];if(!$fresh||!(uaReviewFresh($row['checked']??$s['checked'],$today)&&uaReviewValid($x,$row['checked']??$s['checked'],$today)))continue;if($row['approved']===true)$approved++;elseif(!uaReviewDuplicate($x,$published))$pending++;}
     ?><p><?=e($pending)?> Bekliyor · <?=e($approved)?> Onaylandı</p>
     <?php if(!$fresh&&$s['rows']):?><p class="error">Stale queue. Import a freshly reviewed batch.</p><?php endif;?>
     <?php if(!$s['rows']):?><p>Henüz onay bekleyen duyuru yok. Yenile düğmesi hazırlanmış yeni duyuruları kontrol eder.</p><?php endif;?>
     <?php foreach($s['rows'] as $row):$x=$row['item'];$eligible=$fresh&&(uaReviewFresh($row['checked']??$s['checked'],$today)&&uaReviewValid($x,$row['checked']??$s['checked'],$today))&&!uaReviewDuplicate($x,$published);?>
     <article style="border-top:1px solid #ccd5df;padding:12px 0"><p dir="auto"><b><?=e($x['translations']['tr'])?></b><br><?=e($x['source'])?> · <?=e($x['published'])?> · <?=e($x['until'])?> · <a href="<?=e($x['url'])?>" target="_blank" rel="noopener noreferrer">Resmî kaynak</a></p>
     <details><summary>Translations</summary><?php foreach(['en','fa','ar','ru'] as $l):?><p dir="auto"><?=e($l)?>: <?=e($x['translations'][$l])?></p><?php endforeach;?></details>
-    <?php if(!$eligible):?><p>Skipped: stale, expired or already published.</p><?php elseif($row['approved']===true):?><p>Onaylandı</p><?php else:?>
+    <?php if($row['approved']===true&&uaReviewDuplicate($x,$published)):?><p>Yayımlandı</p><?php elseif(!$eligible):?><p>Atlandı: eski, süresi dolmuş veya yayımlanmış.</p><?php elseif($row['approved']===true):?><p>Onaylandı · yayın bekliyor</p><?php else:?>
     <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="notice_version" value="<?=e($version)?>"><input type="hidden" name="notice_id" value="<?=e($x['id'])?>"><button name="action" value="notice_review_one">Onayla</button></form>
     <?php endif;?></article><?php endforeach;?>
-    <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="notice_version" value="<?=e($version)?>"><button name="action" value="notice_review_all" <?=$pending?'':'disabled'?>>Tümünü Onayla</button></form>
-    <?php if($approved):?><form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><button name="action" value="notice_review_export">Download approved notices</button></form><?php endif;?>
+    <form method="post" action="admin.php"><input type="hidden" name="csrf" value="<?=e($_SESSION['csrf'])?>"><input type="hidden" name="notice_version" value="<?=e($version)?>"><button name="action" value="notice_review_all" <?=($pending||$approved)?'':'disabled'?>>Tümünü Onayla</button></form>
+    
     </section><?php
 }
 
@@ -203,7 +203,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         if(!isset($_SESSION['owner'])){http_response_code(403);exit('Sign in required');}
         $_SESSION['seen']=$now;
         try{
-            $today=uaReviewToday();$published=uaReviewPublished(__DIR__.'/assets/app.js');
+            $today=uaReviewToday();$published=uaReviewPublished(__DIR__.'/assets/app.js',$root);
             if($action==='notice_review_refresh'){
                 $n=uaReviewRefresh($root,__DIR__.'/assets/app.js',$today);$_SESSION['notice_review_feedback']='Yeni: '.$n['added'].'; atlanan: '.$n['skipped'].'.';$_SESSION['notice_refresh_at']=time();
             }elseif($action==='notice_review_import'){
@@ -222,7 +222,7 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
                 if($action==='notice_review_one'&&(!is_string($id)||!preg_match('/^[a-z0-9-]{1,100}$/D',$id)))throw new InvalidArgumentException('Invalid notice.');
                 $v=$_POST['notice_version']??null;if(!is_string($v)||!preg_match('/^[a-f0-9]{64}$/D',$v))throw new InvalidArgumentException('Refresh the review list.');
                 $n=uaReviewApprove($root,$id,$v,$published,$today);
-                $_SESSION['notice_review_feedback']='Approved: '.$n['approved'].'; skipped: '.$n['skipped'].'. Release not yet published.';
+                try{$pub=uaReviewPublish($root,__DIR__.'/assets/app.js',$today);$_SESSION['notice_review_feedback']='Onaylanan: '.$n['approved'].'; yayımlanan: '.$pub['published'].'. Telegram mevcut gönderim saatinde kontrol eder.';}catch(Throwable $ex){$_SESSION['notice_review_feedback']='Onay kaydedildi; yayın başarısız. Tümünü Onayla ile tekrar deneyin.';error_log('UniAtlas notice publication failed');}
             }
         }catch(InvalidArgumentException $ex){$_SESSION['notice_review_feedback']=$ex->getMessage();}
         catch(Throwable $ex){$_SESSION['notice_review_feedback']='Notice review operation failed.';error_log('UniAtlas notice review failed');}
