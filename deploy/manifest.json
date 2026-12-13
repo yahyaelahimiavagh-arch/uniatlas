@@ -3,9 +3,9 @@
   "files": {
     "src/map-media.php": "a635e5ce95e20d469281f24a65042d1e9f65bfd180765f52aeec1181b8ff1893",
     "src/studio-editor.php": "0af1cd8bd3ef37760ab20a195d2954e430ddc7abc4bedce7a4cc354b38dd91f5",
-    "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
+    "src/studio-review.php": "f4fc843cb25def967b1edb67a82ba3e3ad6d3a463a5d6e7b44b29660106f8ddd",
     "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
-    "public/admin.php": "36d2c10df54b9f89267799650344724cd8f46862f157be8d8ac672f731c35bc4",
+    "public/admin.php": "0ce968cdf9a6e20719f00db49d7daf6b7926ffddc3bf17ce4af0948579cc86a6",
     "public/index.html": "bd9464ce739b430cb476cef0c3dfab209250fb4ef934faa140d95142cd95a5ed",
     "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
     "public/assets/visuals.js": "308a9e279d8748229f872139e4b3499064cd352c1546cb9456c0ef62f5bcc446",

@@ -207,3 +207,5 @@ Read authoritative v3.0 handoff and Floating Glass contract in master-plan.md, t
 - Notice approval CI follow-up: 5b6c462 passed PHP tests, HTTP acceptance and full SEO crawl; Release failed the existing 900,000-byte initial raw asset limit by 458 bytes (900458). Move the live-notice fetch into a versioned lazy module, preserve UI and original limit, update asset cache key and manifest. Fresh CI pending; no deployment.
 
 - Studio navigation owner request: row-based control menu, isolated notice approval, Telegram settings, article editor/review, sources, imports, map and cover pages. CSS-only hash routing preserves existing forms, legacy links and CSP; mobile back links and desktop sidebar. No public template or data changes. Static regression and CI pending; no host deployment.
+
+- Owner requested one-click article batch publication. Added review queue count, explicit batch approval, one password, current-revision snapshot and shared per-article validation/transactions; draft/test/archive exclusions and skip reporting. MySQL fixture added; CI and host acceptance pending. No runtime publication performed.

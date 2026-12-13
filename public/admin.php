@@ -276,15 +276,22 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
         }catch(Throwable $ex){$_SESSION['studio_notice']='Content import failed. No changes confirmed.';error_log('UniAtlas content import failed');}
         header('Location: admin.php#content-import',true,303);exit;
     }
-    if(in_array($action,['publish_review','archive_article'],true)){
+    if(in_array($action,['publish_review','publish_review_all','archive_article'],true)){
         if(!isset($_SESSION['owner'])){http_response_code(403);exit('Sign in required');}
         $_SESSION['seen']=$now;
         $p=$_POST['password']??null;
         if(!throttle($root)||!is_string($p)||strlen($p)>128||!password_verify($p,$auth['hash'])){$_SESSION['studio_notice']='Password confirmation failed or temporarily limited.';header('Location: admin.php#review',true,303);exit;}
         try{
             require $root.'/src/catalog.php';require $root.'/src/studio-review.php';
-            $id=$action==='publish_review'?studioPublish(uaDatabase(),$_POST):studioArchive(uaDatabase(),$_POST);
-            $_SESSION['studio_notice']=$action==='publish_review'?'Verified revision published in public API.':'Article archived. History retained.';
+            if($action==='publish_review_all'){
+                $r=studioPublishAll(uaDatabase(),$_POST);
+                $_SESSION['studio_notice']='Published: '.$r['published'].'; skipped: '.count($r['skipped']).'; unprocessed: '.$r['remaining'].'.';
+                if($r['skipped'])$_SESSION['studio_notice'].=' '.implode(' | ',$r['skipped']);
+                if($r['interrupted'])$_SESSION['studio_notice'].=' Batch interrupted; previously published articles remain published.';
+            }else{
+                $id=$action==='publish_review'?studioPublish(uaDatabase(),$_POST):studioArchive(uaDatabase(),$_POST);
+                $_SESSION['studio_notice']=$action==='publish_review'?'Verified revision published in public API.':'Article archived. History retained.';
+            }
         }catch(InvalidArgumentException $ex){$_SESSION['studio_notice']=$ex->getMessage();}
         catch(Throwable $ex){$_SESSION['studio_notice']='Operation failed. No publication confirmed.';error_log('UniAtlas Studio review operation failed');}
         header('Location: admin.php#review',true,303);exit;

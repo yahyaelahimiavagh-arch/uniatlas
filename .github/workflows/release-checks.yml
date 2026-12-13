@@ -125,3 +125,6 @@ jobs:
         run: php -m | grep -qi '^pdo_mysql$' || (sudo apt-get update && sudo apt-get install -y php-mysql)
       - name: Student session database integration
         run: php tests/student-sessions.php --ci-mysql
+
+      - name: Studio bulk publication database integration
+        run: php tests/studio-bulk-publication.php
