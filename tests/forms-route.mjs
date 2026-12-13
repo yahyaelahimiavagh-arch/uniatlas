@@ -22,3 +22,7 @@ for(const path of ['forms/category','forms/category/invalid','forms/category/wor
   assert.equal(route(path),null);
 }
 console.log('Category deep links validated against form data');
+for(const key of ['check','journey','check-general','check-first-residence','check-residence-renewal','check-address-registration','check-post-residence','check-info']){
+  assert.equal(route('toolkit/'+key),'toolkit/'+key);
+}
+assert.equal(route('toolkit/check-unknown'),null);
