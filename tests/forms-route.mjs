@@ -49,3 +49,7 @@ for(const [r,p] of Object.entries({home:'home',journey:'journey',guide:'guide',t
 assert.equal(route('notices'),'notices');assert.equal(parent('notices'),'guide');
 const level=new Function(line('noticeLevel')+';return noticeLevel;')();
 assert.deepEqual([{priority:'normal'},{priority:'important',notice_level:2},{priority:'important'},{priority:'urgent'},{priority:'normal',notice_level:4}].map(level),[1,2,3,4,1]);
+
+const progress=new Function(line('journeySavedIds')+';'+line('journeyProgress')+';return journeyProgress;')();
+const stats=progress(journey,[items[0].id,items[0].id,'unknown']);assert.equal(stats[0].done,1);assert.equal(stats[0].total,journey.sections[0].items.length);assert.equal(stats[0].pct,Math.round(100/stats[0].total));assert.ok(stats.slice(1).every(x=>x.done===0));assert.throws(()=>progress(journey,{}));
+const scrollKey=new Function(line('scrollKey')+';return scrollKey;')();assert.equal(scrollKey('journey','fa','all'),'fa|all|journey');assert.equal(scrollKey('forms/rent','fa','all'),'');assert.notEqual(scrollKey('home','tr','all'),scrollKey('home','tr','local'));

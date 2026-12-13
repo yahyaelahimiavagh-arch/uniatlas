@@ -110,3 +110,9 @@ assert "high=list.filter(x=>x.level===4)" in js and "other.slice(0,2)" in js
 assert all(f'.sev-{i}' in css for i in range(1,5))
 assert 'renderHomeNotices(locale,aud);featuredCleanup=mountFeatured' in js
 print('Architecture A urgent placement, real notice center and four severity styles: static checks')
+
+assert 'function renderHomeJourney(epoch)' in js and 'function journeyProgress(d,raw)' in js
+assert "studentJourneyPanel(data,true)" in js and 'revealJourneySection(host)' in js
+assert 'ua-home-journey-card' in css and 'ua-fact-counter' in css
+assert 'const homeFactState=new Map()' in js and 'history.scrollRestoration' in js and 'function scrollKey(' in js
+print('Architecture A real device-only progress, compact facts and scoped scroll restoration: static checks')
