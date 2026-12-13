@@ -116,3 +116,10 @@ assert "studentJourneyPanel(data,true)" in js and 'revealJourneySection(host)' i
 assert 'ua-home-journey-card' in css and 'ua-fact-counter' in css
 assert 'const homeFactState=new Map()' in js and 'history.scrollRestoration' in js and 'function scrollKey(' in js
 print('Architecture A real device-only progress, compact facts and scoped scroll restoration: static checks')
+
+# A4: opt-in SVG backdrop trial, fallback remains the default.
+assert p.ids.count('ua-dock-optics')==1
+assert html.count('<feDisplacementMap ')==3 and html.count('<feColorMatrix ')==3
+assert 'data-ua-optics' in js and "get('ua_optics')==='1'" in js
+assert 'backdrop-filter:url(#ua-dock-optics)' in fg and 'prefers-reduced-transparency:no-preference' in fg
+print('A4 bounded optical filter and accessibility fallback wiring: browser rendering not verified')

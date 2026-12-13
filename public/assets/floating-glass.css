@@ -97,3 +97,14 @@
 @media(prefers-reduced-transparency:reduce){:root[data-ua-glass] .dock::before{background:var(--fg-solid);box-shadow:none}}
 
 :root[data-ua-glass] #ua-important{background:transparent;border:0;box-shadow:none}
+
+/* A4 browser trial: use the compositor's actual backdrop, not a synthetic canvas. Opt-in until browser acceptance. */
+.ua-optical-defs{position:absolute;pointer-events:none}
+@supports (backdrop-filter:url(#ua-dock-optics)){
+ @media(prefers-reduced-transparency:no-preference){
+ :root[data-ua-glass=full][data-ua-optics] .dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent}
+ :root[data-ua-glass=full][data-ua-optics] .dock::after{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;background:color-mix(in srgb,var(--fg-bg) 48%,transparent);backdrop-filter:blur(12px) saturate(1.2)}
+ :root[data-ua-glass=full][data-ua-optics] .dock::before{z-index:1;backdrop-filter:url(#ua-dock-optics);background:linear-gradient(145deg,#ffffff35,#ffffff08)}
+ :root[data-ua-glass=full][data-ua-optics] .dock button{z-index:2}
+ }
+}
