@@ -378,3 +378,77 @@ details.ua-my-panel{display:block;padding:12px}
 .guide-controls .ua-tool-bookmark-row,.guide-controls .tx-button{margin:0}
 #page-detail .detail-intro .ua-university-meta small,#page-detail .profile-credits :is(a,small){color:#f1f7ff}
 #page-detail .service-arrow svg{height:17px;width:17px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* Comfortable touch targets, shortcut chooser and personal agenda */
+.student-heading{gap:8px;margin:14px 0 8px}
+#home .student-heading h2{margin-inline-end:auto;font-size:clamp(16px,4vw,20px)}
+#pin-edit,#student-all,.pin-editor button,.calendar-export,.profile-jump{min-height:44px;touch-action:manipulation}
+#pin-edit,#student-all{display:inline-flex;align-items:center;justify-content:center;border:0;color:var(--blue);font:inherit;font-size:14px;cursor:pointer;padding:8px;min-width:44px}
+#pin-edit{background:var(--surface);border:1px solid var(--outline);border-radius:12px}
+.pin-editor{box-sizing:border-box;width:min(94vw,480px);max-height:88vh;max-height:calc(92dvh - var(--ua-safe-top) - var(--ua-safe-bottom));margin:auto;background:var(--surface);border:none;border-radius:20px;color:var(--ink);padding:18px;overscroll-behavior:contain}
+.pin-editor::backdrop{background:#081a36a6}
+.pin-editor h2,.pin-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:19px}
+.pin-editor h2 bdi{font-size:16px;color:var(--blue)}
+.pin-editor p{font-size:14px;color:var(--muted);margin:10px 0 16px}
+.pin-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pin-editor button,.calendar-export{border:1px solid var(--outline);border-radius:12px;padding:9px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
+.pin-choice{display:flex;align-items:center;gap:7px;text-align:start;overflow-wrap:anywhere}
+.pin-choice b{display:grid;place-items:center;flex:0 0 22px;height:22px;background:var(--top);border-radius:50%;color:var(--blue)}
+.pin-editor .pin-choice[aria-pressed=true]{border-color:var(--blue);background:var(--top);color:var(--blue)}
+.pin-editor .pin-choice[aria-pressed=true] b,.pin-editor .pin-save{background:#215eb7;color:#fff;border-color:#215eb7}
+.pin-editor .pin-choice:disabled{opacity:.56;cursor:default}
+.pin-footer{margin-top:18px;flex-wrap:wrap}
+.pin-editor .pin-reset{border:none;margin-inline-end:auto;color:var(--blue)}
+.pin-editor .pin-save{padding-inline:18px}
+.agenda-row{flex-wrap:wrap}
+.agenda-row .ua-tool-record{flex:1 1 150px;min-width:0}
+.agenda-row time{justify-self:start;unicode-bidi:isolate}
+.agenda-row .ua-tool-remove{min-height:44px}
+.calendar-export{color:var(--blue);background:var(--top)}
+.agenda-official,#home-calendar{display:grid;gap:10px}
+.agenda-official{margin-top:24px}
+.ua-opportunity-card{border-radius:14px;text-decoration:none;padding:14px}
+.ua-opportunity-copy small,.ua-desktop-browser .ua-opportunity-copy small{font-size:13px;line-height:1.65}
+.ua-opportunity-copy strong{font-size:15px}
+.service-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#student-nav a,.student-more a,#home-shortcuts a,.ua-app-settings{touch-action:manipulation}
+html{scroll-padding-bottom:calc(90px + max(env(safe-area-inset-bottom),var(--ua-safe-bottom)))}
+@media(max-width:1023px){
+  #home{padding-bottom:calc(94px + max(env(safe-area-inset-bottom),var(--ua-safe-bottom)))}
+  #student-nav{padding-bottom:calc(5px + max(env(safe-area-inset-bottom),var(--ua-safe-bottom)))}
+  #student-nav a{min-width:0;overflow-wrap:anywhere}
+  #home .ua-header-actions :is(button,select){min-height:44px;min-width:44px}
+  #home input,#home textarea,.pin-editor select{font-size:16px}
+}
+@media(max-width:400px){
+  #home .ua-app-header{margin-bottom:10px;gap:6px}
+  #home .ua-header-actions{gap:4px}
+  #home .ua-app-icon{width:36px;height:40px}
+  #home #ua-desktop-language{max-width:74px}
+  #home .ua-app-brand{gap:4px;min-width:0}
+  #home .ua-app-brandtext{overflow:hidden}
+  #home .student-heading{gap:4px}
+  #home #home-shortcuts a{padding-block:10px}
+  .pin-editor{padding:14px}
+  .pin-editor button{font-size:13px}
+}
+@media(max-width:350px){
+  #home .ua-app-brandtext .ua-app-maker,#home #ua-header-tagline{display:none}
+  #home .ua-app-brandtext .ua-app-wordmark{width:100%}
+}
+:root[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] #student-start .student-link,[data-theme=dark] .ua-opportunity-card{color:#aff3df;background:#143836;border-color:#2b5854}
+[data-theme=dark] #home-shortcuts svg,[data-theme=dark] #student-nav a:is(:hover,[aria-current]),[data-theme=dark] #page-universities>a.student-link,[data-theme=dark] #page-detail>a.student-link{background:#203e67;color:#bddaff}
+[data-theme=dark] #home-shortcuts a:nth-child(2n) svg{background:#153d3b;color:#80e5d1}
+[data-theme=dark] #home-shortcuts a:nth-child(3n) svg{background:#3c3159;color:#d4bfff}
+[data-theme=dark] .ua-tool-tile{background:#203858;color:#bfdbff}
+[data-theme=dark] .ua-tool-tile[data-tool=budget]{background:#143836;color:#a6eed5}
+[data-theme=dark] .ua-tool-tile[data-tool=dates]{background:#422f1e;color:#ffda9e}
+[data-theme=dark] .ua-tool-tile[data-tool=saved]{background:#382d51;color:#e1ceff}
+[data-theme=dark] :is(.ua-tool-icon,.ua-opportunity-icon){background:#ffffff12}
+[data-theme=dark] #student-activity svg{color:var(--blue)}
+[data-theme=dark] :is(.ua-tool-text,.ua-opportunity-copy) :is(small,strong,b){color:inherit}
+[data-theme=dark] #student-title,[data-theme=dark] .detail-intro .page-title{color:white}
+@media(prefers-reduced-motion:reduce){
+  #home .view:not([hidden]),#home button,#home a{animation:none;transition:none}
+}
