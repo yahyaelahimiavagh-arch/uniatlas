@@ -63,6 +63,7 @@ jobs:
           python3 tests/seo-http.py
           python3 tests/seo-performance.py
           python3 tests/desktop-layout.py
+          python3 tests/studio-navigation.py
       - name: Source monitor fixtures
         run: python3 tests/notice-monitor.py
       - name: Notice feed and JavaScript
