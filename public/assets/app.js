@@ -220,7 +220,7 @@ function stageOrder(stage){
   }
 }
 function topicArt(id){
-  if(!['residence','transport','universities','health','scholarships'].includes(id))return null;
+  if(!el('art-'+id))return null;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
   svg.setAttribute('class','topic-art');
   svg.setAttribute('viewBox','0 0 128 84');
@@ -918,3 +918,12 @@ function chooseLanguage(next){if(!Object.hasOwn(copy,next))return;language=next;
 function saveAudience(next){if(!["all","local","international"].includes(next))return;audience=next;try{localStorage.setItem("ua-audience-v1",next)}catch{}el("audience").value=next;studentHome();renderStudentPath();renderHomeToolkit();renderRoute()}
 
 el('ua-bot-language-link').addEventListener('click',e=>{if(tg?.initData&&typeof tg.openTelegramLink==='function'){try{tg.openTelegramLink(el('ua-bot-language-link').href);e.preventDefault()}catch{}}});el('ua-app-settings').addEventListener('click',()=>go('settings'));el('language').addEventListener('change',()=>chooseLanguage(el('language').value));el('ua-desktop-language').addEventListener('change',()=>chooseLanguage(el('ua-desktop-language').value));el('audience').addEventListener('change',()=>saveAudience(el('audience').value));el('ua-search-toggle').addEventListener('click',()=>toggleSearch(el('ua-header-search').hidden));el('ua-search-close').addEventListener('click',()=>toggleSearch(false));el('search').parentElement.prepend(serviceIcon('find'));el('search').addEventListener('input',searchServices);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('ua-header-search').hidden)toggleSearch(false)});window.addEventListener('hashchange',()=>{uaLaunchRoute=null;renderRoute()});initLaunchRoute();setLocale();document.addEventListener('DOMContentLoaded',()=>{renderRoute()},{once:true});
+
+// The account page links back to the same inline search used by the home tab.
+window.addEventListener('load',()=>{
+  const entry=new URL(location.href);
+  if(entry.searchParams.get('focus')!=='search'||route()!=='home')return;
+  entry.searchParams.delete('focus');
+  history.replaceState(history.state,'',entry);
+  el('search').focus();
+},{once:true});
