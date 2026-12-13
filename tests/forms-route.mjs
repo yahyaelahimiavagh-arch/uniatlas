@@ -53,3 +53,6 @@ assert.deepEqual([{priority:'normal'},{priority:'important',notice_level:2},{pri
 const progress=new Function(line('journeySavedIds')+';'+line('journeyProgress')+';return journeyProgress;')();
 const stats=progress(journey,[items[0].id,items[0].id,'unknown']);assert.equal(stats[0].done,1);assert.equal(stats[0].total,journey.sections[0].items.length);assert.equal(stats[0].pct,Math.round(100/stats[0].total));assert.ok(stats.slice(1).every(x=>x.done===0));assert.throws(()=>progress(journey,{}));
 const scrollKey=new Function(line('scrollKey')+';return scrollKey;')();assert.equal(scrollKey('journey','fa','all'),'fa|all|journey');assert.equal(scrollKey('forms/rent','fa','all'),'');assert.notEqual(scrollKey('home','tr','all'),scrollKey('home','tr','local'));
+
+const weekend=new Function(line('weekendRange')+';return weekendRange;')();assert.deepEqual(weekend('2026-12-11'),['2026-12-12','2026-12-13']);assert.deepEqual(weekend('2026-12-12'),['2026-12-12','2026-12-13']);assert.deepEqual(weekend('2026-12-13'),['2026-12-13','2026-12-13']);assert.deepEqual(weekend('2026-12-28'),['2027-01-02','2027-01-03']);
+assert.deepEqual(order([{priority:'urgent',url:'https://osym.gov.tr/'},{priority:'normal',url:'https://goc.gov.tr/'}],{ids:[],only:true},preferred.records).map(x=>x.priority),['urgent']);

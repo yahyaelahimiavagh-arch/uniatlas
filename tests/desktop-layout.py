@@ -126,3 +126,8 @@ print('A4 bounded optical filter and accessibility fallback wiring: browser rend
 
 assert '--fg-dir:-1' in fg and 'translateX(calc(100% * var(--fg-index) * var(--fg-dir)))' in fg
 assert 'transition:transform .48s' in fg
+
+order=['home-opportunity','home-deadline','home-weekend','home-featured-services','home-universities','home-latest','recent-services','ua-community-home']
+assert all(p.ids.count(k)==1 for k in order)
+assert [html.index('id="'+k+'"') for k in order]==sorted(html.index('id="'+k+'"') for k in order)
+assert 'function weekendRange(day)' in js and "renderNoticeCenter(only=preferredRead().only)" in js
