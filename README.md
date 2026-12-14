@@ -60,4 +60,4 @@ For corrections, include the relevant public page URL and supporting official so
 - [Community standards](CODE_OF_CONDUCT.md): respectful collaboration.
 - [Project scope and licensing status](docs/community-readiness.md): maintainer responsibilities, evidence and outstanding release gates.
 
-UniAtlas welcomes issue reports and proposed corrections. Public access to this repository does not imply a general open-source license; licensing is under review. Do not submit material you do not have permission to share.
+UniAtlas welcomes issue reports and proposed corrections. Original UniAtlas software code for which the maintainer holds the necessary rights is available under [GNU AGPL v3 only](LICENSE). See [license scope and exclusions](LICENSE-SCOPE.md) for third-party materials, branding, data and media. Do not submit material you do not have permission to share.

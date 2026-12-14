@@ -32,6 +32,6 @@ For Flutter changes, use the app's existing SDK constraints and documented check
 
 ## Licensing status
 
-The public repository is not currently distributed under a general open-source license. A licensing review is pending; public visibility alone does not grant redistribution rights. Before submitting code, ensure you understand the current rights and agree with the maintainer on contribution terms. Do not assume a license or submit confidential or third-party material without permission.
+Original UniAtlas software code within [the stated scope](LICENSE-SCOPE.md) is licensed under [AGPL-3.0-only](LICENSE). By submitting original code for inclusion in that covered software, you agree to license your contribution under AGPL-3.0-only unless explicitly agreed otherwise. Identify third-party materials and preserve their notices. Do not submit confidential material or code you cannot license.
 
 See [community standards](CODE_OF_CONDUCT.md).

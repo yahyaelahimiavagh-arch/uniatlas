@@ -18,12 +18,12 @@ Repository feature counts are not user counts. Adoption, traffic, downstream reu
 
 - [ ] Confirm the maintainer's authority to license original code, including contributions and AI-assisted material where applicable.
 - [ ] Inventory third-party code, fonts, logos, photos, maps, videos, templates, data and their applicable redistribution terms.
-- [ ] Decide a genuine open-source license for eligible code; preserve required notices and clearly identify excluded assets and data. Do not treat public visibility as licensing permission.
+- [x] Maintainer chose AGPL-3.0-only for original rights-held software; see [license scope](../LICENSE-SCOPE.md). Other materials retain their separate terms.
 - [ ] Review current source and reachable Git history for credentials, student data, private deployment artifacts and other sensitive material. Revoke or rotate exposed credentials if found; deletion alone is not sufficient.
 - [ ] Confirm private security reporting is available and test the reporting channel.
 - [ ] Review documented checks and actual CI outcomes, distinguish current main from work-in-progress branches, and publish only accurate release information.
 - [ ] Document genuine adoption evidence, if available, with aggregate privacy-preserving statistics and collection period.
 
-Until the rights review is complete and an appropriate license is actually published, the project should be described as publicly visible source, not as a generally licensed open-source project. No legal or security certification is implied by this checklist.
+The license grant covers original rights-held software only. Outstanding provenance, corresponding-source, deployment and security checks remain separate; do not describe every repository asset or a deployed version as cleared. No legal or security certification is implied.
 
 See [preliminary repository inventory](oss-inventory.md) for the pinned audit baseline and limitations.
