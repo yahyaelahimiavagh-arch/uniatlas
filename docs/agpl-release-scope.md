@@ -21,3 +21,9 @@ Do not grant rights over third-party material, student records, private operatio
 Reference: https://spdx.org/licenses/AGPL-3.0-only.html
 
 The license choice does not create evidence of adoption or guarantee acceptance into a third-party program.
+
+## Readiness update
+
+The candidate triage and narrowed rule-specific exclusions were followed by passing [secret preflight](https://github.com/yahyaelahimiavagh-arch/uniatlas/actions/runs/49415645289) and [release checks](https://github.com/yahyaelahimiavagh-arch/uniatlas/actions/runs/49415658682) at commit cabe0f4f1dd33f5b3258a80d260aeb5d0c0333cb. The secret scan gate is satisfied for that revision and fetched refs only. This is not a vulnerability assessment or proof of third-party rights.
+
+A copy of the standard license text is retained in [license-drafts/AGPL-3.0-only.txt](license-drafts/AGPL-3.0-only.txt) for review, sourced from SPDX's published license-list-data. Its presence under docs/license-drafts is explicitly not a license grant for UniAtlas. Do not move it to the root or advertise AGPL coverage until the rights scope, corresponding source availability and remaining security review are confirmed. For any unresolved asset or combined-work dependency, establish compatible terms or separate/replace it before the covered release.
