@@ -27,3 +27,29 @@
 }
 @media(min-width:1024px){.student-home #page-home #student-hero{min-height:390px;padding:48px}}
 @media(max-width:360px){.student-home #page-home #student-hero #student-title{font-size:27px}}
+
+/* Keep the real Bosphorus footage behind the reference-inspired composition. */
+#student-hero .istanbul-art{z-index:-3}
+#student-hero .ua-hero-media{position:absolute;inset:0;z-index:-2;overflow:hidden;border-radius:inherit;pointer-events:none;background:#704727 url('bosphorus-hero.webp') center/cover no-repeat}
+#student-hero .ua-hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% center;opacity:0}
+#student-hero .ua-hero-media video.ua-playing{opacity:1}
+#student-hero.ua-video-hero .istanbul-art{visibility:hidden}
+.student-home #page-home #student-hero::after{background:linear-gradient(180deg,#16100b75 0%,#18120e30 30%,#11182070 63%,#101a27d9 100%)}
+.student-home #page-home #student-hero{padding-bottom:54px}
+.student-home #page-home #student-hero #student-title{max-width:21ch;text-shadow:0 2px 14px #000b}
+#student-hero .ua-hero-motion{position:absolute;inset-block-end:6px;inset-inline-end:7px;width:44px;height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center;color:#fff;cursor:pointer;font:600 11px/1 system-ui;z-index:2}
+#student-hero .ua-hero-motion::before{content:"";position:absolute;inset:10px;border:1px solid #ffffff60;border-radius:50%;background:#15233455;z-index:-1}
+#student-hero .ua-hero-motion[hidden]{display:none}
+#student-hero .ua-hero-motion:focus-visible{outline:2px solid white;outline-offset:-4px;border-radius:50%}
+@media(prefers-reduced-motion:reduce){#student-hero .ua-hero-media video{display:none}}
+@media(max-width:1023px){
+.student-home #home:has(#page-home:not([hidden]))>.ua-app-header{position:relative;z-index:4;height:72px;box-sizing:border-box;margin:0 0 -72px;padding:12px 14px;background:transparent;border-radius:28px 28px 0 0}
+.student-home #home:has(#page-home:not([hidden]))>.ua-app-header .ua-app-icon{background:#fff1;border-color:#ffffff40}
+.student-home #page-home #student-hero{border-radius:28px;min-height:355px;padding:92px 18px 54px;gap:10px;margin:0 0 14px}
+.student-home #page-home #student-hero #student-title{font-size:clamp(26px,7vw,42px);max-width:20ch}
+.student-home #page-home #student-hero #ua-header-search{width:min(100%,460px);margin:10px auto 0}
+.student-home #home:has(#page-home:not([hidden])) #student-nav{inset:auto 12px max(8px,env(safe-area-inset-bottom),var(--ua-safe-bottom,0px));padding:5px;gap:3px;border:1px solid #688092;border-radius:30px;background:#22374a;color:white;box-shadow:0 5px 24px #10233444}
+.student-home #home:has(#page-home:not([hidden])) #student-nav .student-link{color:#f4f8ff;background:transparent;border-radius:22px}
+.student-home #home:has(#page-home:not([hidden])) #student-nav .student-link:is(:hover,[aria-current],:focus-visible){color:white;background:#476b87}
+.student-home #home:has(#page-home:not([hidden])) #student-nav .nav-find{background:#344e64;color:white}
+}

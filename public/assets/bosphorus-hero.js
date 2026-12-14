@@ -35,7 +35,7 @@
     wanted = ready && !failed && allowed() && onHome() && !paused;
     button.hidden = !ready || failed || !allowed();
     if (!wanted) {
-      video.pause(); video.classList.remove('ua-playing'); label(); return;
+      video.pause(); if(!allowed() || failed) video.classList.remove('ua-playing'); label(); return;
     }
     if (!video.getAttribute('src')) video.src = new URL('bosphorus-hero.mp4',base).href;
     video.play().catch(() => { if(wanted) { paused = true; wanted = false; label(); } });

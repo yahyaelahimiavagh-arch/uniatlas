@@ -6,7 +6,7 @@
         "src/studio-review.php": "8469f345ba47bd28b54353738fbd1a7fd1601b479a1a4533bb2b44c7e345bba9",
         "src/studio-content-import.php": "92e2dec53f9a9bfb68ba4b1ba18454f110866d29aa1e5a549c7921ad970c424d",
         "public/admin.php": "79d0529f58e5fa9b105422cc72e68efc792f5140c7e8287ad6641f77641e2c96",
-        "public/index.html": "8468160d8b500872555a184ba0364e4571199da0fdaa8f95f479852507383c2e",
+        "public/index.html": "5cb8a12a5b7d16c8e85a4cd8378fedac492aa2f8e98ff915458dee9d3a8db756",
         "public/assets/visuals.css": "500ff2f4094a1b72555d03106f7ade68c84b6c70f8f68e34ec8ea193a16026e1",
         "public/assets/visuals.js": "163526cf224c04007dfaea1f9c79e2578431851ea960b0a2835bdd773f480983",
         "public/assets/liquid-glass.js": "42683c1aa71485a9c3c4c2ed127781617928424ce64d50c54183f654bb236042",
@@ -129,8 +129,8 @@
         "public/assets/student-journey.json": "da28704ea8333e9ae60dba23b8017a8d43bc6b18ce7b092534c6aa5be31cdad6",
         "public/assets/student-journey-legacy.js": "20834cfa4dade35585ba371ed6ae0257abb350cde45f3ef615f354e22aeba6fc",
         "public/assets/profile-nav.js": "d5106a9b77f8c2c510128db5f956bba3226754ced62f55ea32460b7d60025209",
-        "public/assets/bosphorus-hero.css": "fde8b1994a5f4fef5acff261232263230a7bfe7a2de1dd96bb0b6325732b818c",
-        "public/assets/bosphorus-hero.js": "4ba747af4fa4af1920827cda5756aea7c7cf1b55b2f4974de33c018f0282c46a",
+        "public/assets/bosphorus-hero.css": "48ef705eeda3771dc308a07494a2abd7ae0bbee73e004ff62c3f21f253c75d89",
+        "public/assets/bosphorus-hero.js": "48a1bb3354f5b4e923f144b5784e25a7c51a58f51e597ee282f9d1909483901b",
         "public/assets/bosphorus-hero.mp4": "44ccfc280b3c281c06ca7b41427a1b8d4f6d91edfaa67b8b29e6c40789dc635e",
         "public/assets/bosphorus-hero.webp": "9843b58687df564e4cc9b0d9b4f85f4d1e229535cda9bb47c0be2d2a8d57bb48"
     }
