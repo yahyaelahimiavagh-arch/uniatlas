@@ -5,7 +5,7 @@ UniAtlas is an independent student information and tooling project focused on Is
 ## Project and maintenance
 
 - Public-facing service: [UniAtlas](https://uniatlas.elahimiavagh.com/).
-- Source includes PHP web functionality, a Flutter app under development, Telegram integrations, student tools and multilingual source-linked guidance.
+- Source includes PHP web functionality, a planned Flutter client on main and an active native app development branch ([PR #169](https://github.com/yahyaelahimiavagh-arch/uniatlas/pull/169)), Telegram integrations, student tools and multilingual source-linked guidance.
 - Maintenance includes issue triage, pull request review, CI checks, release coordination, editorial source verification and security/privacy boundaries.
 - The checked-out release candidate is identified in [public/version.json](../public/version.json); it is not proof of a deployed release.
 - [README](../README.md), [architecture](architecture.md) and [master plan](master-plan.md) document project scope. Existing issues, PRs, commits and workflow runs provide verifiable maintenance history.
@@ -25,3 +25,5 @@ Repository feature counts are not user counts. Adoption, traffic, downstream reu
 - [ ] Document genuine adoption evidence, if available, with aggregate privacy-preserving statistics and collection period.
 
 Until the rights review is complete and an appropriate license is actually published, the project should be described as publicly visible source, not as a generally licensed open-source project. No legal or security certification is implied by this checklist.
+
+See [preliminary repository inventory](oss-inventory.md) for the pinned audit baseline and limitations.
