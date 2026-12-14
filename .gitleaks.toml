@@ -1,0 +1,45 @@
+# Preserve all built-in Gitleaks v8.24.3 rules. Only verified non-secret
+# values from the 2026-12-15 history review receive rule-specific exceptions.
+title = "UniAtlas narrowly scoped non-secret identifiers"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Deployment file-integrity SHA-256 entries for reviewed paths"
+  condition = "AND"
+  paths = ['''(^|/)deploy/manifest\.json$''']
+  regexTarget = "line"
+  regexes = [
+    '''^\s*"(?:public/assets/student-auth\.(?:js|css)|public/api/v1/student-auth\.php|src/student-auth-(?:guard|pilot)\.php|public/assets/university-logos/topkapi-32da5dfa7b87\.png)"\s*:\s*"[a-fA-F0-9]{64}"\s*,?\s*$''',
+  ]
+
+  [[rules.allowlists]]
+  description = "SharedPreferences selected university label, not credential"
+  condition = "AND"
+  paths = ['''(^|/)flutter-app/lib/my_uniatlas\.dart$''']
+  regexTarget = "line"
+  regexes = ['''^\s*static const key\s*=\s*'uniatlas\.my-university\.v1';\s*$''']
+
+  [[rules.allowlists]]
+  description = "SharedPreferences effects setting label, not credential"
+  condition = "AND"
+  paths = ['''(^|/)flutter-app/lib/preferences\.dart$''']
+  regexTarget = "line"
+  regexes = ['''^\s*static const key\s*=\s*'uniatlas\.effects\.v1';\s*$''']
+
+  [[rules.allowlists]]
+  description = "Guest history storage label, not credential"
+  condition = "AND"
+  paths = ['''(^|/)flutter-app/lib/recent_history\.dart$''']
+  regexTarget = "line"
+  regexes = ['''^\s*static const guestKey\s*=\s*'uniatlas\.recent\.guest\.v1';\s*$''']
+
+  [[rules.allowlists]]
+  description = "SharedPreferences transit favorites label, not credential"
+  condition = "AND"
+  paths = ['''(^|/)flutter-app/lib/transit_favorites\.dart$''']
+  regexTarget = "line"
+  regexes = ['''^\s*static const key\s*=\s*'uniatlas\.transit-favorites\.v1';\s*$''']
