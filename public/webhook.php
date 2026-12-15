@@ -139,11 +139,10 @@ function uaPublicMenuLabels(string $locale): array {
     ][uaPublicLocale($locale)]);
 }
 function uaPublicArchiveFacts(string $locale,bool $opportunity): array {
-    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
-    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Archive unavailable');
-    $data=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);$items=[];
-    foreach($data as $x)if(uaFactChoose([$x],$locale,'all',uaFactDay(),$opportunity)!==null)$items[]=$x;
-    return $items;
+    return uaFactEligible(
+        uaFactPool($opportunity,$locale),
+        $locale,'all',uaFactDay(),$opportunity
+    );
 }
 function uaPublicShort(string $s,int $n=48): string {
     $s=preg_replace('/\s+/u',' ',trim($s))??$s;
@@ -398,21 +397,109 @@ function uaFactChoose(array $facts,string $locale,string $audience,string $day,b
     $index=(int)floor(strtotime($day.'T00:00:00Z')/86400);return $valid[$index%count($valid)];
 }
 function uaFactRead(string $locale,string $audience,string $day,bool $opportunity=false): ?array {
-    return uaFactChoose(uaFactPool($opportunity),$locale,$audience,$day,$opportunity);
+    return uaFactChoose(uaFactPool($opportunity,$locale),$locale,$audience,$day,$opportunity);
 }
-function uaFactPool(bool $opportunity=false): array {
-    $file=__DIR__.'/assets/app.js';
-    if(!is_readable($file)||filesize($file)>8000000)throw new RuntimeException('Fact source unavailable');
-    $js=file_get_contents($file);
-    if(!is_string($js)||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$js,$m)!==1)throw new RuntimeException('Fact data missing');
-    $facts=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
-    if(!is_array($facts))throw new RuntimeException('Fact data invalid');
-    return $facts;
+function uaFactPool(bool $opportunity=false,string $locale='tr'): array {
+    if(!in_array($locale,['tr','en','fa','ar','ru'],true))
+        throw new RuntimeException('Invalid locale');
+
+    $kind=$opportunity?'opportunity':'facts';
+    $dir=__DIR__.'/assets/';
+    $js=file_get_contents($dir.'app.js',false,null,0,8000001);
+    $name=strtoupper($kind).'_VERSIONS';
+
+    if(!is_string($js)||strlen($js)>8000000||
+       !preg_match('/^const '.$name.'=(.+);$/m',$js,$m))
+        throw new RuntimeException('Feed manifest missing');
+
+    $versions=json_decode($m[1],true,64,JSON_THROW_ON_ERROR);
+    $raw=file_get_contents($dir.$kind.'-'.$locale.'.json',false,null,0,8000001);
+
+    if(!is_string($raw)||strlen($raw)>8000000||
+       substr(hash('sha256',$raw),0,12)!==($versions[$locale]??null))
+        throw new RuntimeException('Feed unavailable');
+
+    $data=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+    if(!is_array($data)||!array_is_list($data))
+        throw new RuntimeException('Feed invalid');
+
+    return $data;
+}
+
+
+// Group language buttons identify public, reviewed feed entries, not users.
+// Keep the public message unchanged; only use ephemeral methods on callbacks.
+function uaPersonalLanguageKey(array $item): string {
+    return substr(hash('sha256',($item['id']??'').'|'.($item['checked']??'')),0,12);
+}
+function uaPersonalLanguageButtons(array $p,string $kind,array $items,string $locale): array {
+    if(($p['chat_id']??0)>=0||!$items||count($items)>3)return $p;
+    $keys=implode('.',array_map('uaPersonalLanguageKey',$items));
+    $row=[];
+    foreach(['tr','en','fa','ru','ar'] as $lang){
+        $row[]=['text'=>($lang===$locale?'✓ ':'').strtoupper($lang),'callback_data'=>'ual:'.$kind.':'.$lang.':'.$keys];
+    }
+    $p['reply_markup']['inline_keyboard'][]=$row;
+    return $p;
+}
+function uaPersonalLanguageCallback(array $c,callable $send): bool {
+    $data=$c['data']??'';
+    if(!is_string($data)||!str_starts_with($data,'ual:'))return false;
+    $qid=$c['id']??null;$m=$c['message']??[];$user=$c['from']['id']??null;
+    $chat=$m['chat']['id']??null;
+    if(!is_string($qid))return true;
+    $locale='en';
+    try{
+        if(!preg_match('/^ual:(f|fd|o|od|n|c):(tr|en|fa|ru|ar):([a-f0-9]{12}(?:\.[a-f0-9]{12}){0,2})$/D',$data,$a)||
+           !is_int($user)||!is_int($chat)||$chat>=0||
+           !in_array($m['chat']['type']??null,['group','supergroup'],true)||($c['from']['is_bot']??false))
+            throw new RuntimeException('Invalid language request');
+        [, $kind,$locale,$keyString]=$a;
+        $keys=explode('.',$keyString);$day=uaFactDay();
+        $isFact=in_array($kind,['f','fd','o','od'],true);
+        $opportunity=in_array($kind,['o','od'],true);
+        if(($isFact&&count($keys)!==1)||($kind==='n'&&count($keys)>2))
+            throw new RuntimeException('Invalid language selection');
+        $pool=$isFact?uaFactEligible(uaFactPool($opportunity,$locale),$locale,'all',$day,$opportunity):
+            ($kind==='n'?uaNoticeItems($locale,'all',$day):uaCalendarItems($locale,'all',$day));
+        $index=[];foreach($pool as $item)$index[uaPersonalLanguageKey($item)]=$item;
+        $items=[];foreach($keys as $key){
+            if(!isset($index[$key]))throw new RuntimeException('Translation unavailable');
+            $items[]=$index[$key];
+        }
+        $GLOBALS['uaLinkLocale']=$locale;
+        $GLOBALS['uaPersonalLanguageView']=true;
+        if($isFact){
+            $p=uaFactPayload($items[0],$locale,$chat,null,$opportunity);
+            if(in_array($kind,['fd','od'],true)){
+                $q=uaProductionDiscussion($items[0],$locale,$opportunity);
+                if($q!=='')$p['text'].="\n\n".htmlspecialchars($q,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+            }
+        }else $p=$kind==='n'?uaNoticePayload($items,$locale,$chat,null):uaCalendarPayload($items,$locale,$day,$chat,null);
+        $p=uaPersonalLanguageButtons($p,$kind,$items,$locale);
+        if(isset($m['ephemeral_message_id'])||isset($m['receiver_user'])){
+            if(!is_int($m['ephemeral_message_id']??null)||($m['receiver_user']['id']??null)!==$user)
+                throw new RuntimeException('Invalid ephemeral recipient');
+            $p['receiver_user_id']=$user;$p['ephemeral_message_id']=$m['ephemeral_message_id'];
+            try{$send('editEphemeralMessageText',$p);}
+            catch(UaNativeApiError $e){if($e->reason!=='MESSAGE_NOT_MODIFIED')throw $e;}
+        }else{
+            $p['ephemeral_message_parameters']=['callback_query_id'=>$qid,'replace_callback_query_message'=>true];
+            $send('sendMessage',$p);
+        }
+        $send('answerCallbackQuery',['callback_query_id'=>$qid]);
+    }catch(Throwable $e){
+        $messages=['tr'=>'Bu dilde güncel içerik gösterilemiyor.','en'=>'This translation is currently unavailable.','fa'=>'نسخه معتبر این زبان فعلاً در دسترس نیست.','ru'=>'Перевод сейчас недоступен.','ar'=>'الترجمة غير متاحة حالياً.'];
+        try{$send('answerCallbackQuery',['callback_query_id'=>$qid,'text'=>$messages[$locale]??$messages['en'],'show_alert'=>true]);}
+        catch(Throwable $ignored){}
+        error_log('UniAtlas personal language view unavailable');
+    }finally{unset($GLOBALS['uaPersonalLanguageView']);}
+    return true;
 }
 
 function uaGroupMiniApp(string $route='home'): ?string {
     $fallback=botAppLink($route);if($fallback===null)return null;
-    if(($GLOBALS['uaLinkLocale']??null)==='ru')return $fallback;
+    if(($GLOBALS['uaPersonalLanguageView']??false)||($GLOBALS['uaLinkLocale']??null)==='ru')return $fallback;
     if(!in_array($route,['home','topics','universities','forms','metro'],true))return $fallback;
     static $me=null,$checked=false;
     if(!$checked){$checked=true;try{$me=telegram('getMe',[]);}catch(Throwable $e){$me=null;}}
@@ -442,6 +529,7 @@ function uaFactPayload(array $x,string $locale,int $chat,?int $thread=null,bool 
 function uaSendFact(array $x,string $locale,int $chat,?int $thread,callable $send,bool $opportunity=false,bool $discussion=false): void {
     $p=uaFactPayload($x,$locale,$chat,$thread,$opportunity);
     if($discussion){$q=uaProductionDiscussion($x,$locale,$opportunity);if($q!=='')$p['text'].="\n\n".htmlspecialchars($q,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
+    $p=uaPersonalLanguageButtons($p,$opportunity?($discussion?'od':'o'):($discussion?'fd':'f'),[$x],$locale);
     // Corrected legal summary: avoid stale bundled cover text until cover assets are reviewed.
     if(!$opportunity&&in_array($x['id']??'',['student-work-permit','foreign-student-gss','post-graduation-residence','work-permit-residence-criteria-2026','employer-work-permit-application','student-istanbulkart-online','discounted-museum-card-international'],true)){$send('sendMessage',$p);return;}
     if($opportunity&&in_array($x['id']??'',['jetbrains-education','autodesk-education','microsoft-education-a1','unity-student-plan','turkiye-scholarships-eligibility','national-internship-portal','azure-students-credit'],true)){$send('sendMessage',$p);return;}
@@ -502,7 +590,7 @@ function uaFactDiagnostic(array $m,string $text): void {
 function uaFactDeliver(array $c,string $day,callable $send,bool $opportunity=false): string {
     global $privateRoot;
     if(!empty($c['production'])){
-        $eligible=uaFactEligible(uaFactPool($opportunity),$c['locale'],$c['audience'],$day,$opportunity);
+        $eligible=uaFactEligible(uaFactPool($opportunity,$c['locale']),$c['locale'],$c['audience'],$day,$opportunity);
         return uaProductionPublishNext($privateRoot,$c['chat_id'],$day,$opportunity?'opportunity':'fact',$eligible,static function($item)use($c,$send,$opportunity){
             uaSendFact($item,$c['locale'],$c['chat_id'],$c['topics'][uaProductionTopic($item,$opportunity)],$send,$opportunity,true);
         });
@@ -600,7 +688,8 @@ function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): ar
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
 function uaSendNotice(array $items,string $locale,int $chat,?int $thread,callable $send): void {
-    uaCoverSend(uaNoticePayload($items,$locale,$chat,$thread),$items,$locale,'notice',$send);
+    $p=uaPersonalLanguageButtons(uaNoticePayload($items,$locale,$chat,$thread),'n',$items,$locale);
+    uaCoverSend($p,$items,$locale,'notice',$send);
 }
 function uaNoticeDeliver(array $c,string $day,callable $send,bool $urgent=false): string {
     global $privateRoot;
@@ -677,7 +766,8 @@ function uaCalendarPayload(array $items,string $locale,string $day,int $chat,?in
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
 }
 function uaSendCalendar(array $items,string $locale,string $day,int $chat,?int $thread,callable $send): void {
-    $items=array_slice($items,0,3);uaCoverSend(uaCalendarPayload($items,$locale,$day,$chat,$thread),$items,$locale,'calendar',$send);
+    $items=array_slice($items,0,3);$p=uaPersonalLanguageButtons(uaCalendarPayload($items,$locale,$day,$chat,$thread),'c',$items,$locale);
+    uaCoverSend($p,$items,$locale,'calendar',$send);
 }
 function uaCalendarCommand(array $m,string $text,string $locale,bool $private): bool {
     if(!preg_match('/^\/(uacalendar)(?:@\w+)?(?:\s+(fa|tr|en|ar|ru))?\s*$/D',$text,$match))return false;
@@ -731,7 +821,7 @@ function uaSchedulerStatus(string $root,DateTimeImmutable $now): string {
         if($prod['mode']==='production'){
             $g=uaProductionHistoryGroup($root,$prod['chat_id']);$day=$now->format('Y-m-d');
             foreach(['fact','opportunity'] as $kind){
-                $eligible=uaFactEligible(uaFactPool($kind==='opportunity'),$prod['locale'],$prod['audience'],$day,$kind==='opportunity');
+                $eligible=uaFactEligible(uaFactPool($kind==='opportunity',$prod['locale']),$prod['locale'],$prod['audience'],$day,$kind==='opportunity');
                 $left=count(array_filter($eligible,static fn($x)=>!isset($g['seen'][$x['id']])));
                 $lines[]=ucfirst($kind).' unused valid: '.$left;
             }
@@ -965,7 +1055,8 @@ try{
         [$locale,$id]=$route;
         uaPrivateMenuAction($chat,$locale,$id);
     }elseif(isset($update['callback_query'])){
-        $c=$update['callback_query'];$d=$c['data']??'';$chat=$c['message']['chat']??null;
+        $c=$update['callback_query'];if(uaPersonalLanguageCallback($c,'telegram'))exit;
+        $d=$c['data']??'';$chat=$c['message']['chat']??null;
         if(!is_array($chat)||!is_string($d)||!isset($c['id'],$chat['id']))exit;
         $id=(int)$chat['id'];$private=($chat['type']??'')==='private';
         if($private){$uaReplyChat=$id;$uaReplyThread=uaExtraThread($c['message']);$GLOBALS['uaLinkLocale']=uaExtraLocale($privateRoot,$id,$c['from']['language_code']??'en');}
