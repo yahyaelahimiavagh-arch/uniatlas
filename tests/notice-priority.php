@@ -13,7 +13,10 @@ try{
     $src=file_get_contents(__DIR__.'/../public/webhook.php');
     $start=strpos($src,'function uaNoticeDate(');$end=strpos($src,'function uaNoticeCommand(');
     if($start===false||$end===false||$end<=$start)throw new RuntimeException('Notice functions missing');
-    file_put_contents($privateRoot.'/notice-fixture.php',"<?php\n".substr($src,$start,$end-$start));
+    $langStart=strpos($src,'function uaPersonalLanguageKey(');
+    $langEnd=strpos($src,'function uaGroupMiniApp(',$langStart===false?0:$langStart);
+    if($langStart===false||$langEnd===false||$langEnd<=$langStart)throw new RuntimeException('Personal language helpers missing');
+    file_put_contents($privateRoot.'/notice-fixture.php',"<?php\n".substr($src,$langStart,$langEnd-$langStart).substr($src,$start,$end-$start));
     require $privateRoot.'/notice-fixture.php';
     $day='2026-12-06';
     $item=static fn($id,$extra=[])=>array_replace(['id'=>$id,'published'=>'2026-12-05','until'=>'2026-12-10','audience'=>'all','source'=>'Fixture','url'=>'https://example.gov.tr/'.$id,'translations'=>['fa'=>'Fixture '.$id]],$extra);
@@ -33,6 +36,11 @@ try{
     expect(uaNoticeDeliver($c,$day,$send,true)==='urgent_notice_sent','urgent after daily lock');
     expect(uaNoticeDeliver($c,$day,$send,true)==='no_new_urgent_notice','urgent dedupe');
     expect(count($sent)===2&&$sent[1]['message_thread_id']===2&&str_contains($sent[1]['text'],'🔴'),'correct topic and urgent label');
+    foreach($sent as $payload){
+        $rows=$payload['reply_markup']['inline_keyboard'];$languages=end($rows);
+        expect(count($languages)===5,'notice contains five language buttons');
+        foreach($languages as $button)expect(str_starts_with($button['callback_data'],'ual:n:')&&strlen($button['callback_data'])<=64,'notice language callback bounded');
+    }
     $feed([$urgent,$item('same-url',['priority'=>'urgent','urgent_approved'=>true,'urgent_approved_on'=>'2026-12-06','url'=>$normal['url']])]);
     expect(uaNoticeDeliver($c,$day,$send,true)==='no_new_urgent_notice','shared URL dedupe across priority');
     $feed([$item('failure',['priority'=>'urgent','urgent_approved'=>true,'urgent_approved_on'=>'2026-12-06'])]);
