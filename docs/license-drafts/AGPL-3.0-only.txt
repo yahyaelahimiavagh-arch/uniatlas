@@ -1,0 +1,1 @@
+Historical staging location. The standard license text is now at ../../LICENSE; see ../../LICENSE-SCOPE.md for the grant and exclusions.

@@ -52,3 +52,12 @@ Use HTTPS and serve only `public/`. Keep `data/`, `src/`, private storage and cr
 The current priority is evergreen student guidance and practical tools. News expansion is deferred. No purchased backlinks, fabricated endorsements or claims of guaranteed indexing. New or modified guidance requires genuine source review; expiry is not extended automatically.
 
 For corrections, include the relevant public page URL and supporting official source. Do not include personal documents, access tokens or passwords in public issues. Contact and data practices are described in the [privacy notice](https://uniatlas.elahimiavagh.com/privacy.html). Public repository visibility does not itself grant a license to redistribute third-party assets; check applicable rights and terms.
+
+## Community and maintenance
+
+- [Contributing](CONTRIBUTING.md): local checks, source-linked corrections and pull request review.
+- [Security reporting](SECURITY.md): responsible disclosure and privacy boundaries.
+- [Community standards](CODE_OF_CONDUCT.md): respectful collaboration.
+- [Project scope and licensing status](docs/community-readiness.md): maintainer responsibilities, evidence and outstanding release gates.
+
+UniAtlas welcomes issue reports and proposed corrections. Original UniAtlas software code for which the maintainer holds the necessary rights is available under [GNU AGPL v3 only](LICENSE). See [license scope and exclusions](LICENSE-SCOPE.md) for third-party materials, branding, data and media. Do not submit material you do not have permission to share.
