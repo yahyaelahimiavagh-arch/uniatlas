@@ -139,11 +139,10 @@ function uaPublicMenuLabels(string $locale): array {
     ][uaPublicLocale($locale)]);
 }
 function uaPublicArchiveFacts(string $locale,bool $opportunity): array {
-    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
-    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Archive unavailable');
-    $data=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);$items=[];
-    foreach($data as $x)if(uaFactChoose([$x],$locale,'all',uaFactDay(),$opportunity)!==null)$items[]=$x;
-    return $items;
+    return uaFactEligible(
+        uaFactPool($opportunity,$locale),
+        $locale,'all',uaFactDay(),$opportunity
+    );
 }
 function uaPublicShort(string $s,int $n=48): string {
     $s=preg_replace('/\s+/u',' ',trim($s))??$s;
@@ -398,16 +397,33 @@ function uaFactChoose(array $facts,string $locale,string $audience,string $day,b
     $index=(int)floor(strtotime($day.'T00:00:00Z')/86400);return $valid[$index%count($valid)];
 }
 function uaFactRead(string $locale,string $audience,string $day,bool $opportunity=false): ?array {
-    return uaFactChoose(uaFactPool($opportunity),$locale,$audience,$day,$opportunity);
+    return uaFactChoose(uaFactPool($opportunity,$locale),$locale,$audience,$day,$opportunity);
 }
-function uaFactPool(bool $opportunity=false): array {
-    $file=__DIR__.'/assets/app.js';
-    if(!is_readable($file)||filesize($file)>8000000)throw new RuntimeException('Fact source unavailable');
-    $js=file_get_contents($file);
-    if(!is_string($js)||preg_match_all($opportunity?'/^const UA_STUDENT_OPPORTUNITIES=(.+);$/m':'/^const UA_SOURCE_FACTS=(.+);$/m',$js,$m)!==1)throw new RuntimeException('Fact data missing');
-    $facts=json_decode($m[1][0],true,512,JSON_THROW_ON_ERROR);
-    if(!is_array($facts))throw new RuntimeException('Fact data invalid');
-    return $facts;
+function uaFactPool(bool $opportunity=false,string $locale='tr'): array {
+    if(!in_array($locale,['tr','en','fa','ar','ru'],true))
+        throw new RuntimeException('Invalid locale');
+
+    $kind=$opportunity?'opportunity':'facts';
+    $dir=__DIR__.'/assets/';
+    $js=file_get_contents($dir.'app.js',false,null,0,8000001);
+    $name=strtoupper($kind).'_VERSIONS';
+
+    if(!is_string($js)||strlen($js)>8000000||
+       !preg_match('/^const '.$name.'=(.+);$/m',$js,$m))
+        throw new RuntimeException('Feed manifest missing');
+
+    $versions=json_decode($m[1],true,64,JSON_THROW_ON_ERROR);
+    $raw=file_get_contents($dir.$kind.'-'.$locale.'.json',false,null,0,8000001);
+
+    if(!is_string($raw)||strlen($raw)>8000000||
+       substr(hash('sha256',$raw),0,12)!==($versions[$locale]??null))
+        throw new RuntimeException('Feed unavailable');
+
+    $data=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
+    if(!is_array($data)||!array_is_list($data))
+        throw new RuntimeException('Feed invalid');
+
+    return $data;
 }
 
 function uaGroupMiniApp(string $route='home'): ?string {
@@ -502,7 +518,7 @@ function uaFactDiagnostic(array $m,string $text): void {
 function uaFactDeliver(array $c,string $day,callable $send,bool $opportunity=false): string {
     global $privateRoot;
     if(!empty($c['production'])){
-        $eligible=uaFactEligible(uaFactPool($opportunity),$c['locale'],$c['audience'],$day,$opportunity);
+        $eligible=uaFactEligible(uaFactPool($opportunity,$c['locale']),$c['locale'],$c['audience'],$day,$opportunity);
         return uaProductionPublishNext($privateRoot,$c['chat_id'],$day,$opportunity?'opportunity':'fact',$eligible,static function($item)use($c,$send,$opportunity){
             uaSendFact($item,$c['locale'],$c['chat_id'],$c['topics'][uaProductionTopic($item,$opportunity)],$send,$opportunity,true);
         });
@@ -731,7 +747,7 @@ function uaSchedulerStatus(string $root,DateTimeImmutable $now): string {
         if($prod['mode']==='production'){
             $g=uaProductionHistoryGroup($root,$prod['chat_id']);$day=$now->format('Y-m-d');
             foreach(['fact','opportunity'] as $kind){
-                $eligible=uaFactEligible(uaFactPool($kind==='opportunity'),$prod['locale'],$prod['audience'],$day,$kind==='opportunity');
+                $eligible=uaFactEligible(uaFactPool($kind==='opportunity',$prod['locale']),$prod['locale'],$prod['audience'],$day,$kind==='opportunity');
                 $left=count(array_filter($eligible,static fn($x)=>!isset($g['seen'][$x['id']])));
                 $lines[]=ucfirst($kind).' unused valid: '.$left;
             }
