@@ -49,6 +49,7 @@ jobs:
           php tools/ua-seo-freshness.php > /tmp/ua-seo-freshness.json
           php tests/russian-staging.php
           php tests/archive-pagination.php
+          php tests/telegram-personal-language.php
           php tests/bot-cover.php
           php tools/ua-build-covers.php --check
       - name: Local HTTP acceptance
