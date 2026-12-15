@@ -102,6 +102,7 @@ const compactLabels={
   ar:['ماذا تبحث عنه اليوم؟','اليوم','التقويم والفرص','اختر المرحلة'],
   ru:['Что ищем сегодня?','Сегодня','Календарь и возможности','Выбрать этап']
 };
+const istanbulHeroCopy={"fa":["زندگی دانشجویی تو در استانبول","کشف کن. ارتباط برقرار کن. همراه شو.","جستجو در استانبول…"],"en":["Your Student Life in Istanbul","Discover. Connect. Belong.","Explore Istanbul…"],"tr":["İstanbul’da Öğrenci Hayatın","Keşfet. Bağ Kur. Ait Ol.","İstanbul’u keşfet…"],"ar":["حياتك الطلابية في إسطنبول","اكتشف. تواصل. انتمِ.","اكتشف إسطنبول…"],"ru":["Твоя студенческая жизнь в Стамбуле","Открывай. Общайся. Будь своим.","Открой Стамбул…"]};
 function studentHome(){
   const t=studentCopy[language], u=ui[language];
   const nav=el('student-nav');
@@ -116,7 +117,8 @@ function studentHome(){
   find.append(serviceIcon('find'),make('span',UA_HOME_WORDS[language][0]));
   nav.replaceChildren(studentLink('home',u[0],'home'),studentLink('topics',t[4],'topics'),find,
     studentLink('tools',t[5],'tools'),studentLink('account',t[6],'account'));
-  el('student-title').textContent=compactLabels[language][0];
+  el('student-title').textContent=istanbulHeroCopy[language][0];
+  el('student-subtitle').textContent=istanbulHeroCopy[language][1];
   el('student-all').textContent=t[13];
   stagePicker();
 }
@@ -353,7 +355,7 @@ function studentRoute(page){
   document.documentElement.classList.toggle('student-home',home);
   if(home)el('student-hero').append(panel);
   else document.querySelector('.ua-app-header').after(panel);
-  el('search').placeholder=home?studentCopy[language][1]:UA_HOME_WORDS[language][0]+'…';
+  el('search').placeholder=home?istanbulHeroCopy[language][2]:UA_HOME_WORDS[language][0]+'…';
   panel.hidden=!home;
   el('ua-search-toggle').setAttribute('aria-expanded',String(home));
 }
