@@ -1,0 +1,72 @@
+name: AI Cafe pilot checks
+on:
+  pull_request:
+    paths:
+      - 'tools/ua-ai-cafe*.php'
+      - 'tools/ai-cafe-trivia-import.php'
+      - 'tools/ai-cafe-pilot-smoke.sh'
+      - 'tools/ai-cafe-config.example.php'
+      - 'tools/ai-cafe-preflight.php'
+      - 'tools/ai-cafe-deps/composer.json'
+      - '.github/workflows/ai-cafe-pilot.yml'
+  push:
+    branches: ['dev/ai-cafe-pilot']
+    paths:
+      - 'tools/ua-ai-cafe*.php'
+      - 'tools/ai-cafe-trivia-import.php'
+      - 'tools/ai-cafe-pilot-smoke.sh'
+      - 'tools/ai-cafe-config.example.php'
+      - 'tools/ai-cafe-preflight.php'
+      - 'tools/ai-cafe-deps/composer.json'
+      - '.github/workflows/ai-cafe-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  local-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PHP version
+        run: php --version
+      - name: Lint and offline self-tests
+        run: |
+          php -l tools/ai-cafe-trivia-import.php
+          php tools/ai-cafe-trivia-import.php --self-test
+          php -l tools/ua-ai-cafe.php
+          php tools/ua-ai-cafe.php --self-test
+          php -l tools/ua-ai-cafe-social.php
+          php tools/ua-ai-cafe-social.php --self-test
+          php -d disable_functions=symlink tools/ua-ai-cafe-social.php --self-test
+          bash tools/ai-cafe-pilot-smoke.sh
+          php -l tools/ai-cafe-config.example.php
+          php -l tools/ai-cafe-preflight.php
+          umask 077
+          d="$(mktemp -d)"
+          trap 'rm -rf -- "$d"' EXIT
+          mkdir "$d/private" "$d/public"
+          php tools/ai-cafe-preflight.php "$d/private" "$d/public"
+          if php tools/ai-cafe-preflight.php "$d/public" "$d/public"; then exit 1; fi
+          cp tools/ai-cafe-config.example.php "$d/private/config.php"
+          chmod 600 "$d/private/config.php"
+          php tools/ua-ai-cafe-social.php --check "$d/private/config.php"
+          php tools/ua-ai-cafe-social.php --tick "$d/private/config.php" | grep -q 'Cafe disabled'
+          sed -i "s/'enabled'=>false/'enabled'=>true/" "$d/private/config.php"
+          if php tools/ua-ai-cafe-social.php --check "$d/private/config.php"; then exit 1; fi
+  optional-language-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install exact optional dependency
+        run: composer install --working-dir=tools/ai-cafe-deps --no-dev --no-interaction --no-scripts --no-plugins --prefer-dist
+      - name: Audit dependencies
+        run: composer audit --working-dir=tools/ai-cafe-deps --no-dev --no-interaction
+      - name: Exercise real upstream API and core regression tests
+        run: |
+          php -r 'require "tools/ai-cafe-deps/vendor/autoload.php"; $detector = new LanguageDetection\Language(["fa","ar","tr","en","ru"]); $scores = $detector->detect("This is a reasonably long English sentence about university studies and the preparation of a student for an examination.")->close(); if (!is_array($scores) || !isset($scores["en"])) exit(1); echo "Upstream API smoke test passed.\n";'
+          php -d auto_prepend_file=tools/ai-cafe-deps/vendor/autoload.php tools/ua-ai-cafe-social.php --self-test
