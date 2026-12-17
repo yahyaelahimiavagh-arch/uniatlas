@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/../src/ai-connect.php';
-require_once __DIR__.'/../src/notice-review.php';
+require_once __DIR__.'/../src/notice-snapshot-runtime.php';
 // Run only via CLI; load actual notice functions in a disposable fixture with no webhook boot or network.
 if(PHP_SAPI!=='cli')exit(1);
 function expect($ok,string $name): void {if(!$ok)throw new RuntimeException('FAIL '.$name);echo "PASS $name\n";}
@@ -17,8 +17,12 @@ try{
     file_put_contents($privateRoot.'/notice-fixture.php',"<?php\n".substr($src,$start,$end-$start));
     require $privateRoot.'/notice-fixture.php';
     $day='2026-12-06';
-    $item=static fn($id,$extra=[])=>array_replace(['id'=>$id,'published'=>'2026-12-05','until'=>'2026-12-10','audience'=>'all','source'=>'Fixture','url'=>'https://example.gov.tr/'.$id,'translations'=>['fa'=>'Fixture '.$id]],$extra);
-    $feed=static function($items,$checked='2026-12-06')use($privateRoot){file_put_contents($privateRoot.'/assets/app.js','const UA_OFFICIAL_NOTICES='.json_encode(['checked'=>$checked,'items'=>$items],JSON_THROW_ON_ERROR).";\n");};
+    $item=static fn($id,$extra=[])=>array_replace(['id'=>$id,'published'=>'2026-12-05','until'=>'2026-12-10','audience'=>'all','source'=>'Fixture','url'=>'https://example.gov.tr/'.$id,'translations'=>array_fill_keys(['tr','en','fa','ar','ru'],'Fixture '.$id),'ru_review'=>'approved','ru_review_method'=>'fixture','ru_review_date'=>'2026-12-06'],$extra);
+    $feed=static function($items,$checked='2026-12-06')use($privateRoot){
+        $items=array_values(array_filter($items,static fn($x)=>uaSnapshotRuntimeValid($x,$checked,$checked)));
+        $prior=uaSnapshotStoreRead($privateRoot);
+        uaSnapshotStorePublish($privateRoot,['checked'=>$checked,'items'=>$items],$prior['revision'],$checked,'uaSnapshotRuntimeValid');
+    };
     $normal=$item('normal');$important=$item('important',['priority'=>'important']);
     $urgent=$item('urgent',['priority'=>'urgent','urgent_approved'=>true,'urgent_approved_on'=>'2026-12-06']);
     $feed([$normal,$important,$item('unapproved',['priority'=>'urgent']),$urgent,$item('bad',['url'=>'https://example.com/bad']),$item('expired',['until'=>'2026-12-05'])]);
@@ -40,6 +44,6 @@ try{
     try{uaNoticeDeliver($c,$day,static function(){throw new RuntimeException('simulated network failure');},true);throw new LogicException('Expected failure');}catch(RuntimeException $e){expect($e->getMessage()==='simulated network failure','network failure propagated');}
     expect(uaNoticeDeliver($c,$day,$send,true)==='no_new_urgent_notice','uncertain delivery not retried');
 }finally{
-    foreach([$privateRoot.'/assets/app.js',$privateRoot.'/notice-fixture.php',$privateRoot.'/telegram-notices-delivery.json'] as $file)if(is_file($file))unlink($file);
+    foreach([$privateRoot.'/assets/app.js',$privateRoot.'/notice-fixture.php',$privateRoot.'/telegram-notices-delivery.json',$privateRoot.'/official-notices-snapshot.json',$privateRoot.'/notice-snapshot.lock'] as $file)if(is_file($file))unlink($file);
     rmdir($privateRoot.'/assets');rmdir($privateRoot);
 }
