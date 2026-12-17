@@ -1,0 +1,42 @@
+name: Notice engine integration (draft)
+on:
+  push:
+    branches: [feature/notice-engine-integration]
+  pull_request:
+    branches: [dev/flutter-native-foundation]
+    paths:
+      - 'src/notice-snapshot-*.php'
+      - 'public/official-notices.php'
+      - 'public/assets/notice-live.js'
+      - 'tests/notice-snapshot-*.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax and notice tests
+        run: |
+          php --version
+          for f in src/notice-snapshot-*.php src/notice-review.php public/admin.php public/official-notices.php tests/notice-snapshot-*.php; do php -l "$f" || exit 1; done
+          php tests/notice-snapshot-policy.php
+          php tests/notice-snapshot-store.php
+          php tests/notice-snapshot-studio.php
+          php tests/notice-snapshot-runtime.php
+          php tests/notice-review.php
+          php tests/notice-priority.php
+          php tests/discovery-api.php
+          php -l public/api/v1/discovery.php
+          php -l public/webhook.php
+          php tests/russian-staging.php
+      - name: Client and release checks
+        run: |
+          node --check public/assets/app.js
+          node --input-type=module --check < public/assets/notice-live.js
+          node tests/notice-live-client.mjs
+          node tools/ua-notice-sync.mjs --check
+          node tools/ua-web-assets.mjs --check
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("deploy/manifest.json"));for(const [p,h] of Object.entries(m.files)){if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==h)throw Error(p)}console.log("Manifest verified")'

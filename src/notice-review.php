@@ -95,7 +95,7 @@ function uaReviewExport(array $s,array $published,string $today): array {
 }
 
 function uaReviewRemote(): array {
-    $url='https://raw.githubusercontent.com/yahyaelahimiavagh-arch/uniatlas/dev/flutter-native-foundation/data/notice-inbox.json';
+    $url='https://raw.githubusercontent.com/yahyaelahimiavagh-arch/uniatlas/content/notices/data/notice-inbox.json';
     $body='';$ch=curl_init($url);if($ch===false)throw new RuntimeException('Refresh unavailable');
     try {
         curl_setopt_array($ch,[CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_TIMEOUT=>8,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Accept: application/json','Cache-Control: no-cache'],CURLOPT_WRITEFUNCTION=>static function($ch,string $chunk)use(&$body): int{if(strlen($body)+strlen($chunk)>1048576)return 0;$body.=$chunk;return strlen($chunk);}]);

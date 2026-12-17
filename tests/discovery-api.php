@@ -38,4 +38,18 @@ checkDiscovery(uaDiscoveryProject($js,'calendar','en','all','2100-01-01')['items
 checkDiscovery(uaDiscoveryProject($js,'facts','en','all','2100-01-01')['items']===[],'expired facts withheld');
 try{uaDiscoveryProject($js,'wrong','en','all',$day);throw new RuntimeException('invalid filter accepted');}catch(InvalidArgumentException $e){}
 checkDiscovery(!uaDiscoveryOfficial('https://fakegov.tr/a')&&!uaDiscoveryHttps('https://user@example.org'),'URL safety');
+// Runtime never falls back to the legacy embedded bundle, including after withdrawals.
+$empty=uaDiscoveryProject($js,'notices','en','all',$day,['checked'=>null,'items'=>[]]);
+checkDiscovery($empty['stale']===true&&$empty['items']===[],'missing live feed fails closed');
+$empty=uaDiscoveryProject($js,'notices','en','all',$day,['checked'=>$day,'items'=>[]]);
+checkDiscovery($empty['stale']===false&&$empty['items']===[],'authoritative live empty');
+$row=['id'=>'live-fixture','source'=>'Fixture','url'=>'https://example.gov.tr/fixture','published'=>'2026-12-09','until'=>'2026-12-20','checked'=>'2026-12-10','audience'=>'international','translations'=>array_fill_keys(['tr','en','fa','ar','ru'],'Live fixture'),'ru_review'=>'approved'];
+$live=['checked'=>'2026-12-10','items'=>[$row]];
+foreach(['tr','en','fa','ar','ru'] as $locale){
+    $n=uaDiscoveryProject($js,'notices',$locale,'international','2026-12-10',$live);
+    checkDiscovery(array_column($n['items'],'id')===['live-fixture'],'live projection '.$locale);
+    checkDiscovery(uaDiscoveryProject($js,'notices',$locale,'local','2026-12-10',$live)['items']===[],'audience isolation '.$locale);
+}
+$live['checked']='2026-12-13';
+checkDiscovery(uaDiscoveryProject($js,'notices','en','all','2026-12-13',$live)['items']===[],'old item evidence not renewed');
 echo "Shared discovery API fixtures passed\n";
