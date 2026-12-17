@@ -28,6 +28,9 @@ jobs:
           php tests/notice-snapshot-runtime.php
           php tests/notice-review.php
           php tests/notice-priority.php
+          php tests/discovery-api.php
+          php -l public/api/v1/discovery.php
+          php -l public/webhook.php
           php tests/russian-staging.php
       - name: Client and release checks
         run: |
