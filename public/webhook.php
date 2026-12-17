@@ -23,7 +23,7 @@ require_once $privateRoot.'/src/catalog.php';
 require_once __DIR__.'/guide-feed.php';
 require_once __DIR__.'/bot-cover.php';
 require_once $privateRoot.'/src/production-routing.php';
-require_once $privateRoot.'/src/notice-review.php';
+require_once $privateRoot.'/src/notice-snapshot-runtime.php';
 require_once $privateRoot.'/src/native-telegram.php';
 require_once $privateRoot.'/src/native-extras.php';
 require_once $privateRoot.'/src/feedback-plus.php';
@@ -562,9 +562,8 @@ function uaNoticeDate($s): bool {
     [$y,$m,$d]=array_map('intval',explode('-',$s));return checkdate($m,$d,$y);
 }
 function uaNoticeItems(string $locale,string $audience,string $day): array {
-    $raw=file_get_contents(__DIR__.'/assets/app.js',false,null,0,8000001);
-    if(!is_string($raw)||strlen($raw)>8000000||preg_match_all('/^const UA_OFFICIAL_NOTICES=(.+);$/m',$raw,$m)!==1)throw new RuntimeException('Notice feed unavailable');
-    $d=uaReviewEffective($GLOBALS['privateRoot'],__DIR__.'/assets/app.js',$day);
+    $d=uaSnapshotRuntimeEffective($GLOBALS['privateRoot'],$day);
+    if($d['checked']===null)return [];
     if(!is_array($d)||!uaNoticeDate($d['checked']??null)||!is_array($d['items']??null)||!uaNoticeDate($day))throw new RuntimeException('Invalid notice feed');
     if($d['checked']>$day||strtotime($day.'T00:00:00Z')-strtotime($d['checked'].'T00:00:00Z')>172800)return [];
     $items=[];$seen=[];
@@ -576,11 +575,11 @@ function uaNoticeItems(string $locale,string $audience,string $day): array {
         // Only explicit, same-day editorial approval may bypass the normal schedule.
         $priority=$x['priority']??'normal';
         if(!in_array($priority,['urgent','important','normal'],true))continue;
-        if($priority==='urgent'&&(($x['urgent_approved']??false)!==true||($x['urgent_approved_on']??null)!==$day||$d['checked']!==$day))continue;
+        if($priority==='urgent'&&(($x['urgent_approved']??false)!==true||($x['urgent_approved_on']??null)!==$day||$x['checked']!==$day))continue;
         $x['priority']=$priority;
         $urlKey=hash('sha256',strtolower(rtrim(explode('#',$x['url'],2)[0],'/')));
         $key=hash('sha256',$x['id']);if(isset($seen[$key])||isset($seen[$urlKey]))continue;$seen[$key]=true;$seen[$urlKey]=true;
-        $x['checked']=$d['checked'];$x['key']=$key;$x['url_key']=$urlKey;$items[]=$x;
+        $x['key']=$key;$x['url_key']=$urlKey;$items[]=$x;
     }
     $rank=['urgent'=>0,'important'=>1,'normal'=>2];
     usort($items,static fn($a,$b)=>(($a['priority']==='urgent'?0:1)<=>($b['priority']==='urgent'?0:1))?:strcmp($a['until'],$b['until'])?:($rank[$a['priority']]<=>$rank[$b['priority']])?:strcmp($b['published'],$a['published'])?:strcmp($a['id'],$b['id']));
@@ -595,7 +594,7 @@ function uaNoticePayload(array $items,string $locale,int $chat,?int $thread): ar
     $labels=['fa'=>['urgent'=>'فوری','important'=>'مهم'],'tr'=>['urgent'=>'Acil','important'=>'Önemli'],'en'=>['urgent'=>'Urgent','important'=>'Important'],'ru'=>['urgent'=>'Срочно','important'=>'Важно'],'ar'=>['urgent'=>'عاجل','important'=>'مهم']][$locale];
     $rows=[];foreach($items as $i=>$x){$priority=$x['priority']??'normal';$prefix=isset($labels[$priority])?($priority==='urgent'?'🔴 ':'🟡 ').$labels[$priority].' · ':'';$text.="\n\n".'<b>'.($i+1).'. '.$h($prefix.$x['translations'][$locale]).'</b>'."\n".$h($x['source'])."\n".$h($t[1]).': <code>'.$h($x['published']).'</code>'; $rows[]=[['text'=>'✓ '.$t[3].' '.($i+1).' · '.$x['source'],'url'=>$x['url'],'style'=>'success']];}
     foreach($items as $i=>$x)uaAiAppend($rows,$locale,$x['translations'][$locale],$x['url'],$x['checked'],'',$x['published'],' · '.($i+1));
-    $text.="\n\n".$h($t[2]).': <code>'.$h($items[0]['checked'])."</code>\n#UniAtlas";
+    $text.="\n\n".$h($t[2]).': <code>'.$h(min(array_column($items,'checked')))."</code>\n#UniAtlas";
     if(($url=uaGroupMiniApp('home'))!==null)$rows[]=[['text'=>'✨ '.$t[4],'url'=>$url,'style'=>'primary']];
     $p=['chat_id'=>$chat,'text'=>$text,'parse_mode'=>'HTML','link_preview_options'=>['is_disabled'=>true],'reply_markup'=>['inline_keyboard'=>$rows]];
     if($thread!==null)$p['message_thread_id']=$thread;return $p;
