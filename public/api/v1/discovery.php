@@ -43,7 +43,7 @@ function uaDirectoryMedia(mixed $m,bool $logo=false): ?array {
     }
     return $out;
 }
-function uaDiscoveryProject(string $js,string $kind,string $locale,string $audience,string $day): array {
+function uaDiscoveryProject(string $js,string $kind,string $locale,string $audience,string $day,?array $noticeSnapshot=null): array {
     if(!in_array($kind,['universities','notices','opportunities','facts','calendar'],true)||!in_array($locale,['tr','en','fa','ar','ru'],true)||!in_array($audience,['all','local','international'],true)||!uaDiscoveryDate($day))throw new InvalidArgumentException('invalid_filter');
     $result=['version'=>'1','language'=>$locale,'audience'=>$audience,'kind'=>$kind,'items'=>[]];
     if($kind==='universities'){
@@ -106,7 +106,7 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
     }
     $isNotice=$kind==='notices';
     if($isNotice){
-        $bundle=uaDiscoveryBundle($js,'UA_OFFICIAL_NOTICES');$checked=$bundle['checked']??null;
+        $bundle=$noticeSnapshot??uaDiscoveryBundle($js,'UA_OFFICIAL_NOTICES');$checked=$bundle['checked']??null;
         $result['checked']=$checked;$result['stale']=true;
         if(!uaDiscoveryDate($checked)||$checked>$day||strtotime($day.'T00:00:00Z')-strtotime($checked.'T00:00:00Z')>172800)return $result;
         $result['stale']=false;$rows=$bundle['items']??[];
@@ -121,10 +121,12 @@ function uaDiscoveryProject(string $js,string $kind,string $locale,string $audie
     foreach($rows as $row){
         if(!is_array($row)||!uaDiscoveryAudience($row,$locale,$audience)||isset($seen[$row['id']])||!uaDiscoveryDate($row['until']??null)||$row['until']<$day)continue;
         if($isNotice){
+            $evidence=$row['checked']??$checked;
+            if(!uaDiscoveryDate($evidence)||$evidence>$checked||strtotime($day.'T00:00:00Z')-strtotime($evidence.'T00:00:00Z')>172800)continue;
             $priority=$row['priority']??'normal';
-            if(!is_string($priority)||!isset($rank[$priority])||!uaDiscoveryOfficial($row['url']??null)||!uaDiscoveryDate($row['published']??null)||$row['published']>$checked||$row['published']>$day||$row['until']<$row['published'])continue;
-            if($priority==='urgent'&&(($row['urgent_approved']??false)!==true||($row['urgent_approved_on']??null)!==$day||$checked!==$day))continue;
-            $extra=['priority'=>$priority,'published'=>$row['published'],'checked'=>$row['checked']??$checked];
+            if(!is_string($priority)||!isset($rank[$priority])||!uaDiscoveryOfficial($row['url']??null)||!uaDiscoveryDate($row['published']??null)||$row['published']>$evidence||$row['published']>$day||$row['until']<$row['published'])continue;
+            if($priority==='urgent'&&(($row['urgent_approved']??false)!==true||($row['urgent_approved_on']??null)!==$day||$evidence!==$day))continue;
+            $extra=['priority'=>$priority,'published'=>$row['published'],'checked'=>$evidence];
         }else{
             if(!uaDiscoveryDate($row['checked']??null)||$row['checked']>$day||$row['until']<$row['checked']||!uaDiscoveryHttps($row['url']??null)||(!uaDiscoveryOfficial($row['url'])&&!in_array($row['url'],$allowed,true)))continue;
             $type=$row['opportunity_type']??null;
@@ -151,12 +153,13 @@ if(!defined('UA_DISCOVERY_TEST')){
         $js=file_get_contents(dirname(__DIR__,2).'/assets/app.js');
         if($js===false)throw new RuntimeException('unavailable');
         $day=(new DateTimeImmutable('now',new DateTimeZone('Europe/Istanbul')))->format('Y-m-d');
+        $noticeSnapshot=null;
         if(($_GET['kind']??'universities')==='notices'){
             $root=dirname(__DIR__,4).'/uniatlas_private';if(!is_dir($root))$root=dirname(__DIR__,3);
-            require_once $root.'/src/notice-review.php';$bundle=uaReviewEffective($root,dirname(__DIR__,2).'/assets/app.js',$day);
-            if(is_string($bundle['checked']))$js=preg_replace_callback('/^const UA_OFFICIAL_NOTICES=(.+);$/m',static fn()=> 'const UA_OFFICIAL_NOTICES='.json_encode($bundle,JSON_THROW_ON_ERROR).';',$js,1);
+            require_once $root.'/src/notice-snapshot-runtime.php';
+            $noticeSnapshot=uaSnapshotRuntimeEffective($root,$day);
         }
-        echo json_encode(uaDiscoveryProject($js,$_GET['kind']??'universities',$_GET['lang']??'tr',$_GET['audience']??'all',$day),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+        echo json_encode(uaDiscoveryProject($js,$_GET['kind']??'universities',$_GET['lang']??'tr',$_GET['audience']??'all',$day,$noticeSnapshot),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     }catch(InvalidArgumentException $e){http_response_code(400);echo '{"error":"invalid_filter"}';}
     catch(Throwable $e){http_response_code(503);echo '{"error":"discovery_unavailable"}';}
 }
