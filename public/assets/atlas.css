@@ -10,16 +10,18 @@
 
 /* Shared student palette and type */
 :root:not([data-theme=dark]){
-  --top:#f8f8f3;--mid:var(--top);--bottom:var(--top);--ink:#163832;
-  --surface:#fff;--muted:#506961;--accent:#146558;--blue:#106659;
-  --outline:#dce5de;--hint:#edf3ea;--tide:#d9eee4;--active:#dcefe6;
+  color-scheme:light;
+  --top:#f4f6fa;--mid:#f4f6fa;--bottom:#edf2f8;--ink:#17283e;
+  --surface:#fff;--muted:#526479;--accent:#205fa9;--blue:#205fa9;
+  --outline:#dce4ee;--hint:#eef4fc;--tide:#e3eefb;--active:#e1edfc;
 }
 :root[data-theme=dark]{
-  --top:#101f20;--mid:var(--top);--bottom:var(--top);--ink:#f4f7ed;
-  --surface:#192e2f;--muted:#b2c9c4;--blue:#93dfcb;--accent:#9bdfcf;
-  --outline:#304946;--hint:#24413e;--tide:#234440;--active:#25514b;
+  color-scheme:dark;
+  --top:#101b2b;--mid:#101b2b;--bottom:#162338;--ink:#edf3fb;
+  --surface:#19283c;--muted:#b4c4d8;--blue:#a9d1ff;--accent:#9cc9ff;
+  --outline:#354962;--hint:#243850;--tide:#28415f;--active:#2d4a70;
 }
-:root{--pine:#165b51;--sun:#ffe2af;--font:"Vazirmatn Variable",system-ui,sans-serif}
+:root{--pine:#235f9e;--sea:#205fa9;--sun:#ffe2af;--font:"Vazirmatn Variable",system-ui,sans-serif}
 html:root,html body{background:var(--top);color:var(--ink)}
 html:lang(fa),html:lang(ar),html:is(:lang(fa),:lang(ar)) :is(body,h1,h2,h3,button,a,input,select,textarea,summary,label){font-family:var(--font);letter-spacing:normal}
 html:is(:lang(fa),:lang(ar)) :is(p,li){line-height:1.8}
@@ -27,7 +29,7 @@ html body :focus-visible{outline-color:var(--blue)}
 button,input,select,textarea{accent-color:var(--pine)}
 body #student-nav a:is(:hover,[aria-current]){color:var(--blue);background:var(--active)}
 .atlas-symbols{position:absolute;pointer-events:none}
-#home .topic-art{stroke:#19554e;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;width:114px;max-width:100%;height:auto}
+#home .topic-art{stroke:#205fa9;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;width:114px;max-width:100%;height:auto}
 #home .detail-intro,#home .directory-banner{background:var(--tide);color:var(--ink);display:flow-root;border-radius:20px;padding:clamp(16px,3vw,26px)}
 #home #page-detail .detail-intro h1,#home .directory-banner h1{color:var(--ink);margin:0}
 #home #page-detail .detail-intro :is(.muted,.ua-university-meta small,.ua-photo-credit-link,.profile-credits small){color:var(--muted)}
@@ -69,13 +71,13 @@ body #student-nav a:is(:hover,[aria-current]){color:var(--blue);background:var(-
   #home #student-nav .student-link{font-size:10px}
   #home #student-title{font-size:19px}
 }
-[data-theme=dark] #home .topic-art{stroke:#5c9b8e}
+[data-theme=dark] #home .topic-art{stroke:#a9d1ff}
 [data-theme=dark] #home .ua-uni-visual{background:var(--hint)}
 /* Standalone calculators, account, help and public guide pages */
 body:not(:has(main#home)) :is(header a,footer a,main a,.brand,.ua-account-brand,.ua-guest,.eyebrow){color:var(--blue)}
 body:not(:has(main#home)) :is(section,.card,.ua-account-card,.provider,.ua-profile,.gpa-row,.ua-academic-card,article){background:var(--surface);border-color:var(--outline);color:var(--ink);border-radius:16px}
 body:not(:has(main#home)) :is(.ua-primary,button[type=submit],button:not([type]),.primary){background:var(--pine);border-color:var(--pine);color:white}
-body:not(:has(main#home)) :is(input,select,textarea,button[type=reset],.ua-guest){background:var(--surface);color:var(--ink);border-color:#9eb9ad}
+body:not(:has(main#home)) :is(input,select,textarea,button[type=reset],.ua-guest){background:var(--surface);color:var(--ink);border-color:var(--outline)}
 body:not(:has(main#home)) :is(.ua-pilot-label,.ua-verified,.ua-overview,#results,.version-pill,.safety-panel,.hint){background:var(--hint);color:var(--ink);border-color:var(--outline)}
 body:not(:has(main#home)) :is(#outcome,.provider-name,.ua-profile-info,.ua-account-card h1){color:var(--ink)}
 body:not(:has(main#home)) .hero{background:var(--tide);color:var(--ink)}
@@ -111,3 +113,7 @@ body:not(:has(main#home)) .provider.preferred{background:var(--hint)}
   #home:has(#page-toolkit:not([hidden]) > .ua-checklist-menu) .ua-app-header{margin-bottom:8px}
   #home #page-toolkit:has(> .ua-checklist-menu){padding-bottom:calc(80px + max(env(safe-area-inset-bottom),var(--ua-safe-bottom,0px)))}
 }
+
+/* Keep the actual historical brand geometry; ensure its wordmark is legible in both modes. */
+.ua-original-logo [fill="#0d1226"]{fill:var(--ink)}
+body:not(:has(main#home)) :is(.provider,.ua-profile,.ua-account-card) a:focus-visible{outline-color:var(--blue)}

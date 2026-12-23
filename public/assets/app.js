@@ -379,7 +379,68 @@ function shellRoute(r,page){studentRoute(page);const b=el('ua-app-settings');if(
 function uaCommunityLocale(){const words={"tr":["Telegram topluluğu","İstanbul'da öğrenci yaşamı için diğer öğrencilerle tanışın ve UniAtlas rehberlerine ulaşın.","Öğrenci grubuna katıl","UniAtlas botunu aç","Telegram hakkında"],"en":["Telegram community","Connect with students in Istanbul and explore UniAtlas guides.","Join the student group","Open UniAtlas bot","About Telegram"],"fa":["جامعه تلگرامی دانشجویان","با دانشجویان استانبول در ارتباط باشید و به راهنماهای UniAtlas دسترسی پیدا کنید.","عضویت در گروه دانشجویان","ورود به ربات UniAtlas","درباره تلگرام"],"ar":["مجتمع الطلاب على تيليجرام","تواصل مع طلاب إسطنبول واستكشف أدلة UniAtlas.","انضم إلى مجموعة الطلاب","افتح بوت UniAtlas","عن تيليجرام"]};words.ru=['Студенческое сообщество в Telegram','Общайтесь со студентами Стамбула и изучайте руководства UniAtlas.','Вступить в студенческую группу','Открыть бот UniAtlas','О Telegram'];const t=words[language]||words.tr;document.querySelectorAll('[data-ua-community-label]').forEach(e=>{const i=Number(e.dataset.uaCommunityLabel);if(t[i])e.textContent=t[i];if(i===4&&e.tagName==='A')e.href='seo.php?lang='+language+'&page=telegram';});const label=el('ua-seo-heading');if(label)label.textContent=({tr:'Öğrenci rehberleri',en:'Student guides',fa:'راهنماهای دانشجویی',ar:'أدلة الطلاب',ru:'Студенческие руководства'})[language];}
 function setLocale(){uaCommunityLocale();const sync=el('ua-bot-language-link');const hints={tr:['Bot dilini eşitle','Telegram’da Başlat’a dokunun.'],en:['Match the bot language','Tap Start in Telegram.'],fa:['هماهنگ‌سازی زبان ربات','در تلگرام روی Start بزنید.'],ar:['مزامنة لغة البوت','اضغط بدء في تيليجرام.'],ru:['Сменить язык бота','Нажмите «Старт» в Telegram.']};sync.href='https://t.me/UniAtlasBot?start='+language;sync.textContent=hints[language][0];el('ua-bot-language-hint').textContent=hints[language][1];const t=copy[language],u=ui[language];document.documentElement.lang=language;document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';el('language').value=language;el('language-footer-label').textContent=({tr:'Dil',en:'Language',fa:'زبان سایت',ar:'لغة الموقع',ru:'Язык сайта'})[language];el('language').setAttribute('aria-label',el('language-footer-label').textContent);const pc={tr:'Fotoğraf kaynakları',en:'Photo credits',fa:'منابع تصاویر',ar:'مصادر الصور',ru:'Источники фотографий'};el('ua-photo-credits').textContent=pc[language]+' · Pexels';const names=['Стамбул','ВНЖ','Транспорт','Здоровье','Возможности','Музеи','Курсы','События','Университеты','Карьера','Права','Сообщество','Расходы','Стипендии'];document.querySelectorAll('.photo-credits a').forEach((n,i)=>{if(!n.dataset.original)n.dataset.original=n.textContent;n.textContent=language==='ru'?(names[i]||n.dataset.original):n.dataset.original;});el('search').placeholder=UA_HOME_WORDS[language][0]+'…';el('search').setAttribute('aria-label',UA_HOME_WORDS[language][0]);el('ua-search-toggle').setAttribute('aria-label',UA_HOME_WORDS[language][0]);el('ua-search-close').setAttribute('aria-label',UA_HOME_WORDS[language][1]);el('ua-audience-label').textContent=UA_HOME_WORDS[language][2];el('audience').setAttribute('aria-label',UA_HOME_WORDS[language][2]);el('audience').replaceChildren(...['all','local','international'].map((v,i)=>new Option(t[i+3],v)));el('audience').value=audience;el('topics').textContent=t[6];el('note').textContent=t[7];el('settings-label').textContent=u[4];shellLocale();dashboard();if(!el('ua-header-search').hidden)searchServices();}
 function safeSource(src){try{const url=new URL(src.url);if(url.protocol==='https:'&&!url.username&&!url.password)return link(src.name,url.href)}catch{}return null}
-async function load(){const id=++request;const query=new URLSearchParams({lang:language,audience});try{const r=await fetch('api/v1/catalog.php?'+query);if(!r.ok)throw Error();const data=await r.json();if(id!==request)return;recentCatalog=data.items;renderRecent();el('status').textContent='';el('count').textContent=data.items.length;el('cards').replaceChildren(...data.items.map(item=>{const b=action('',()=>{rememberTopic(item.id);go(item.id==='universities'?'universities':'topic/'+item.id)},'topic');b.dataset.topic=item.id;b.append(topicArt(item.id)||make('span',item.icon,'icon'),make('b',item.title));return b}))}catch{if(id===request){el('cards').replaceChildren();el('count').textContent='';el('status').textContent=copy[language][10]}}}
+// Keep the topic grid stable during refresh; session cache contains public labels only.
+let topicGridKey='',topicGridSignature='';
+const topicCachePrefix='ua-topic-labels-v1:';
+function validTopicCards(items){
+    if(!Array.isArray(items)||items.length>60)return null;
+    const result=[],seen=new Set();
+    for(const x of items){
+        if(!x||typeof x.id!=='string'||! /^[a-z0-9-]{1,40}$/.test(x.id)||seen.has(x.id)||typeof x.title!=='string'||!x.title.trim()||x.title.length>250)return null;
+        seen.add(x.id);
+        result.push({id:x.id,title:x.title,icon:typeof x.icon==='string'?x.icon.slice(0,24):''});
+    }
+    return result;
+}
+function drawTopicCards(items,key){
+    const grid=el('cards'),signature=JSON.stringify(items);
+    if(topicGridKey===key&&topicGridSignature===signature&&grid.querySelector('.topic:not(.ua-topic-placeholder)'))return;
+    grid.replaceChildren(...items.map(item=>{
+        const b=action('',()=>{rememberTopic(item.id);go(item.id==='universities'?'universities':'topic/'+item.id)},'topic');
+        b.dataset.topic=item.id;
+        b.append(topicArt(item.id)||make('span',item.icon,'icon'),make('b',item.title));
+        return b;
+    }));
+    topicGridKey=key;topicGridSignature=signature;el('count').textContent=items.length;
+}
+function drawTopicPlaceholders(){
+    const grid=el('cards');
+    grid.replaceChildren(...Array.from({length:13},()=>{
+        const card=make('div',undefined,'topic ua-topic-placeholder');
+        card.setAttribute('aria-hidden','true');
+        card.append(make('span',undefined,'icon'),make('b'));
+        return card;
+    }));
+    topicGridKey='';topicGridSignature='';el('count').textContent='';
+}
+async function load(){
+    const id=++request,query=new URLSearchParams({lang:language,audience}),key=query.toString(),grid=el('cards');
+    el('status').textContent='';
+    grid.setAttribute('aria-busy','true');
+    if(topicGridKey!==key||!grid.querySelector('.topic:not(.ua-topic-placeholder)')){
+        let cached=null;
+        try{cached=validTopicCards(JSON.parse(sessionStorage.getItem(topicCachePrefix+key)||'null'));}catch{}
+        if(cached&&cached.length)drawTopicCards(cached,key);
+        else drawTopicPlaceholders();
+    }
+    try{
+        const r=await fetch('api/v1/catalog.php?'+query);
+        if(!r.ok)throw Error();
+        const data=await r.json(),items=validTopicCards(data.items);
+        if(!items)throw Error();
+        if(id!==request)return;
+        recentCatalog=data.items;renderRecent();
+        drawTopicCards(items,key);
+        try{sessionStorage.setItem(topicCachePrefix+key,JSON.stringify(items));}catch{}
+    }catch{
+        if(id!==request)return;
+        if(topicGridKey!==key){grid.replaceChildren();el('count').textContent='';}
+        el('status').textContent=copy[language][10];
+    }finally{
+        if(id===request)grid.removeAttribute('aria-busy');
+    }
+}
+
 function heading(target,title,back='home'){const dest=accountBackTarget(location.search,route()),label=dest==='account'?({tr:'Hesabıma dön',en:'Back to my account',fa:'بازگشت به حساب کاربری',ar:'العودة إلى حسابي',ru:'Вернуться в аккаунт'}[language]):ui[language][5];target.replaceChildren(action((['fa','ar'].includes(language)?'→ ':'← ')+label,()=>navigateBack(back),'back-link'),make('h1',title,'page-title'))}
 function appendTopicTools(target,id){
   const category={residence:'residence',living:'housing',career:'work',scholarships:'housing'}[id];

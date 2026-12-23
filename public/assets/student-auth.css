@@ -113,16 +113,16 @@
 
 /* Shared student palette and navigation. */
 :root[data-theme=dark]{color-scheme:dark}
-[data-theme=dark] .ua-original-logo [fill="#163832"]{fill:var(--ink)}
+[data-theme=dark] .ua-original-logo [fill="#0d1226"]{fill:var(--ink)}
 [data-theme=dark] #account-shell .ua-danger{color:#ffb6aa;border-color:#b16d62}
 #account-shell{padding-top:max(16px,env(safe-area-inset-top))}
 #account-shell .ua-account-header{margin-bottom:18px}
 #account-shell .ua-locale select{border-radius:12px;min-height:42px}
-#account-shell.ua-account-shell .ua-account-card{border-radius:22px;box-shadow:0 5px 22px #123e3909}
+#account-shell.ua-account-shell .ua-account-card{border-radius:22px;box-shadow:0 5px 22px #17365c09}
 #account-shell .ua-account-card h1{letter-spacing:normal;font-size:clamp(22px,5vw,30px)}
-#account-shell #account-panel .ua-profile{background:linear-gradient(115deg,#123f39,#216b5e);border-radius:18px;color:white}
+#account-shell #account-panel .ua-profile{background:linear-gradient(115deg,#173b72,#2865ac);border-radius:18px;color:white}
 #account-shell .ua-profile :is(h2,p,.ua-profile-avatar){color:#fff}
-#account-shell .ua-profile .ua-verified{background:#d9eee4;color:#16463d}
+#account-shell .ua-profile .ua-verified{background:#e3eefb;color:#173b72}
 #account-shell .ua-profile-info{min-width:0;overflow-wrap:anywhere}
 #account-shell .ua-tool-grid a span,#account-shell .ua-pilot-label{background:var(--tide);color:var(--blue)}
 #account-shell .ua-account-card:not(:has(#account-panel:not([hidden]))){max-width:520px;margin:auto}
@@ -139,3 +139,10 @@
   #account-shell .ua-account-brand svg{width:clamp(114px,37vw,146px)}
 }
 @media(max-width:380px){#language-label{position:absolute;clip-path:inset(50%)}}
+
+/* Account navigation matches the main web dock instead of the old green palette. */
+#account-shell #profile-nav a[aria-current]{background:#245fa8;color:#fff}
+#account-shell #profile-nav a:nth-child(3):not([aria-current]){background:var(--active);color:var(--blue)}
+@media(max-width:1023px){
+  #account-shell #profile-nav{background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -5px 24px rgba(22,43,72,.11)}
+}
