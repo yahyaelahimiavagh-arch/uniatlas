@@ -1,0 +1,84 @@
+/* UniAtlas web refresh — visual layer only. Grid, breakpoints, routes and DOM order stay intact. */
+:root:has(main#home):not([data-theme=dark]){
+  --top:#f4f6fa;--mid:#f4f6fa;--bottom:#edf2f8;
+  --surface:#fff;--ink:#17283e;--muted:#526479;--accent:#205fa9;--blue:#205fa9;
+  --outline:#dce4ee;--hint:#eef4fc;--tide:#e3eefb;--active:#e1edfc;
+  --pine:#235f9e;--sea:#205fa9;
+  --shadow:0 5px 16px rgba(28,51,84,.08);
+  --ua-dock:rgba(255,255,255,.94);--ua-chip:#fff;--ua-focus:#205fa9;
+}
+:root:has(main#home)[data-theme=dark]{
+  --top:#101b2b;--mid:#101b2b;--bottom:#162338;
+  --surface:#19283c;--ink:#edf3fb;--muted:#b4c4d8;--blue:#a9d1ff;--accent:#9cc9ff;
+  --outline:#354962;--hint:#243850;--tide:#28415f;--active:#2d4a70;
+  --pine:#235f9e;--sea:#235f9e;
+  --shadow:0 5px 16px rgba(0,0,0,.24);
+  --ua-dock:rgba(25,40,60,.96);--ua-chip:#20334a;--ua-focus:#a9d1ff;
+}
+html:has(main#home) body{background:linear-gradient(160deg,var(--top) 20%,var(--mid) 65%,var(--bottom));color:var(--ink)}
+#home{color:var(--ink)}
+#home :is(.ua-app-icon,.ua-header-actions .ua-app-settings){
+  background:var(--ua-chip);border-color:var(--outline);
+  border-radius:15px;box-shadow:0 2px 8px rgba(22,48,82,.06);
+}
+#home .ua-header-actions .ua-app-settings{color:var(--ink);transition:background .18s ease,box-shadow .18s ease}
+#home .ua-header-actions .ua-app-settings:is(:hover,[aria-current=page]){
+  color:var(--blue);background:var(--active);border-color:var(--outline);
+}
+#home #ua-header-search,.student-home #home #student-hero #ua-header-search{
+  background:var(--surface);border:1px solid var(--outline);border-radius:18px;
+  box-shadow:0 3px 12px rgba(30,59,96,.07);
+}
+#home #ua-header-search:focus-within{outline:2px solid var(--ua-focus);outline-offset:2px}
+#home #ua-header-search .ua-search-field input{color:var(--ink);background:transparent}
+#home #ua-header-search .ua-search-field input::placeholder{color:var(--muted);opacity:1}
+#home #ua-header-search .ua-search-field button{color:var(--muted);background:var(--hint);border-radius:11px}
+#home #topic-area #count{color:var(--muted);background:var(--surface);border-color:var(--outline);border-radius:13px;font-variant-numeric:tabular-nums}
+#home #page-topics #cards .topic{
+  /* Original topic-specific photographs come from visuals.css. */
+  background-color:#223b54;
+  background-image:linear-gradient(0deg,rgba(7,20,38,.97) 0%,rgba(7,20,38,.88) 20%,rgba(12,28,47,.30) 62%,rgba(12,28,47,.13) 100%),var(--topic-photo,linear-gradient(135deg,#436784,#203653));
+  background-size:cover;background-position:center;
+  border:1px solid rgba(232,243,255,.18);border-radius:20px;
+  box-shadow:var(--shadow);color:#fff;text-align:start;align-items:flex-start;justify-content:space-between;
+  transition:box-shadow .18s ease,border-color .18s ease;
+}
+#home #page-topics #cards .topic:is([data-topic=residence],[data-topic=universities]){background-position:center 45%}
+#home #page-topics #cards .topic .icon{
+  width:40px;height:40px;border-radius:13px;flex:none;
+  background:linear-gradient(145deg,rgba(54,80,110,.98),rgba(19,38,61,.96));
+  border:1px solid rgba(235,245,255,.28);color:#fff;
+  box-shadow:0 3px 10px rgba(5,16,33,.20),inset 0 1px 0 rgba(255,255,255,.14);
+}
+#home #page-topics #cards .topic .icon svg{stroke:currentColor;filter:none;width:23px;height:23px;stroke-width:1.9}
+#home #page-topics #cards .topic b{
+  color:#fff;font-size:clamp(13px,3.4vw,15px);font-weight:700;line-height:1.5;
+  max-width:100%;text-shadow:0 1px 4px #071426;overflow-wrap:anywhere;
+}
+#home #page-topics #cards .topic:focus-visible{outline:3px solid var(--ua-focus);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){
+  #home #page-topics #cards .topic:hover{border-color:#91b7e9;box-shadow:0 9px 23px rgba(20,45,78,.22);transform:none}
+}
+#home #page-topics #cards .topic:active{transform:none;box-shadow:none}
+#home #student-nav .student-link{border-radius:13px;transition:background .18s ease,color .18s ease}
+#home #student-nav a[aria-current]{background:#245fa8;color:#fff}
+#home #student-nav a:hover:not([aria-current]){background:var(--active);color:var(--blue)}
+#home #student-nav .nav-find{color:var(--blue);background:var(--active);border-radius:17px}
+#home #student-nav .nav-find:is(:hover,:focus-visible){background:var(--tide)}
+#home #student-nav .student-link:focus-visible{outline:2px solid var(--ua-focus);outline-offset:2px}
+@media(max-width:1023px){
+  #home #student-nav{
+    background:var(--ua-dock);border-top:1px solid var(--outline);
+    border-radius:24px 24px 0 0;box-shadow:0 -5px 24px rgba(22,43,72,.11);
+  }
+}
+@supports ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+  @media(max-width:1023px){
+    #home #student-nav{-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%)}
+    :root:has(main#home):not([data-theme=dark]){--ua-dock:rgba(255,255,255,.84)}
+    :root:has(main#home)[data-theme=dark]{--ua-dock:rgba(25,40,60,.88)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #home :is(.topic,.ua-app-settings,#student-nav .student-link){transition:none}
+}

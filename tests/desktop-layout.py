@@ -81,3 +81,19 @@ account=(root/'public/student-account.html').read_text(encoding='utf-8')
 nav=account.split('<nav id="profile-nav">',1)[1].split('</nav>',1)[0]
 assert re.findall(r'<a href="([^"]+)"',nav)==['./#home','./#topics','./?focus=search','./#tools','#account-shell']
 assert nav.count('aria-current="page"')==1 and 'assets/profile-nav.js?v=' in account
+
+# Photo refresh is loaded after the shared palette and only changes presentation.
+refresh=(root/'public/assets/web-refresh.css').read_text(encoding='utf-8')
+visuals=(root/'public/assets/visuals.js').read_text(encoding='utf-8')
+photos=(root/'public/assets/visuals.css').read_text(encoding='utf-8')
+assert html.index('assets/atlas.css?v=') < html.index('assets/web-refresh.css?v=')
+assert re.search(r'assets/web-refresh\.css\?v=[a-f0-9]{12}',html)
+assert 'var(--topic-photo,' in refresh
+assert 'art.replaceWith(icon)' in visuals and "b.querySelector('.topic-art')" in visuals
+for item in catalog:
+    assert f'.topic[data-topic="{item["id"]}"]' in photos, item['id']
+    assert re.search(r'\b'+item['id']+r":'",visuals),item['id']
+assert 'grid-template' not in refresh and not re.search(r'(?<![a-z-])order\s*:',refresh)
+assert ':root:has(main#home)[data-theme=dark]' in refresh
+assert 'prefers-reduced-motion:reduce' in refresh
+print('Web photo refresh: all category photos and icon mappings, cached visual layer, unchanged grid and order (static)')

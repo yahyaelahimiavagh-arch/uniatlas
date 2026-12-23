@@ -11,7 +11,7 @@ UniAtlas is an independent, free-to-read information project for Turkish and int
 
 ## What the repository contains
 
-The release candidate is 0.6.0-alpha.73.12; the [version file](public/version.json) identifies the checked-out build. Repository functionality and CI checks do not establish current production availability, traffic, rankings or scalability.
+The release candidate is 0.6.0-alpha.73.13; the [version file](public/version.json) identifies the checked-out build. Repository functionality and CI checks do not establish current production availability, traffic, rankings or scalability.
 
 | Area | Repository scope |
 | --- | --- |
