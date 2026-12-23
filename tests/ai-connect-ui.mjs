@@ -8,7 +8,8 @@ assert.match(js,/copy\.addEventListener\('click',\(\)=>el\('copy'\)\.click\(\)\)
 for(const id of ['chatgpt','gemini','perplexity','claude','grok','google','copy']){const p='public/assets/ai-icons/'+id+'.svg';assert(manifest[p]);assert.match(read(p),/^<svg\b/);}
 assert(!/backdrop-filter/.test(css));console.log('AI Connect UI structure and local icon fixtures passed');
 
-const brand=read('branding/uniatlas-header.svg').trim().replace('<svg ','<svg class="ua-original-logo" ');
+const brand=read('branding/uniatlas-web-header.svg').trim().replace('<svg ','<svg class="ua-original-logo" ');
+for(const color of ['#8b3dff','#2f6bff','#16c9e8','#ff6fb5'])assert(brand.includes(color));
 assert(html.includes(brand));assert(read('public/student-account.html').includes(brand));
 for(const id of ['chatgpt','gemini','perplexity','claude','grok','google','copy']){
  const svg=read('public/assets/ai-icons/'+id+'.svg').trim().replace('<svg ','<svg class="provider-icon" aria-hidden="true" focusable="false" ');
