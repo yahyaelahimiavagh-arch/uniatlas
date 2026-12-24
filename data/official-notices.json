@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-10",
+  "checked": "2026-12-24",
   "items": [
     {
       "id": "eyds-2026-12",
@@ -189,6 +189,25 @@
       "ru_review": "approved",
       "ru_review_method": "ai-second-pass-against-tr-en",
       "ru_review_date": "2026-12-10"
+    },
+    {
+      "id": "ibb-student-abonman-2027",
+      "source": "İBB Meclisi — 1434",
+      "url": "https://www.ibb.istanbul/ibb/buyuksehir-belediye-meclisi/meclis-kararlari-ve-karar-ozetleri/toplu-ulasim-uecret-tarifesi-duezenlemesi-talebi-hakkinda",
+      "published": "2026-12-17",
+      "until": "2027-01-15",
+      "audience": "all",
+      "translations": {
+        "tr": "1 Ocak 2027'den itibaren İstanbul'da aylık öğrenci abonmanı 653 TL yerine 200 TL olacak. Bir yükleme 200 geçiş hakkı sağlar; kullanılmayan haklar sonraki aya devretmez.",
+        "en": "Starting 1 January 2027, Istanbul's monthly student transit pass will cost TRY 200 instead of TRY 653. Each top-up includes 200 travel credits; unused credits do not carry over.",
+        "fa": "از ۱ ژانویه ۲۰۲۷، قیمت آبونمان ماهانه حمل‌ونقل دانشجویی استانبول از ۶۵۳ به ۲۰۰ لیر کاهش می‌یابد. هر شارژ شامل ۲۰۰ حق عبور است؛ حق‌های استفاده‌نشده به ماه بعد منتقل نمی‌شوند.",
+        "ar": "اعتبارًا من 1 يناير 2027، ستنخفض تكلفة الاشتراك الشهري للطلاب في مواصلات إسطنبول من 653 إلى 200 ليرة تركية. تشمل كل عملية شحن 200 حق مرور، ولا تُرحّل الحقوق غير المستخدمة إلى الشهر التالي.",
+        "ru": "С 1 января 2027 года месячный студенческий проездной в Стамбуле будет стоить 200 вместо 653 лир. Одно пополнение даёт 200 единиц проезда; неиспользованные единицы не переносятся на следующий месяц."
+      },
+      "priority": "important",
+      "ru_review": "approved",
+      "ru_review_method": "ai-second-pass-against-tr-en",
+      "ru_review_date": "2026-12-24"
     }
   ]
 }
