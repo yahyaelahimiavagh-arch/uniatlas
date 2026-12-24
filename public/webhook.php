@@ -430,6 +430,7 @@ function uaFactPool(bool $opportunity=false,string $locale='tr'): array {
 // Group language buttons identify public, reviewed feed entries, not users.
 // Keep the public message unchanged; only use ephemeral methods on callbacks.
 function uaPersonalLanguageKey(array $item): string {
+    if(($item['id']??'')==='ibb-student-abonman-2027')return substr(hash('sha256','ibb-student-abonman-2027|localized-cover-v1'),0,12);
     return substr(hash('sha256',($item['id']??'').'|'.($item['checked']??'')),0,12);
 }
 function uaPersonalLanguageButtons(array $p,string $kind,array $items,string $locale): array {
@@ -477,6 +478,22 @@ function uaPersonalLanguageCallback(array $c,callable $send): bool {
             }
         }else $p=$kind==='n'?uaNoticePayload($items,$locale,$chat,null):uaCalendarPayload($items,$locale,$day,$chat,null);
         $p=uaPersonalLanguageButtons($p,$kind,$items,$locale);
+        // The manually published student-pass announcement has a dedicated cover per language.
+        if($kind==='n'&&count($items)===1&&($items[0]['id']??'')==='ibb-student-abonman-2027'){
+            $cover='https://raw.githubusercontent.com/yahyaelahimiavagh-arch/uniatlas/6d6040e491a3c5220184c332243c4642c3055569/branding/announcements/2027-student-pass-'.$locale.'.jpg';
+            $caption=$p['text'];
+            if(isset($m['ephemeral_message_id'])||isset($m['receiver_user'])){
+                if(!is_int($m['ephemeral_message_id']??null)||($m['receiver_user']['id']??null)!==$user)
+                    throw new RuntimeException('Invalid ephemeral recipient');
+                $photo=['type'=>'photo','media'=>$cover,'caption'=>$caption,'parse_mode'=>'HTML'];
+                try{$send('editEphemeralMessageMedia',['chat_id'=>$chat,'receiver_user_id'=>$user,'ephemeral_message_id'=>$m['ephemeral_message_id'],'media'=>$photo,'reply_markup'=>$p['reply_markup']]);}
+                catch(UaNativeApiError $e){if($e->reason!=='MESSAGE_NOT_MODIFIED')throw $e;}
+            }else{
+                $send('sendPhoto',['chat_id'=>$chat,'photo'=>$cover,'caption'=>$caption,'parse_mode'=>'HTML','reply_markup'=>$p['reply_markup'],'ephemeral_message_parameters'=>['callback_query_id'=>$qid,'replace_callback_query_message'=>true]]);
+            }
+            $send('answerCallbackQuery',['callback_query_id'=>$qid]);
+            return true;
+        }
         if(isset($m['ephemeral_message_id'])||isset($m['receiver_user'])){
             if(!is_int($m['ephemeral_message_id']??null)||($m['receiver_user']['id']??null)!==$user)
                 throw new RuntimeException('Invalid ephemeral recipient');
